@@ -3195,7 +3195,7 @@ function activate(stop: Stop) {
     openPanel(stop.name);body.append(paragraph(stop.text));return;
   }
   if(cleft&&session.room===MOONPOOL&&!stop.transition){
-   visitMoonpool({body,open:openPanel,bench:()=>goNamedDestination('workshop','bench'),storage:morningStorage,sound:cue=>music.cue(cue),
+   visitMoonpool({body,actor:()=>scene.encounterActor(),open:openPanel,bench:()=>goNamedDestination('workshop','bench'),storage:morningStorage,sound:cue=>music.cue(cue),
     walk:target=>goNamedDestination(MOONPOOL,target.id),refresh:()=>{refreshMoonpool();wakeRender();}},stop);
    return;
   }

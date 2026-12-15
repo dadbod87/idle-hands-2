@@ -1,3 +1,4 @@
+import {encounterActor} from './EncounterActor.ts';
 import {StumpMole} from './StumpMole.ts';
 import {TrailWildlife} from './TrailWildlife.ts';
 import {sightings,type Animal} from '../game/inkwood-wildlife.ts';
@@ -470,6 +471,12 @@ export class WorldScene extends Phaser.Scene {
   residentId='devon';
   portrait:Portrait|null=null;
   private portraitSheets=new Map<string,{portrait:Portrait,source:string}>();
+  encounterActor(){
+    const rig=residentArt(this.residentId);
+    const atlas=this.textures.get(this.travelerKey('variety-resident-'+rig));
+    return encounterActor(rig,atlas,this.dressFor(this.residentId),
+      [this.trousersLayer,this.bootLayer,this.gloveLayer,this.headwearLayer]);
+  }
   private travelerKey(source:string){
     if(!this.portrait||!this.session.hasLodging)return source;
     const rig=residentArt(this.residentId);

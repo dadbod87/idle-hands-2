@@ -42,6 +42,14 @@ for(const width of [320,390,568,667,1120])test('Counterclerk · earn and fit a p
   const duel=page.locator('.counterclerk');
   await expect(duel).toBeVisible();
   await page.screenshot({path:info.outputPath('start.png')});
+  const help=duel.locator('details.clerk-help');
+  await expect(help).not.toHaveAttribute('open','');
+  await expect(duel.locator('canvas')).toHaveAccessibleName(/Mirror on Middle.*Leap ready/);
+  if(width===320){
+   await help.locator('summary').tap();
+   await expect(help.locator('p')).toContainText('Red claws take a heart');
+   await help.locator('summary').tap();
+  }
   const choices=duel.locator('.clerk-choices button');
   const reverse=await choices.nth(2).getAttribute('data-intent')==='moon';
   expect(await duel.evaluate(b=>b.scrollWidth<=b.clientWidth+1)).toBe(true);

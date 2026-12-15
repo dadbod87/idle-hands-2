@@ -1,10 +1,11 @@
+import type {EncounterActor} from '../phaser/EncounterActor.ts';
 import {crossing,hasMica,liftMica} from '../game/moon-mica.ts';
 import {MICA_SEAM,CAVE_EXIT,EAST_MIRROR,LOST_POST,POST_MAP,WEST_MIRROR,lit,postMoth,readMirrors,setPostMoth,turnMirror} from '../game/moonpool.ts';
 import type {Stop} from '../game/world.ts';
 import {clerkInvite} from './counterclerk.ts';
 import type {CaveCue} from '../audio/moonpool.ts';
 
-type Host={
+type Host={actor:()=>EncounterActor;
  storage:Pick<Storage,'getItem'|'setItem'>;body:HTMLElement;
  bench:()=>void;open:(title:string)=>void;walk:(stop:Stop)=>void;
  sound:(cue:CaveCue)=>void;refresh:()=>void;

@@ -1,8 +1,10 @@
+import type {EncounterActor} from '../phaser/EncounterActor.ts';
+import {tideMotion} from './tide-motion.ts';
 import {warning,type Duel,type Stone} from '../game/counterclerk.ts';
 
 const ink='#17263c';
 type Brush=CanvasRenderingContext2D;
-export function drawDocket(c:Brush,d:Duel,progress=0,destination?:Stone){
+export function drawDocket(c:Brush,d:Duel,progress=0,destination?:Stone,actor?:EncounterActor){
  c.save();c.scale(c.canvas.width/540,c.canvas.height/276);
  c.lineJoin='round';c.lineCap='round';
  const {path,dot,shine}=brushes(c);
@@ -17,13 +19,19 @@ export function drawDocket(c:Brush,d:Duel,progress=0,destination?:Stone){
  }
  for(let i=0;i<48;i++)dot((i*111)%540,145+(i*47)%129,5+i%23,1.5,'#8efcfa47');
  const w=warning(d);
- const hop=Math.min(1,progress/.55);
- const slam=Math.sin(Math.PI*Math.min(1,progress*.89+progress*progress*.11));
+ const {hop,strike,load,splash,beam,crack}=tideMotion(progress);
  const x=(i:number)=>90+i*180;
  const target=destination??d.stone;
+ const hit=w?.claws.includes(target),flash=w?.moon===target&&!hit;
+ const recoil=flash?Math.sin(Math.PI*crack):0;
+ const jolt=Math.sin(Math.PI*splash);
+ const sealX=270+(d.shells-1)*17-25.5;
+ const sealY=135+strike*10-recoil*10;
  for(const i of [0,1,2] as const){
   const u=x(i),hot=w?.claws.includes(i),moon=w?.moon===i;
-  if(moon){
+  c.save();
+  if(hot)c.translate(0,jolt*9);
+  if(moon&&!hot){
    const beam=c.createLinearGradient(0,0,0,210);
    beam.addColorStop(0,'#fffcc400');beam.addColorStop(1,'#fff4ab9e');
    c.fillStyle=beam;c.fillRect(u-35,0,70,217);
@@ -35,35 +43,82 @@ export function drawDocket(c:Brush,d:Duel,progress=0,destination?:Stone){
   dot(u,217,61,15,hot?'#8b3640':moon?'#ffdf80':'#347785');
   if(hot){
    for(const sign of [-1,1]){
-    c.save();c.translate(u+46*sign,215);c.rotate(.55);
+    c.save();c.translate(u+46*sign,215);
     path('M-8 -8L8 8M-8 8L8 -8','','#ffe19d',5);c.restore();
    }
   }
-  if(moon){dot(u,174,17,17,'#fff3ab');dot(u+7,168,14,14,'#346477');}
- }
- drawClerk(c,270,103,slam,target,d.shells,w?.claws??[]);
- if(!w&&d.shells===0){c.restore();return;}
- // A little brass hand mirror hops with the selected stone.
- const u=x(d.stone)+(x(target)-x(d.stone))*hop;
- if(w&&progress>.46){
-  const a=(progress-.46)/.54;
-  const hit=w.claws.includes(target),flash=w.moon===target&&!hit;
-  c.save();c.globalAlpha=1-a;
-  if(flash){
-   const end=215-Math.min(1,a*3)*90;
-   path('M'+u+' 209L'+(u+(270-u)*Math.min(1,a*3))+' '+end,'','#ffffb2',9);
-   shine(270,127,83,'#fff2aaee');
+  if(moon){
+   c.save();c.translate(36,0);
+   shine(u,172,36,hot?'#ff6a4455':'#ffe587ba');
+   dot(u,172,17,17,hot?'#ffba87':'#fff3ab');dot(u+7,166,14,14,'#346477');
+   if(hot)path('M'+(u-15)+' 187l30 -30','','#ff694f',6);
+   c.restore();
   }
-  c.strokeStyle=hit?'#ff9267':flash?'#ffe377':'#aff8eb';c.lineWidth=4;
-  c.beginPath();c.ellipse(u,219,22+50*a,7+18*a,0,0,Math.PI*2);c.stroke();
-  for(let i=0;i<7;i++){
-   const dx=(i-3)*17*a;
-   dot(u+dx,212-(36+21*(i%3))*Math.sin(a*2.8),3,5,c.strokeStyle);
+  if(hot){
+   for(const sign of [-1,1]){
+    c.save();c.translate(u+sign*47,177+load*8);
+    path('M-12 -6L0 4L12 -6L12 3L0 14L-12 3Z','#ff9756',ink,3);c.restore();
+   }
   }
   c.restore();
  }
- c.translate(u,215-Math.sin(hop*Math.PI)*38);
- dot(0,13,17,5,'#12243785');
+ drawClerk(c,270,103-recoil*10,strike,target,d.shells,w?.claws??[]);
+ if(!w&&d.shells===0){c.restore();return;}
+ // The water reacts at the claw, including when the player escapes.
+ if(w&&splash>0){
+  for(const stone of w.claws){
+   const px=x(stone);
+   c.save();c.translate(px,225);c.globalAlpha=1-splash*splash;
+   c.strokeStyle='#acf9ff';c.lineWidth=4;
+   c.beginPath();c.ellipse(0,4,43+54*splash,10+25*splash,0,0,2*Math.PI);c.stroke();
+   for(const sign of [-1,1]){
+    c.save();c.scale(sign,1);
+    for(let n=0;n<5;n++){
+     const dx=31+8*n+splash*(19+6*n),dy=-(37+12*(n%3))*jolt;
+     dot(dx,dy,3+n%3,6,'#acfafa');
+     dot(dx-7,dy-12,2.5,3,'#efffff');
+    }
+    c.restore();
+   }
+   c.restore();
+  }
+ }
+ const u=x(d.stone)+(x(target)-x(d.stone))*hop;
+ if(flash&&beam>0){
+  const bx=u+(sealX-u)*beam,by=202+(sealY-202)*beam;
+  c.save();c.globalAlpha=1-crack;
+  const ray='M'+(u+(actor?18:0))+' 202L'+bx+' '+by;
+  path(ray,'','#ffcc5896',17);path(ray,'','#ffffd9',6);shine(bx,by,43,'#fff2aaee');
+  c.restore();
+  if(crack>0){
+   c.save();c.translate(sealX,sealY);
+   dot(0,0,9,9,ink);
+   c.globalAlpha=1-crack*crack;
+   for(let j=0;j<8;j++){
+    c.rotate(Math.PI/4);
+    c.save();c.translate(0,6+crack*(28+10*(j%3)));c.rotate(j+crack*5);
+    path('M-6 -5L6 0L-3 8Z',j%2?'#ff829e':'#ffe99c',ink,1);c.restore();
+   }
+   c.restore();
+  }
+ }
+ const arc=Math.sin(hop*Math.PI);
+ dot(u,228,19-arc*8,5,'#12243785');
+ if(arc>.01&&target!==d.stone){
+  for(let k=1;k<=5;k++){
+   const back=Math.max(0,hop-k*.058);
+   dot(x(d.stone)+(x(target)-x(d.stone))*back,203-Math.sin(back*Math.PI)*46,9-k,6-k,'#97fff586');
+  }
+ }
+ c.translate(u,215-arc*46-(hit?18*jolt:0));
+ if(actor){
+  const pose=arc>.16&&target!==d.stone?(target<d.stone?actor.left:actor.right):actor.ready;
+  c.save();c.translate(-8,9);c.rotate((target-d.stone)*arc*.12+(hit?jolt*.47:0));
+  c.drawImage(pose,-34,-81.6,68,88.4);c.restore();
+  c.translate(18,-2);c.scale(.88,.88);
+ }
+ c.rotate((target-d.stone)*arc*.48+(hit?jolt*1.1:0));
+ if(hit&&jolt>0)shine(0,-10,50,'#ff776bcc');
  path('M0 -7V12','',ink,12);path('M0 -7V12','','#ffc763',6);
  dot(0,-11,18,18,ink);dot(0,-11,14,14,'#ffcf73');dot(0,-11,11,11,'#54bada');
  path('M-6 -10L0 -18M0 -6L6 -14','','#ecffff',3);

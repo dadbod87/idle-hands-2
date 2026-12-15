@@ -1,3 +1,4 @@
+import type {EncounterActor} from '../phaser/EncounterActor.ts';
 import {stampPortrait} from '../art/tiny-tea.ts';
 import {readRound} from '../game/tiny-tea.ts';
 import {drawDocket,pearlPrize} from '../art/counterclerk.ts';
@@ -5,7 +6,7 @@ import {awardCap,capState,changeCap,lastTurn,type Shift,awardPearl,land,outcome,
 import type {CaveCue} from '../audio/moonpool.ts';
 import {gameMotion} from './motion-preference.ts';
 
-type Court={storage:Pick<Storage,'getItem'|'setItem'>;body:HTMLElement;open:(title:string)=>void;
+type Court={actor:()=>EncounterActor;storage:Pick<Storage,'getItem'|'setItem'>;body:HTMLElement;open:(title:string)=>void;
  sound:(cue:CaveCue)=>void;bench:()=>void;refresh:()=>void};
 export function clerkInvite(h:Court){
  if(!qualified(h.storage))return;
@@ -30,7 +31,10 @@ function contest(h:Court,reverse:boolean,shift:Shift=0){
  const choices=document.createElement('div');choices.className='clerk-choices';
  const forecast=document.createElement('div');forecast.className='clerk-forecast';
  const report=document.createElement('div');report.setAttribute('role','status');report.append(score,feedback);
- box.append(canvas,report,choices,forecast,hint);h.body.append(box);
+ const guide=document.createElement('details'),summary=document.createElement('summary');
+ guide.className='clerk-help';summary.textContent='How to play · tap a stone or press 1–3';
+ guide.append(summary,hint);
+ box.append(canvas,report,choices,forecast,guide);h.body.append(box);
  const action=(title:string,act:()=>void,parent:HTMLElement)=>{
   const b=document.createElement('button');b.type='button';b.className='destination moonpool-action';
   b.textContent=title;b.onclick=act;parent.append(b);return b;
@@ -63,13 +67,14 @@ function contest(h:Court,reverse:boolean,shift:Shift=0){
   e.preventDefault();if(!e.repeat)pick(Number(e.key)-1);
  };
  buttons.forEach((b,i)=>b.setAttribute('aria-keyshortcuts',String(i+1)));
+ const actor=h.actor();
  const reduced=gameMotion();
  const paint=(text:string)=>{
-  drawDocket(c,duel);
+  drawDocket(c,duel,0,undefined,actor);
   const wave=warning(duel);
   feedback.textContent=text;
   if(!wave){
-   choices.remove();forecast.remove();
+   choices.remove();forecast.remove();guide.replaceWith(hint);
    canvas.onmousemove=null;canvas.onclick=null;canvas.style.cursor='';box.onkeydown=null;
    const won=outcome(duel)==='won';
    if(shift){
@@ -129,21 +134,27 @@ function contest(h:Court,reverse:boolean,shift:Shift=0){
    b.textContent=stones[i]+'\n'+(danger?'Claw':shine?'Moon':'Rest')+(leap?(duel.dash?'\nLeap':'\nToo far'):'');
    b.disabled=leap&&!duel.dash;
   });
-  hint.textContent='Mirror on '+stones[duel.stone]+'. '+(duel.dash?'Leap ready.':'Leap spent.')+
-   ' Tap a stone or press 1–3. Moon breaks a seal. Avoid claws. Rest without leaping to recharge.';
+  const stance='Mirror on '+stones[duel.stone]+'. '+(duel.dash?'Leap ready.':'Leap spent.');
+  canvas.setAttribute('aria-label',stance+' '+buttons.map(b=>b.textContent?.replaceAll('\n',' ')).join('. '));
+  hint.textContent=stance+' Tap a stone or press 1–3. Land on a gold moon to crack a seal. Red claws take a heart, even on a moon. Rest without leaping to recharge.';
+  summary.textContent=(duel.dash?'Leap ready':'Leap spent')+' · How to play';
  };
  function step(dest:Stone){
   if(busy||!box.isConnected||!box.closest('dialog[open]'))return;
   const move=land(duel,dest);if(!move)return;
   busy=true;
   const start=performance.now();
+  let sounded=false;
+  const cue=outcome(move.next)==='won'?'appeal-upheld':move.result==='reflected'?'wax-crack':move.result==='pinched'?'claw-snap':'stone-step';
   function frame(){
    if(!box.isConnected||!box.closest('dialog[open]')||!move)return;
    const t=reduced.matches?1:Math.min(1,(performance.now()-start)/440);
-   if(t<1){drawDocket(c,duel,t,dest);requestAnimationFrame(frame);return;}
+   if(!sounded&&t>=(move.result==='reflected'?.71:.52)){
+    sounded=true;h.sound(cue);
+   }
+   if(t<1){drawDocket(c,duel,t,dest,actor);requestAnimationFrame(frame);return;}
    const leap=Math.abs(dest-duel.stone)>1;
    duel=move.next;route.push(dest);busy=false;
-   h.sound(outcome(duel)==='won'?'appeal-upheld':move.result==='reflected'?'wax-crack':move.result==='pinched'?'claw-snap':'stone-step');
    paint(move.result==='reflected'?'A wax seal cracks.':move.result==='pinched'?'Pinched! One heart lost.':leap?'Clear across. Leap spent.':'Safe footing. Leap ready.');
   }
   frame();

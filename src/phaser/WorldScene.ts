@@ -1,3 +1,4 @@
+import {marketTap} from '../game/market-shelter.ts';
 import {hangLens} from './TravelLens.ts';
 import type {Lens} from '../game/lampwright.ts';
 import {lampMoths} from './LampMoths.ts';
@@ -544,6 +545,7 @@ export class WorldScene extends Phaser.Scene {
   private streetViews:Array<{walk?:Phaser.GameObjects.Image;slot:number;plotId:string|null;image:Phaser.GameObjects.Image;boundary:Phaser.GameObjects.Image;gate?:Phaser.GameObjects.Image;label:Phaser.GameObjects.Text}>=[];
   set neighborhoodPlots(value:typeof this.streetPlots){const key=JSON.stringify(value.map(p=>[p.id,p.ownerId,p.ownerName,p.level,p.planId,p.yard,p.fenceFinish,p.letterboxMotif,p.birdBox]));if(key===this.streetPlotKey)return;this.streetPlotKey=key;this.streetPlots=value;this.streetDirty=true;}
   homePlotId?:string;homeOwnerName='Resident';homeLevel=1;houseLevel=0;
+  onMarketTap?:(spot:'nell'|'loom')=>void;
   onSteer?:()=>void;
   private loadedHomePlotId?:string;private houseView?:Phaser.GameObjects.Image;
   private loadedInteriorKey='';
@@ -2941,6 +2943,11 @@ export class WorldScene extends Phaser.Scene {
           return;
         }
         if(this.room==='square'){
+          const surface=marketTap(this.session.position,to);
+          if(surface&&this.onMarketTap){
+            this.onMarketTap(surface);
+            return;
+          }
           const board=pavilionStep(this.session.position,to);
           if(board){
             if(!this.session.walk(board))this.onWalkFailure?.();

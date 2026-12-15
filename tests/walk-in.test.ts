@@ -3,7 +3,7 @@ import {test} from 'node:test';
 import {walkable,routeTo,clearSegment} from '../src/game/world.ts';
 import {coverOpacity,insideStall} from '../src/game/walk-in.ts';
 import {COMMONS_SHELTERS} from '../src/game/town-expansion.ts';
-import {RUG_COUNTER,MARKET_SHELTER} from '../src/game/market-shelter.ts';
+import {marketTap,RUG_COUNTER,MARKET_SHELTER} from '../src/game/market-shelter.ts';
 
 test('market threshold admits a resident while wings and back stay solid',()=>{
  const stall=COMMONS_SHELTERS[0];
@@ -89,4 +89,15 @@ test('harmony rings once per occupied board and ignores muted or distant neighbo
  assert.equal(harmony.held,0);
  harmony.reset();
  assert.equal(harmony.tick(group,mute,Infinity),0);
+});
+
+test('the road behind Nell stays walkable for anyone outside her stall',()=>{
+ const loom={x:86.45,y:22.35},nell={x:89,y:22.35};
+ for(const target of [loom,nell]){
+  assert.equal(marketTap(MARKET_SHELTER.point,target),undefined);
+  assert.equal(marketTap({x:89,y:21},target),undefined);
+ }
+ assert.equal(marketTap(RUG_COUNTER.point,loom),'loom');
+ assert.equal(marketTap(RUG_COUNTER.point,nell),'nell');
+ assert.equal(marketTap(RUG_COUNTER.point,{x:89,y:25}),undefined);
 });

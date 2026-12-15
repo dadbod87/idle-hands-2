@@ -58,3 +58,32 @@ test('the open market muffles a single running drizzle loop through rapid revers
  expect(await levels()).toEqual([.075,.022,.075,.022,.075,.022,.075]);
  expect(await page.evaluate(()=>(window as any).__pilot.snapshot().room)).toBe('square');
 });
+
+for(const width of [360,1160])test('weave straight from the exposed loom at '+width,async({browser,baseURL},info)=>{
+ const page=await browser.newPage({viewport:{width,height:760},hasTouch:width===360});
+ try{
+  await page.addInitScript(()=>{
+   if(!localStorage.getItem('ih2:pilot-position:v1'))localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'square',position:{x:89,y:24.7}}));
+  });
+  const ready=()=>page.waitForFunction(()=>(window as any).__pilot?.metrics()?.ready);
+  async function select(x:number){
+   const position=await page.evaluate(u=>(window as any).__pilot.screenPoint(u,22.35),x);
+   const canvas=page.locator('canvas').first();
+   if(width===360)await canvas.tap({position});else await canvas.click({position});
+  }
+  await page.goto(baseURL+'/');await ready();
+  await select(86.45);
+  await expect(page.locator('.loom-frame')).toBeVisible();
+  for(const [i,d] of ['left','right','left'].entries()){
+   await page.getByRole('button',{name:new RegExp('Band '+(i+1)+' · shift '+d)}).click();
+  }
+  await expect(page.locator('.loom-frame')).toContainText('window agrees');
+  await page.reload();await ready();await select(86.45);
+  await expect(page.locator('.loom-desk')).toContainText('Shuttle hand');
+  await page.getByRole('button',{name:'Close panel'}).click();
+  await expect(page.locator('#feedback')).toContainText('Tap the loom');
+  await page.screenshot({path:info.outputPath('stall.png')});
+  await select(89);
+  await expect(page.locator('.loom-desk')).toContainText('Shuttle hand');
+ }finally{await page.close();}
+});

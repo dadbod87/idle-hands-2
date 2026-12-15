@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {weaves,finishWeave,threadQuality,weaving,lessonLock,startWeave,shiftBand,solved} from '../src/game/loom.ts';
+import {nextWeave,weaves,finishWeave,threadQuality,weaving,lessonLock,startWeave,shiftBand,solved} from '../src/game/loom.ts';
 import {currentRug,saveRug} from '../src/game/workshop-rugs.ts';
 
 function fixture(){
@@ -79,4 +79,18 @@ test('the shuttle clack and tightened warp are distinct and respect the activity
   assert(clip.some(v=>Math.abs(v)>.03));
   assert(Math.abs(clip[0])+Math.abs(clip.at(-1)!)===0);
  }
+});
+
+test('the physical loom offers new work before refinements and retires finished lessons',()=>{
+ const {store}=fixture();
+ assert.equal(nextWeave(store,none)?.id,'shuttle');
+ assert.equal(finishWeave(store,'shuttle',none,[1,-1,...routes[0]]),1);
+ assert.equal(nextWeave(store,none)?.id,'shuttle');
+ assert.equal(nextWeave(store,all)?.id,'orchard');
+ assert.equal(finishWeave(store,'shuttle',none,routes[0]),2);
+ assert.equal(nextWeave(store,none),undefined);
+ assert.equal(finishWeave(store,'orchard',all,routes[1]),2);
+ assert.equal(nextWeave(store,all)?.id,'burrow');
+ assert.equal(finishWeave(store,'burrow',all,routes[2]),2);
+ assert.equal(nextWeave(store,all),undefined);
 });

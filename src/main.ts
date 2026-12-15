@@ -10,8 +10,8 @@ import {travelLens} from './game/lampwright.ts';
 import {mothStop} from './game/lamp-trail.ts';
 import {gardenNote,inkwoodNote} from './game/return-notes.ts';
 import {advanceRun,awardSeal,awardStar,starEarned,bankHint,closeShave,stampFlightMs,onBank,sealState,startRun,wearSeal,type BankRun} from './game/bank-run.ts';
-import {weavingDesk} from './ui/loom.ts';
-import {threadQuality,weaving,weaves} from './game/loom.ts';
+import {weavingDesk,play as weaveAtLoom,type LoomHost} from './ui/loom.ts';
+import {threadQuality,weaving,weaves,nextWeave} from './game/loom.ts';
 import {hasRootglass,rootglassKey} from './game/toll-mole.ts';
 import {RUG_COUNTER} from './game/market-shelter.ts';
 import {RUGS,rugLock} from './game/workshop-rugs.ts';
@@ -3018,7 +3018,31 @@ function stallButton(label:string,act:VoidFunction){
  b.type='button';b.className='destination';b.textContent=label;b.onclick=act;body.append(b);
  return b;
 }
+function loomHost():LoomHost{
+ return {
+   store:morningStorage,body,open:openPanel,back:rugCounter,wear:changeSash,refreshSash,
+   access:()=>({planter:workshop.state.stats.plantersCrafted>0,rootglass:hasRootglass(morningStorage)}),
+   fit:rugs.apply,active:()=>session.room==='square'&&session.nearby()?.id===RUG_COUNTER.id,
+   visit:()=>goNamedDestination('workshop','bench'),stump:()=>goNamedDestination('trail','trailhead'),
+   sound:cue=>music.cue(cue),
+ };
+}
+scene.onMarketTap=spot=>{
+ goNamedDestination('square',RUG_COUNTER.id,()=>{
+  if(!townMode&&spot==='loom'){
+   const host=loomHost();
+   const lesson=nextWeave(host.store,host.access());
+   if(lesson&&host.active()){
+    feedback.textContent='Nell’s loom · '+lesson.name;
+    weaveAtLoom(host,lesson);
+    return;
+   }
+  }
+  rugCounter();
+ });
+};
 function rugCounter(){
+ feedback.textContent=townMode?'Nell’s counter · makers’ board outside.':'Tap the loom on the left to weave, or inspect Nell’s counter.';
  openPanel(RUG_COUNTER.name);
  const craft=townMode?null:weaving(morningStorage);
  const who=localResident?.name??'Neighbor';
@@ -3027,13 +3051,7 @@ function rugCounter(){
   '“Every rug here has been walked all over. I insist on references.”'));
  if(!townMode){
   if(starEarned(morningStorage))body.append(paragraph('“The clerk sent a strongly worded letter about your star. I made it into a rug.”'));
-  body.append(weavingDesk({
-   store:morningStorage,body,open:openPanel,back:rugCounter,wear:changeSash,refreshSash,
-   access:()=>({planter:workshop.state.stats.plantersCrafted>0,rootglass:hasRootglass(morningStorage)}),
-   fit:rugs.apply,active:()=>session.room==='square'&&session.nearby()?.id===RUG_COUNTER.id,
-   visit:()=>goNamedDestination('workshop','bench'),stump:()=>goNamedDestination('trail','trailhead'),
-   sound:cue=>music.cue(cue),
-  }));
+  body.append(weavingDesk(loomHost()));
   const current=rugs.read(),rights=rugs.rights();
   body.append(paragraph('Nell fits unlocked patterns in your workshop for free. Choose another any time.'));
   for(const rug of RUGS){

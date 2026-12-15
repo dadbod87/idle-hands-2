@@ -4,7 +4,7 @@ import {bestMoves,finishWeave,lessonLock,shiftBand,solved,startWeave,threadQuali
 import {RUGS} from '../game/workshop-rugs.ts';
 import './loom.css';
 
-type LoomHost={wear:(sash:Sash)=>boolean;refreshSash:()=>void;store:ThreadStore;access:()=>LoomAccess;active:()=>boolean;
+export type LoomHost={wear:(sash:Sash)=>boolean;refreshSash:()=>void;store:ThreadStore;access:()=>LoomAccess;active:()=>boolean;
  fit:(id:Weave)=>boolean;sound:(cue:'shuttle-pass'|'warp-set'|'trade-rank'|'trade-mastery')=>void;
  visit:()=>void;stump:()=>void;back:()=>void;open:(title:string)=>void;body:HTMLElement};
 function button(text:string,click:()=>void){
@@ -45,7 +45,7 @@ export function weavingDesk(h:LoomHost){
  }
  return desk;
 }
-function play(h:LoomHost,pattern:Pattern){
+export function play(h:LoomHost,pattern:Pattern){
  if(!h.active()||lessonLock(h.store,pattern.id,h.access()))return;
  h.open(pattern.name);
  const frame=document.createElement('section');frame.className='loom-frame';

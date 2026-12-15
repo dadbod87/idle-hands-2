@@ -36,6 +36,12 @@ export function lessonLock(store:ThreadStore,id:Weave,access:LoomAccess){
  }
  return '';
 }
+// Lead with a new skill. Offer a better cut of a known pattern if the
+// next lesson needs fieldwork. Never send a master into a repeat puzzle.
+export function nextWeave(store:ThreadStore,access:LoomAccess){
+ return weaves.find(w=>!threadQuality(store,w.id)&&!lessonLock(store,w.id,access))
+   ??weaves.find(w=>threadQuality(store,w.id)===1);
+}
 export function startWeave(recipe:Pattern):Work{return {offsets:[...recipe.bands],moves:0};}
 export function shiftBand(work:Work,band:number,direction:-1|1):Work{
  if(!Number.isInteger(band)||band<0||band>=work.offsets.length||Math.abs(direction)!==1)return work;

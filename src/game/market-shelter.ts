@@ -1,3 +1,18 @@
+import {insideStall} from './walk-in.ts';
+import type {Point} from './world.ts';
+
+export const marketBuilding={x:85,y:23,width:9,height:4,opening:3,kind:'market'} as const;
+
+// Only the resident under the roof can reach the work surfaces. The
+// projecting artwork above the back wall otherwise belongs to the road.
+export function marketTap(feet:Point,point:Point){
+ if(!insideStall(marketBuilding,feet))return;
+ const dx=point.x-RUG_COUNTER.point.x,dy=point.y-marketBuilding.y;
+ if(dy < -1.5||dy > .52)return;
+ if(dx>=-3.6&&dx<=-1.45)return 'loom';
+ if(Math.abs(dx)<=.8)return 'nell';
+}
+
 import type {WorkshopState} from './live-workshop.ts';
 
 export const RUG_COUNTER={

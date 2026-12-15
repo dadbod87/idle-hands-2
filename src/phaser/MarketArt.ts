@@ -33,6 +33,39 @@ function brushes(c:CanvasRenderingContext2D){
  return {path,box,oval};
 }
 
+function glow(c:CanvasRenderingContext2D,x:number,y:number,r:number){
+ const light=c.createRadialGradient(x,y,1,x,y,r);
+ light.addColorStop(0,'#fff6acba');light.addColorStop(.38,'#ffcc6557');light.addColorStop(1,'#ffba3b00');
+ c.fillStyle=light;c.fillRect(x-r,y-r,r*2,r*2);
+}
+
+// A warp under tension, the same amber seam as Nell's puzzle.
+function sampleLoom(c:CanvasRenderingContext2D,x:number,y:number){
+ const {path,box,oval}=brushes(c);
+ c.save();c.translate(x,y);
+ const ink='#412d30';
+ oval(32,49,37,6,'#38203166');
+ for(const u of [3,55]){
+  box(u,1,7,48,'#af6841',ink,2);box(u+1,4,2,40,'#efba70');
+  box(u-3,44,13,6,'#854734',ink,2);
+ }
+ for(const u of [5,54])box(u,6,5,8,'#5d8279',ink,1);
+ for(let i=0;i<14;i++)box(12+i*3,6,1.2,32,'#f8d99a');
+ box(12,22,41,20,'#266561',ink);
+ for(let i=0;i<3;i++){
+  const v=23+i*6;
+  box(12,v,41,5,['#3c8780','#c95c43','#3c8780'][i]);
+  for(const u of [19,32,45])path([u-4,v+2,u,v-1,u+4,v+2,u,v+5],'#ffe19b');
+ }
+ for(const v of [1,38]){
+  box(0,v,65,6,'#b06a42',ink,3);box(2,v+1,60,1.4,'#ffd08a');
+  for(const u of [4,57])box(u,v,4,6,'#de9c4d',ink,1);
+ }
+ path([16,21,22,15,43,13,49,15,43,19,22,22],'#e9a655',ink,1.5);
+ box(27,16,11,3,'#ae4041');
+ c.restore();
+}
+
 // The market occupies the existing nine by four tile footprint. Leave the
 // center of the counter quiet behind the traveler and the fair ribbon.
 export function marketHall(scene:Phaser.Scene,x:number,y:number){
@@ -61,6 +94,16 @@ export function marketHall(scene:Phaser.Scene,x:number,y:number){
    path([3,98,13,91,23,98],'#497066',ink,1.6);
    box(6,114,14,3,ink);
    c.restore();
+  }
+  // The awning casts a soft band of shade across the back wall.
+  const shade=c.createLinearGradient(0,82,0,130);
+  shade.addColorStop(0,'#281a26ae');shade.addColorStop(1,'#281a2600');
+  c.fillStyle=shade;c.fillRect(25,83,270,47);
+  for(const u of [13,307])glow(c,u,106,30);
+  for(const u of [65,229]){
+   box(u,88,24,29,dark,ink,2);
+   for(const dx of [3,13])for(const dy of [3,15])box(u+dx,88+dy,8,10,'#ffcf73');
+   box(u-2,116,28,3,wood,ink,1);glow(c,u+12,101,29);
   }
   // A copper ridge and staggered terracotta shingles.
   path([2,76,60,6,260,6,318,76],wood,ink,3);
@@ -116,6 +159,12 @@ export function marketHall(scene:Phaser.Scene,x:number,y:number){
   }
   // The cut through the counter follows the three-tile walkable entrance.
   c.clearRect(112,138,96,54);
+  // Cloth pennants lead the eye into the gap in the front counter.
+  for(const u of [117,185]){
+   path([u,88,u+18,88,u+18,112,u+9,121,u,112],'#235858',ink,1.5);
+   path([u+3,102,u+9,94,u+15,102,u+9,110],'#f0bb63');
+   oval(u+9,102,2,3,'#b24936');
+  }
   for(const u of [106,208])box(u,135,7,48,wood,ink,2);
  }).setPosition(x-16,y-46);
 }
@@ -156,27 +205,71 @@ export function marketInside(scene:Phaser.Scene,x:number,y:number){
   }
   box(114,86,92,86,'#285352',ink,4);box(119,91,82,76,'#427472',brass,3);
   for(const v of [108,136,156])path([151,v,160,v-7,169,v,160,v+7],brass);
+  // Make the unwalkable wings read as shelves. Leave the aisle clear.
+  const dyes=['#c95242','#cc8d41','#55827a','#7e5267'];
   for(const u of [18,273]){
    box(u,41,29,128,oak,ink,3);
    for(let k=0;k<4;k++){
-    box(u+2,45+k*30,25,24,'#663b33',ink,2);
-    for(let i=0;i<5;i++)oval(u+7+i%3*7,53+k*30+Math.floor(i/3)*8,4,5,['#d95c42','#9bb24e','#f4c164','#8ab4af'][k]);
+    const v=45+k*30;
+    box(u+2,v,25,24,'#543039',ink,2);
+    for(let i=0;i<3;i++){
+     const a=u+9+i%2*11,b=v+7+Math.floor(i/2)*9;
+     oval(a,b,6,6,ink);oval(a,b,5,5,dyes[(k+i)%4]);
+     path([a-4,b,a-1,b-3,a+3,b-3],'','#ffdfa78a',1.6);
+     oval(a,b,2,2,'#53312e');
+    }
+    box(u+2,v+25,25,2,brass);
    }
   }
-  for(const u of [47,208]){box(u,142,65,32,oak,ink,2);box(u,142,65,7,'#dfa264',ink,2);}
-  box(45,19,230,58,'#493139',ink,5);
-  for(let i=0;i<15;i++){
-   const u=50+i*15;
-   box(u,32+i%3*3,10,17,'#698a71',ink,3);box(u+2,29+i%3*3,6,6,brass,ink,2);
+  for(const u of [47,208]){
+   box(u,142,65,32,oak,ink,2);box(u,142,65,7,'#dfa264',ink,2);
+   for(let i=0;i<4;i++)box(u+5+i*15,151,12,20,'#733e32');
+   box(u+10,140,45,30,'#254d51',ink,1);
+   for(const v of [144,164])box(u+11,v,43,2,brass);
+   for(const a of [u+20,u+32,u+44])path([a-5,155,a,149,a+5,155,a,161],brass);
+   for(let i=0;i<11;i++)box(u+11+i*4,170,2,4,'#f2d099');
   }
-  box(44,54,232,6,oak,ink,2);
-  // The trader leans over the back rail.
-  box(138,49,44,32,'#37736e',ink,9);
-  oval(160,40,18,19,ink);oval(160,40,16,17,'#d99966');
-  for(const u of [154,166])oval(u,41,2,3,ink);
-  path([155,47,160,49,165,47],'',ink,2);
-  oval(160,26,20,10,'#a84f42');box(138,28,44,7,brass,ink,2);
+  box(45,19,230,58,'#493139',ink,5);
+  for(let i=0;i<14;i++)box(48+i*16,22,14,36,i%2?'#653e36':'#6d4339');
+  box(42,15,236,8,oak,ink,3);box(44,16,231,2,brass);
+  for(const u of [111,188]){
+   box(u,23,23,32,'#452e31',ink,2);
+   for(const dx of [3,13])for(const dy of [3,16])box(u+dx,23+dy,8,11,'#ffcd71');
+   glow(c,u+12,39,36);
+  }
+  box(45,54,232,6,oak,ink,2);
+  // Rolled cloth, a winding spindle and a freshly cut bolt.
+  for(let j=0;j<4;j++){
+   const u=218+j*12;
+   box(u,30+j*3,12,29-j*3,dyes[j],ink,3);
+   box(u+2,33+j*3,2,15-j*3,'#fff3ba73');
+   box(u,49,12,4,'#ffda91');
+  }
+  for(const u of [249,265]){
+   box(u-7,56,13,5,oak,ink,2);box(u-2,32,4,26,brass,ink,2);
+   for(let i=0;i<6;i++)box(u-6,39+i*3,12,3,i%2?'#4e9387':'#397268');
+  }
+  // Nell's spectacles, scarf knot and measuring tape.
+  box(145,47,30,24,'#327471',ink,7);
+  for(const u of [151,166])box(u,48,4,16,brass,ink,1);
+  oval(160,35,15,17,ink);oval(160,36,12,14,'#d99966');
+  for(const u of [154,166]){
+   oval(u,36,6,5,ink);oval(u,36,4.8,3.8,'#f6c286');
+   oval(u,36,1.4,2.4,ink);oval(u-2,34,1.5,.9,'#fff6c6');
+   oval(u,42,2.7,1.3,'#b45949');
+  }
+  path([157,44,160,45,163,43],'',ink,1.4);
+  oval(160,25,16,10,ink);oval(160,25,14,9,'#ae453a');
+  oval(172,19,6,5,ink);oval(172,19,5,4,'#ce5538');
+  box(145,25,30,5,'#db7445',ink,2);
+  for(const u of [149,156,163,170])oval(u,27,1.2,1.2,brass);
   box(45,67,230,13,oak,ink,3);box(44,64,232,7,'#edb46b',ink,2);
-  for(const u of [141,179])oval(u,65,6,5,'#e6ab79');
+  box(47,65,226,1,'#ffe5a0');
+  for(const u of [148,172])oval(u,64,5,4,'#e6ab79');
+  sampleLoom(c,46,16);
+  for(let i=0;i<3;i++){
+   box(202+i*2,65-i*5,39-i*2,6,dyes[i],ink,3);
+   box(209+i*2,66-i*5,3,4,brass);
+  }
  }).setPosition(x-16,y-46);
 }

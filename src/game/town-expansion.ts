@@ -1,6 +1,6 @@
 import {pavilion} from './pond-pavilion.ts';
 import {stallWalls} from './walk-in.ts';
-import {MARKET_SHELTER} from './market-shelter.ts';
+import {MARKET_SHELTER,marketBuilding} from './market-shelter.ts';
 
 /** Additive first-town geography. Existing saved coordinates/doors never move. */
 export const TOWN_SIZE={width:128,height:96} as const;
@@ -24,7 +24,7 @@ const easternTrees=Array.from({length:56},(_,i)=>{
  return {x:x+(i%3)*.4,y:y+(i%2)*.6,kind:x>92&&y>35&&y<58?'fruit':(['oak','birch','fruit'] as const)[i%3]};
 }).filter(p=>!COMMONS_PATHS.some(([x,y,w,h])=>p.x>x-3&&p.x<x+w+3&&p.y>y-2&&p.y<y+h+3)&&!COMMONS_PONDS.some(([x,y,w,h])=>p.x>x-2&&p.x<x+w+2&&p.y>y-1&&p.y<y+h+3));
 export const COMMONS_TREES=[...easternTrees,...Array.from({length:18},(_,i)=>({x:8+(i%3)*12,y:55+Math.floor(i/3)*6,kind:(['oak','birch','fruit'] as const)[i%3]}))];
-export const COMMONS_SHELTERS=[{x:85,y:23,width:9,height:4,opening:3,kind:'market'},pavilion] as const;
+export const COMMONS_SHELTERS=[marketBuilding,pavilion] as const;
 export const COMMONS_BLOCKED=[...COMMONS_SHELTERS.flatMap(stallWalls),...COMMONS_PONDS.map(p=>[...p] as [number,number,number,number]),...COMMONS_TREES.map(p=>[p.x-.35,p.y-.7,.7,.7] as [number,number,number,number])];
 /** Outdoor camera always looks into authored ground, including beyond 4K. */
 export function outdoorZoom(width:number,height:number,worldWidth:number,worldHeight:number){return Math.max(1,width/worldWidth,height/worldHeight);}

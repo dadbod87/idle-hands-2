@@ -1,5 +1,6 @@
+import {sashCard,sashPortrait,type SashChoice} from './rootglass-sash.ts';
 import {gripLabel} from '../game/bank-run.ts';
-import {TideCard,pinPortrait,type TidePin} from './tide-pin.ts';
+import {tideCard,pinPortrait,type TidePin} from './tide-pin.ts';
 import type {FieldDeeds} from '../game/title-office.ts';
 import {FittingMirror,type Fitting} from './fitting.ts';
 import {fieldHonor,milestoneStrip} from './field-milestones.ts';
@@ -30,6 +31,7 @@ export type PaperDollView={
   bankGrip?:boolean;
   pin?:boolean;
   tidePin?:TidePin;
+  sash?:SashChoice;
   vest:FieldArmor|null;
   weapon:FieldWeapon|null;
   lantern:boolean;
@@ -54,7 +56,8 @@ export class BagPaperDoll{
   readonly figure=document.createElement('figure');
   readonly tools=document.createElement('div');
   readonly portrait=document.createElement('span');
-  readonly tide=new TideCard(()=>this.paint());
+  readonly sash=sashCard(()=>this.paint());
+  readonly tide=tideCard(()=>this.paint());
   private readonly stats=document.createElement('details');
   private readonly training=document.createElement('button');
   private readonly display=document.createElement('div');
@@ -145,13 +148,13 @@ export class BagPaperDoll{
 
   paint(){
     const data=this.read();
-    this.tide.paint(data.tidePin);
+    this.tide.paint(data.tidePin);this.sash.paint(data.sash);
     this.picker.hidden=!data.makerPocket;
     const pocket=data.makerPocket?readPocket():'plain';
     this.training.hidden=!data.fieldTraining;
     this.training.onclick=data.fieldTraining?()=>data.fieldTraining?.():null;
     const {look,vest,finish,kerchief,tie,goldEdge,coat,cape,boots,pin,weapon,lantern,nightLantern,buckler}=data;
-    const appearance=JSON.stringify([data.tidePin?.state,data.outfit,data.fieldOutfit,pocket,look,vest,finish,kerchief,tie,goldEdge,coat,cape,boots,pin,weapon,lantern,nightLantern,buckler]);
+    const appearance=JSON.stringify([data.sash?.state,data.sash?.quality,data.tidePin?.state,data.outfit,data.fieldOutfit,pocket,look,vest,finish,kerchief,tie,goldEdge,coat,cape,boots,pin,weapon,lantern,nightLantern,buckler]);
     const changed=appearance!==this.appearance;
     if(changed){
       this.appearance=appearance;
@@ -163,6 +166,7 @@ export class BagPaperDoll{
       if(data.outfit)portraitStyle(avatar.element,look.rig,data.outfit,!!data.fieldOutfit||!!buckler||!!weapon&&['stormglass','pike','maul','repeater'].includes(weapon));
       if(!cape)portraitStraps(avatar.element,look.rig);
       drawPocket(avatar.element,pocket);
+      if(data.sash?.state==='worn')sashPortrait(avatar.element,data.sash);
       if(data.tidePin?.state==='worn')pinPortrait(avatar.element);
       this.display.replaceChildren(avatar.element);
       // Reuse the confirmed outfit, never the selected item's proposed gear.
@@ -173,6 +177,7 @@ export class BagPaperDoll{
     }
 
     const list:Array<[string,string|number]>=[];
+    if(data.sash?.state==='worn'&&data.sash.quality===2)list.push(['Bank run','1 claw guard']);
     if(data.bankGrip)list.push(['Bank run',gripLabel]);
     if(data.tidePin?.state==='worn')list.push(['Bank run','+0.35 s per seal']);
     if(data.health!==undefined)list.push(['Health',data.health]);

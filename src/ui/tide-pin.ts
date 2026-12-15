@@ -1,6 +1,7 @@
+import {RelicCard,type WearChoice} from './relic-card.ts';
 import {returnWindow} from '../game/bank-run.ts';
 
-export type TidePin={state:'stored'|'worn';change:(expected:'stored'|'worn')=>boolean};
+export type TidePin=WearChoice;
 const ns='http://www.w3.org/2000/svg';
 
 // One enamel crab for the bag, portrait and the before/after fitting mirror.
@@ -27,42 +28,10 @@ export function pinPortrait(avatar:SVGSVGElement){
 }
 export const sealSeconds=(worn:boolean)=> (returnWindow(0,worn)/1000).toFixed(2)+' s';
 
-export class TideCard{
- readonly root=document.createElement('section');
- private label=document.createElement('strong');
- private facts=document.createElement('span');
- private toggle=document.createElement('button');
- private current?:TidePin;
- constructor(refresh:()=>void){
-  this.root.hidden=true;this.root.className='tide-card';
-  const description=document.createElement('div');
-  this.label.textContent='Tide pin · Rare';
-  const source=document.createElement('span');
-  source.textContent='Moonpool · Bank run';
-  this.facts.setAttribute('role','status');
-  description.append(this.label,source,this.facts);
-  this.toggle.type='button';
-  this.toggle.onclick=()=>{
-   const pin=this.current;
-   if(!pin)return;
-   if(!pin.change(pin.state)){
-    refresh();
-    this.facts.textContent='Pin unchanged. Check storage and reopen the Bag.';
-    return;
-   }
-   refresh();
-  };
-  this.root.append(enamelCrab(),description,this.toggle);
- }
- paint(pin?:TidePin){
-  if(this.current?.state===pin?.state)return;
-  this.current=pin;
-  this.root.hidden=!pin;
-  if(!pin)return;
+export const tideCard=(refresh:()=>void)=>new RelicCard<TidePin>(refresh,{
+ name:'Tide pin',style:'tide-card',source:'Moonpool · Bank run',icon:enamelCrab,rarity:()=>'Rare',
+ comparison:pin=>{
   const worn=pin.state==='worn';
-  this.label.textContent='Tide pin · Rare'+(worn?' · Worn':'');
-  this.toggle.textContent=worn?'Store':'Wear';
-  this.toggle.setAttribute('aria-label',this.toggle.textContent+' the Tide pin');
-  this.facts.textContent='First gold seal · '+sealSeconds(worn)+' → '+sealSeconds(!worn)+' if '+(worn?'stored':'worn');
- }
-}
+  return 'First gold seal · '+sealSeconds(worn)+' → '+sealSeconds(!worn)+' if '+(worn?'stored':'worn');
+ },
+});

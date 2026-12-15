@@ -138,6 +138,22 @@ export class BankAction{
    const size=.44+.12*thrust;
    this.pincer.setScale(side*size,size).setPosition(tx,ty).setRotation(side*(.32-.32*thrust));
   }
+  if(r.guard==='caught'&&(impact||r.phase==='recover')){
+   const px=(p.x+.5)*TILE,py=(p.y+.5)*TILE-24;
+   const fade=reduced||impact?1:1-t*t;
+   // Crossed green warp threads and a cut end, distinct from a gold seal.
+   for(const s of [-1,1]){
+    for(const [width,color] of [[7,ink],[4,0x69d59b],[1,white]]){
+     f.lineStyle(width,color,fade).beginPath().moveTo(px+s*25,py-13)
+      .lineTo(px,py+11).lineTo(px-s*24,py-1).strokePath();
+    }
+    for(let i=0;i<3;i++){
+     const d=reduced?0:impact?t*6:6+t*13;
+     const u=px+s*(21+d),v=py-15+i*6;
+     f.lineStyle(2,gold,fade).lineBetween(u,v,u+s*6,v-4+i*3);
+    }
+   }
+  }
   if(impact&&!reduced){
    f.lineStyle(4,foam,1-t).strokeCircle(x,y,9+t*reach);
    for(let i=0;i<12;i++){

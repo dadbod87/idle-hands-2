@@ -136,7 +136,7 @@ export class BagEquipmentTray {
    this.returnButton.onclick=()=>this.returnToGear();
    const worn=document.createElement('div');
    worn.className='bag-worn-layout';
-   worn.append(this.doll.figure,this.rack,this.doll.tide.root);
+   worn.append(this.doll.figure,this.rack,this.doll.tide.root,this.doll.sash.root);
    this.root.append(worn,this.doll.tools);
   }else this.root.append(this.rack);
   // Keep the tool socket and its packed item within the same thumb drag.

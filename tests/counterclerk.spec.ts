@@ -282,3 +282,32 @@ for(const width of [320,1120])test('Tide pin · compare a bank prize on the pape
   expect(errors).toEqual([]);
  }finally{await page.close();}
 });
+
+test('Rootglass sash catches only the first missed step at Moonpool',async({page,baseURL},info)=>{
+ await page.setViewportSize({width:390,height:790});
+ const tap=(name:string)=>page.getByRole('button',{name,exact:true}).click();
+ await page.addInitScript(()=>{
+   localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'trail',position:{x:4,y:14}}));
+   for(const id of ['pass','trailhead','lookout','delivered','receipt','plate'])localStorage.setItem('ih2:solo:unclaimed:v1:'+id,'1');
+   for(const id of ['mica','letter'])localStorage.setItem('ih2:solo:moonpool:v1:'+id,'1');
+   localStorage.setItem('ih2:solo:rootglass:v1','1');
+   for(const id of ['shuttle','orchard','burrow'])localStorage.setItem('ih2:solo:loom:v1:'+id+':2','1');
+   localStorage.setItem('ih2:solo:loom:v1:rootglass-sash','worn');
+ });
+  await page.goto(baseURL+'/?sky-study=1&phase=night');
+  await page.waitForFunction(()=>(window as any).__pilot?.metrics().ready);
+  await page.locator('#interact').click();await tap('Descend to Moonpool');
+  await expect(page.locator('#interact')).toHaveAccessibleName('Return to Inkwood');
+  await page.locator('#places').click();
+  await (await revealPlace(page,'[data-destination=mica-seam]')).click();
+  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.snapshot().nearby),{timeout:16000}).toBe('mica-seam');
+  await page.locator('#interact').click();
+  await tap('Bank run · Dodge the stamp');
+  const impact=async(n:number)=>{
+   await page.waitForFunction(count=>(window as any).__pilot.metrics().visual.bankRun?.strikes===count,n,{timeout:10000});
+   return page.evaluate(()=>(window as any).__pilot.metrics().visual.bankRun);
+  };
+  expect(await impact(1)).toMatchObject({hearts:2,guard:'caught',counters:0});
+  await page.screenshot({path:info.outputPath('claw.png')});
+  expect(await impact(2)).toMatchObject({hearts:1,guard:'spent',counters:0});
+});

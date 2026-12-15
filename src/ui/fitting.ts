@@ -6,6 +6,7 @@ import {fieldComparison} from './field-comparison.ts';
 export function outfitFacts(data:PaperDollView){
  const facts=new Map<string,string>();
  const {weapon,armor,damage,marks,training}=data;
+ if(data.sash?.quality===2)facts.set('Bank run guards',data.sash.state==='worn'?'1':'0');
  if(data.tidePin)facts.set('First gold seal',sealSeconds(data.tidePin.state==='worn'));
  facts.set('Field gear',weapon?FIELD_WEAPONS[weapon].name:'None');
  if(armor!==undefined)facts.set('Armor',String(armor));

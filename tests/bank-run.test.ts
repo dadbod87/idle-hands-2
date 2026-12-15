@@ -159,3 +159,23 @@ test('Mosswalk grip preserves every existing close shave and gives a late step t
   }
  }
 });
+
+test('a fine sash catches only the first pinch and never earns a counter',()=>{
+ let aim=startRun(here,true,true,true);
+ const dodge=finish(finish(aim),safe);
+ assert.equal(dodge.guard,'ready');
+ aim=finish(finish(finish(dodge,safe),safe),safe);
+ const tell=finish(aim);
+ const protectedHit=finish(tell);
+ assert.equal(protectedHit.hearts,2);
+ assert.equal(protectedHit.guard,'caught');
+ assert.equal(protectedHit.strikes,2);
+ assert.equal(protectedHit.counters,0);
+ assert.equal(protectedHit.dodged,false);
+ const recovery=finish(protectedHit);
+ assert.equal(recovery.phase,'recover');
+ const next=finish(finish(recovery));
+ assert.equal(next.guard,'spent');
+ assert.equal(finish(next).hearts,1);
+ assert.equal(finish(finish(startRun(here))).hearts,1);
+});

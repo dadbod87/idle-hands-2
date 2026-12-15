@@ -1,9 +1,10 @@
+import {readSash,wearSash,type Sash} from './game/rootglass-sash.ts';
 import {bridgeCrossing} from './game/door-approach.ts';
 import {gardenNote,inkwoodNote} from './game/return-notes.ts';
 import {advanceRun,awardSeal,bankHint,closeShave,stampFlightMs,onBank,sealState,startRun,wearSeal,type BankRun} from './game/bank-run.ts';
 import {weavingDesk} from './ui/loom.ts';
 import {threadQuality,weaving,weaves} from './game/loom.ts';
-import {hasRootglass} from './game/toll-mole.ts';
+import {hasRootglass,rootglassKey} from './game/toll-mole.ts';
 import {RUG_COUNTER} from './game/market-shelter.ts';
 import {RUGS,rugLock} from './game/workshop-rugs.ts';
 import {moleLink} from './ui/toll-mole.ts';
@@ -393,7 +394,18 @@ function refreshTea(){
  const round=readRound(morningStorage);
  session.setTeaTin(teaTin(round));scene.setTeaRound(round);
 }
+function refreshSash(){
+ const sash=townMode?null:readSash(morningStorage);
+ scene.sash=sash?.state==='worn'?sash.quality:0;
+}
+function changeSash(sash:Sash){
+ if(townMode||!wearSash(morningStorage,sash))return false;
+ refreshSash();wakeRender();music.cue(scene.sash?'equip':'shuttle-pass');
+ feedback.textContent=scene.sash?'Rootglass sash worn. Nell has hemmed the loose ends.':'Rootglass sash stored.';
+ return true;
+}
 function refreshMoonpool(){
+ refreshSash();
  refreshTea();
  scene.moonpool=readMirrors(morningStorage);
  scene.micaTaken=hasMica(morningStorage);
@@ -406,6 +418,7 @@ function refreshMoonpool(){
 if(!townMode){
  refreshMoonpool();refreshTracks();
  window.addEventListener('storage',event=>{
+  if(!event.key||event.key.startsWith('ih2:solo:loom:')||event.key===rootglassKey||event.key.startsWith('ih2:solo:unclaimed:')){refreshSash();wakeRender();}
   if(!event.key||event.key===clockKey||event.key===wildlifeKey||event.key.startsWith('ih2:solo:unclaimed:')){refreshTracks();wakeRender();}
  });
  window.addEventListener('storage',event=>{if(!event.key||event.key===teaKey||event.key.startsWith(lightKey)){refreshMoonpool();wakeRender();}});
@@ -1705,6 +1718,7 @@ function readPaperDoll():PaperDollView{
  const state=town?town.fieldView?.state:pumpworks.current();
  const depths=town?.depthsView?.room===session.room?town.depthsView:undefined;
  const tide=!townMode?sealState(morningStorage):null;
+ const sash=!townMode?readSash(morningStorage):null;
  const vest=state?equippedArmor(state):null;
  const weapon=depths?depths.weapon:state?equippedFieldWeapon(state):null;
  const maxHealth=depths?.maxHealth??trainingHealth(state?.training);
@@ -1721,6 +1735,7 @@ function readPaperDoll():PaperDollView{
   cape:scene.rainCape,
   boots:scene.mosswalkBoots,bankGrip:!townMode&&scene.mosswalkBoots,
   pin:scene.waterlinePin,
+  sash:sash?{...sash,change:()=>changeSash(sash)}:undefined,
   tidePin:tide?{state:tide,change:changeTidePin}:undefined,
   vest,weapon,lantern:state?.lantern?.phase==='equipped',buckler:state?.buckler?.phase==='equipped',
   nightLantern:state?.lantern?.finish==='night-shift',
@@ -2939,7 +2954,7 @@ function rugCounter(){
   '“Every rug here has been walked all over. I insist on references.”'));
  if(!townMode){
   body.append(weavingDesk({
-   store:morningStorage,body,open:openPanel,back:rugCounter,
+   store:morningStorage,body,open:openPanel,back:rugCounter,wear:changeSash,refreshSash,
    access:()=>({planter:workshop.state.stats.plantersCrafted>0,rootglass:hasRootglass(morningStorage)}),
    fit:rugs.apply,active:()=>session.room==='square'&&session.nearby()?.id===RUG_COUNTER.id,
    visit:()=>goNamedDestination('workshop','bench'),stump:()=>goNamedDestination('trail','trailhead'),
@@ -3407,7 +3422,7 @@ function activate(stop: Stop) {
     openPanel(stop.name);body.append(paragraph(stop.text));return;
   }
   if(cleft&&session.room===MOONPOOL&&!stop.transition){
-   visitMoonpool({body,boots:scene.mosswalkBoots,bank:beginBank,running:!!scene.bankRun,actor:()=>scene.encounterActor(),open:openPanel,bench:()=>goNamedDestination('workshop','bench'),storage:morningStorage,sound:cue=>music.cue(cue),
+   visitMoonpool({body,guard:scene.sash===2,boots:scene.mosswalkBoots,bank:beginBank,running:!!scene.bankRun,actor:()=>scene.encounterActor(),open:openPanel,bench:()=>goNamedDestination('workshop','bench'),storage:morningStorage,sound:cue=>music.cue(cue),
     walk:target=>goNamedDestination(MOONPOOL,target.id),refresh:()=>{refreshMoonpool();wakeRender();}},stop);
    return;
   }
@@ -3530,7 +3545,8 @@ function beginBank(){
  if(townMode||session.room!==MOONPOOL||!qualified(morningStorage))return;
  if(!onBank(session.position)){goNamedDestination(MOONPOOL,MICA_SEAM.id);return;}
  closePanel();session.stop();focusWorld();wakeRender();
- scene.bankRun=startRun(session.position,sealState(morningStorage)==='worn',scene.mosswalkBoots);
+ refreshSash();
+ scene.bankRun=startRun(session.position,sealState(morningStorage)==='worn',scene.mosswalkBoots,scene.sash===2);
  bankTime=performance.now();music.cue('tunnel-roll');
 }
 function finishBank(run:BankRun){
@@ -3565,7 +3581,7 @@ function tickBank(now:number){
  scene.bankRun=next;
  if(next.phase!==run.phase){
   if(next.phase==='tell')music.cue('tunnel-roll');
-  if(next.phase==='impact')music.cue(next.dodged?'stone-step':'claw-snap');
+  if(next.phase==='impact')music.cue(next.guard==='caught'?'warp-set':next.dodged?'stone-step':'claw-snap');
   if(next.phase==='return')music.cue(closeShave(next)?'root-chord':'glass-east');
   if(next.phase==='counter')music.cue('paper-wings');
  }

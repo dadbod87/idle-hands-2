@@ -6,7 +6,7 @@ export const requiredCounters=3,maxStrikes=5;
 export type BankPhase='aim'|'tell'|'impact'|'return'|'counter'|'recover'|'won'|'lost'|'left';
 export type BankRun={
  phase:BankPhase;age:number;target:Point;hearts:number;counters:number;strikes:number;
- dodged:boolean;pin:boolean;boots:boolean;clearedAt?:number;
+ dodged:boolean;pin:boolean;boots:boolean;guard:'none'|'ready'|'caught'|'spent';clearedAt?:number;
 };
 type Store=Pick<Storage,'getItem'|'setItem'>;
 export function sealState(store:Store):'stored'|'worn'|null{
@@ -35,8 +35,8 @@ export function awardSeal(store:Store,run:BankRun){
  }catch{return false;}
 }
 export const onBank=(p:Point)=>p.x>=7&&p.x<=18&&p.y>=1.75&&p.y<=4.2;
-export function startRun(p:Point,pin=false,boots=false):BankRun{
- return {phase:'aim',age:0,target:{...p},hearts:2,counters:0,strikes:0,dodged:false,pin,boots};
+export function startRun(p:Point,pin=false,boots=false,guard=false):BankRun{
+ return {phase:'aim',age:0,target:{...p},hearts:2,counters:0,strikes:0,dodged:false,pin,boots,guard:guard?'ready':'none'};
 }
 export function radius(run:BankRun){return 1.16+run.counters*.16;}
 export const returnWindow=(counters:number,pin:boolean)=>1800-counters*130+(pin?350:0);
@@ -68,12 +68,12 @@ export function clearOfClaw(r:BankRun,p:Point){
 export function bankHint(r:BankRun,feet?:Point){
  const tally=r.counters+'/3 · '+r.hearts+'♥ · ';
  switch(r.phase){
-  case 'aim':return tally+'Bait the claw on the bank.';
+  case 'aim':return tally+(r.guard==='ready'?'Sash ready. Bait the claw.':'Bait the claw on the bank.');
   case 'tell':return tally+(feet&&clearOfClaw(r,feet)?'Clear. Wait for gold.':'Dodge out of the red ring!');
-  case 'impact':return tally+(r.dodged?'Clear! Turn back.':'Pinched!');
+  case 'impact':return tally+(r.guard==='caught'?'Sash caught the claw!':r.dodged?'Clear! Turn back.':'Pinched!');
   case 'return':return tally+(closeShave(r)?'Close shave! Gold +0.4s':'Step on the gold seal!');
   case 'counter':return tally+'Stamp returned!';
-  case 'recover':return tally+'Next claw follows your feet.';
+  case 'recover':return tally+(r.guard==='caught'?'Sash spent. Dodge the next claw.':'Next claw follows your feet.');
   case 'left':return 'You left the bank. Retry at Moon mica.';
   case 'won':return 'Three stamps returned. The clerk objects.';
   case 'lost':return 'The tide turned. Try again at Moon mica.';
@@ -92,10 +92,13 @@ export function advanceRun(r:BankRun,feet:Point,dt:number):BankRun{
  const crossed=r.phase==='tell'&&r.clearedAt===undefined&&clearOfClaw(r,feet);
  if(age<duration(r))return crossed?{...r,age,clearedAt:age}:{...r,age};
  switch(r.phase){
-  case 'aim':return {...advance('tell'),target:{...feet},dodged:false,clearedAt:undefined};
+  case 'aim':return {...advance('tell'),target:{...feet},dodged:false,guard:r.guard==='caught'?'spent':r.guard,clearedAt:undefined};
   case 'tell':{
    const dodged=clearOfClaw(r,feet);
-   return {...advance('impact'),dodged,clearedAt:crossed?duration(r):r.clearedAt,hearts:r.hearts-Number(!dodged),strikes:r.strikes+1};
+   // A snag saves a heart, never a stamp or a strike. Re-equipping
+   // or pausing mid-run cannot rearm the knot.
+   const caught=!dodged&&r.guard==='ready';
+   return {...advance('impact'),dodged,guard:caught?'caught':r.guard,clearedAt:crossed?duration(r):r.clearedAt,hearts:r.hearts-Number(!dodged&&!caught),strikes:r.strikes+1};
   }
   case 'impact':return advance(!r.hearts?'lost':r.dodged?'return':'recover');
   case 'return':return advance('recover');

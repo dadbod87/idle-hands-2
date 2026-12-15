@@ -43,13 +43,35 @@ for(const [width,height] of [[320,640],[667,375],[1160,800]]){
     if(weave.id!=='burrow')await tap('Back to Nell');
    }
    await expect(page.locator('.loom-frame')).toContainText('Master of Loose Ends');
-   await shot('master');await tap('Fit in my workshop');await tap('Visit workshop');
+   await shot('master');
+   await tap('Wear the Rootglass sash');
+   await expect(page.locator('.loom-frame')).toContainText('Sash worn');
+  await tap('Fit in my workshop');await tap('Visit workshop');
    await page.waitForFunction(()=>(window as any).__pilot.snapshot().room==='workshop');
    await page.reload();await ready();
    expect(await page.evaluate(key=>localStorage.getItem(key),RUG_KEY)).toBe('burrow');
    await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.fineRug)).toBe(true);
    expect(await stock()).toEqual(before);
    await shot('placed');
+   const quality=()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.sash);
+   await expect.poll(quality).toBe(2);
+   await page.locator('#bag').tap();
+   await page.locator('[data-bag-pocket=equipment]').tap();
+   const card=page.locator('.sash-card'),layer=page.locator('.bag-paper-portrait [data-outfit-layer=rootglass-sash]');
+   await expect(card).toContainText('1 → 0');
+   await expect(layer).toBeVisible();
+   await card.scrollIntoViewIfNeeded();
+   expect(await card.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
+   expect(await card.locator('div').evaluate(el=>el.clientWidth)).toBeGreaterThan(105);
+   await shot('sash');
+   await tap('Store the Rootglass sash');
+   await expect(layer).toHaveCount(0);
+   await expect(card).toContainText('0 → 1');
+   await tap('Wear the Rootglass sash');
+   await expect(layer).toBeVisible();
+   await page.keyboard.press('Escape');
+   await expect.poll(quality).toBe(2);
+   expect(await stock()).toEqual(before);
    expect(errors).toEqual([]);
   }finally{await page.close();}
  });

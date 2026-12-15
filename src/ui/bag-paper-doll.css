@@ -298,8 +298,8 @@
 .fitting-change [data-direction=gain] {background:#19594a;color:#fff8dc}
 .fitting-change [data-direction=cost] {background:#853b32;color:#fff6dd}
 
-.bag-worn-layout:has(.tide-card:not([hidden])) {container-type:inline-size}
-.tide-card:not([hidden]) {
+.bag-worn-layout:has(.relic-card:not([hidden])) {container-type:inline-size}
+.relic-card:not([hidden]) {
   grid-column:1 / -1;
   display:grid;
   grid-template-columns:38px minmax(0,1fr) auto;
@@ -315,26 +315,26 @@
   line-height:1.35;
   overflow-wrap:anywhere;
 }
-.tide-card > svg {width:100%}
-.tide-card strong {color:#ffda80;font-size:.94rem}
-.tide-card span {display:block}
-.tide-card [role=status] {color:#aef3df}
-#panel-body .tide-card button {margin:0;padding:5px 10px;min-height:44px}
+.relic-card > svg {width:100%}
+.relic-card strong {color:#ffda80;font-size:.94rem}
+.relic-card span {display:block}
+.relic-card [role=status] {color:#aef3df}
+#panel-body .relic-card button {margin:0;padding:5px 10px;min-height:44px}
 
 /* An early solo character often has no conventional equipment yet. */
-.bag-worn-layout:not(:has(.portrait-expanded)) .bag-gear-rack[hidden] + .tide-card:not([hidden]) {
+.bag-worn-layout:not(:has(.portrait-expanded)) .bag-gear-rack[hidden] ~ .relic-card:not([hidden]):where(:not(.relic-card:not([hidden]) ~ .relic-card)) {
   grid-column:2;
   align-self:stretch;
   grid-template-columns:36px minmax(0,1fr);
   align-content:center;
 }
-.bag-gear-rack[hidden] + .tide-card button {grid-column:1 / -1}
+.bag-gear-rack[hidden] ~ .relic-card button {grid-column:1 / -1}
 @container (max-width:340px) {
-  .bag-worn-layout:not(:has(.portrait-expanded)) .bag-gear-rack[hidden] + .tide-card:not([hidden]) {
+  .bag-worn-layout:not(:has(.portrait-expanded)) .bag-gear-rack[hidden] ~ .relic-card:not([hidden]) {
     grid-template-columns:minmax(0,1fr);
     position:relative;
     gap:4px;
   }
-  .bag-gear-rack[hidden] + .tide-card > svg {position:absolute;top:6px;right:6px;width:27px}
-  .bag-gear-rack[hidden] + .tide-card strong {display:block;padding-right:28px}
+  .bag-gear-rack[hidden] ~ .relic-card > svg {position:absolute;top:6px;right:6px;width:27px}
+  .bag-gear-rack[hidden] ~ .relic-card strong {display:block;padding-right:28px}
 }

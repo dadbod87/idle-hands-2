@@ -1,9 +1,10 @@
+import {readSash,type Sash} from '../game/rootglass-sash.ts';
 import {bestMoves,finishWeave,lessonLock,shiftBand,solved,startWeave,threadQuality,weaves,weaving,
  type LoomAccess,type Pattern,type ThreadStore,type Weave} from '../game/loom.ts';
 import {RUGS} from '../game/workshop-rugs.ts';
 import './loom.css';
 
-type LoomHost={store:ThreadStore;access:()=>LoomAccess;active:()=>boolean;
+type LoomHost={wear:(sash:Sash)=>boolean;refreshSash:()=>void;store:ThreadStore;access:()=>LoomAccess;active:()=>boolean;
  fit:(id:Weave)=>boolean;sound:(cue:'shuttle-pass'|'warp-set'|'trade-rank'|'trade-mastery')=>void;
  visit:()=>void;stump:()=>void;back:()=>void;open:(title:string)=>void;body:HTMLElement};
 function button(text:string,click:()=>void){
@@ -25,6 +26,11 @@ export function weavingDesk(h:LoomHost){
   start.disabled=!!lock;card.append(sample,start);
   if(lock)card.append(line(lock));
   if(id==='orchard'&&lock&&threadQuality(h.store,'shuttle'))card.append(button('Walk to the work bench',h.visit));
+  if(id==='burrow'&&!lock){
+   card.append(line(q===2?'Your fine Rootglass sash can catch one claw in Bank run.':
+    'Win a Rootglass sash with this weave. Eight moves add a claw guard for Moonpool.'));
+   if(q)card.append(line('Wear or store it in Bag → Gear.'));
+  }
   if(id==='burrow'&&lock&&threadQuality(h.store,'orchard'))card.append(button('Walk to the stump',h.stump));
   if(q){
    const fit=button('Fit '+(q===2?'fine ':'')+name,()=>{
@@ -105,6 +111,22 @@ function play(h:LoomHost,pattern:Pattern){
    fit.replaceWith(button('Visit workshop',h.visit));status.textContent='Fitted · '+pattern.name+' · '+skill.title;
   });
   frame.replaceChildren(sample,status,line('“'+pattern.story+'”'),fit,reset,back);
+  if(pattern.id==='burrow'){
+   h.refreshSash();
+   const sash=readSash(h.store);
+   if(sash){
+    const note=line(sash.quality===2?'Fine Rootglass sash · Blocks one pinch per Bank run.':'Rootglass sash · Reweave in eight moves to block one pinch per Bank run.');
+    frame.insertBefore(note,fit);
+    if(sash.state==='stored'){
+     const wear=button('Wear the Rootglass sash',()=>{
+      if(!wear.isConnected||!h.active())return;
+      if(!h.wear(sash)){note.textContent='Check the sash in Bag → Gear. Your weave is saved.';return;}
+      wear.replaceWith(line('Sash worn. “That was going to be a bookmark.”'));
+     });
+     frame.insertBefore(wear,fit);
+    }else note.append(' Worn.');
+   }
+  }
   sample.width=224;sample.height=118;fit.focus({preventScroll:true});
  }
  paint();bands[0].left.focus({preventScroll:true});

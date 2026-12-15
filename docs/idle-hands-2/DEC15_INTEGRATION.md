@@ -6,9 +6,11 @@ The owner’s morning direction applies across IH2-248 and the remaining roadmap
 
 ## December 15 · Pond and Moonpool to home · 0efd653e
 
+Replay Ada’s allotment visit at 5d6bc273. Meet her before sowing, return with a ripe crop, harvest it and speak to her again. Check that she recognizes the new Gardening title. Follow her café route without spending the radish. Compare the letterbox and café choices with an uncoached player. Keep routes optional. Check the marker errand alongside a full basket.
+
 At Founders’ pond, enter the picnic pavilion north of Water lookout. Pause on each lit board. Wrong notes are free. Walk back out, reverse and check the opening on touch. In solo play complete Pond Watch, display The pond is in session in the workshop and inspect the print for an encore. The practice town uses the same floor geometry. The saved visit is solo only.
 
-At b7d470b6 two practice town residents can play harmony. Stand together inside. Watch the other player’s blue notes while walking your own gold sequence. Recheck visitor mutes, simultaneous reversals and long connections. Only solo saves keep the encore. The 0efd653e database run passed 1,347 checks and restart. The earlier 53ba873b browser run ended at 535 of 540 passing. All five failures passed focused checks after changes. Require a fresh complete candidate run before consolidation. Check live workers before starting another run.
+At b7d470b6 two practice town residents can play harmony. Stand together inside. Watch the other player’s blue notes while walking your own gold sequence. Recheck visitor mutes, simultaneous reversals and long connections. Only solo saves keep the encore. At 5d6bc273 all 1,349 local database suite checks and the restart tests passed. All 26 focused browser cases passed across separate solo and disposable shared runs. The earlier 53ba873b browser run ended at 535 of 540 passing. All five failures passed focused checks after changes. Require a fresh complete candidate run before consolidation. Check live workers before starting another run.
 
 Once you have mica, descend at Echo Cleft and follow the lantern dace along Moonpool’s south shore. Pause on each gold spark, then open Journal and walk to the work bench. Fit Sunscale, reload and check the fish on the floor. Compare another cut. This solo route leaves bag materials intact. On the first planter, check that Open bag replaces Collect under your finger before the brass mark announcement.
 

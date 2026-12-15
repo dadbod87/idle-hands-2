@@ -1,3 +1,5 @@
+import {RUG_COUNTER} from './game/market-shelter.ts';
+import {RUGS,rugLock} from './game/workshop-rugs.ts';
 import {moleLink} from './ui/toll-mole.ts';
 import {bestiaryLink} from './ui/inkwood-bestiary.ts';
 import {sketchLink} from './ui/inkwood-wildlife.ts';
@@ -2757,12 +2759,40 @@ function walkToMarketProof(proof:MarketProof){
   if(next)goNamedDestination('square','survey-'+next);
  }
 }
+function stallButton(label:string,act:VoidFunction){
+ const b=document.createElement('button');
+ b.type='button';b.className='destination';b.textContent=label;b.onclick=act;body.append(b);
+ return b;
+}
+function rugCounter(){
+ openPanel(RUG_COUNTER.name);
+ body.append(paragraph('“Every rug here has been walked all over. I insist on references.”'));
+ if(!townMode){
+  const current=rugs.read(),rights=rugs.rights();
+  body.append(paragraph('Nell fits unlocked patterns in your workshop for free. Choose another any time.'));
+  for(const rug of RUGS){
+   const lock=rugLock(rug.id,rights);
+   const sample=document.createElement('img');
+   sample.src=rug.art;sample.width=112;sample.height=59;sample.alt=rug.name;
+   body.append(sample);
+   const choose=stallButton((current===rug.id?'Fitted · ':'Fit · ')+rug.name,()=>{
+    if(!choose.isConnected||session.nearby()?.id!==RUG_COUNTER.id)return;
+    if(rugs.apply(rug.id))rugCounter();
+    else body.append(paragraph('The pattern could not be saved. Check the workshop before trying again.'));
+   });
+   choose.disabled=!!lock||current===rug.id;
+   if(lock)body.append(paragraph(lock));
+  }
+ }else body.append(paragraph('“For a proper ribbon, show two different kinds of work to the makers’ board out front.”'));
+ stallButton('Step outside to the makers’ board',()=>walkToMarket());
+}
 function openMarket(returnToBench?:VoidFunction){
  if(!town)openSharedTownChoice(MARKET_SHELTER.name,'The makers’ board records your shared-town work.');
  else showMarketShelter({open:openPanel,body,
   atMarket:()=>session.room==='square'&&session.nearby()?.id===MARKET_SHELTER.id,
   walk:walkToMarketProof,journal:()=>workshop.showJournal(),pending:showPendingRequest,returnToBench,
  },town);
+ if(!townMode)stallButton('Walk inside to Nell’s rug counter',()=>goNamedDestination('square',RUG_COUNTER.id,rugCounter));
 }
 function walkToMarket(returnToBench?:VoidFunction){
  goNamedDestination('square',MARKET_SHELTER.id,()=>openMarket(returnToBench));
@@ -2829,6 +2859,7 @@ function activate(stop: Stop) {
  if(stop.id===ALDER_RACK.id){openAlderRack();return;}
  const annexAction=ANNEX_ACTIONS.find(action=>ANNEX_STOPS[action].id===stop.id);
  if(annexAction){openAnnex(annexAction);return;}
+  if(stop.id===RUG_COUNTER.id){rugCounter();return;}
   if(stop.id===MARKET_SHELTER.id){openMarket();return;}
   if(stop.id===BRIAR_PRACTICE_POST.id||stop.id===MOSSWARD_POST.id){void useBriarPracticePost(stop.id===MOSSWARD_POST.id);return;}
   if(stop.id===BRIAR_PRINT_STOP.id){void pullBriarPrint();return;}

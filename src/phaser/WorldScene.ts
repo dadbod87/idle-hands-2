@@ -1,3 +1,4 @@
+import {insideStall,coverOpacity,type WalkIn} from '../game/walk-in.ts';
 import {encounterActor} from './EncounterActor.ts';
 import {StumpMole} from './StumpMole.ts';
 import {TrailWildlife} from './TrailWildlife.ts';
@@ -1024,7 +1025,7 @@ export class WorldScene extends Phaser.Scene {
   private riverCrewArt?:RiverCrewArt;
   riverCrewHold:RiverCrew['hold']=null;
   private commonsLife?:TownCommonsLife;private commonsSigns:CommonsSign[]=[];
-  private occluders: {image:Phaser.GameObjects.Image|Phaser.GameObjects.Graphics;x:number;y:number;width:number;height:number}[] = [];
+  private occluders: {stall?:WalkIn;image:Phaser.GameObjects.Image|Phaser.GameObjects.Graphics;x:number;y:number;width:number;height:number}[] = [];
   private keys = new Set<string>();
   private fieldSteering:Point|null=null;
   private room = '';
@@ -3191,7 +3192,7 @@ export class WorldScene extends Phaser.Scene {
     this.sky?.update(this.skyNow(),delta,this.room===MOONPOOL||this.room==='workshop'||this.room==='lodging'||this.room==='glasshouse'||isFieldRoute(this.room)||this.room.startsWith('home'),this.ambientEnabled,this.skyFixture);
     for(const item of this.occluders){
       const hidden=x>item.x&&x<item.x+item.width&&y<item.y&&y>item.y-item.height;
-      const alpha=hidden?.55:1;
+      const alpha=item.stall?coverOpacity(item.image.alpha,insideStall(item.stall,this.session.position),hidden,delta,reduced):hidden?.55:1;
       if(item.image.alpha!==alpha)item.image.setAlpha(alpha);
     }
     this.cafeFront?.syncOcclusion();

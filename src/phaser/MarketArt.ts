@@ -114,6 +114,9 @@ export function marketHall(scene:Phaser.Scene,x:number,y:number){
    path([u+5,164,u+11,156,u+17,164,u+11,172],'#d1a256');
    oval(u+11,164,3,4,'#33615b');
   }
+  // The cut through the counter follows the three-tile walkable entrance.
+  c.clearRect(112,138,96,54);
+  for(const u of [106,208])box(u,135,7,48,wood,ink,2);
  }).setPosition(x-16,y-46);
 }
 
@@ -137,4 +140,43 @@ export function wildflowers(scene:Phaser.Scene,x:number,y:number,seed:number){
    oval(u+1,h,1.5,1.5,'#a05a35');
   }
  }).setPosition(x-6,y-10).setDepth(-989);
+}
+
+// Persistent floor and counter. Never fade the exit with the roof.
+export function marketInside(scene:Phaser.Scene,x:number,y:number){
+ return illustration(scene,'market-inside-v1',320,192,c=>{
+  const {box,oval,path}=brushes(c);
+  const ink='#382c30',oak='#975836',brass='#f8c675';
+  box(16,40,288,134,'#563736',ink,5);
+  for(let i=0;i<11;i++){
+   const v=65+10*i;
+   box(19,v,282,9,i%2?'#bd8352':'#b67b51');
+   box(20,v,280,1,'#e3ac68');
+   for(let j=0;j<3;j++)box(43+j*90+(i%2)*40,v,2,9,'#79503d');
+  }
+  box(114,86,92,86,'#285352',ink,4);box(119,91,82,76,'#427472',brass,3);
+  for(const v of [108,136,156])path([151,v,160,v-7,169,v,160,v+7],brass);
+  for(const u of [18,273]){
+   box(u,41,29,128,oak,ink,3);
+   for(let k=0;k<4;k++){
+    box(u+2,45+k*30,25,24,'#663b33',ink,2);
+    for(let i=0;i<5;i++)oval(u+7+i%3*7,53+k*30+Math.floor(i/3)*8,4,5,['#d95c42','#9bb24e','#f4c164','#8ab4af'][k]);
+   }
+  }
+  for(const u of [47,208]){box(u,142,65,32,oak,ink,2);box(u,142,65,7,'#dfa264',ink,2);}
+  box(45,19,230,58,'#493139',ink,5);
+  for(let i=0;i<15;i++){
+   const u=50+i*15;
+   box(u,32+i%3*3,10,17,'#698a71',ink,3);box(u+2,29+i%3*3,6,6,brass,ink,2);
+  }
+  box(44,54,232,6,oak,ink,2);
+  // The trader leans over the back rail.
+  box(138,49,44,32,'#37736e',ink,9);
+  oval(160,40,18,19,ink);oval(160,40,16,17,'#d99966');
+  for(const u of [154,166])oval(u,41,2,3,ink);
+  path([155,47,160,49,165,47],'',ink,2);
+  oval(160,26,20,10,'#a84f42');box(138,28,44,7,brass,ink,2);
+  box(45,67,230,13,oak,ink,3);box(44,64,232,7,'#edb46b',ink,2);
+  for(const u of [141,179])oval(u,65,6,5,'#e6ab79');
+ }).setPosition(x-16,y-46);
 }

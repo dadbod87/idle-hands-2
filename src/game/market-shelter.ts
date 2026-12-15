@@ -1,5 +1,10 @@
 import type {WorkshopState} from './live-workshop.ts';
 
+export const RUG_COUNTER={
+ id:'rug-counter',name:'Nell’s rug counter',point:{x:89,y:24.7},
+ text:'Walk through the striped awning. Mind the samples.',
+} as const;
+
 export const MARKET_SHELTER={
  id:'commons-market',name:'Market Shelter',point:{x:89.1,y:28},
  doorArea:[87.6,26.5,3.6,2.1],

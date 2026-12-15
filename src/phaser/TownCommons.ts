@@ -2,7 +2,7 @@ import {commonsGrass} from './CommonsGrass.ts';
 import {wayplate} from './Wayplate.ts';
 import {meadowStones} from './StormScenery.ts';
 import {center} from '../art/storm-weather.ts';
-import {marketHall,wildflowers} from './MarketArt.ts';
+import {marketHall,marketInside,wildflowers} from './MarketArt.ts';
 import {MARKET_SHELTER} from '../game/market-shelter.ts';
 import {POND_WATCH_STOPS} from '../game/pond-watch.ts';
 import {COMMONS_MEADOWS,COMMONS_UNDERSTORY,brushContour,commonsEdgeMarks,commonsSignLayout,type CommonsSign} from '../art/commons-life.ts';
@@ -16,7 +16,7 @@ import {drawTownWater} from './TownWater.ts';
 export function drawTownCommons(scene:Phaser.Scene,signs:CommonsSign[]=[],pondWatch=false){
  const polygon=(g:Phaser.GameObjects.Graphics,points:Array<{x:number;y:number}>)=>{g.beginPath().moveTo(points[0].x,points[0].y);for(const p of points.slice(1))g.lineTo(p.x,p.y);g.closePath().fillPath();};
  const brush=(g:Phaser.GameObjects.Graphics,x:number,y:number,rx:number,ry:number,seed:number)=>polygon(g,brushContour(x,y,rx,ry,seed));
- const occluders:Array<{image:Phaser.GameObjects.Graphics|Phaser.GameObjects.Image;x:number;y:number;width:number;height:number}>=[];
+ const occluders:Array<{image:Phaser.GameObjects.Graphics|Phaser.GameObjects.Image;x:number;y:number;width:number;height:number;stall?:import('../game/walk-in.ts').WalkIn}>=[];
  const width=TOWN_SIZE.width*TILE,height=TOWN_SIZE.height*TILE;
  const base=scene.add.graphics().setDepth(-1100);base.fillStyle(0xaebc92).fillRect(0,0,width,height);
  commonsGrass(scene,width,height);
@@ -35,8 +35,9 @@ export function drawTownCommons(scene:Phaser.Scene,signs:CommonsSign[]=[],pondWa
  for(const [x,y,rx,ry]of [[89.5,28,5.4,1.6],[65.5,61.5,1.6,1.8]]){ground.fillStyle(0xc9bd9a,.7);brush(ground,x*TILE,y*TILE,rx*TILE,ry*TILE,x);for(let i=0;i<8;i++)ground.fillStyle(0x9da382,.6).fillEllipse((x-rx*.7+(i%4)*rx*.45)*TILE,(y-.4+Math.floor(i/4)*.5)*TILE,8,4);}
  for(const s of COMMONS_SHELTERS){const x=s.x*TILE,y=s.y*TILE,w=s.width*TILE,h=s.height*TILE;
   if(s.kind==='market'){
+   marketInside(scene,x,y).setDepth(y+32);
    const image=marketHall(scene,x,y).setDepth(y+h);
-   occluders.push({image,x:x-16,y:y+h,width:w+32,height:h+46});
+   occluders.push({image,stall:s,x:x-16,y:y+h,width:w+32,height:h+46});
    continue;
   }
   const g=scene.add.graphics().setDepth(y+h);

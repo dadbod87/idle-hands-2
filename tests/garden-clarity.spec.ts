@@ -191,9 +191,55 @@ for(const width of [360,1160])test('signed Inkwood receipt brings a garden visit
   expect(garden.beds[2]).toEqual(second.state.garden.beds[2]);
   expect(garden.practice).toBe(second.state.garden.practice);
   expect(garden.produce).toEqual(second.state.garden.produce);
+  const flowers=()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.gardenFlowers);
+  expect(await flowers()).toBe(0);
+  await page.locator('#interact').tap();
+  await page.locator('[data-garden-bed="2"]').tap();
+  await page.locator('[data-garden-action=harvest]').tap();
+  await expect.poll(async()=>(await state(page)).garden.practice).toBe(2);
+  await page.getByRole('button',{name:'Close panel',exact:true}).tap();
+  await expect.poll(flowers).toBe(1);
+  await page.waitForTimeout(1000);
+  await page.screenshot({path:info.outputPath('rosette.png')});
   await page.evaluate(()=>localStorage.removeItem('ih2:solo:unclaimed:v1:receipt'));
   await page.reload();await page.waitForFunction(()=>(window as any).__pilot?.metrics()?.ready);
   expect(await perch()).toBeNull();
+  await expect.poll(flowers).toBe(1);
   expect(errors).toEqual([]);
  }finally{await page.close();}
+});
+
+test('four Gardening borders persist after fourteen rested harvests without taking walking space',async({page},info)=>{
+ let t=Date.now()-16*86400000;
+ let ledger=createWorkshop(t);
+ for(let i=0;i<14;i++){
+  const crop=i%2?'radish':'marigold';
+  for(const action of ['plant','harvest'] as const){
+   const receipt=applyWorkshop(ledger,{
+    id:'garden-border-'+i+'-'+action,expectedRevision:ledger.revision,kind:'garden',
+    gardenAction:action==='plant'?{action,bed:1,crop}:{action,bed:1},
+   },t);
+   if(!receipt.ok)throw Error(receipt.message);
+   ledger=receipt.state;t+=12*3600000;
+  }
+ }
+ expect(ledger.garden.practice).toBe(28);
+ await page.setViewportSize({width:390,height:800});
+ await page.addInitScript(s=>{
+  if(sessionStorage.getItem('border'))return;
+  sessionStorage.setItem('border','1');
+  localStorage.setItem('ih2:workshop:v2',JSON.stringify(s));
+  localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'garden',position:{x:9,y:13}}));
+ },ledger);
+ await boot(page,'/?sky-study=1&phase=day&weather=clear');
+ const flowers=()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.gardenFlowers);
+ await expect.poll(flowers).toBe(4);
+ await page.screenshot({path:info.outputPath('flowers.png')});
+ const point=await page.evaluate(()=>(window as any).__pilot.screenPoint(7.72,3.45));
+ const box=(await page.locator('canvas').boundingBox())!;
+ await page.mouse.click(box.x+point.x,box.y+point.y);
+ await expect.poll(async()=>(await feet(page)).position.y,{timeout:7000}).toBeLessThan(4);
+ await page.reload();await page.waitForFunction(()=>(window as any).__pilot?.metrics()?.ready);
+ await expect.poll(flowers).toBe(4);
+ expect((await state(page)).garden.practice).toBe(28);
 });

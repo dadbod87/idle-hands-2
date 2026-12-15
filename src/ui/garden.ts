@@ -195,7 +195,7 @@ export class GardenUI{
     if(r.button.disabled!==this.busy)r.button.disabled=this.busy;
    }
    writeText(stock,`Radish ${s.produce.radish}/12 · Marigold ${s.produce.marigold}/12`);
-   writeText(practice,`Gardening practice: ${s.practice}. Level ${workshopRank('gardening',s.practice).level} · ${workshopRank('gardening',s.practice).title}. Every harvest +1; rested bonus +1 when available (${s.rested.available}/6). An empty bonus bank never blocks base progress.`);
+   writeText(practice,`Gardening practice: ${s.practice}. Level ${workshopRank('gardening',s.practice).level} · ${workshopRank('gardening',s.practice).title}. Every harvest +1; rested bonus +1 when available (${s.rested.available}/6). An empty bonus bank never blocks base progress. Each new level adds flowers behind your beds.`);
    for(const[i,crop]of CROP_IDS.entries()){
     writeText(counts[i],s.seeds[crop]+' available');
     setDisabled(radios[i],this.busy);

@@ -304,3 +304,58 @@ export function harvestLamp(scene:Phaser.Scene,x:number,y:number){
  }
  return scene.add.image(x,y-121,key).setDepth(-978);
 }
+
+// A low, walkable flower border grows across the back path. Four small
+// cached motifs, one for each earned Gardening rank. No new colliders.
+export function gardenBorder(scene:Phaser.Scene,rank:number){
+ const key='garden-rosette-'+rank;
+ if(!scene.textures.exists(key)){
+  const t=scene.textures.createCanvas(key,104,92);
+  if(!t)return;
+  const c=t.context;
+  c.translate(52,51);
+  const [petal,sun,shade]=[
+   ['#f2ac32','#ffed91','#b35329'],
+   ['#f47555','#ffbe7c','#9c3d39'],
+   ['#a889cf','#ebd7ff','#594078'],
+   ['#fff5c7','#ffffff','#dc9842'],
+  ][rank-2];
+  glow(c,6,4,44,'#374e3977');
+  oval(c,3,8,40,13,'#3548374e');
+  for(const side of [-1,1]){
+   c.save();c.scale(side,1);
+   shape(c,'M28 8Q44 -8 50 -2Q44 5 28 8Z','#44663c');
+   shape(c,'M26 5Q40 6 44 23Q28 22 26 5Z','#5d803c');
+   shape(c,'M30 10Q41 15 42 21Z','#d0d875');
+   oval(c,46,10,3.6,3.1,shade);oval(c,45,9,2.5,2.3,sun);
+   c.restore();
+  }
+  c.lineWidth=1.6;c.lineJoin='round';
+  for(let i=0;i<14;i++){
+   c.save();c.scale(1,.65);c.rotate(i*Math.PI/7);
+   const s=i%2?.78:1;
+   c.scale(s,s);
+   shape(c,'M0 3Q-17 -22 0 -39Q16 -28 0 3Z',i%3?'#376346':'#577947','#2c4936');
+   shape(c,'M0 -5Q-10 -22 0 -36L5 -28Z','#8eaa50');
+   shape(c,'M0 -35L2 -32L0 -18Z','#d3d781');
+   c.restore();
+  }
+  for(const [x,y,size] of [[-26,-4,.64],[24,-8,.78],[-15,13,.53],[17,12,.56],[0,-15,1]]){
+   c.save();c.translate(x,y);
+   c.scale(size,size);
+   oval(c,2,6,17,10,'#213a3699');
+   const count=rank+4;
+   for(let i=0;i<count;i++){
+    c.save();c.rotate(i*Math.PI*2/count);
+    shape(c,'M0 0Q-13 -12 -3 -17Q4 -21 7 -14Q8 -8 0 0Z',petal,shade);
+    shape(c,'M-2 -6Q-9 -15 -1 -16L3 -15Z',sun);
+    c.restore();
+   }
+   oval(c,0,1,7,7,ink);oval(c,0,0,5,5,shade);oval(c,-1,-2,3,2,'#ffdb62');
+   oval(c,-2,-3,1,1,'#fff6c1');
+   c.restore();
+  }
+  t.refresh();
+ }
+ return scene.add.image(304+(rank-3.5)*82,120+Math.abs(rank-3.5)*9,key).setScale(.85).setDepth(-982);
+}

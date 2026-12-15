@@ -425,3 +425,68 @@ for(const mode of ['prepared','interrupted','unsupported'] as const)test('Inkwoo
  await page.screenshot({path:info.outputPath('forest.png')});
  expect(errors).toEqual([]);
 });
+
+test('holding a direction walks across the solo bridge and back without opening Places',async({page},info)=>{
+ const errors:string[]=[];
+ page.on('pageerror',error=>errors.push(error.message));
+ await page.setViewportSize({width:390,height:760});
+ await page.addInitScript(()=>{
+  localStorage.setItem('ih2:solo:unclaimed:v1:pass','1');
+  localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'square',position:{x:25.5,y:16}}));
+ });
+ await page.goto('/?sky-study=1&phase=dusk&weather=clear');
+ await page.waitForFunction(()=>(window as any).__pilot?.metrics().ready);
+ const state=()=>page.evaluate(()=>(window as any).__pilot.snapshot());
+ await page.keyboard.down('ArrowUp');
+ await page.waitForFunction(()=>{
+  const s=(window as any).__pilot.snapshot();
+  return s.room==='trail'&&s.position.y<21.6;
+ },null,{timeout:6000});
+ await page.keyboard.up('ArrowUp');
+ await page.screenshot({path:info.outputPath('north.png')});
+ await page.keyboard.down('s');
+ await page.waitForFunction(()=>{
+  const s=(window as any).__pilot.snapshot();
+  return s.room==='square'&&s.position.y>13;
+ },null,{timeout:6000});
+ await page.keyboard.up('s');
+ await expect.poll(async()=>(await state()).walking).toBe(false);
+ const returned=await state();
+ expect(returned.position.x).toBe(25.5);
+ await page.screenshot({path:info.outputPath('south.png')});
+ await expect(page.locator('#panel')).not.toBeVisible();
+ expect((await state()).position).toEqual(returned.position);
+ expect(errors).toEqual([]);
+});
+
+test('a locked bridge stays shut and a release during a delayed crossing stops at the landing',async({page})=>{
+ await page.addInitScript(()=>{
+  localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'square',position:{x:25.5,y:12.6}}));
+ });
+ await page.goto('/?sky-study=1&phase=day&weather=clear');
+ const ready=()=>page.waitForFunction(()=>(window as any).__pilot?.metrics().ready);
+ const state=()=>page.evaluate(()=>(window as any).__pilot.snapshot());
+ await ready();
+ await page.keyboard.down('w');
+ await page.waitForFunction(()=>(window as any).__pilot.snapshot().position.y<=12.07);
+ await page.keyboard.up('w');
+ expect((await state()).room).toBe('square');
+ await page.evaluate(()=>localStorage.setItem('ih2:solo:unclaimed:v1:pass','1'));
+ let tries=0;
+ const gate=Promise.withResolvers<void>();
+ await page.route('**/art/trail/trail-ground.svg',async route=>{
+  if(++tries===1){await route.abort();return;}
+  await gate.promise;
+  await route.continue();
+ });
+ try{
+  await page.reload();await ready();
+  await expect.poll(()=>tries).toBe(1);
+  await page.keyboard.down('w');
+  await expect.poll(()=>tries).toBe(2);
+  await page.keyboard.up('w');
+ }finally{gate.resolve();}
+ await page.waitForFunction(()=>(window as any).__pilot.metrics().visual?.crossing?.to==='trail');
+ await page.waitForTimeout(450);
+ expect(await state()).toMatchObject({room:'trail',walking:false,position:{x:9,y:22}});
+});

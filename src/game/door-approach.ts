@@ -62,3 +62,11 @@ export function arrivalPose(step:ArrivalStep,at:Point,elapsed:number){
  const remaining=(1-t)*(1-t*t);
  return {offset:remaining*step.dy,distance:(1-remaining)*Math.abs(step.dy)};
 }
+
+// Only deliberate travel down the middle of the boards can auto-cross.
+// An assisted walk ends at the sign, where the usual interaction remains.
+export function bridgeStride(room:string,feet:Point,direction:Point){
+ if(Math.abs(direction.x)>.35||Math.abs(direction.y)<.8)return;
+ if(room==='square'&&direction.y<0&&Math.abs(feet.x-gate.point.x)<.88&&feet.y<=gate.point.y-.18)return gate.id;
+ if(room==='trail'&&direction.y>0&&Math.abs(feet.x-end.point.x)<.88&&feet.y>=end.point.y)return end.id;
+}

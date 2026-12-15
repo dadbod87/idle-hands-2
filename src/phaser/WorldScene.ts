@@ -3,7 +3,7 @@ import {prepareCrowns} from './HollowCanopy.ts';
 import {woodlandDesk,woodlandFloor,woodlandMarker,woodlandPost} from './WoodlandVerge.ts';
 import {bankTap} from '../game/bank-footwork.ts';
 import {BenchTray} from './BenchTray.ts';
-import {nearBridge,arrivalStep,arrivalPose,type ArrivalStep} from '../game/door-approach.ts';
+import {bridgeStride,nearBridge,arrivalStep,arrivalPose,type ArrivalStep} from '../game/door-approach.ts';
 import {WorkshopOwl} from './WorkshopOwl.ts';
 import {prepareGarden} from './WorkshopLight.ts';
 import {ThresholdDoor} from './ThresholdDoor.ts';
@@ -1090,6 +1090,22 @@ export class WorldScene extends Phaser.Scene {
   private commonsLife?:TownCommonsLife;private commonsSigns:CommonsSign[]=[];
   private occluders: {stall?:WalkIn;image:Phaser.GameObjects.Image|Phaser.GameObjects.Graphics;x:number;y:number;width:number;height:number}[] = [];
   private keys = new Set<string>();
+  onBridgeStep?:(id:string)=>void;
+  private steeringGap?:AbortController;
+  // Scene restart removes its regular keyboard handlers. Never lose a
+  // release, tab switch or blur between the last and first painted frames.
+  private keepReleases(){
+    if(!this.keys.size||this.steeringGap)return;
+    const gap=this.steeringGap=new AbortController();
+    const options={signal:gap.signal};
+    const clear=()=>this.keys.clear();
+    document.addEventListener('keyup',e=>this.keys.delete(e.key.length===1?e.key.toLowerCase():e.key),options);
+    window.addEventListener('blur',clear,options);
+    document.addEventListener('visibilitychange',clear,options);
+    window.addEventListener('pagehide',clear,options);
+    const timer=setTimeout(()=>{clear();gap.abort();},3000);
+    gap.signal.addEventListener('abort',()=>clearTimeout(timer),{once:true});
+  }
   private fieldSteering:Point|null=null;
   private room = '';
   private loadingRoom:Room='square';
@@ -1147,6 +1163,7 @@ export class WorldScene extends Phaser.Scene {
     this.game.events.once(Phaser.Core.Events.POST_RENDER,()=>{
       this.roomRestartQueued=false;
       if(!this.needsRoomReload())return;
+      this.keepReleases();
       if(!this.roomFrame)this.keepRoomFrame();
       this.scene.restart();
     });
@@ -2794,6 +2811,7 @@ export class WorldScene extends Phaser.Scene {
     });
     this.cameras.main.startFollow(this.actor, true, 1, 1);roomBounds();
     this.sky=new TownSky(this,this.room==='neighborhood'?this.streetWindows:litWindows,this.room==='workshop');this.sky.update(this.skyNow(),0,this.room===MOONPOOL||this.room==='workshop'||this.room==='lodging'||this.room==='glasshouse'||isFieldRoute(this.room)||this.room.startsWith('home'),!document.hidden&&!this.reducedMotion.matches,this.skyFixture);
+    this.steeringGap?.abort();this.steeringGap=undefined;
     const onDown = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLElement && e.target.closest('button,input,select,dialog,[data-ui-scroll]')&&!e.target.closest('.pump-controls,#meadow-fight,#briar-controls')) return;
       const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
@@ -3226,6 +3244,13 @@ export class WorldScene extends Phaser.Scene {
       this.onMovement?.(Math.hypot(this.session.position.x-prior.x,this.session.position.y-prior.y));
     }
     this.movementReset=document.hidden;
+    if(this.onBridgeStep&&this.bridgeRestored&&!this.session.locked&&!document.hidden&&this.roomReady){
+      const id=bridgeStride(this.room,this.session.position,direction);
+      if(id&&this.session.nearby()?.id===id){
+        this.onBridgeStep(id);
+        if(this.needsRoomReload()){this.startNextRoom();return;}
+      }
+    }
     this.paintWalkMark();
     for(const {resource,marker,label} of this.depotViews){
       const needed=this.starterDepot?.(resource)===true;

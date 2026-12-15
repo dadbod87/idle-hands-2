@@ -70,3 +70,17 @@ test('only the walkable bridge approach prepares Inkwood and only its crossing s
  assert(!bridgeCrossing('trail','trail'));
  assert(!bridgeCrossing('workshop','square'));
 });
+
+test('walking straight through either end of the bridge is distinct from inspecting it',async()=>{
+ const {bridgeStride}=await import('../src/game/door-approach.ts');
+ const north={x:0,y:-1},south={x:0,y:1};
+ assert.equal(bridgeStride('square',{x:25.5,y:12},north),'trail-gate');
+ assert.equal(bridgeStride('trail',{x:9,y:24},south),'trail-exit');
+ assert.equal(bridgeStride('square',{x:25.5,y:12.25},north),undefined);
+ assert.equal(bridgeStride('trail',{x:9,y:22},south),undefined);
+ assert.equal(bridgeStride('square',{x:25.5,y:12},south),undefined);
+ assert.equal(bridgeStride('trail',{x:9,y:24},north),undefined);
+ for(const dir of [{x:1,y:-1},{x:1,y:0},{x:0,y:0}])assert.equal(bridgeStride('square',{x:25.5,y:12},dir),undefined);
+ assert.equal(bridgeStride('square',{x:24,y:12},north),undefined);
+ assert.equal(bridgeStride('workshop',{x:9,y:24},south),undefined);
+});

@@ -3492,6 +3492,9 @@ function interact() {
   const stop = session.nearby();
   if (stop){namedWalk=null;placeWalk=null;session.stop();activate(stop);}
 }
+if(!townMode)scene.onBridgeStep=id=>{
+  if(!panel.open&&!transitionBusy&&session.nearby()?.id===id)interact();
+};
 wakeButton.addEventListener('click', interact);
 interactButton.addEventListener('click', interact);
 document.addEventListener('keydown', e => {

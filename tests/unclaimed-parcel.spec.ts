@@ -536,8 +536,8 @@ test('a locked bridge stays shut and a release during a delayed crossing stops a
  expect(await state()).toMatchObject({room:'trail',walking:false,position:{x:9,y:22}});
 });
 
-for(const width of [360,960])test('Lantern dace · walk the three glints and bring Sunscale home at '+width,async({browser,baseURL},info)=>{
- const page=await browser.newPage({viewport:{width,height:760},hasTouch:true,reducedMotion:width===360?'reduce':'no-preference'});
+for(const [width,height] of [[320,568],[360,760],[667,375],[960,760]])test('Lantern dace · walk the three glints and bring Sunscale home at '+width,async({browser,baseURL},info)=>{
+ const page=await browser.newPage({viewport:{width,height},hasTouch:true,reducedMotion:width===360?'reduce':'no-preference'});
  const errors:string[]=[];
  page.on('pageerror',e=>errors.push(e.message));
  const tap=(name:string)=>page.getByRole('button',{name,exact:true}).tap({timeout:25000});

@@ -1324,9 +1324,20 @@ for(const width of [320,667,1280]){
    });
    await page.goto('/?sky-study=1&phase=day&weather=clear');
    const step=page.getByRole('button',{name:'Step',exact:true});
+   // Capture the brief disabled frame in the browser. A second trip
+   // through the runner can arrive after a clean landing has reset Step.
    await page.locator('[data-skim=now]').waitFor({timeout:8000});
+   await step.evaluate(button=>{
+    const observer=new MutationObserver(()=>{
+     if(button.matches(':disabled')){
+      button.setAttribute('data-tested-recovery','yes');
+      observer.disconnect();
+     }
+    });
+    observer.observe(button,{attributes:true,attributeFilter:['disabled']});
+   });
    if(width===1280)await page.keyboard.press('q');else await step.tap();
-   await expect(step).toBeDisabled();
+   await expect(step).toHaveAttribute('data-tested-recovery','yes');
    await page.locator('[data-skim=ready]').waitFor({timeout:2500});
    await expect(step).toBeEnabled();
    await expect(page.locator('#feedback')).toContainText('Skim');

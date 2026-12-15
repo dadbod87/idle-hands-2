@@ -34,7 +34,13 @@ for(const forest of [true,false])test('distant paintings release and rebuild · 
  expect(await loaded()).toBe(true);
  await expect.poll(async()=>(await visual()).releasedPaint,{timeout:10000}).toBe(forest?2:1);
  expect(await loaded()).toBe(false);
- if(!forest)await walk('Left',20);
+ if(!forest){
+  // Release can lag behind the frame that crossed the threshold. Align
+  // with the door before walking up, just as on a manual approach.
+  await walk('Left',20.35);
+  if((await pilot()).position.x<19.25)await walk('Right',19.75);
+  expect(Math.abs((await pilot()).position.x-20)).toBeLessThan(.8);
+ }
  await walk('Up',forest?13.2:22.7);
  await expect.poll(loaded).toBe(true);
  expect((await pilot()).room).toBe('square');

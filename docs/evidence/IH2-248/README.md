@@ -1315,3 +1315,16 @@ The earlier 5bc02a8d browser group one finished 216/221. Two solo arrivals and t
 4eea4fa9 checks the walking segment and dry landing before drawing each escape. Where the bank curves, the suggested step can move diagonally. A tap near the mark still requires walking. The clear cue tracks current feet and can disappear if the player doubles back too soon. Tested all three claw sizes on a sampled bank grid and played the encounter through touch emulation at 390 pixels and keyboard at 1120. A physical phone and unprompted player review remain outstanding.
 
 The Journal arrival failure in the second group at 5bc02a8d also passed in a focused run at be5f5238. The build, 58 focused Node checks, roadmap validation and pinned skill verification passed locally.
+
+### From the pine to the bend · 97dae7cc
+
+This is an integrated Ledgerwick outing. The separate 900-tile route remains a streaming experiment. Walk from (34, 42) past the pine to the desk at (48, 42), turn back, then return for a tool. The square stays loaded. Ground sounds use the road painter’s coordinates. The clearing, map desk, branch, soft bank and detour are cached illustrations. Their placement leaves the existing save positions and collision shapes intact.
+
+- A 390-pixel browser walk recorded actual audio buffer starts in the order grass, needles, grass, needles, grass. Stone, boards and earth have distinct contacts. Muting and reduced motion remain separate settings.
+- The square's fixed work signs move out of the way visually as a resident passes. A visible woodland sign uses the regular approach checks. A 540-pixel touch test walked to both the sheltered pine and the desk, opened the correct panels and checked the workshop save before and after.
+- Borrowing changes the local pack on confirmed progress. The loan survives a reload, changes on exchange and vanishes on return. A cape still covers the pack. Shared rewards use the existing confirmed command path. Solo save retries do not play sounds based on a placeholder choice. There is no new inventory entitlement or peer equipment payload.
+- The main crossing depicts the supporting brace or taut line when secured. A detour leaves the obstacle in place. Recheck both variants visually with a returning guest and inspect the final post. The permanent world requirement still needs physical phone, controller and shared travel checks.
+
+Build, 75 focused Node checks and the roadmap checks passed. Ten focused browser cases passed at the counter art checkpoint. The two-tab recovery, pack and label tests passed after the loan change. The earlier full run at 5bc02a8d also exposed stale boarding house text. Both lodging cases passed on the current line in focused retesting. Keep the older full run separate from these checks.
+
+At 97dae7cc all seven focused browser cases passed, including the return walk, three layouts of the repair and detour, equipment exchange, label navigation, and a 320-pixel journey that completed both distinct repairs and inspected the workshop certificate. The local offline review recording used a staged starting position, actual movement and borrowing, and the game’s own sound. No public upload.

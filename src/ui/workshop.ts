@@ -13,7 +13,7 @@ import {RecipePin,nextIngredient} from './recipe-pin.ts';
 import {workshopSources} from './workshop-placement.ts';
 import {furnishingIcon} from '../game/home-identity.ts';
 import {matchesRecipe,recipeWords} from './recipe-search.ts';
-import {cookingPattern,orientationMaterials,practiceDepot,paintSkills,promotionReceipt} from './workshop-progress.ts';
+import {cookingPattern,orientationMaterials,practiceDepot,paintSkills,promotionReceipt,tradeProgress} from './workshop-progress.ts';
 import {pocketNote,pocketNames} from '../game/maker-pocket.ts';
 import {readPocket} from './maker-pocket.ts';
 import type {AlderBag} from '../game/bag.ts';
@@ -331,9 +331,16 @@ export class WorkshopUI {
   const claim=this.button('Collect finished work',()=>this.dispatch({kind:'claim'}),'destination');claim.dataset.claim='';claim.setAttribute('aria-describedby','bench-work-detail');detail.id='bench-work-detail';detail.tabIndex=0;const bag=this.button('Open bag',()=>{
    const recipe=work.dataset.recipe;
    this.showInventory(false,RECIPE_IDS.includes(recipe as RecipeId)?recipe as RecipeId:undefined);
-  },'destination');bag.dataset.benchBag='';bag.setAttribute('aria-describedby','bench-work-detail bench-promotion');bag.hidden=true;
+  },'destination');bag.dataset.benchBag='';bag.hidden=true;
   const rank=this.p('','bench-promotion');rank.id='bench-promotion';rank.hidden=true;
-  work.append(title,job,detail,claim,rank,bag);b.append(work);
+  const practice=document.createElement('div');
+  practice.className='bench-practice';practice.hidden=true;
+  const caption=document.createElement('strong'),meter=document.createElement('progress'),next=document.createElement('span');
+  meter.setAttribute('aria-label','Making progress toward the next rank');
+  practice.append(caption,meter,next);
+  bag.setAttribute('aria-describedby','bench-work-detail bench-promotion bench-practice');
+  practice.id='bench-practice';
+  work.append(title,job,detail,claim,rank,bag,practice);b.append(work);
   this.host.parcelBench?.();
   const outing=document.createElement('section');
   outing.className='bench-outing';
@@ -1210,6 +1217,18 @@ export class WorkshopUI {
     else detail='Furniture pocket · Inspect it or place it indoors.';
    }
    paintText(workCard.querySelector('[data-bench-work-detail]'),detail);
+   const practice=workCard.querySelector<HTMLElement>('.bench-practice')!;
+   const visible=collected&&!!(this.remote||this.saved);
+   if(practice.hidden===visible)practice.hidden=!visible;
+   if(visible&&practice.dataset.xp!==String(this.state.skills.making)){
+    const {level,title,bar,next}=tradeProgress('making',this.state.skills.making);
+    practice.dataset.xp=String(this.state.skills.making);
+    paintText(practice.querySelector('strong'),'Making '+level+' · '+title);
+    const meter=practice.querySelector('progress')!;
+    meter.hidden=!bar;
+    if(bar){meter.max=bar.max;meter.value=bar.value;}
+    paintText(practice.querySelector('span'),bar?bar.value+' / '+bar.max+' XP toward '+next:'Mastery · Wear your title in the Journal.');
+   }
    const bag=workCard.querySelector<HTMLButtonElement>('[data-bench-bag]')!;
    const idle=work.phase==='idle';
    if(bag.hidden===idle)bag.hidden=!idle;

@@ -806,3 +806,10 @@
  #panel-body .counterclerk:not(:has(.clerk-choices))>p {grid-column:2;grid-row:2}
  #panel-body .counterclerk>button {margin:0}
 }
+
+#panel-body .bench-practice:not([hidden]) {
+ display:grid;gap:5px;padding:9px 12px;margin:6px 0;
+ color:#fff5d1;background:linear-gradient(110deg,#305948,#173931);
+ border-radius:6px;font-size:.925rem;overflow-wrap:anywhere;
+}
+.bench-practice progress {width:100%;height:10px;accent-color:#edb557}

@@ -10,6 +10,12 @@ Finish both woodland repairs and wear Mosswalk Boots. In solo play, cross the li
 
 At c3ca25fc follow the curved street north from the workshop. Hold a direction across the unlocked solo bridge or tap the boards. Check a key release during a slow crossing. The first departure uses a short-lived scenery worker where supported. Original bridge catalogs stay intact. Keep shared authority and memory pressure tests on the consolidation checklist.
 
+## The weaver’s route · dceab42b and c1afd3bd
+
+In solo play, sign Pip’s receipt, find Rootglass at the Inspection stump and bring planter experience to Nell. Finish Buried light in eight moves. Fit the rug at home and wear the sash into Moonpool. Stand still through one claw, then dodge and return three stamps. Compare both rewards in Bag → Gear. Earlier weavers already own their matching sash. The fine weave guards one heart per run, never a free counter. Keep shared rewards separate until server validation and reconnect tests exist.
+
+Listen as the brook grows louder on the approach to Pip’s bridge, carries across both banks and recedes on the trail. Its level follows the Rain and running water slider. Outdoor rain remains optional. Test on real phones before tuning the mix further.
+
 ## Test a complete journey
 
 1. Record thirty real minutes on a fresh profile. Time the first meaningful choice, first movement, first material, first crafted object, first safe combat recovery, first persistent reward and first reason to return. Count detours and menu changes. Fix an observed obstacle and repeat the affected stretch. A scripted path cannot settle whether a new player understands it.

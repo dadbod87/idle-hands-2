@@ -1,6 +1,7 @@
 import type {Facing} from '../art/kit.ts';
 import {crossing} from '../game/moon-mica.ts';
 import type Phaser from 'phaser';
+import {drawClerk} from '../art/counterclerk.ts';
 import {cavern,surround} from '../art/moonstone.ts';
 import {lit,type Mirrors} from '../game/moonpool.ts';
 import {wayplate} from './Wayplate.ts';
@@ -47,6 +48,7 @@ export class MoonpoolArt{
  private shimmer:Ink;
  private elapsed=0;
  private phase=-1;
+ private clerk:Phaser.GameObjects.Image;
  private previous='';
  constructor(scene:Phaser.Scene){
   let g=scene.add.graphics().setDepth(-5);
@@ -178,20 +180,42 @@ export class MoonpoolArt{
   g.lineStyle(2,0xffe3a1).lineBetween(311,416,359,416);
   for(const u of [312,361])g.fillStyle(ink).fillCircle(u,418,1.6);
   rock(g,432,62,74,34,true);prism(g,432,62,25);prism(g,410,64,13);prism(g,452,64,16);
-  wayplate(scene,432,78,'Moon mica',false,{});
+  wayplate(scene,432,26,'Moon mica',false,{});
   wayplate(scene,208,183,'West mirror',false,{});wayplate(scene,656,183,'East mirror',false,{});
   wayplate(scene,656,63,'Dead letter office',false,{});wayplate(scene,335,393,'Instructions',false,{});
   wayplate(scene,375,559,'Inkwood ↓',true);
+  for(const won of [false,true]){
+   const frame=won?'clerk-approved':'clerk-waiting';
+   if(scene.textures.exists(frame))continue;
+   const tex=scene.textures.createCanvas(frame,360,184);
+   if(!tex)continue;
+   const c=tex.context;c.lineJoin='round';c.lineCap='round';
+   drawClerk(c,180,100,0,1,won?0:4,[]);
+   tex.refresh();
+  }
+  this.clerk=scene.add.image(432,321,'clerk-waiting').setDepth(-1.5).setScale(.31).setVisible(false);
   this.shimmer=scene.add.graphics().setDepth(-2);
   this.light=scene.add.graphics().setDepth(-1);
  }
- paint(m:Mirrors,delta:number,reduced:boolean,gathered:boolean){
+ paint(m:Mirrors,delta:number,reduced:boolean,gathered:boolean,clerk:'away'|'waiting'|'approved'='away'){
+  const visible=clerk!=='away';
+  if(this.clerk.visible!==visible){this.clerk.setVisible(visible);this.phase=-1;}
+  if(visible&&this.clerk.texture.key!=='clerk-'+clerk)this.clerk.setTexture('clerk-'+clerk);
   if(!reduced)this.elapsed+=Math.min(delta,64);
   const frame=reduced?0:Math.floor(this.elapsed/110);
   if(frame!==this.phase){
    this.phase=frame;
    const g=this.shimmer;
    g.clear();
+   if(visible){
+    const u=432+Math.sin(frame*.075)*7;
+    this.clerk.setPosition(u,321+Math.sin(frame*.23)*2);
+    g.fillStyle(0x0d1b35,.48).fillEllipse(u+3,341,91,13);
+    for(let i=0;i<3;i++){
+     const n=(frame+i*8)%24;
+     g.lineStyle(1.5,0x97efe0,.54-n*.02).strokeEllipse(u,340,82+n*2,16+n*.8);
+    }
+   }
    for(let i=0;i<17;i++){
     const t=frame*.14+i*1.96;
     const x=349+i*67%159+Math.sin(t)*6,y=186+i*59%159;

@@ -5,19 +5,7 @@ type Brush=CanvasRenderingContext2D;
 export function drawDocket(c:Brush,d:Duel,progress=0,destination?:Stone){
  c.save();c.scale(c.canvas.width/540,c.canvas.height/276);
  c.lineJoin='round';c.lineCap='round';
- const path=(shape:string,fill:string|CanvasGradient,edge=ink,width=4)=>{
-  const p=new Path2D(shape);
-  if(fill){c.fillStyle=fill;c.fill(p);}
-  if(width){c.strokeStyle=edge;c.lineWidth=width;c.stroke(p);}
- };
- const dot=(x:number,y:number,w:number,h:number,color:string|CanvasGradient)=>{
-  c.beginPath();c.ellipse(x,y,w,h,0,0,Math.PI*2);c.fillStyle=color;c.fill();
- };
- const shine=(x:number,y:number,r:number,color:string)=>{
-  const g=c.createRadialGradient(x,y,0,x,y,r);
-  g.addColorStop(0,color);g.addColorStop(1,color.slice(0,7)+'00');
-  dot(x,y,r,r,g);
- };
+ const {path,dot,shine}=brushes(c);
  const water=c.createLinearGradient(0,0,0,276);
  water.addColorStop(0,'#111b32');water.addColorStop(.54,'#287684');water.addColorStop(1,'#11334b');
  c.fillStyle=water;c.fillRect(0,0,540,276);
@@ -52,7 +40,38 @@ export function drawDocket(c:Brush,d:Duel,progress=0,destination?:Stone){
   }
   if(moon){dot(u,174,17,17,'#fff3ab');dot(u+7,168,14,14,'#346477');}
  }
- c.save();c.translate(270,103+slam*10);
+ drawClerk(c,270,103,slam,target,d.shells,w?.claws??[]);
+ // A little brass hand mirror hops with the selected stone.
+ c.translate(x(d.stone)+(x(target)-x(d.stone))*progress,215-slam*38);
+ dot(0,13,17,5,'#12243785');
+ path('M0 -7V12','',ink,12);path('M0 -7V12','','#ffc763',6);
+ dot(0,-11,18,18,ink);dot(0,-11,14,14,'#ffcf73');dot(0,-11,11,11,'#54bada');
+ path('M-6 -10L0 -18M0 -6L6 -14','','#ecffff',3);
+ c.restore();
+}
+
+function brushes(c:Brush){
+ const path=(shape:string,fill:string|CanvasGradient,edge=ink,width=4)=>{
+  const p=new Path2D(shape);
+  if(fill){c.fillStyle=fill;c.fill(p);}
+  if(width){c.strokeStyle=edge;c.lineWidth=width;c.stroke(p);}
+ };
+ const dot=(x:number,y:number,w:number,h:number,color:string|CanvasGradient)=>{
+  c.beginPath();c.ellipse(x,y,w,h,0,0,Math.PI*2);c.fillStyle=color;c.fill();
+ };
+ const shine=(x:number,y:number,r:number,color:string)=>{
+  const g=c.createRadialGradient(x,y,0,x,y,r);
+  g.addColorStop(0,color);g.addColorStop(1,color.slice(0,7)+'00');
+  dot(x,y,r,r,g);
+ };
+ return {path,dot,shine};
+}
+
+// The same crab appears in the pool before a hearing. The seal count and
+// gaze vary without baking the arena or its controls into the world sprite.
+export function drawClerk(c:Brush,x:number,y:number,slam:number,target:Stone,shells:number,claws:readonly Stone[]){
+ const {path,dot,shine}=brushes(c);
+ c.save();c.translate(x,y+slam*10);
  dot(0,57,106,13,'#12283988');
  for(const sign of [-1,1]){
   c.save();c.scale(sign,1);
@@ -61,8 +80,8 @@ export function drawDocket(c:Brush,d:Duel,progress=0,destination?:Stone){
    path('M-13 3Q29 -22 53 5L68 40L48 18L-9 22Z','#ab4650');
    path('M5 3Q38 -8 50 10','','#f88d57',5);c.restore();
   }
-  const attack=w?.claws.includes(sign<0?0:2);
-  const middle=w?.claws.includes(1)&&(!attack);
+  const attack=claws.includes(sign<0?0:2);
+  const middle=claws.includes(1)&&(!attack);
   const reach=attack?174:middle?89-46*slam:126;
   const height=attack||middle?-40+slam*140:5;
   c.save();c.translate(67,0);
@@ -94,14 +113,7 @@ export function drawDocket(c:Brush,d:Duel,progress=0,destination?:Stone){
  path('M-29 -60H29','','#ffe599',5);
  dot(0,-69,9,10,ink);dot(0,-70,7,8,'#ffdfd6');dot(-2,-73,3,3,'white');
  for(let i=0;i<4;i++){
-  dot(i*17-25.5,32,8,8,ink);dot(i*17-25.5,32,5,5,i<d.shells?'#ff96ba':'#684763');
+  dot(i*17-25.5,32,8,8,ink);dot(i*17-25.5,32,5,5,i<shells?'#ff96ba':'#684763');
  }
- c.restore();
- // A little brass hand mirror hops with the selected stone.
- c.translate(x(d.stone)+(x(target)-x(d.stone))*progress,215-slam*38);
- dot(0,13,17,5,'#12243785');
- path('M0 -7V12','',ink,12);path('M0 -7V12','','#ffc763',6);
- dot(0,-11,18,18,ink);dot(0,-11,14,14,'#ffcf73');dot(0,-11,11,11,'#54bada');
- path('M-6 -10L0 -18M0 -6L6 -14','','#ecffff',3);
  c.restore();
 }

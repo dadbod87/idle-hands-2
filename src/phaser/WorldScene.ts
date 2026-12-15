@@ -202,6 +202,7 @@ export class WorldScene extends Phaser.Scene {
       .setPosition((x+.5)*TILE,(y+.6)*TILE).setDepth(y*TILE).setVisible(true);
   }
   micaTaken=false;
+  clerkStatus:'away'|'waiting'|'approved'='away';
   private forestClock?:Phaser.GameObjects.Image;
   private clockModel:Clock|null=null;
   private clockStep=-1;
@@ -3057,7 +3058,7 @@ export class WorldScene extends Phaser.Scene {
     const x=(this.session.position.x+.5)*TILE,y=(this.session.position.y+.5)*TILE;
     if(this.actor.x!==x||this.actor.y!==y)this.actor.setPosition(x,y);
     if(this.actor.depth!==y)this.actor.setDepth(y);
-    if(this.caveArt&&this.moonpool)this.caveArt.paint(this.moonpool,delta,reduced||!this.ambientEnabled,this.micaTaken);
+    if(this.caveArt&&this.moonpool)this.caveArt.paint(this.moonpool,delta,reduced||!this.ambientEnabled,this.micaTaken,this.clerkStatus);
     if(this.stampFollows&&!isFieldRoute(this.room)&&this.room!==BRIAR_HOLLOW){
       this.stamp??=new PostMoth(this,x,y);
       if(this.scouting&&(!this.teaCase?.visible||Math.hypot(x-this.teaCase.x,y-this.teaCase.y)>7*TILE))this.scouting=false;

@@ -2,7 +2,8 @@ import {sketchLink} from './ui/inkwood-wildlife.ts';
 import {readSketches,wildlifeKey,type Site} from './game/inkwood-wildlife.ts';
 import {lampLink} from './ui/moon-lamp.ts';
 import {readLamp,hasMica} from './game/moon-mica.ts';
-import {MOONPOOL,CAVE_EXIT,postMoth,readMirrors,setPostMoth,lightKey} from './game/moonpool.ts';
+import {qualified,pearlEarned} from './game/counterclerk.ts';
+import {MOONPOOL,MICA_SEAM,CAVE_EXIT,postMoth,readMirrors,setPostMoth,lightKey} from './game/moonpool.ts';
 import {visitMoonpool} from './ui/moonpool.ts';
 import {EchoCleft} from './ui/echo-cleft.ts';
 import {ECHO_CLEFT,readParcel} from './game/unclaimed-parcel.ts';
@@ -374,6 +375,7 @@ function refreshMoonpool(){
  refreshTea();
  scene.moonpool=readMirrors(morningStorage);
  scene.micaTaken=hasMica(morningStorage);
+ scene.clerkStatus=!qualified(morningStorage)?'away':pearlEarned(morningStorage)?'approved':'waiting';
  scene.setMoonLamp(readLamp(morningStorage));
  scene.stampFollows=postMoth(morningStorage)==='following';
 }
@@ -389,7 +391,8 @@ const cleft=townMode?null:new EchoCleft({
   if(session.room!=='trail'||!session.canInspect(ECHO_CLEFT)||!readParcel(morningStorage)?.has('plate'))return;
   closePanel();session.enter(MOONPOOL);refreshMoonpool();
   music.setLocation(MOONPOOL,session.position);confirmedDoor();save();focusWorld();
-  feedback.textContent='Read the instructions on the left, or follow the light to the west mirror.';
+  feedback.textContent=scene.clerkStatus==='away'?'Read the instructions on the left, or follow the light to the west mirror.':
+   'The Counterclerk is in. Inspect Moon mica on the north bank for a hearing.';
  },
  storage:morningStorage,body,open:openPanel,walk:goNamedDestination,sound:cue=>music.cue(cue),
  earned:()=>refreshWorkshopPrint(),
@@ -1670,6 +1673,15 @@ const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,rugs:townMode?undefined
  showSketchLink('journal');
  showWorkshopDecor(true);
  if(!localHollow)return;
+ if(qualified(morningStorage)){
+  const hearing=document.createElement('button'),here=session.room===MOONPOOL;
+  hearing.type='button';hearing.className='destination';
+  hearing.textContent=here?'Walk to Moon mica for a hearing':'Walk to Echo Cleft for a hearing';
+  hearing.onclick=()=>here?goNamedDestination(MOONPOOL,MICA_SEAM.id):goNamedDestination('trail',ECHO_CLEFT.id);
+  body.append(paragraph(pearlEarned(morningStorage)?
+   'Counterclerk · Appeal upheld. Fit the pearl at your bench or try a rematch.':
+   'Counterclerk · A crab in Moonpool has put a lien on the moon. Inspect Moon mica to appeal.'),hearing);
+ }
  if(postMoth(morningStorage)!=='waiting'){
   const toggle=document.createElement('button');
   toggle.type='button';toggle.className='destination';
@@ -3323,7 +3335,7 @@ scene.onFrame = () => {
     const atMarket=stop?.id===MARKET_SHELTER.id&&session.room==='square';
     const cafeApproach=stop?.id==='cafe'&&session.room==='square';
     const roomName=session.room===MOONPOOL?'Moonpool':atMarket?MARKET_SHELTER.name:cafeApproach?'The café':lowerFloor?(lowerArea??'Connecting passage'):session.room==='square'?district!.name:session.room==='neighborhood'?'Neighborhood '+districtId:session.room===BRIAR_HOLLOW?'Briar Hollow':session.room==='trail'?'Inkwood trail':session.room==='glasshouse'?'Inkwood Glasshouse':session.room==='garden'?'Your allotment':session.room==='mossbank'?'Mossbank outskirts':session.room==='hidden-valley'?'Hidden Valley':session.room==='pumpworks'?'The Pumpworks':session.room==='lodging'?(townMode?'First-aid room':'Boarding house'):session.room.startsWith('home')?scene.homeOwnerName+'’s home':'Your workshop';
-    const hint=session.room===MOONPOOL?'Guide the light to the brass slot.':atMarket?'Makers’ board and town fair.':cafeApproach?'Tastings and the parcel shelf.':lowerFloor??(session.room==='square'?district!.hint:session.room==='neighborhood'?'Homes, not cubicles.':session.room===BRIAR_HOLLOW?'The trail is safe below the posts.':session.room==='trail'?'A path worth the paperwork.':session.room==='glasshouse'?'A warm aisle and five things to inspect.':session.room==='garden'?'Ready plants wait safely.':session.room==='mossbank'?'The sawmill is up the road.':session.room==='hidden-valley'?'Terraces, orchard paths and a covered press.':session.room==='pumpworks'?(matchMedia('(pointer:coarse)').matches?'Tap or drag to steer.':'Mind the water.'):session.room==='lodging'?(townMode?'Upstairs at the workshop.':'Your rented room. Nothing due today.'):session.room.startsWith('home')?(session.room==='home-expanded'?'Workroom expansion · saved':'Starter house · saved'):'Great things take time.');
+    const hint=session.room===MOONPOOL?(scene.clerkStatus==='away'?'Guide the light to the brass slot.':'Hearings at Moon mica.'):atMarket?'Makers’ board and town fair.':cafeApproach?'Tastings and the parcel shelf.':lowerFloor??(session.room==='square'?district!.hint:session.room==='neighborhood'?'Homes, not cubicles.':session.room===BRIAR_HOLLOW?'The trail is safe below the posts.':session.room==='trail'?'A path worth the paperwork.':session.room==='glasshouse'?'A warm aisle and five things to inspect.':session.room==='garden'?'Ready plants wait safely.':session.room==='mossbank'?'The sawmill is up the road.':session.room==='hidden-valley'?'Terraces, orchard paths and a covered press.':session.room==='pumpworks'?(matchMedia('(pointer:coarse)').matches?'Tap or drag to steer.':'Mind the water.'):session.room==='lodging'?(townMode?'Upstairs at the workshop.':'Your rented room. Nothing due today.'):session.room.startsWith('home')?(session.room==='home-expanded'?'Workroom expansion · saved':'Starter house · saved'):'Great things take time.');
     if(district&&district.name!=='Town square'){
       const note=meadowNote??district.hint;
       const current=feedback.textContent;

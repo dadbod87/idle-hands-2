@@ -30,7 +30,7 @@ function adapt(code,from,to){
 }
 function resolveSvg(code){
  const count=code.split('this.load.svg(').length-1;
- assert.equal(count,25);
+ assert.equal(count,24);
  return code.replaceAll('this.load.svg(','portableSvg(this.load,');
 }
 const transform={

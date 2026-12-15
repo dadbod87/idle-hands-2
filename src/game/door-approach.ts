@@ -1,5 +1,6 @@
 import type {Point} from './world.ts';
 
+export const boardingArt=[['lodging-rented-room','/art/lodging/rented-room.svg']] as const;
 export const joineryArt=[
  ['ground-workshop','/art/interiors/joinery-room.svg'],
  ['bench','/art/interiors/joinery-bench.svg'],

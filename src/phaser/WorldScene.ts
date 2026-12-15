@@ -1,5 +1,5 @@
 import {ThresholdDoor} from './ThresholdDoor.ts';
-import {joineryArt} from '../game/door-approach.ts';
+import {boardingArt,joineryArt} from '../game/door-approach.ts';
 import {watchCrossing,type CrossingSample} from '../ui/room-crossing.ts';
 import {workshopRank} from '../game/workshop-trades.ts';
 import {GardenWren} from './GardenWren.ts';
@@ -1061,8 +1061,7 @@ export class WorldScene extends Phaser.Scene {
   private loadingRoom:Room='square';
   private roomRestartQueued=false;
   private roomFrame?:HTMLElement;
-  private threshold?:ThresholdDoor;
-  private warmedWorkshop=false;
+  private thresholds:ThresholdDoor[]=[];
   private finishCrossing?:()=>CrossingSample;
   private lastCrossing?:CrossingSample;
   private queueRoomArt(key:string,url:string){
@@ -1071,11 +1070,11 @@ export class WorldScene extends Phaser.Scene {
     else this.load.svg(key,url);
     return true;
   }
-  private warmWorkshop(){
-    if(this.warmedWorkshop||this.load.isLoading())return;
-    this.warmedWorkshop=true;
+  private warmInterior(door:ThresholdDoor){
+    if(door.warmed||this.load.isLoading())return;
+    door.warmed=true;
     let count=0;
-    for(const [key,url] of joineryArt){
+    for(const [key,url] of door.art){
       if(this.queueRoomArt(key,url))count++;
     }
     if(count)this.load.start();
@@ -1141,7 +1140,7 @@ export class WorldScene extends Phaser.Scene {
   private lastFrame = 0;
   private movementReset=true;
   frameSamples: number[] = [];
-  needsFullRate(){return !!this.threshold?.animating||!!this.homeKey&&!this.reducedMotion.matches||this.visiblePeerWalking|| (!this.reducedMotion.matches&&this.glasshouseRevealAt!==null)|| (this.bridgeRevealAt!==null&&!this.reducedMotion.matches&&performance.now()-this.bridgeRevealAt<950)||this.keys.size>0||!!this.fieldSteering||this.session.snapshot().walking||!!this.gardenMotion||!!this.carpentryMotion||!!this.orchardMotion||this.noticeReveal>0&&performance.now()-this.noticeReveal<800;}
+  needsFullRate(){return this.thresholds.some(d=>d.animating)||!!this.homeKey&&!this.reducedMotion.matches||this.visiblePeerWalking|| (!this.reducedMotion.matches&&this.glasshouseRevealAt!==null)|| (this.bridgeRevealAt!==null&&!this.reducedMotion.matches&&performance.now()-this.bridgeRevealAt<950)||this.keys.size>0||!!this.fieldSteering||this.session.snapshot().walking||!!this.gardenMotion||!!this.carpentryMotion||!!this.orchardMotion||this.noticeReveal>0&&performance.now()-this.noticeReveal<800;}
   onFrame?: () => void;
   onWalkFailure?:()=>void;
   movementBudget?:()=>number;
@@ -1938,7 +1937,7 @@ export class WorldScene extends Phaser.Scene {
     // only to self; avoid rasterizing nine unused sheets on every fresh visit.
     const rig=residentArt(this.residentId);
     if(this.session.hasLodging&&this.session.room==='square')this.load.svg('lodging-boarding-front','/art/lodging/boarding-front.svg');
-    if(this.session.room==='lodging')this.load.svg('lodging-rented-room','/art/lodging/rented-room.svg');
+    if(room==='lodging')for(const [key,url] of boardingArt)loadRoomArt(key,url);
     if(this.orchardState)this.load.svg('orchard-packing-table','/art/orchard/packing-table.svg');
     if(this.closeToOrchard()){
       this.activityLoading.add('orchard-picking-'+rig);
@@ -2027,7 +2026,7 @@ export class WorldScene extends Phaser.Scene {
     this.outingPost=undefined;this.outingCrossing=undefined;this.outingKey='';this.depotViews=[];this.surveyLabels=[];
     this.bridgeRibbon=undefined;this.bridgeRibbonLabel=undefined;this.bridgeRevealAt=null;
     this.pineViews=[];this.rackView=undefined;this.noticeboardView=undefined;this.carpentryMotion=null;this.lastCarpentryAction=null;this.carpentryKey='';this.carpentryNextDraw=0;this.noticeReveal=0;
-    this.threshold=undefined;this.warmedWorkshop=false;
+    this.thresholds=[];
     this.gardenWren=undefined;this.borderFlowers=[];this.borderLevel=0;
     this.harvestLamps=[];this.gardenViews=[];this.gardenLabels=[];this.gardenKey='';this.gardenNextDraw=0;this.gardenMotion=null;this.lastGardenAction=null;this.gardenWelcomeView=undefined;
     this.benchPiece=undefined;this.benchCard=undefined;this.benchPhase='idle';this.benchRecipe=null;
@@ -2124,6 +2123,7 @@ export class WorldScene extends Phaser.Scene {
         const left=x*TILE-4,footY=(y+height)*TILE,top=footY-188;
         const boardingHouse=image('lodging-boarding-front',left,top,footY);
         squareFront(this,boardingHouse,'lodging',188);
+        this.thresholds.push(new ThresholdDoor(this,left+96,footY,footY,'lodging'));
         this.occluders.push({image:boardingHouse,x:x*TILE,y:footY,width:width*TILE,height:height*TILE});
         litWindows.push({x:left+22,y:top+105,width:42,height:29},{x:left+124,y:top+105,width:37,height:29});
       }
@@ -2131,7 +2131,7 @@ export class WorldScene extends Phaser.Scene {
         const meta=art('building-'+key),foot=meta.foot!,left=x*TILE-8,top=22*TILE-foot.y;
         const building=image('variety-building-'+key,left,top,22*TILE);
         squareFront(this,building,key,foot.y);
-        if(key==='workshop')this.threshold=new ThresholdDoor(this,left+104,top+240,22*TILE);
+        if(key==='workshop')this.thresholds.push(new ThresholdDoor(this,left+104,top+240,22*TILE,'workshop'));
         for(const box of meta.lightingWindows??[])litWindows.push({...box,x:left+box.x,y:top+box.y});
         const bounds=meta.occlusion??{x:0,y:foot.y-180,width:meta.width,height:180};
         this.occluders.push({image:building,x:left+bounds.x,y:top+bounds.y+bounds.height,width:bounds.width,height:bounds.height});
@@ -2972,7 +2972,7 @@ export class WorldScene extends Phaser.Scene {
     wornCloth:{own:this.peerLocalKerchief?.ink.visible?this.peerLocalKerchief.key:null,
       peers:[...this.residentViews].filter(([,view])=>view.kerchief?.ink.visible).map(([id,view])=>({id,appearance:view.kerchief!.key}))},
     nearbySpeech:[...this.speechLabels].map(([id,{label}])=>({id,bounds:label.getBounds()})),
-    crossing:this.lastCrossing??null,doorOpening:this.threshold?.opening??0,
+    crossing:this.lastCrossing??null,doorOpening:this.thresholds.reduce((v,d)=>Math.max(v,d.opening),0),
     gardenFlowers:this.borderFlowers.length,wrenBed:this.gardenWren?.bed??null,bankRun:this.bankRun??null,tidePin:!!this.tideBrooch?.visible,
     fineRug:!!this.rugTrim?.visible,steering:!!this.fieldSteering,waveFrame:gestureFrame(this.actor),
     peerWaveFrames:[...this.residentViews.values()].map(view=>gestureFrame(view.image)).filter(frame=>frame>=0),
@@ -3135,7 +3135,9 @@ export class WorldScene extends Phaser.Scene {
       if(aim)this.facing=facingFor(aim.x-this.session.position.x,aim.y-this.session.position.y,this.facing);
     }
     const reduced=this.reducedMotion.matches;
-    if(this.threshold?.update(this.session.position,delta,reduced)&&moving)this.warmWorkshop();
+    for(const door of this.thresholds){
+      if(door.update(this.session.position,delta,reduced)&&moving)this.warmInterior(door);
+    }
     this.frame=walkFrame(this.travelled,moving,reduced);
     if(moving||document.hidden||this.gardenMotion&&performance.now()-this.gardenMotion.started>260)this.gardenMotion=null;
     const gardenMotion=this.gardenMotion;

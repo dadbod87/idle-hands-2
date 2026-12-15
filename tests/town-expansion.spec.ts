@@ -205,3 +205,31 @@ for(const reduced of [true,false])test('workshop approach warms the doorway, bac
   expect(faults).toEqual([]);
  }finally{blocked.resolve();await page.close();}
 });
+
+test('boarding house threshold warms once and returns a guest to the same street',async({page},info)=>{
+ await page.setViewportSize({width:390,height:760});
+ const errors:string[]=[],requests:string[]=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ page.on('request',r=>{if(r.url().endsWith('/art/lodging/rented-room.svg'))requests.push(r.url());});
+ await page.addInitScript(()=>localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'square',position:{x:10.5,y:24}})));
+ await page.goto('/?sky-study=1&phase=dusk&weather=clear');await ready(page);
+ await page.locator('canvas').focus();
+ await page.keyboard.down('ArrowUp');
+ await page.waitForFunction(()=>(window as any).__pilot.snapshot().position.y<=21.85,null,{timeout:4000});
+ await page.keyboard.up('ArrowUp');
+ await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.doorOpening)).toBe(1);
+ expect(requests).toHaveLength(1);
+ await page.screenshot({path:info.outputPath('inn.png')});
+ const click=(name:string)=>page.getByRole('button',{name,exact:true}).click();
+ for(let visit=0;visit<2;visit++){
+  await click('Enter boarding house');
+  await expect(page.locator('#location')).toHaveAttribute('data-room','lodging');
+  await click('Inspect A note by the bed');
+  await click('Step outside');
+  await expect(page.locator('#location')).toHaveAttribute('data-room','square');
+  await expect(page.locator('[data-room-frame],.room-wait')).toHaveCount(0);
+  expect((await state(page)).position).toEqual({x:10.5,y:21.7});
+ }
+ expect(requests).toHaveLength(1);
+ expect(errors).toEqual([]);
+});

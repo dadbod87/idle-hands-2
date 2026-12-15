@@ -55,7 +55,7 @@ export type TownCommand=Record<string,unknown>&{kind:string;id?:string;expectedR
 export type TownHooks={onOutfits?:(looks:Map<string,Dress>)=>void;onLights?:(looks:Map<string,LanternLook>)=>void;onPondCharms?:(ids:string[])=>void;onMill?:(phase:import('../phaser/RiverMill.ts').MillView)=>void;onGuestbookScope?:()=>void;onConfirmedCommand?:(command:TownCommand, reward:{collection:boolean;teapot:boolean})=>void;beforeCommand?:()=>Promise<void>;onSnapshot?:(snapshot:TownSnapshot,previous?:TownSnapshot|null)=>void;onPresence?:(presence:unknown)=>void;onNearbyChat?:(entry:NearbyMessage)=>void;onChatReconnect?:()=>void;onSupplyFavors?:(offered?:boolean)=>void;onField?:(view:SharedFieldView,previous:SharedFieldView|null)=>void;onDepths?:(view:LowerView)=>void;onBriar?:(view:BriarPracticeView|null)=>void;onConnection?:(state:string)=>void};
 type CommandOutcome={snapshot:TownSnapshot;message:string;ok:boolean;replayed:boolean;command:TownCommand;playerId:string;collection?:CollectionGrant};
 type Provenance={generation:number;epoch:number;playerId?:string;positionEpoch?:number;guestbookEpoch?:number};
-type TownRequestError=Error&{definite?:boolean;staleBoot?:boolean};
+type TownRequestError=Error&{movementCorrection?:boolean;definite?:boolean;staleBoot?:boolean};
 const marker=(snapshot:TownSnapshot|null|undefined)=>typeof snapshot?.serverInstance==='string'&&snapshot.serverInstance.length>0?snapshot.serverInstance:null;
 export const PUBLIC_REFRESH_WINDOW_MS = 75;
 export class TownClient {
@@ -300,7 +300,9 @@ export class TownClient {
   try{response=await fetch('/api/town/'+path,{method:body===undefined?'GET':'POST',credentials:'same-origin',signal:this.identityAbort.signal,headers:{'X-IH2-Schema':TOWN_SCHEMA,...(body===undefined?{}:{'Content-Type':'application/json'})},body:body===undefined?undefined:JSON.stringify(body)});}catch(error){this.validateReply(context);throw error;}
   const data=await response.json().catch(()=>({message:'The town could not be reached.'}));
   const snapshot=data.snapshot??(data.workshop?data:undefined);this.validateReply(context,snapshot);
-  if(!response.ok){if(snapshot)this.accept(snapshot,context);const error:TownRequestError=new Error(data.message??data.error??'The town request failed.');error.definite=response.status>=400&&response.status<500;throw error;}
+  if(!response.ok){if(snapshot)this.accept(snapshot,context);const error:TownRequestError=new Error(data.message??data.error??'The town request failed.');error.definite=response.status>=400&&response.status<500;
+   if(path==='movement'&&response.status===409&&data.position&&!snapshot)error.movementCorrection=true;
+   throw error;}
   return{data,context};
  }
  private acceptField(value:unknown){

@@ -350,3 +350,34 @@ test('A woodland tailor collects and wears a Hedgehide Jerkin that is visible in
   expect(errors).toEqual([]);
  }finally{await Promise.all([phone.close(),desktop.close()]);}
 });
+
+test('one square correction resumes a Registry walk without entering or spending',async({page})=>{
+ await ready(page,'Casey');
+ const snapshot=()=>page.evaluate(()=>(window as any).__pilot.snapshot());
+ const before=(await state(page)).workshop;
+ const commands:string[]=[];
+ const select=async(id:string)=>{
+  await page.locator('#places').click();
+  await(await revealPlace(page,'[data-destination="'+id+'"]')).click();
+ };
+ // Start well away from the registry, even if Casey visited earlier.
+ await select('workshop');
+ await expect.poll(async()=>(await snapshot()).nearby,{timeout:12000}).toBe('workshop');
+ await expect.poll(async()=>(await snapshot()).walking).toBe(false);
+ const last=(await snapshot()).position;
+ page.on('request',req=>{if(req.url().endsWith('/api/town/command'))commands.push(req.postDataJSON().kind);});
+ let corrections=0;
+ await page.route('**/api/town/movement',async route=>{
+  const body=route.request().postDataJSON();
+  if(corrections||Math.hypot(body.position.x-last.x,body.position.y-last.y)<.4)return route.continue();
+  corrections++;
+  await route.fulfill({status:409,json:{message:'Corrected movement',position:{room:'square',position:last}}});
+ });
+ await select('plot');
+ await expect.poll(()=>corrections).toBe(1);
+ await expect(page.getByRole('button',{name:'Inspect Housing Registry',exact:true})).toBeVisible({timeout:12000});
+ expect((await snapshot()).room).toBe('square');
+ expect((await state(page)).workshop.inventory).toEqual(before.inventory);
+ await expect(page.getByRole('dialog')).toBeHidden();
+ expect(commands).toEqual([]);
+});

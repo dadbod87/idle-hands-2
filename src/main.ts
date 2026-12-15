@@ -547,7 +547,7 @@ if(townMode){
 let glasshouseUI:GlasshouseBoard|undefined;
 let cafeUI:CafeUI|undefined;let snackShelfUI:SnackShelfUI|undefined;let gardenUI:GardenUI|undefined;let carpentryUI:CarpentryUI|undefined;let commissionUI:CommissionUI|undefined;
 let namedWalk:{room:Room;stopId:string;startedRoom:string;legName?:string;owner:string;arrive?:()=>void}|null=null;
-let placeWalk:{room:Room;stopId:string;owner:string}|null=null;
+let placeWalk:{room:Room;stopId:string;owner:string;retryUntil?:number;retried?:boolean}|null=null;
 let ready = false;
 let riverSurvey:RiverSurvey|null=null;
 let workshopPrint:WorkshopPrint|null=null;
@@ -854,6 +854,13 @@ scene.onSteer=()=>{
 };
 scene.onMovement=distance=>{if(townMode)walkedDistance+=distance;};
 function adoptTownPosition(snapshot:TownSnapshot, throughDoor=false){
+ // Continue one plain square walk after a short authoritative correction.
+ // Never repeat an interaction, portal, scripted path or economic command.
+ const interrupted=placeWalk;
+ const resume=interrupted?.retryUntil&&performance.now()<=interrupted.retryUntil&&
+  interrupted.room==='square'&&snapshot.position.room==='square'&&session.room==='square'&&
+  interrupted.owner===snapshot.playerId&&serverInstance===snapshot.serverInstance&&
+  !document.hidden&&!panel.open&&!transitionBusy&&!throughDoor;
  const choosingResident=residentId!==snapshot.playerId;
  const entered=throughDoor&&contextKey(snapshot.position.room,snapshot.position.homePlotId,snapshot.position.districtId)!==confirmedContext;
  if (residentId !== snapshot.playerId) music.pause();
@@ -861,6 +868,14 @@ function adoptTownPosition(snapshot:TownSnapshot, throughDoor=false){
  scene.resting=resting()||snapshot.position.room==='lodging'&&town?.fieldView?.state.recovering===true;
  namedWalk=null;placeWalk=null;
  portalIntent++;scene.residents=[];scene.localWaveUntil=0;heardWaves.clear();clearWaveReply();refreshPlaces?.(scene.residents);homePlotId=snapshot.position.homePlotId;districtId=snapshot.position.districtId;scene.districtId=districtId;session.geometry=housingWorld(snapshot.plots,snapshot.position.districtId??'1');session.enter(snapshot.position.room,snapshot.position.position);walkedDistance=0;confirmedDistance=0;confirmedContext=contextKey(snapshot.position.room,homePlotId);movementEpoch++;residentId=snapshot.playerId;lastContext='';serverInstance=snapshot.serverInstance??serverInstance;needResync=false;lastSent=JSON.stringify(snapshot.position);scene.homePlotId=homePlotId;scene.districtId=districtId;session.geometry=housingWorld(snapshot.plots,snapshot.position.districtId??districtId??'1');scene.neighborhoodPlots=snapshot.plots;scene.constructionSites=snapshot.housingSites??[];const visited=snapshot.plots.find(plot=>plot.id===homePlotId);scene.homeOwnerName=visited?.ownerName??'Resident';scene.homeLevel=Number(visited?.level??1);scene.homePennantOwned=!!visited?.pennantOwned;syncHomeStops(visited,snapshot);unlockWorld();
+ if(resume&&interrupted&&!session.locked){
+  const stop=session.stops.find(s=>s.id===interrupted.stopId);
+  if(stop&&session.walk(stop.point)){
+   placeWalk={room:'square',stopId:stop.id,owner:snapshot.playerId,retried:true};
+   moveBackoff=0;
+   feedback.textContent='Walking to '+stop.name+'.';
+  }else feedback.textContent='The route changed. Choose a clear nearby stop.';
+ }
  if(choosingResident)feedback.textContent=openingFieldNote(snapshot.workshop,snapshot.serverTime);
  if(entered)confirmedDoor();
 }
@@ -1171,9 +1186,15 @@ async function flushMovement(force=false):Promise<void>{
  if(!town.snapshot)return;
  if(!force&&(Date.now()-lastMove<150||Date.now()<moveBackoff))return;
  const value={room:session.room,position:{...session.position},...(session.room.startsWith('home')&&homePlotId?{homePlotId}:{}),...(districtId?{districtId}:{})},hash=JSON.stringify(value);if(hash===lastSent){if(!movement&&!needResync&&contextKey(value.room,homePlotId)===confirmedContext)confirmedDistance=walkedDistance;return;}
+ const sentWalk=placeWalk;
  const sentDistance=walkedDistance,epoch=movementEpoch,sentPlayerId=town.snapshot.playerId;
  lastMove=Date.now();
- const action=town.movement(value).then(()=>{if(epoch!==movementEpoch||town.snapshot?.playerId!==sentPlayerId)return;lastSent=hash;confirmedDistance=Math.max(confirmedDistance,sentDistance);const nextContext=contextKey(value.room,value.homePlotId,value.districtId);if(nextContext!==confirmedContext)confirmedDoor();confirmedContext=nextContext;music.setLocation(value.room,value.position);moveBackoff=0;confirmSurvey(value.room,value.position);}).catch(async error=>{if(epoch!==movementEpoch||town.snapshot?.playerId!==sentPlayerId)return;moveBackoff=Date.now()+2000;needResync=true;session.lock(true);feedback.textContent='Movement could not be confirmed. Reconnecting to the local town…';try{const snapshot=await town.load();if(epoch!==movementEpoch||snapshot.playerId!==sentPlayerId||town.snapshot?.playerId!==sentPlayerId)return;adoptTownPosition(snapshot);}catch{/* SSE reconnect reloads the authoritative position. */}if(force)throw error;}).finally(()=>{if(movement===action)movement=null;});
+ const action=town.movement(value).then(()=>{if(epoch!==movementEpoch||town.snapshot?.playerId!==sentPlayerId)return;lastSent=hash;confirmedDistance=Math.max(confirmedDistance,sentDistance);const nextContext=contextKey(value.room,value.homePlotId,value.districtId);if(nextContext!==confirmedContext)confirmedDoor();confirmedContext=nextContext;music.setLocation(value.room,value.position);moveBackoff=0;confirmSurvey(value.room,value.position);}).catch(async error=>{if(epoch!==movementEpoch||town.snapshot?.playerId!==sentPlayerId)return;
+  if(!force&&error?.movementCorrection&&placeWalk&&placeWalk===sentWalk&&!placeWalk.retried&&
+     placeWalk.room==='square'&&session.snapshot().walking&&!session.locked&&!document.hidden){
+   placeWalk.retryUntil=performance.now()+1500;
+  }
+  moveBackoff=Date.now()+2000;needResync=true;session.lock(true);feedback.textContent='Movement could not be confirmed. Reconnecting to the local town…';try{const snapshot=await town.load();if(epoch!==movementEpoch||snapshot.playerId!==sentPlayerId||town.snapshot?.playerId!==sentPlayerId)return;adoptTownPosition(snapshot);}catch{/* SSE reconnect reloads the authoritative position. */}if(force)throw error;}).finally(()=>{if(movement===action)movement=null;});
  movement=action;await action;
 }
 if(town)glasshouseUI=new GlasshouseBoard({
@@ -2302,7 +2323,7 @@ function walkToPlace(stop:Stop,path?:readonly Point[]){
   if(!path.length){feedback.textContent='Move out of the chamber to find a clear route to the lower stairs.';return;}
  }
  if(!(path?session.walkPath(path):session.walk(stop.point))){feedback.textContent='That route could not be reached. Choose a clear nearby destination.';return;}
- placeWalk={room,stopId:stop.id,owner};feedback.textContent='Walking to '+stop.name+'.';
+ placeWalk={room,stopId:stop.id,owner,retried:!!path};feedback.textContent='Walking to '+stop.name+'.';
 }
 function canStopAssistedWalk() {
  return !!(namedWalk || placeWalk) && !session.locked && !panel.open && !transitionBusy && scene.roomReady;
@@ -2322,7 +2343,7 @@ document.addEventListener('keydown', event => {
  if (event.key === 'Escape' && !event.repeat && !event.defaultPrevented && stopAssistedWalk()) event.preventDefault();
 });
 function paintPlaceArrival(){
- if(!placeWalk)return;
+ if(!placeWalk||placeWalk.retryUntil&&needResync)return;
  if(placeWalk.room!==session.room||placeWalk.owner!==(town?.snapshot?.playerId??'local')){placeWalk=null;return;}
  if(session.snapshot().walking)return;
  const stop=session.stops.find(s=>s.id===placeWalk!.stopId);placeWalk=null;

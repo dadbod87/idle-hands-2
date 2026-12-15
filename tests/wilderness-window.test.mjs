@@ -93,3 +93,18 @@ test('clearing while a decoded surface awaits installation frees it once',async(
  assert.deepEqual(released,[0]);
  assert.equal(cache.discarded,1);
 });
+
+test('a rebuilt road edge shares tree roots and grades into each adjacent landscape',async()=>{
+ const {vergeTrees,vergeColor,side,end}=await import('../tools/wilderness/window.mjs');
+ for(let k=1;k*side<end;k++){
+  const edge=k*side*22;
+  const overlaps=tree=>Math.abs(tree.x-edge)<=48;
+  const west=vergeTrees(edge-side*22,edge).filter(overlaps);
+  const east=vergeTrees(edge,edge+side*22).filter(overlaps);
+  assert.deepEqual(east,west);
+  for(let dx=-7;dx<=7;dx+=1/16){
+   const a=vergeColor(k*side+dx),b=vergeColor(k*side+dx+1/16);
+   assert(a.every((value,i)=>Math.abs(value-b[i])<=1));
+  }
+ }
+});

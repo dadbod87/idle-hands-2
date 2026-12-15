@@ -93,3 +93,30 @@ export class TerrainWindow{
   return need.every(k=>this.cells.has(k)||!visible(k,x,radius));
  }
 }
+
+// Terrain and tree roots live in road coordinates, independent of surface lifetime.
+// Neighboring surfaces paint the same overlapping crowns, in the same order.
+const grass={
+ Ledgerwick:[124,146,90], 'Pear orchards':[137,156,90], Inkwood:[64,101,83],
+ 'Toll fort':[110,124,93], 'Ferry fields':[161,153,88], Brackenford:[108,143,96],
+};
+export function vergeColor(x){
+ const a=grass[region(x-6)],b=grass[region(x+6)];
+ if(a===b)return a;
+ const t=(x+6)%side/12,fade=t*t*(3-2*t);
+ return a.map((value,i)=>Math.round(value+(b[i]-value)*fade));
+}
+export function vergeTrees(left,right){
+ const trees=[];
+ for(let n=Math.floor((left-48)/62);n<=Math.floor((right+48)/62);n++){
+  let seed=Math.imul(n+1234,7919);
+  const roll=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+  for(const bank of [0,1]){
+   const x=Math.floor((n+roll()*.54)*62);
+   const y=Math.floor(bank?287+roll()*102:roll()*114);
+   const size=.74+roll()*.42;
+   if(x+48>=left&&x-48<=right)trees.push({x,y,size});
+  }
+ }
+ return trees.sort((a,b)=>a.y-b.y||a.x-b.x);
+}

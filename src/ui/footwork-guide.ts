@@ -1,6 +1,9 @@
 import {BRIAR_HOLLOW,BRIAR_PRACTICE_POST,INKWOOD_BRIAR_PATH} from '../game/briar-hollow-room.ts';
 import type {Room} from '../game/world.ts';
 
+export const safeTrailHint='You’re on the safe side. Cross the posts to spar with the Bailiff.';
+export const ringHint='Dodge onto the footprints. Step close to counter.';
+
 type Access={room:Room;shared:boolean;company:boolean;bridge:boolean;pumpworks:boolean;won:boolean};
 type Walk={room:Room;id:string;label:string;arrival:string};
 type Entry={title:string;tip:string;walk?:Walk};
@@ -17,7 +20,7 @@ export function footworkEntries(access:Access):Entry[]{
      'Cross the posts when ready. When the bear lowers his shoulders, sidestep and wait for the rush to pass. Move close and hit. The safe side is exempt from jury duty.',
     walk:fromTown&&!shared?{room:'trail',id:INKWOOD_BRIAR_PATH.id,label:'Walk to the Briar Hollow sign',
      arrival:'Inspect the sign to enter. Your first win earns a leaf for the workshop.'}:fromTown?{room:BRIAR_HOLLOW,id:BRIAR_PRACTICE_POST.id,label:'Walk to the safe posts',
-     arrival:'You’re on the safe side. Cross the posts to spar with the Bailiff.'}:undefined
+     arrival:safeTrailHint}:undefined
    });
   }else entries.push({title:'Briar Hollow · Across the bridge',
    tip:'The bridge to Inkwood must open first. The Bailiff has agreed to wait. It was his plan for the winter anyway.',

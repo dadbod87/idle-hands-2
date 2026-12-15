@@ -59,7 +59,7 @@ import {wornGloves} from './game/copperwork-gloves.ts';
 import {SoloHollow} from './game/solo-hollow.ts';
 import {BRIAR_PRINT,ownsBriarPrint,wonBriarBout,wonMosswardDrill} from './game/briar-print.ts';
 import {BRIAR_HOLLOW,BRIAR_PRACTICE_POST,BRIAR_PRINT_STOP,HOLLOW_EXIT,INKWOOD_BRIAR_PATH,MOSSWARD_POST} from './game/briar-hollow-room.ts';
-import {briarBoutFinished} from './game/briar-hollow.ts';
+import {briarBoutFinished,inHollow} from './game/briar-hollow.ts';
 import {weaponRankNotes} from './game/weapon-practice.ts';
 import {BriarControls} from './ui/briar-controls.ts';
 import './ui/briar-controls.css';
@@ -187,7 +187,7 @@ import {TownClient,TownUI,type TownSnapshot} from './ui/town.ts';
 import type { TownPlot } from './ui/town-client.ts';
 import {WorkshopUI,duration} from './ui/workshop.ts';
 import {contractPlan} from './design/housing-contract.ts';
-import {footworkGuide} from './ui/footwork-guide.ts';
+import {footworkGuide,safeTrailHint,ringHint} from './ui/footwork-guide.ts';
 import {fieldGuideContents} from './ui/field-guide.ts';
 import './ui/field-guide.css';
 const launchParams=new URLSearchParams(location.search);
@@ -2608,7 +2608,7 @@ function openingFieldNote(state:WorkshopState,now:number):string{
   if(!townMode&&room==='trail')return inkwoodNote(readParcel(morningStorage),hasRootglass(morningStorage),readSash(morningStorage));
   if(room==='lodging')return scene.resting?'Get up when you’re ready.':'Read the note by the bed or step outside.';
   if(isLowerRoom(room))return 'Map in Places.';
-  if(room===BRIAR_HOLLOW)return 'Cross the posts if you want to spar.';
+  if(room===BRIAR_HOLLOW)return safeTrailHint;
   if(room==='pumpworks'){
     const outing=!townMode&&pumpworks.current();
     if(!outing||!outing.fight)return 'Check your field gear in Bag.';
@@ -2813,7 +2813,7 @@ async function enterRemotePortal(stop:Stop){
    lastSent=JSON.stringify(destination);confirmedContext=contextKey(targetRoom);
    scene.residents=[];music.setLocation(targetRoom,receipt.position.position);confirmedDoor();focusWorld();
    if(targetRoom===BRIAR_HOLLOW||sourceRoom===BRIAR_HOLLOW){
-    feedback.textContent=targetRoom===BRIAR_HOLLOW?'Cross the posts if you want to spar.':'Back on the Inkwood trail.';
+    feedback.textContent=targetRoom===BRIAR_HOLLOW?safeTrailHint:'Back on the Inkwood trail.';
     return;
    }
    if(isLowerRoom(targetRoom)){
@@ -3151,7 +3151,7 @@ function activate(stop: Stop) {
      closePanel();session.enter(BRIAR_HOLLOW,INKWOOD_BRIAR_PATH.arrival);
      localHollow.enter(session.position);
      music.setLocation(BRIAR_HOLLOW,session.position);confirmedDoor();save();focusWorld();
-     feedback.textContent='Cross the posts when ready. Return to Inkwood any time.';
+     feedback.textContent=safeTrailHint;
     };
     body.append(enter,paragraph('Solo sparring uses a practice snack. Leave or reload to end the bout. Wins and prints stay in this browser.'));
     return;
@@ -3736,6 +3736,15 @@ scene.onFrame = () => {
   pumpworks?.tick(now);
   if(localHollow&&session.room===BRIAR_HOLLOW){
    localHollow.tick(now,session.position,panel.open||session.locked||document.hidden||!scene.roomReady);
+  }
+  // Only replace the orientation line. Leave rewards, retries and
+  // messages from the print press or the optional drill intact.
+  if(session.room===BRIAR_HOLLOW&&!panel.open&&!session.locked&&scene.roomReady){
+   const current=feedback.textContent;
+   if(current===safeTrailHint||current===ringHint){
+    const next=inHollow(session.position)?ringHint:safeTrailHint;
+    if(next!==current)feedback.textContent=next;
+   }
   }
   briarControls.paint();
   paintHomeOpening();

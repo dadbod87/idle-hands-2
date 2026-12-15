@@ -34,6 +34,7 @@ test('Solo Inkwood sparring earns one leaf and returns to the same workshop with
   await page.screenshot({path:info.outputPath('safe.png')});
   await walk(12.5,13.35);
   await expect.poll(async()=>(await pilot())?.position.y).toBeLessThan(13.6);
+  await expect(page.locator('#feedback')).toContainText('Cross the posts');
   await walk(12.5,10.9);
   const target=await page.waitForFunction(()=>{
    const game=(window as any).__pilot;
@@ -46,10 +47,12 @@ test('Solo Inkwood sparring earns one leaf and returns to the same workshop with
   },undefined,{timeout:6000});
   const tap=await target.jsonValue();
   await page.touchscreen.tap(tap.x,tap.y);
+  await expect(page.locator('#feedback')).toContainText('Dodge onto the footprints');
   await page.screenshot({path:info.outputPath('dodge.png')});
   for(let i=0;i<2;i++)await page.locator('[data-counter]:enabled').tap({timeout:3500});
   await expect.poll(async()=>(await field())?.foe.phase).toBe('cleared');
   expect((await field()).health).toBe(6);
+  await expect(page.locator('#feedback')).not.toContainText('Dodge onto the footprints');
   await page.screenshot({path:info.outputPath('won.png')});
   await button('Walk to the woodland print press').tap();
   await button('Pull woodland print').tap({timeout:10000});

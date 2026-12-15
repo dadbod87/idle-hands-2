@@ -1,7 +1,17 @@
 import type Phaser from 'phaser';
 
+/** Follow only nearby landmarks and leave room for the earned wax seal. */
+export function fitTrailSign(x:number,width:number,left:number,right:number,seal:boolean){
+  const low=Math.ceil(left+width/2+6),high=Math.floor(right-width/2-(seal?15:6));
+  const center=Math.max(low,Math.min(high,Math.round(x)));
+  // Fade across the last half tile. A sign pinned indefinitely to the edge
+  // can make a distant landmark look like a nearby interaction.
+  const alpha=low>high?0:Math.max(0,Math.min(1,(Math.min(x-left,right-x)+8)/16));
+  return {center,alpha};
+}
+
 /** Fixed world signs. Moving labels and hideable prompts keep a single text object. */
-export function wayplate(scene:Phaser.Scene,x:number,y:number,title:string,route=false,keepInView=false){
+export function wayplate(scene:Phaser.Scene,x:number,y:number,title:string,route=false,keepInView:boolean|{seal?:Phaser.GameObjects.Graphics}=false){
   const text=scene.add.text(x,y,title,{
     fontFamily:'Georgia,serif',fontStyle:'bold',fontSize:13,
     color:route?'#382914':'#fff3d1',padding:{x:8,y:4}
@@ -15,10 +25,18 @@ export function wayplate(scene:Phaser.Scene,x:number,y:number,title:string,route
   plate.beginPath().moveTo(0,h/2-4).lineTo(5,h/2+1).lineTo(0,h/2+6).lineTo(-5,h/2+1).closePath();
   plate.fillStyle(0xffdd92).fillPath().lineStyle(1,0x77582d).strokePath();
   if(keepInView&&!route){
-    // Only the two staggered Hollow markers have room to move horizontally.
-    // Retire the whole sign at the edge once its post leaves the viewport.
+    // Hollow markers retain their wider margin for approaching a post.
     const follow=()=>{
       const view=scene.cameras.main.worldView;
+      if(typeof keepInView==='object'){
+        const {seal}=keepInView;
+        const {center,alpha:horizontal}=fitTrailSign(x,w,view.left,view.right,Boolean(seal?.visible));
+        const clearance=Math.min(y-view.top-h/2-(seal?.visible?9:1),view.bottom-y-h/2-7);
+        const alpha=horizontal*Math.max(0,Math.min(1,clearance/10));
+        if(text.x!==center){text.setX(center);plate.setX(center);seal?.setX(center+w/2);}
+        if(text.alpha!==alpha){text.setAlpha(alpha);plate.setAlpha(alpha);seal?.setAlpha(alpha);}
+        return;
+      }
       const left=view.left+w/2+6,right=view.right-w/2-6;
       const center=Math.round(Math.max(left,Math.min(right,x)));
       const visible=left<=right&&Math.abs(x-center)<=w/2+20;

@@ -2122,8 +2122,8 @@ export class WorldScene extends Phaser.Scene {
     } else if(this.room==='trail') {
       const hollow=INKWOOD_BRIAR_PATH.point;
       inkwoodArt(this,(hollow.x+.5)*TILE,hollow.y*TILE,Object.values(glasshouseTextures));
-      const trailSign=(x:number,y:number,title:string)=>wayplate(this,x*TILE,y*TILE,title);
-      trailSign(hollow.x+.5,hollow.y+.79,'Briar Hollow →');
+      const trailSign=(x:number,y:number,title:string,seal?:Phaser.GameObjects.Graphics)=>wayplate(this,x*TILE,y*TILE,title,false,{seal});
+      trailSign(hollow.x-.85,hollow.y+1.94,'Briar Hollow →');
 
       if(!this.session.hasLodging){
         const {x,y}=INKWOOD_MOSSBANK_ROAD.point;
@@ -2162,8 +2162,9 @@ export class WorldScene extends Phaser.Scene {
           const key=this.trailStamps.includes(id)?'parcel-wool':'parcel-twigs';
           if(this.textures.exists(key))this.parcelNest=this.add.image(x+3,y-76,key).setOrigin(.5,.9).setScale(.47).setDepth(y+.1);
         }
-        const sign=trailSign(meta.point.x+.5,meta.point.y+1.93,names[id]);
-        const seal=this.add.graphics().setPosition(x+sign.width/2,sign.y-9).setDepth(sign.depth+.1);
+        const seal=this.add.graphics();
+        const sign=trailSign(meta.point.x+.5,meta.point.y+1.93,names[id],seal);
+        seal.setPosition(x+sign.width/2,sign.y-9).setDepth(sign.depth+.1);
         seal.fillStyle(0x64342a).fillCircle(0,1,10).fillStyle(0xbb4936).fillCircle(0,0,9);
         seal.lineStyle(1,0xffcf83).strokeCircle(0,0,8);
         seal.lineStyle(2,0xfff1c4).beginPath().moveTo(-4,0).lineTo(-1,3).lineTo(5,-4).strokePath();

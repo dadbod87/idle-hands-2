@@ -1,6 +1,6 @@
 import {revealPlace} from './helpers/places.ts';
 import {renderFieldCue} from '../src/audio/combat-cues.ts';
-import {AUDIO_RATE} from '../src/design/audio-sketch.ts';
+import {AUDIO_RATE,renderAccent} from '../src/design/audio-sketch.ts';
 import {expect,test,type Page} from '@playwright/test';
 import {BRIAR_HOLLOW,BRIAR_PRACTICE_POST,HOLLOW_EXIT,HOLLOW_INKWOOD_FRONT,HOLLOW_START,INKWOOD_BRIAR_PATH,MOSSWARD_POST} from '../src/game/briar-hollow-room.ts';
 import {BRIAR_PRINT_AWARD,BRIAR_WIN_AWARD,MOSSWARD_WIN_AWARD} from '../src/game/briar-print.ts';
@@ -131,6 +131,9 @@ test('Briar Hollow uses a private practice fight while neighbors keep the safe p
   await peer.setViewportSize({width:1440,height:900});
   await expect.poll(async()=>(await peer.locator('canvas').boundingBox())?.width).toBeLessThan(1440);
   expect((await feet(peer))?.position).toEqual(HOLLOW_START);
+  // Default-on neighbors hear their own entrance, never the other practice bout.
+  const peerArrival=[renderAccent('door').length];
+  expect(await played(peer)).toEqual(peerArrival);
   expect(await played(owner)).toEqual([]);
   await press(owner,'Sound settings',true);
   await press(owner,'Turn on effects',true);
@@ -174,7 +177,7 @@ test('Briar Hollow uses a private practice fight while neighbors keep the safe p
   await expect.poll(async()=>(await get(owner))?.field.foe.phase).toBe('cleared');
   const warningFrames=renderFieldCue('briar-rustle',AUDIO_RATE).length;
   expect((await played(owner)).filter(frames=>frames===warningFrames)).toHaveLength(1);
-  expect(await played(peer)).toEqual([]);
+  expect(await played(peer)).toEqual(peerArrival);
   await expect(owner.locator('#briar-controls')).toContainText('Cleared');
   const swingFrames=renderFieldCue('swing',AUDIO_RATE).length;
   await expect.poll(async()=>(await played(owner)).filter(frames=>frames===swingFrames).length).toBe(2);
@@ -384,6 +387,10 @@ test('Briar Hollow uses a private practice fight while neighbors keep the safe p
   await expect(print).toBeVisible();
   await peer.bringToFront();
   await peer.setViewportSize({width:1440,height:900});
+  expect(await played(peer)).toEqual(peerArrival);
+  await press(peer,'Sound settings',false);
+  await press(peer,'Turn off effects',false);
+  await press(peer,'Close panel',false);
   await peer.locator('canvas').focus();
   await peer.keyboard.down('ArrowUp');
   // The patrol can rush diagonally from either side. Moving right by a
@@ -424,7 +431,7 @@ test('Briar Hollow uses a private practice fight while neighbors keep the safe p
    document.querySelector('#briar-controls button[data-counter]:enabled')!==null,undefined,{timeout:3500});
   expect((await get(peer))?.field.health).toBe(6);
   await peer.keyboard.press('Space');
-  expect(await played(peer)).toEqual([]);
+  expect(await played(peer)).toEqual(peerArrival);
   await expect.poll(async()=>(await get(peer))?.field.foe.health).toBe(3);
   await peer.screenshot({path:info.outputPath('desktop-briar-keyboard-counter.png')});
   expect(errors).toEqual([]);

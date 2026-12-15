@@ -103,6 +103,7 @@ export class TownSky {
   this.alignCamera();this.motion(delta,motion);
  }
  motion(delta:number,motion:boolean){
+  this.workshop?.motion(delta,motion);
   const strength=motion&&!this.interior&&this.state.lampStrength>0;
   if(strength)this.lampTime+=cosmeticStep(delta);
   const tick=strength?Math.floor(this.lampTime/160):-1;

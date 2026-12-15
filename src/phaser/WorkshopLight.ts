@@ -5,6 +5,9 @@ import type {TownClimate} from '../game/town-climate.ts';
 // The joinery-room floor includes a daylight view, three shafts of sun
 // and two fixed sconces. Keep the changing sky underneath movable objects.
 export class WorkshopLight{
+ private current:Phaser.GameObjects.Graphics;
+ private elapsed=0;
+ private tick=-1;
  private twilight:Phaser.GameObjects.Container;
  private ink:Phaser.GameObjects.Graphics;
  private backdrop:Phaser.GameObjects.Graphics;
@@ -30,6 +33,7 @@ export class WorkshopLight{
    const t=scene.textures.createCanvas('joinery-glow',128,128);
    if(t){nightLamp(t.context);t.refresh();}
   }
+  this.current=scene.add.graphics().setDepth(-1000.3);
   const shade=scene.add.rectangle(288,256,8192,8192,0x11203e,.62);
   this.twilight=scene.add.container(0,0,[shade,...gardenLights.map(([x,y])=>scene.add.image(x,y-34,'joinery-glow'))]).setDepth(-1000.2);
   if(!scene.textures.exists('joinery-shade')){
@@ -38,6 +42,29 @@ export class WorkshopLight{
   }
   if(scene.textures.exists('joinery-shade'))scene.add.image(0,0,'joinery-shade').setOrigin(0).setDepth(-999.7);
   this.ink=scene.add.graphics().setDepth(-999);
+ }
+ motion(delta:number,enabled:boolean){
+  if(enabled)this.elapsed+=Math.max(0,Math.min(64,delta));
+  const tick=enabled?Math.floor(this.elapsed/110):-1;
+  if(tick===this.tick)return;
+  this.tick=tick;
+  const g=this.current.clear();
+  if(!enabled)return;
+  // Keep the bridge, dry path and all floor positions clear of ripples.
+  for(const [i,[x,y]] of [[-264,15],[-304,67],[-305,93],[-201,309],[-228,347],[-265,404],[-287,493],[-279,554]].entries()){
+   const t=(tick+13*i)%48/48;
+   const a=Math.sin(t*Math.PI);
+   g.lineStyle(1.4,0xc5f1df,.63*a).strokeEllipse(x+Math.sin(6*t)*3,y+10*t,6+28*t,2+10*t);
+   g.fillStyle(0xfff1c4,.66*a).fillEllipse(x-8*t,y-2+6*t,4,1.5);
+  }
+  if(this.shade<18)return;
+  for(let i=0;i<18;i++){
+   const x=i%2?-86-(i*27)%62:634+(i*31)%93;
+   const u=x+19*Math.sin(tick*.08+i),v=65+(i*113)%415+11*Math.cos(tick*.13+i*.4);
+   const light=(.55+.43*Math.cos(i+tick*.17))*this.shade/64;
+   g.fillStyle(0xfce875,.18*light).fillCircle(u,v,6);
+   g.fillStyle(0xfff796,light).fillCircle(u,v,1.8);
+  }
  }
  private forest(strength:number){
   // Blend the palette once per change, not each overlapping branch.

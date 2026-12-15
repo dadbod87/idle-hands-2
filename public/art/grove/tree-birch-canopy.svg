@@ -1,50 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="80" height="140" viewBox="0 0 80 140" stroke-linejoin="round" stroke-linecap="round">
 <title>Birch crown in afternoon light</title>
-<defs><radialGradient id="light" cx=".32" cy=".23" r=".8">
-      <stop stop-color="#fffbb7" stop-opacity=".18"/><stop offset=".46" stop-color="#f1efae" stop-opacity="0"/>
-      <stop offset=".84" stop-color="#103846" stop-opacity=".29"/><stop offset="1" stop-color="#0e2938" stop-opacity=".54"/>
-    </radialGradient></defs>
-<path d="M12 72Q2 65 12 54Q6 41 18 38Q13 27 24 24Q21 12 33 13Q40 1 47 12Q60 11 58 25Q68 27 64 40Q74 45 67 55Q77 63 67 73L64 81 58 76Q53 89 44 81Q35 93 27 80Q19 88 12 72Z" fill="#456346" stroke="#38483d" stroke-width="2"/>
-<g transform="translate(40 0) scale(0.63 1) translate(-50 0)">
-<path d="M11 53Q6 43 16 39Q11 30 23 28Q18 17 33 18Q35 10 44 13Q54 4 62 15L68 21Q80 18 82 29Q94 34 87 42Q98 52 84 56Q87 66 76 65Q72 75 63 68Q54 79 44 71Q31 79 27 68Q17 72 17 60Q7 61 11 53Z" fill="#859f55" stroke="none" stroke-width="1.6"/>
-<path d="M14 39Q12 30 23 28Q20 16 32 18Q35 10 43 14Q52 4 61 14Q66 14 68 24Q82 18 81 31Q87 32 84 39Q77 36 73 42Q67 39 63 43Q53 39 50 46Q44 40 37 45Q33 39 25 44Q21 36 14 39Z" fill="#b9ce78" stroke="none" stroke-width="1.6"/>
-<path d="M20 56Q22 46 33 50Q36 44 42 49Q36 50 34 56Q27 51 20 56ZM54 59Q57 49 65 52Q71 46 79 52Q71 50 68 57Q61 54 54 59Z" fill="#b9ce78" stroke="none" stroke-width="1.6"/>
-<g transform="translate(26 25) scale(-1 1)">
-<path d="M0 0Q-5 0-6-5Q-1-5 0 0M1 0Q2-7 8-6Q7-1 1 0" fill="#ece59c" stroke="none" stroke-width="1.6"/>
+<path d="M12 72Q2 65 12 54Q6 41 18 38Q13 27 24 24Q21 12 33 13Q40 1 47 12Q60 11 58 25Q68 27 64 40Q74 45 67 55Q77 63 67 73L64 81 58 76Q53 89 44 81Q35 93 27 80Q19 88 12 72Z" fill="#314849" stroke="#25383a" stroke-width="2.2"/>
+<defs><clipPath id="crown"><path d="M12 72Q2 65 12 54Q6 41 18 38Q13 27 24 24Q21 12 33 13Q40 1 47 12Q60 11 58 25Q68 27 64 40Q74 45 67 55Q77 63 67 73L64 81 58 76Q53 89 44 81Q35 93 27 80Q19 88 12 72Z"/></clipPath>
+<radialGradient id="bough" cx=".32" cy=".18" r=".88"><stop stop-color="#95a950"/><stop offset=".51" stop-color="#698744"/><stop offset=".87" stop-color="#456445"/><stop offset="1" stop-color="#314849"/></radialGradient>
+<g id="leaves">
+<path d="M-18 2Q-23-6-14-9Q-10-17-4-13Q3-19 8-11Q17-13 16-5Q24 1 16 7Q14 14 7 12Q0 19-6 13Q-16 16-16 8Q-23 7-18 2Z" fill="url(#bough)"/>
+<path d="M-15-4Q-14-10-9-7Q-6-13-1-10Q-7-10-8-5Q-12-7-15-4M-2-4Q3-10 6-5Q3-6-2-4" fill="#95a950" stroke="none" stroke-width="1.6"/>
+<path d="M-10-8q0-4 4-3q0 3-4 3M-3-9q2-4 5-2q-1 3-5 2M-13-4q-1-3 2-2l1 3Z" fill="#e1d878" stroke="none" stroke-width="1.6"/>
+<path d="M-12 5Q-10 1-7 4L-9 7ZM-4 9Q-3 5 1 6L0 9ZM6 2Q9-3 13-2L10 2ZM1 1L2-3 6 0Z" fill="#698744" stroke="none" stroke-width="1.6"/>
+</g></defs><g clip-path="url(#crown)">
+<use href="#leaves" transform="translate(58.36 59) scale(0.68 1) rotate(16) scale(1.03)"/>
+<use href="#leaves" transform="translate(25.72 62) scale(0.68 1) rotate(-13) scale(1.08)"/>
+<use href="#leaves" transform="translate(42.04 66) scale(0.68 1) rotate(-9) scale(1.07)"/>
+<use href="#leaves" transform="translate(59.72 38) scale(0.68 1) rotate(14) scale(1.04)"/>
+<use href="#leaves" transform="translate(46.12 21) scale(0.68 1) rotate(-4) scale(1)"/>
+<use href="#leaves" transform="translate(23.68 40) scale(0.68 1) rotate(-23) scale(1.17)"/>
+<use href="#leaves" transform="translate(33.2 24) scale(0.68 1) rotate(-14) scale(0.94)"/>
+<use href="#leaves" transform="translate(45.44 44) scale(0.68 1) rotate(9) scale(1.14)"/>
+<use href="#leaves" transform="translate(34.56 52) scale(0.68 1) rotate(-26) scale(0.87)"/>
 </g>
-<g transform="translate(43 19) scale(1 1)">
-<path d="M0 0Q-5 0-6-5Q-1-5 0 0M1 0Q2-7 8-6Q7-1 1 0" fill="#ece59c" stroke="none" stroke-width="1.6"/>
-</g>
-<g transform="translate(58 21) scale(-1 1)">
-<path d="M0 0Q-5 0-6-5Q-1-5 0 0M1 0Q2-7 8-6Q7-1 1 0" fill="#ece59c" stroke="none" stroke-width="1.6"/>
-</g>
-<g transform="translate(73 31) scale(1 1)">
-<path d="M0 0Q-5 0-6-5Q-1-5 0 0M1 0Q2-7 8-6Q7-1 1 0" fill="#ece59c" stroke="none" stroke-width="1.6"/>
-</g>
-<g transform="translate(37 34) scale(-1 1)">
-<path d="M0 0Q-5 0-6-5Q-1-5 0 0M1 0Q2-7 8-6Q7-1 1 0" fill="#ece59c" stroke="none" stroke-width="1.6"/>
-</g>
-<g transform="translate(16 49) scale(1 1)">
-<path d="M0 0Q-5 0-6-5Q-1-5 0 0M1 0Q2-7 8-6Q7-1 1 0" fill="#b9ce78" stroke="none" stroke-width="1.6"/>
-</g>
-<g transform="translate(81 61) scale(-1 1)">
-<path d="M0 0Q-5 0-6-5Q-1-5 0 0M1 0Q2-7 8-6Q7-1 1 0" fill="#b9ce78" stroke="none" stroke-width="1.6"/>
-</g>
-<g transform="translate(47 63) scale(1 1)">
-<path d="M0 0Q-5 0-6-5Q-1-5 0 0M1 0Q2-7 8-6Q7-1 1 0" fill="#b9ce78" stroke="none" stroke-width="1.6"/>
-</g>
-<g transform="translate(30 69) scale(-1 1)">
-<path d="M0 0Q-5 0-6-5Q-1-5 0 0M1 0Q2-7 8-6Q7-1 1 0" fill="#b9ce78" stroke="none" stroke-width="1.6"/>
-</g>
-<g transform="translate(63 37) scale(1 1)">
-<path d="M0 0Q-5 0-6-5Q-1-5 0 0M1 0Q2-7 8-6Q7-1 1 0" fill="#b9ce78" stroke="none" stroke-width="1.6"/>
-</g>
-<g transform="translate(55 73) scale(-1 1)">
-<path d="M0 0Q-5 0-6-5Q-1-5 0 0M1 0Q2-7 8-6Q7-1 1 0" fill="#b9ce78" stroke="none" stroke-width="1.6"/>
-</g>
-<g transform="translate(22 39) scale(1 1)">
-<path d="M0 0Q-5 0-6-5Q-1-5 0 0M1 0Q2-7 8-6Q7-1 1 0" fill="#b9ce78" stroke="none" stroke-width="1.6"/>
-</g>
-</g>
-<path d="M12 72Q2 65 12 54Q6 41 18 38Q13 27 24 24Q21 12 33 13Q40 1 47 12Q60 11 58 25Q68 27 64 40Q74 45 67 55Q77 63 67 73L64 81 58 76Q53 89 44 81Q35 93 27 80Q19 88 12 72Z" fill="url(#light)" stroke="#2b443c" stroke-width="1.8"/>
 </svg>

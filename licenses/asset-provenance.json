@@ -4025,12 +4025,12 @@
     {
       "id": "grove-tree-birch-canopy",
       "path": "public/art/grove/tree-birch-canopy.svg",
-      "sha256": "dfce404ce114686ebf574bce1c0ea8f86725ce6e378d6863349b5bb7ca614765",
+      "sha256": "d3d8edd245a1dd8e81fb2891ef83131b38f33107cd4397481c7ba102fcf1847b",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "public/art/grove/tree-birch-canopy.svg",
-      "date": "2026-12-14",
-      "modifications": "Layered crown with directional light drawn by tools/create-grove.py."
+      "date": "2026-12-15",
+      "modifications": "Original overlapping leaf clusters, individual gradients and fruit from tools/create-grove.py."
     },
     {
       "id": "grove-tree-birch-trunk",
@@ -4045,12 +4045,12 @@
     {
       "id": "grove-tree-fruit-canopy",
       "path": "public/art/grove/tree-fruit-canopy.svg",
-      "sha256": "ef50d85771500e273fea7b423069c61cef01ca2e8a36ec2f844010c56aef000a",
+      "sha256": "1adabdd30f00594157ba47eaa7ae2b25751476d04eedc9334907d76a4309d26c",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "public/art/grove/tree-fruit-canopy.svg",
-      "date": "2026-12-14",
-      "modifications": "Layered crown with directional light drawn by tools/create-grove.py."
+      "date": "2026-12-15",
+      "modifications": "Original overlapping leaf clusters, individual gradients and fruit from tools/create-grove.py."
     },
     {
       "id": "grove-tree-fruit-trunk",
@@ -4065,12 +4065,12 @@
     {
       "id": "grove-tree-oak-canopy",
       "path": "public/art/grove/tree-oak-canopy.svg",
-      "sha256": "962d9d5622b54905675c9589ffe3b7557dbfa0c223d91b6aa000b0a13db3a5bb",
+      "sha256": "96770379045fcb1a87a599125ccd9ea3bdbf91a19dd6e63b614ef9be6383167b",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "public/art/grove/tree-oak-canopy.svg",
-      "date": "2026-12-14",
-      "modifications": "Layered crown with directional light drawn by tools/create-grove.py."
+      "date": "2026-12-15",
+      "modifications": "Original overlapping leaf clusters, individual gradients and fruit from tools/create-grove.py."
     },
     {
       "id": "grove-tree-oak-trunk",

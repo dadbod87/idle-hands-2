@@ -59,7 +59,7 @@ async function canopyCoverage(page:Page,shape:string){
   const counts=await page.evaluate(async({data,tint,alpha})=>{
    const overlay=[(tint>>16)&255,(tint>>8)&255,tint&255];
    const composite=(base:number[])=>base.map((channel,index)=>Math.round(channel*(1-alpha)+overlay[index]*alpha));
-   const leafColors=[[125,153,108],[168,189,141]].map(composite);
+   const leafColors=[[33,62,64],[48,89,77],[73,116,90],[120,150,80],[179,201,107]].map(composite);
    const backgroundColors=[[174,188,146],[222,208,172]].map(composite);
    const distance=(pixel:number[],color:number[])=>pixel.reduce((sum,channel,index)=>sum+(channel-color[index])**2,0);
    const image=new Image();image.src='data:image/png;base64,'+data;await image.decode();
@@ -69,7 +69,7 @@ async function canopyCoverage(page:Page,shape:string){
    let leafPixels=0;
    for(let offset=0;offset<pixels.length;offset+=4){
     const r=pixels[offset],g=pixels[offset+1],b=pixels[offset+2];
-    // Adapt both leaf materials to the actual source-over climate tint. Require
+    // Adapt the five oak gradient and glint colors to the actual source-over climate tint. Require
     // the pixel to be closer to foliage than grass/path, rather than a fixed
     // green-channel margin that would fail under night lighting.
     const pixel=[r,g,b],leafDistance=Math.min(...leafColors.map(color=>distance(pixel,color)));

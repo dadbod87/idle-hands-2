@@ -49,34 +49,39 @@ outline = {
 
 
 def crown(kind, w, h):
-    palette = {'oak':('32564d','7d996c','a8bd8d','cadc92'),
-               'fruit':('24483f','426f51','84a261','ced677'),
-               'birch':('456346','859f55','b9ce78','ece59c')}
-    shadow,mid,sun,glint = palette[kind]
-    # Oak has a broad, even crown. Concentrate shade along the outer rim.
-    light = ('.48','.44','.65','0','.74','.90') if kind == 'oak' else ('.32','.23','.8','.18','.46','.84')
-    cx,cy,r,glow,clear,edge = light
-    art = [f"""<defs><radialGradient id="light" cx="{cx}" cy="{cy}" r="{r}">
-      <stop stop-color="#fffbb7" stop-opacity="{glow}"/><stop offset="{clear}" stop-color="#f1efae" stop-opacity="0"/>
-      <stop offset="{edge}" stop-color="#103846" stop-opacity=".29"/><stop offset="1" stop-color="#0e2938" stop-opacity=".54"/>
-    </radialGradient></defs>""",shape(outline[kind],shadow,INK,2)]
-    # Local coordinates use the oak's width.
-    art.append(f'<g transform="translate({w//2} 0) scale({dict(oak=1,fruit=1.06,birch=.63)[kind]} 1) translate(-50 0)">')
-    art += [shape('M11 53Q6 43 16 39Q11 30 23 28Q18 17 33 18Q35 10 44 13Q54 4 62 15L68 21Q80 18 82 29Q94 34 87 42Q98 52 84 56Q87 66 76 65Q72 75 63 68Q54 79 44 71Q31 79 27 68Q17 72 17 60Q7 61 11 53Z',mid),
-            shape('M14 39Q12 30 23 28Q20 16 32 18Q35 10 43 14Q52 4 61 14Q66 14 68 24Q82 18 81 31Q87 32 84 39Q77 36 73 42Q67 39 63 43Q53 39 50 46Q44 40 37 45Q33 39 25 44Q21 36 14 39Z',sun),
-            shape('M20 56Q22 46 33 50Q36 44 42 49Q36 50 34 56Q27 51 20 56ZM54 59Q57 49 65 52Q71 46 79 52Q71 50 68 57Q61 54 54 59Z',sun)]
-    for i,(x,y) in enumerate([(26,25),(43,19),(58,21),(73,31),(37,34),(16,49),(81,61),(47,63),(30,69),(63,37),(55,73),(22,39)]):
-        art.append(f'<g transform="translate({x} {y}) scale({1 if i%2 else -1} 1)">')
-        art.append(shape('M0 0Q-5 0-6-5Q-1-5 0 0M1 0Q2-7 8-6Q7-1 1 0',glint if i<5 else sun))
-        art.append('</g>')
-    if kind == 'fruit':
-        for x,y in [(18,45),(36,60),(45,29),(60,49),(76,33),(78,62)]:
+    # Each branch has its own pool of light. The cooler underside stays
+    # visible between branches, even with the night tint over the street.
+    shadow, low, mid, sun, tip = {
+        'oak':('213e40','30594d','49745a','789650','b3c96b'),
+        'fruit':('203c3d','2d5145','3e6a4b','719450','c1cd70'),
+        'birch':('314849','456445','698744','95a950','e1d878'),
+    }[kind]
+    art = [shape(outline[kind],shadow,'25383a',2.2),
+        f'<defs><clipPath id="crown"><path d="{outline[kind]}"/></clipPath>',
+        '<radialGradient id="bough" cx=".32" cy=".18" r=".88">'
+        f'<stop stop-color="#{sun}"/><stop offset=".51" stop-color="#{mid}"/>'
+        f'<stop offset=".87" stop-color="#{low}"/><stop offset="1" stop-color="#{shadow}"/></radialGradient>',
+        '<g id="leaves">',
+        '<path d="M-18 2Q-23-6-14-9Q-10-17-4-13Q3-19 8-11Q17-13 16-5Q24 1 16 7Q14 14 7 12Q0 19-6 13Q-16 16-16 8Q-23 7-18 2Z" fill="url(#bough)"/>',
+        shape('M-15-4Q-14-10-9-7Q-6-13-1-10Q-7-10-8-5Q-12-7-15-4M-2-4Q3-10 6-5Q3-6-2-4',sun),
+        shape('M-10-8q0-4 4-3q0 3-4 3M-3-9q2-4 5-2q-1 3-5 2M-13-4q-1-3 2-2l1 3Z',tip),
+        shape('M-12 5Q-10 1-7 4L-9 7ZM-4 9Q-3 5 1 6L0 9ZM6 2Q9-3 13-2L10 2ZM1 1L2-3 6 0Z',mid),
+        '</g></defs><g clip-path="url(#crown)">']
+    spread = {'oak':1,'fruit':1.08,'birch':.68}[kind]
+    # Back to front, placing the strongest glints on the upper-left side.
+    for x,y,s,angle in [(77,59,1.03,16),(29,62,1.08,-13),(53,66,1.07,-9),
+                        (79,38,1.04,14),(59,21,1,-4),(26,40,1.17,-23),
+                        (40,24,.94,-14),(58,44,1.14,9),(42,52,.87,-26)]:
+        px = round(w/2+(x-50)*spread,2)
+        art.append(f'<use href="#leaves" transform="translate({px} {y}) scale({spread} 1) rotate({angle}) scale({s})"/>')
+    if kind=='fruit':
+        for x,y in [(19,45),(36,60),(45,29),(63,48),(81,33),(83,62),(34,34),(55,63),(68,23)]:
             art.append(f'<g transform="translate({x} {y})">')
-            art += [shape('M0-3C7-6 6 5 1 5C-5 7-7-6 0-3Z','c85a36','573d31',1.2),
-                    shape('M0-3Q-2-9 5-9Q5-5 0-3','405342'),
-                    shape('M-3 0l1-1','none','ffcf77',2),'</g>']
+            art += [shape('M-3 4Q0 9 7 4L4-1Z',shadow),
+                    shape('M0-3C7-6 6 5 1 5C-5 7-7-6 0-3Z','b33d32','493732',1.1),
+                    shape('M0-3Q-2-8 5-8Q5-5 0-3','94ad55'),
+                    shape('M-3 0l1-1','none','ffc173',1.9),'</g>']
     art.append('</g>')
-    art.append(f'<path d="{outline[kind]}" fill="url(#light)" stroke="#2b443c" stroke-width="1.8"/>')
     write('tree-'+kind+'-canopy',w,h,kind.title()+' crown in afternoon light',art)
 
 

@@ -64,3 +64,18 @@
 .garden-plant-facts dt{flex:0 0 4.5ch}
 .garden-plant-facts dd{flex:1 1 9rem}
 .garden-plant-facts dt{font-weight:bold}.garden-plant-facts dd{margin:0;min-width:0;overflow-wrap:normal}
+
+.garden-panel .ada-lead{
+ padding:.55rem;
+ border:1px solid #ba9758;
+ border-radius:.65rem;
+ background:linear-gradient(120deg,#f0d8a1,#fff6dd 68%);
+ color:#243e36;
+ box-shadow:inset 0 0 0 3px #fff6db9e;
+}
+.ada-lead img{width:clamp(52px,18vw,88px);height:auto;flex:none;border:2px solid #38514a;border-radius:50% 50% 14% 14%}
+.ada-lead div{min-width:0;overflow-wrap:anywhere}
+.ada-lead strong{font-size:.87em}
+.garden-panel .ada-lead p{line-height:1.25;margin:.25em 0 0}
+@media(max-width:480px){.garden-panel .ada-lead{align-items:flex-start;gap:.5rem}}
+.garden-panel button[data-garden-nav][hidden]{display:none}

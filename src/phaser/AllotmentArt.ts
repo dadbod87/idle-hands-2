@@ -1,3 +1,4 @@
+import {paintAda} from '../art/ada.ts';
 import type Phaser from 'phaser';
 import {ALLOTMENT_BED_FEET,ALLOTMENT_LAYERS} from '../art/allotment.ts';
 import {TILE,worlds} from '../game/world.ts';
@@ -172,15 +173,8 @@ export function finishPlant(scene:Phaser.Scene,id:string){
 }
 
 function keeper(c:Brush,_key:string,w:number,h:number){
- grain(c,w,h);c.lineWidth=1.45;
- shape(c,'M21 40L27 34L32 39L37 34L43 40V55L23 56Z','#31584c',ink);
- shape(c,'M25 40L25 54H39V40L36 37V43H28V37Z','#b37640',ink);
- shape(c,'M27 46H37L36 52H28Z','#e7ab59','#724734');
- shape(c,'M17 16Q22 1 38 6Q46 7 47 17Z','#d49c4d',ink);
- shape(c,'M20 12L44 13L46 18H18Z','#356450',ink);
- oval(c,32,18,22,3.3,ink);oval(c,31,17,20,2.7,'#f2c578');
- oval(c,42,11,4,4,'#ad5426');oval(c,41,10,2.6,2.6,'#ffc94f');
- for(const x of [27,37]){oval(c,x,24,2,2.6,ink);oval(c,x-.5,23,.7,.8,'#ffffda');}
+ c.clearRect(0,0,w,h);
+ paintAda(c);
 }
 
 function borders(c:Brush,rand:()=>number,w:number,h:number){

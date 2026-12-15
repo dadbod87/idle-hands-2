@@ -98,3 +98,51 @@ test('elapsed garden fixture: readiness does not steal bed focus, goal-flower co
  const final=await saved(page);expect(final.carpentry.keepEaselGoal).toBe(true);for(const key of ['inventory','owned','placements','job','stats','skills','bridgeKits'])expect(final[key]).toEqual(original[key as keyof typeof original]);
  writeFileSync(dir+'/clarity-elapsed-layout.json',JSON.stringify({disclosure:'Isolated browser save and garden starting-position fixture built with valid pure commands at past times; last six seconds of radish deadline pass in actual UI. Not a real four-hour wait or shared/server proof. Actual harvest and explicit goal-flower request; no real player or accepted practice modified.',deadline,before,after,requestBefore,requestAfter,oldJob:final.job,goalRetained:final.carpentry.keepEaselGoal},null,2));
 });
+
+for(const stage of ['new','ready','picked'])test('Ada remembers the allotment · '+stage,async({browser,baseURL},info)=>{
+ const p=await browser.newPage({hasTouch:true,viewport:{width:stage==='ready'?320:360,height:740}});
+ const errors:string[]=[];
+ p.on('pageerror',e=>errors.push(e.message));
+ try{
+  const now=Date.now()-1000,plantAt=now-301000;
+  let state=createWorkshop(plantAt);
+  const act=(action:string,time:number)=>{
+   const result=applyWorkshop(state,{kind:'garden',id:'ada-crop-'+action,
+    expectedRevision:state.revision,gardenAction:action==='plant'?{action,bed:0,crop:'radish'}:{action,bed:0}},time);
+   expect(result.ok,result.message).toBe(true);
+   state=result.state;
+  };
+  if(stage!=='new')act('plant',plantAt);
+  if(stage==='picked')act('harvest',now);
+  await p.addInitScript(s=>{
+   if(sessionStorage.getItem('ada'))return;
+   localStorage.setItem('ih2:workshop:v2',JSON.stringify(s));
+   localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'garden',position:{x:9,y:13}}));
+   sessionStorage.setItem('ada','1');
+  },state);
+  await p.goto(baseURL+'/?sky-study=1&phase=day&weather=clear');
+  await expect.poll(()=>p.evaluate(()=>(window as any).__pilot?.metrics().ready)).toBe(true);
+  const shot=(name:string)=>p.screenshot({path:info.outputPath(name+'.png')});
+  await shot('gate');
+  const position=await p.evaluate(()=>(window as any).__pilot.screenPoint(5,13.4));
+  await p.locator('canvas').first().tap({position});
+  const lead=p.locator('.ada-lead');
+  await expect.poll(()=>lead.locator('img').evaluate((img:HTMLImageElement)=>img.naturalWidth)).toBe(288);
+  await expect(p.locator('canvas')).toHaveCount(1);
+  await expect(lead).toContainText(stage==='ready'?'bed 1 is ready':stage==='picked'?'witness':'small scandal',{ignoreCase:true});
+  const ripe=p.getByText('Walk to the ripe crop',{exact:true});
+  const cafe=p.getByText('Walk to the café · keep my radish',{exact:true});
+  await expect(ripe).toBeVisible({visible:stage==='ready'});
+  await expect(cafe).toBeVisible({visible:stage==='picked'});
+  await shot('advice');
+  if(stage!=='new'){
+   await (stage==='ready'?ripe:cafe).tap();
+   await expect.poll(()=>p.evaluate(()=>(window as any).__pilot.snapshot().nearby),{timeout:30000})
+    .toBe(stage==='ready'?'garden-beds':'cafe');
+   await shot('destination');
+  }
+  const after=(await saved(p)).garden;
+  for(const key of ['produce','beds','practice','seeds','errand'] as const)expect(after[key]).toEqual(state.garden[key]);
+  expect(errors).toEqual([]);
+ }finally{await p.close();}
+});

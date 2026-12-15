@@ -1,3 +1,5 @@
+import {adaPortrait} from '../art/ada.ts';
+import {adaAdvice} from '../game/ada.ts';
 import {harvestPracticeHint,workshopRank} from '../game/workshop-trades.ts';
 import {CROP_IDS,CROP_DEFS,CLIPPING_MARKERS,MARKER_IDS,MARKER_DEFS,STAKE_IDS,STAKE_CHOICES,STAKE_STUDIES,settleGarden,gardenStage,type GardenState,type GardenAction,type CropId,type MarkerId,type StakeId} from '../game/live-garden.ts';
 import{gardenBedView,gardenGrowthLabel,plantingConfirmation,gardenSideActivity,nextCropBed}from'../game/garden-view.ts';
@@ -265,7 +267,13 @@ export class GardenUI{
  }
  showDesk(){
   this.begin('Allotment attendant','Choose a quest or request. Costs are shown before confirmation.');const b=this.host.body;
-  const lead=this.el('div','','garden-lead');lead.append(this.image('garden-attendant',48),this.el('p','Ada · Acting Dirt Liaison'));b.append(lead);
+  const lead=this.el('div','','garden-lead ada-lead'),speech=this.el('p'),words=this.el('div');
+  words.append(this.el('strong','Ada · Acting Dirt Liaison'),speech);
+  lead.append(adaPortrait(),words);
+  const ripe=this.navigation('garden','garden-beds','Walk to the ripe crop');
+  const tasting=this.navigation('square','cafe','Walk to the café · keep my radish');
+  ripe.hidden=tasting.hidden=true;
+  b.append(lead,ripe,tasting);
   this.notes?.append(this.el('p','“The committee has approved having roots. It would now like the roots in triplicate.”'),this.el('p','Find three usable pieces, compare their marks, then assemble a distinctive marker by hand. No workshop materials, XP, money or countdown.'));
   const seeds=this.el('p'),recover=this.button('Replace missing starter seeds · free',()=>void this.perform({action:'recover-seeds'}),'recover-seeds');
   const help=this.el('details','','garden-options');help.append(this.el('summary','Starter seed help'),seeds,recover);
@@ -277,7 +285,12 @@ export class GardenUI{
   const assemble=this.button('Assemble almost-straight marker · free',()=>void this.perform({action:'assemble-marker'}),'assemble-marker');b.append(assemble);if(!missing)b.append(help);
   this.requestSection(b);b.append(this.navigation('garden','garden-desk','Walk to the attendant'),this.navigation('garden','garden-beds','Return to your beds'),this.button('Preview owned markers',()=>this.showMarkers()));const retry=this.retryRow();
   const update=this.active;this.active=()=>{
-   update?.();const s=this.view().state;if(!s)return;
+   update?.();const {state:s,now}=this.view();if(!s)return;
+   const advice=adaAdvice(s,now);
+   writeText(speech,'“'+advice.line.charAt(0).toUpperCase()+advice.line.slice(1)+'”');
+   const hideBeds=advice.route!=='beds',hideCafe=advice.route!=='cafe';
+   if(ripe.hidden!==hideBeds)ripe.hidden=hideBeds;
+   if(tasting.hidden!==hideCafe)tasting.hidden=hideCafe;
    seeds.textContent=`Starter seeds in hand: radish ${s.seeds.radish}, marigold ${s.seeds.marigold}. Growing and ready plants count toward your two-radish/one-marigold supply.`;
    recover.disabled=this.blocked({action:'recover-seeds'})||CROP_IDS.every(c=>s.seeds[c]+s.beds.filter(v=>v?.crop===c).length===CROP_DEFS[c].seedQuota);
    accept.disabled=this.blocked({action:'accept-errand'})||s.errand.accepted;accept.textContent=s.errand.accepted?'Stake errand accepted':'Accept the stake errand · free';

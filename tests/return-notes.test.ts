@@ -56,3 +56,23 @@ test('a returning weaver gets the next useful step and never skips the receipt o
  marks.add('plate');
  assert.match(inkwoodNote(marks,true,fine),/one pinch/);
 });
+
+import {adaAdvice} from '../src/game/ada.ts';
+test('Ada recognizes a first harvest, a full basket and an assembled marker without spending produce',()=>{
+ const fresh=createGarden(0);
+ const plant=applyGarden(fresh,{action:'plant',bed:0,crop:'radish'},0);
+ assert(plant.ok);
+ assert.match(adaAdvice(plant.state,100).line,/while it grows/);
+ assert.equal(adaAdvice(plant.state,300000).route,'beds');
+ const picked=applyGarden(plant.state,{action:'harvest',bed:0},300000);
+ assert(picked.ok);
+ const copy=structuredClone(picked.state);
+ assert.match(adaAdvice(picked.state,300000).line,/Sprout Scout/);
+ assert.equal(adaAdvice(picked.state,300000).route,'cafe');
+ assert.deepEqual(picked.state,copy);
+ const full={...plant.state,produce:{radish:12,marigold:0}};
+ assert.equal(adaAdvice(full,300000).route,'cafe');
+ const errand={accepted:true,assembled:false,pieces:['forked','striped','notched'] as typeof fresh.errand.pieces};
+ assert.match(adaAdvice({...copy,errand},300000).line,/Assemble/);
+ assert.match(adaAdvice({...fresh,errand:{...errand,assembled:true}},0).line,/inspector/);
+});

@@ -149,7 +149,7 @@ import {gardenArt,gardenActionFrame,type GardenAnimation} from '../art/garden.ts
 import Phaser from 'phaser';
 import {footShade} from './FootShade.ts';
 import {CiderTrayArt,type CiderTrayState} from './CiderTrayArt.ts';
-import {ferryLights,inkwoodArt} from './InkwoodArt.ts';
+import {ferryLights,inkwoodArt,inkwoodShore} from './InkwoodArt.ts';
 import {TRAIL_ART} from '../art/trail.ts';
 import {HOME_ART,HOME_CATALOG} from '../art/home.ts';
 import {TownSky} from './TownSky.ts';
@@ -2280,6 +2280,7 @@ export class WorldScene extends Phaser.Scene {
       squareFront(this,this.houseView,'registry',HOME_ART.exteriorFoot.y);
       this.occluders.push({image:this.houseView,x:30.5*TILE-HOME_ART.exteriorFoot.x,y:36*TILE,width:208,height:240});
       const registry=neighborhoodArt('housing-registry');for(const box of registry.lightingWindows??[])litWindows.push({...box,x:30.5*TILE-104+box.x,y:36*TILE-240+box.y});
+      inkwoodShore(this,26*TILE,10*TILE);
       ferryLights(this,26*TILE,9.95*TILE);
       this.bridgeView=image(this.bridgeTexture(),26*TILE-TRAIL_ART.bridge.foot.x,12.75*TILE-TRAIL_ART.bridge.foot.y,12.7*TILE);
       waySign(24.5,13.7,'!  Bridge committee');
@@ -2351,7 +2352,11 @@ export class WorldScene extends Phaser.Scene {
           for(let i=0;i<4;i++)if(!sheet.has(String(i)))sheet.add(String(i),0,i*128,0,128,88);
           this.nightCourier=this.add.image(x,y-95,'night-courier','0').setScale(.5).setDepth(y+.1);
         }
-        trailSign(foot.x-.52,foot.y+1.52,ECHO_CLEFT.name);
+        // Once the arch is offscreen a pinned caption can land behind the
+        // inspection stump. Let it leave with the arch instead.
+        wayplate(this,x,(foot.y+1.12)*TILE,ECHO_CLEFT.name,false,{
+          hidden:()=>x-this.cameras.main.worldView.left<20
+        });
       }
       if(this.session.hasLodging){
         this.teaCase=this.add.image(0,0,'__WHITE').setVisible(false);

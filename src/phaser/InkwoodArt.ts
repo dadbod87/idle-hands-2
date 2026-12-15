@@ -151,3 +151,71 @@ export function ferryLights(scene:Phaser.Scene,x:number,y:number){
  }
  for(const side of [-1,1])scene.add.image(x+side*62,y,key).setOrigin(64/136,106/132).setDepth(y);
 }
+
+// A worn strip of grass and water plants trace the other end of the
+// bridge. Keep the walkable bank low and the centre clear of scenery.
+export function inkwoodShore(scene:Phaser.Scene,x:number,y:number){
+ const key='inkwood-bridge-landing';
+ if(!scene.textures.exists(key)){
+  const sheet=scene.textures.createCanvas(key,544,312);
+  if(!sheet)return;
+  const c=sheet.context;
+  c.translate(272,220);
+  const path=new Path2D('M0 0C0 -113 -128 -64 -82 -209');
+  c.lineCap='round';
+  for(const [width,color] of [[89,'#61743d'],[81,'#b28e58'],[75,'#d5b782'],[53,'#e0c994']] as const){
+   const stripe=c.createLinearGradient(0,-195,0,0);
+   stripe.addColorStop(0,color+'00');stripe.addColorStop(.55,color+'69');stripe.addColorStop(1,color+'dc');
+   c.lineWidth=width;c.strokeStyle=stripe;c.stroke(path);
+  }
+  let seed=3905;
+  const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+  for(let i=0;i<165;i++){
+   const u=rand()*230-159,v=-rand()*157;
+   c.lineWidth=88;
+   if(!c.isPointInStroke(path,u+272,v+220))continue;
+   c.lineWidth=68;
+   const centre=c.isPointInStroke(path,u+272,v+220);
+   c.globalAlpha=1+v/168;
+   oval(c,u,v,centre?2:5,centre?1:2,centre?'#86674755':'#8a603980');
+   oval(c,u-1,v-1,centre?1:4,1,'#ffe2a6bc');
+  }
+  c.globalAlpha=1;
+  for(const side of [-1,1]){
+   c.save();c.scale(side,1);
+   for(const [u,v] of [[110,-18],[166,-7],[208,-37],[63,-82]]){
+    if(side===-1&&u===63)continue;
+    wash(c,u,v-6,55,'#4a693b96');
+    for(let j=0;j<12;j++){
+     const px=u+rand()*54-27,py=v-rand()*13;
+     oval(c,px+3,py+1,11,3,'#37473157');
+     fern(c,px,py,.33+rand()*.32,j%3===0);
+     if(j%3===2){
+      for(let k=0;k<5;k++)oval(c,px+Math.sin(k*1.257)*3,py-6+Math.cos(k*1.257)*3,2,2,j%2?'#e98555':'#fff2ca');
+      oval(c,px,py-6,2,2,'#86412f');
+     }
+    }
+   }
+   // Smooth stones, reed heads and a broken lantern reflection.
+   for(const u of [90,142,204]){
+    const v=u===142?63:3;
+    oval(c,u+4,v+3,22,6,'#203e425e');
+    for(const d of [-10,4,14]){
+     const r=d===4?10:6;
+     oval(c,u+d,v-1,r,r*.66,'#364943');
+     oval(c,u+d,v-3,r-1,r*.55,'#807c71');
+     oval(c,u+d-2,v-5,r*.6,r*.24,'#b4b094');
+    }
+    for(let j=0;j<5;j++){
+     const a=u+10+j*3,b=v-12-rand()*13;
+     c.strokeStyle='#586336';c.lineWidth=1.7;c.beginPath();c.moveTo(u+17,v);c.lineTo(a,b);c.stroke();
+     if(j%2)oval(c,a,b,2,5,'#8b5432');
+    }
+   }
+   for(let j=0;j<6;j++)oval(c,62+rand()*8-4,7+j*4,10-j,1.25,'#ffda843f');
+   c.restore();
+  }
+  sheet.refresh();
+ }
+ scene.add.image(x,y,key).setOrigin(.5,220/312).setDepth(-10);
+}

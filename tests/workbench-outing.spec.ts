@@ -26,6 +26,7 @@ test('a confirmed long bench job offers a free walk to the next unfinished sketc
 
  for (const size of [
   { tag: 'desktop', width: 1440, height: 900, touch: false, fontSize: '100%' },
+  { tag: 'enlarged', width:320,height:660,touch:true,fontSize:'200%' },
   { tag: 'phone', width: 320, height: 640, touch: true, fontSize: '100%' },
   { tag: 'short', width: 844, height: 390, touch: true, fontSize: '200%' },
  ]) {
@@ -48,6 +49,9 @@ test('a confirmed long bench job offers a free walk to the next unfinished sketc
    await page.locator('[data-craft=planter]').click();
    const action = outing.getByRole('button', { name: 'Walk to the pale-barked tree' });
    await expect(action).toBeVisible();
+   if(size.tag==='enlarged'){
+    expect((await page.locator('.dialog-head').boundingBox())!.height).toBeLessThan(100);
+   }
    const read = () => page.evaluate(() => JSON.parse(localStorage.getItem('ih2:workshop:v2')!));
    const queued = await read();
    expect(queued.job.readyAt - queued.job.startedAt).toBe(8 * hour);

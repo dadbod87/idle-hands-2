@@ -1084,14 +1084,26 @@ export class WorldScene extends Phaser.Scene {
     else this.load.svg(key,url);
     return true;
   }
+  // The scene loader resets on a crossing. Keep speculative requests separate
+  // so a late SVG decode cannot compete with the destination's required art.
+  private readonly warming=new Map<string,HTMLImageElement>();
   private warmInterior(door:ThresholdDoor){
-    if(door.warmed||this.load.isLoading())return;
+    if(door.warmed)return;
     door.warmed=true;
-    let count=0;
     for(const [key,url] of door.art){
-      if(this.queueRoomArt(key,url))count++;
+      if(this.textures.exists(key)||this.warming.has(key))continue;
+      const preview=new Image();
+      this.warming.set(key,preview);
+      preview.onload=()=>{
+        if(this.warming.get(key)!==preview)return;
+        this.warming.delete(key);
+        if(!this.textures.exists(key))this.textures.addImage(key,preview);
+      };
+      preview.onerror=()=>{
+        if(this.warming.get(key)===preview)this.warming.delete(key);
+      };
+      preview.src=url;
     }
-    if(count)this.load.start();
   }
   private needsRoomReload(){
     return this.room!==this.session.room
@@ -1135,6 +1147,16 @@ export class WorldScene extends Phaser.Scene {
       // Retry the visual loader only. The movement, save and reward
       // commands were already accepted and must never run a second time.
       if(this.roomFrame!==frame||this.sys.settings.status!==Phaser.Scenes.LOADING)return false;
+      // Phaser resets the queues on restart but leaves the old requests
+      // alive. Retire them before the next loader claims these keys.
+      for(const file of this.load.inflight){
+        file.resetXHR();
+        file.xhrLoader?.abort();
+      }
+      for(const file of this.load.queue){
+        // SVG decoding can already be past the network stage.
+        file.onProcessComplete=file.onProcessError=()=>{};
+      }
       this.scene.restart();
       return true;
     });
@@ -2078,6 +2100,11 @@ export class WorldScene extends Phaser.Scene {
     this.load.on('filecomplete',activityLoaded);
     this.load.on('filecomplete',homeArtLoaded);
     this.events.once('shutdown',()=>{
+      for(const preview of this.warming.values()){
+        preview.onload=preview.onerror=null;
+        preview.removeAttribute('src');
+      }
+      this.warming.clear();
       this.load.off('filecomplete',activityLoaded);
       this.load.off('filecomplete',homeArtLoaded);
       this.activityLoading.clear();

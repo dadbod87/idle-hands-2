@@ -16,7 +16,7 @@ export function approach(at:Point,door:Point,previous:number,dt:number,reduced:b
  // crossing the road further south should never appear to enter it.
  const target=warm&&dx<=1.35&&dy<=1.55?1:0;
  const step=Number.isFinite(dt)?Math.max(0,Math.min(dt,70))/(target?360:255):0;
- const opening=reduced?target:previous<target?Math.min(1,previous+step):Math.max(0,previous-step);
+ const opening=reduced?target:target?Math.min(1,previous+step):Math.max(0,previous-step);
  return {warm,opening};
 }
 

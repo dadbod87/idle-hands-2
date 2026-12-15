@@ -33,6 +33,13 @@ async function canvasFits(page:Page){
   expect(box.y+box.height).toBeLessThanOrEqual(await page.evaluate(()=>innerHeight));
  }
 }
+async function paintedRoom(page:Page){
+  // Room state and zoom can already be current while the previous room's
+  // cover is still being shown. Read the door from a painted camera.
+  await expect(page.locator('[data-room-frame]')).toHaveCount(0);
+  const rendered=await page.evaluate(()=>(window as any).__pilot.metrics().presentation.renderedFrames);
+  await page.waitForFunction(frame=>(window as any).__pilot.metrics().presentation.renderedFrames>frame,rendered);
+}
 async function point(page:Page,x:number,y:number,touch:boolean){
  const target=await page.evaluate(p=>(window as any).__pilot.screenPoint(p.x,p.y),{x,y});
  const canvas=(await page.locator('canvas').boundingBox())!,wrap=(await page.locator('.world-wrap').boundingBox())!;
@@ -123,7 +130,7 @@ for(const shape of [{name:'desktop',width:1440,height:900},{name:'narrow',width:
    await canopyCoverage(page,shape.name);
    await point(page,19.5,21.5,shape.name!=='desktop');
    await expect.poll(async()=>(await session(page)).room,{timeout:arrivalTimeout}).toBe('workshop');
-   await page.evaluate(()=>new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+   await paintedRoom(page);
    await page.screenshot({path:`${evidence}/variety-${shape.name}-workshop.png`});
    await point(page,9,13.5,shape.name!=='desktop');
    await expect.poll(async()=>(await session(page)).room,{timeout:arrivalTimeout}).toBe('square');
@@ -259,11 +266,7 @@ test.describe('Outdoor camera',()=>{
   await point(page,19.5,21.5,true);
   await expect.poll(async()=>(await session(page)).room,{timeout:arrivalTimeout}).toBe('workshop');
   await expect.poll(zoom).toBe(1);
-  // Room state and zoom can already be current while the previous room's
-  // cover is still being shown. Read the door from a painted camera.
-  await expect(page.locator('[data-room-frame]')).toHaveCount(0);
-  const rendered=await page.evaluate(()=>(window as any).__pilot.metrics().presentation.renderedFrames);
-  await page.waitForFunction(frame=>(window as any).__pilot.metrics().presentation.renderedFrames>frame,rendered);
+  await paintedRoom(page);
   await point(page,9,13.5,true);
   await expect.poll(async()=>(await session(page)).room,{timeout:arrivalTimeout}).toBe('square');
   await expect.poll(zoom).toBeGreaterThan(1);

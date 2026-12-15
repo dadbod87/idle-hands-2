@@ -13,6 +13,7 @@ test('a door prepares ahead, responds to the doorstep and reverses without a tim
  let open=0;
  for(let i=0;i<7;i++)open=pose(20,22,open).opening;
  assert.equal(open,1);
+ for(const elapsed of [16,33,70,1000])assert.equal(approach(front,front,open,elapsed,false).opening,1);
  const backing=pose(20,24,open).opening;
  assert(backing>0&&backing<1);
  assert(pose(20,22,backing).opening>backing);

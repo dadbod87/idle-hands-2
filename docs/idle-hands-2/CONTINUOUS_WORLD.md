@@ -81,3 +81,7 @@ The [bridge retention check](../evidence/IH2-248/DEC15.md#what-stays-in-memory-a
 ## December 15 implementation notes · 7f6a399c
 
 Use the square → ford → Inkwood → Hollow walk as a repeatable performance and legibility route. See [afternoon measurements](../evidence/IH2-248/DEC15-PM.md). Preserve the collision-checked moth paths as local guidance derived from the fitted lamp. The server still owns shared encounters. Base occlusion on rendered positions and keep rewards and hits tied to confirmed state. Bake stationary verge and shop details into existing textures. Profile cold and cached returns separately. Keep the region size fixed until walking, backtracking, frame cost and memory meet the budgets on actual target devices.
+
+### December 15 · Beacon load boundary
+
+The far bank is a painted landmark on the existing square, visible across the same ford. Prepare it as it approaches the viewport, retain it through short reversals and dispose of the surface once the square has been absent for six seconds. Test arrival with the destination camera, resize, return after disposal and immediate reversal. The [alternating measurements](../evidence/IH2-248/DEC15-PM.md) show the first canvas allocation can be avoided, while startup wall times vary. No approval to expand the map follows from that result.

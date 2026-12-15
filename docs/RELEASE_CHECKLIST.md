@@ -1,3 +1,8 @@
+## December 15 · River checkpoint
+
+- [x] Verify the [fresh solo route and three-reward return](evidence/IH2-248/DEC15-PM.md), stored mute, re-entry and controller inputs on the described builds.
+- [ ] Recheck the exact candidate with all browser groups, server restart, save upgrade and previous-version recovery. Obtain physical controller, phone and uncoached play evidence before recommending consolidation.
+
 ## December 15 · Afternoon development branch
 
 - [x] Record [arrival, save upgrade, focused combat, shared practice and return-route evidence](evidence/IH2-248/DEC15-PM.md) with the tested revisions.

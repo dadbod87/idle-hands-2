@@ -1,3 +1,9 @@
+## December 15 afternoon · Lampwright and the return post
+
+Start on feat/stormhart-footwork at 10b6c2e5 or newer. Preserve newer local and remote work. Read the [playable route, measurements and regression notes](evidence/IH2-248/DEC15-PM.md) and inspect running checks first. IH2-248 stays active. Older checkpoints below are historical.
+
+Try a fresh solo trip from the narrated opening to Pip’s parcel and Moonpool. Bring the pearl home, grind a matching belt lens at the bench and follow the moths to Briar Hollow. Display the woodland leaf. On the west bank pause at the post boat, then preview Second-class passage in Journal → Workshop prints. Inspect the mounted picture for Return postage. The guide now offers standard controller walking and field combat. Keep real hardware, uncoached play, hosted checks and full candidate verification separate from local browser results. No launch or merge authorization.
+
 ## December 15 afternoon · From the pearl to the bear
 
 Resume IH2-248 on feat/stormhart-footwork at 7f6a399c or later. Preserve newer work and saves. Inspect active tests before launching another runner. Check the [afternoon evidence](evidence/IH2-248/DEC15-PM.md) and [integration plan](idle-hands-2/DEC15_INTEGRATION.md). Keep the morning archive intact.

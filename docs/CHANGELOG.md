@@ -1,3 +1,10 @@
+## December 15 · A letter from the river
+
+- Grind a travel lens, clip it to your belt and earn lampworking titles by mastering different cuts. Precision spreads the light farther.
+- Find the striped beacon and answer the post boat. Hang its sunset in your workshop or fit its postal trim to another picture.
+- Opt in to standard controller walking from the field guide. Sidestep with the stick and counter in the clearing.
+- The offline café sign keeps its accent. The clerk’s appeal to remove the accent has been denied.
+
 ## December 15 · Moonpool by lamplight
 
 The boarding house has a crescent above the door, the café has a striped awning and the river has a post boat. The clerk has approved the new lighting. Carry the pearl to the workshop and follow the lamp moths on your next outing. The bank now shows lost hearts, and the Bailiff is less likely to stand between you and your own face.

@@ -59,3 +59,53 @@ At 7f6a399c the clearing has twin oak seals, berry banks, ferns and scuffed turf
 ## Regression follow-up
 
 The first complete browser group at b37feb8a passed 226 of 228 cases. A slow key release took the traveler past the workshop door. The Pumpworks probe polled after the short disabled frame. f62ae96a aligns the approach with a second real key input if necessary and observes the disabled attribute in the page. All five focused cases passed three repetitions each. Keep the original failures in the record. These repeats do not replace a full run at a single revision.
+
+## At the wharf and home again
+
+The second full fresh-save route at 7f6a399c used Chrome offline at 360 × 740, synthetic touch and keyboard input, no network calls or save edits. From the narrated opening, walk to the depots, make the planter, put on the Carpenter outfit and plant a radish. Follow Pip’s parcel to the wren, keep the signed receipt and find Echo Cleft. Cross the mirrors, invite Stamp and beat the clerk in the optional hearing. Bring the pearl home, fit it and reload. Follow the pink moths from the ford to Briar Hollow, dodge and counter twice. Pull Officially Outdoors, take it home and fit Laurel court. The lamp, print and trim survived reload. Harvest one radish, then reload again. The eight-minute script included deliberate waits for growth. It establishes reachability without a shortcut. A human first half-hour and physical phone performance remain open.
+
+The long walk from the court used to leave the reward behind until the bench opened. The pearl now travels with the player, the route reports the current leg and the fitted cut changes the trail. 44f99752 adds the crossing cue once per arrival and carries surface footsteps indoors. The 26 audio browser cases passed with volume, saved mute and default sound after a gesture. The script verifies sound routing. Listening for fatigue is still a human check.
+
+At e03a6bb7 a second visit to the fitted lamp opens a hand-cut lens. Work from the outer gear inward. The six patterns are untimed, support direct ring taps or named buttons and record the best finish per cut. Precision spreads the pool of light. Three perfect cuts earn Keeper of the Small Hours. The lamp, light and matching paper-doll accessory follow the chosen cut. Packing the lamp away keeps the craft record. All 20 focused browser cases passed.
+
+At cc6da3cb take the less obvious bank west of the bridge. Pause with a belt light to answer the post boat. The envelope becomes a permanent pennant. Find Second-class passage under Journal → Workshop prints. Display it, choose See it in the workshop and tap the picture to fit Return postage. The stand also takes the new finish on an older print. Nothing replaces the player’s previous choice until selected. A single solo discovery mark unlocks both choices without minting inventory. The first check waited for an inspection window to open by itself. Correcting it to touch the picture verified the full journey at 390, 667 and 1280 pixels, including a pause in the bag, reload and reduced motion in short landscape.
+
+The 40-case focused browser run and design check passed. The first general run exposed three missing browser assignments and two dated study failures. Added all three specs to the shard list and reviewed the changed client against the archived source fingerprints. Left the historical sources intact. The rerun passed 1,139 local tests with 86 service-dependent skips. The original skiff print and its digest are recorded in the art inventories. The older whole-inventory generator omits later artwork, so only the new entries were carried over.
+
+At e0de6a30 the portable SVG transport uses ASCII character references. This preserves Café and other non-ASCII lettering through Phaser’s data URL reader. The loader unit and portable checks at 320 and 1440 passed, including parsing the real café title. The offline filming run from the legitimately earned pearl save captured the cut, walk and reply in 20.88 seconds at 1120 × 720. The decoded live audio was 20.94 seconds with RMS 0.0315. No added soundtrack.
+
+## Repeated crossings after the court and street art
+
+Using the same method as above, the next paired run alternated 3c7862b1 and 7f6a399c in both orders. All 40 workshop transitions on each revision completed with no hidden frames or retries reported by the transition instrumentation. The sample does not isolate the effect of a single change. Workload varied during concurrent regressions.
+
+| Revision | Cold | Workshop | Return | Create | Paint | Gap | Out to trail | Back to town |
+|---|---|---|---|---|---|---|---|---|
+| 3c7862b1 | 620.0 / 797.7 | 8.7 / 52.9 | 53.5 / 66.2 | 16.9 / 23.0 | 19.4 / 28.3 | 38.9 / 51.1 | 22.0 / 143.6 | 42.5 / 65.8 |
+| 7f6a399c | 520.5 / 700.4 | 8.9 / 52.4 | 48.9 / 55.2 | 14.6 / 21.4 | 16.5 / 21.8 | 33.7 / 40.1 | 18.9 / 50.0 | 40.8 / 50.0 |
+
+## Getting to the beacon
+
+The cc6da3cb fresh-save continuation also passed offline. The new character earned a perfect Clerk’s pearl cut in six turns, wore it through the Briar outing, framed the court leaf, then took the west bank on a separate trip. The signal opened Second-class passage. The Laurel court finish remained selected until the player fitted Return postage. After a reload the new print, frame, pearl, belt and discovery were present. The script harvested one radish and confirmed it after another reload. It used a fresh browser context and read diagnostics without granting a reward.
+
+At da6f0953 the boat has a landmark on the far bank. The new trees, terrace and beacon dress the existing shore. They do not open a new map or a walkable building. At 8aaad015 the bluff prepares within three tiles of view and its canvas can be released six seconds after leaving the square. The repeated return test originally checked the room ID while the old trail image was still in view. Waiting for the painted crossing and removal of the transition cover confirmed release and recreation three times. The initial twenty browser cases for scenery, town rhythm, lamp and post passed. Mobile checks here are emulated.
+
+| Build and series | Cold | Workshop | Return | Create | Paint | Gap | Out to trail | Back to town |
+|---|---|---|---|---|---|---|---|---|
+| cc6da3cb | 564.6 / 760.8 | 9.2 / 65.3 | 48.9 / 58.2 | 15.4 / 19.8 | 17.1 / 23.4 | 34.3 / 45.2 | 15.8 / 66.1 | 40.4 / 67.4 |
+| da6f0953 first pair | 626.1 / 1492.9 | 8.1 / 63.0 | 52.2 / 72.2 | 16.8 / 24.3 | 19.5 / 31.5 | 37.9 / 56.9 | 25.5 / 46.3 | 47.3 / 106.1 |
+| da6f0953 second pair | 551.1 / 733.6 | 9.4 / 57.6 | 56.7 / 101.1 | 20.3 / 43.7 | 20.2 / 36.3 | 42.6 / 88.1 | 18.7 / 41.6 | 43.9 / 63.5 |
+| Deferred bluff, before adding the diagnostic flag | 659.1 / 757.1 | 8.8 / 53.8 | 55.7 / 74.6 | 18.0 / 31.9 | 20.2 / 33.4 | 41.6 / 61.6 | 18.6 / 56.1 | 43.5 / 56.1 |
+
+In a separate 24-start comparison alternating which build ran first, the initial 1216 × 320 canvas count fell from 12 to zero across the 12 starts per build. A single raw RGBA surface of this size takes about 1.48 MiB, excluding renderer copies and overhead. This is a storage calculation, not a measured heap reduction. Median ready time at 390 changed from 541.0 to 527.4 ms, and at 1280 from 536.0 to 563.9 ms. There is no consistent speed win. Retest on hardware, inspect heavy frames and keep the map at current scale.
+
+## Lower Pumpworks regression review
+
+The morning browser group projected Fir’s first click at x = 1455.6 on a 1404-pixel canvas before the camera settled. The second failure earned three marks when saving a screenshot used part of the second counter window. d1af2f54 waits for an on-canvas projection and lets the capture finish alongside the next input. Both cases passed on two fresh local PostgreSQL runs. Keep the four-mark expectation for two real counters. Game timing and skill awards did not change.
+
+## Standard controller in the field
+
+At 10b6c2e5 opt in through the town field guide. A standard left stick or D-pad walks through the same collision and movement budget as keyboard and touch. A and the right bumper inspect nearby stops or swing inside the sparring ring. Moonpool uses physical movement to dodge and return. Controller walking waits for neutral after a disconnect, panel, focus loss or keyboard handover. Menus still need mouse, touch or keys. The separate Practice page keeps its own setting. Y remains available for social gestures.
+
+Thirteen focused unit tests and the 15-case local browser run with a disposable town passed. One earlier preview-only run had no shared fixture server and missed the first simulated inspection press while the scene was starting. The corrected controller probe waits for an observed neutral sample and a new button sample. It does not fabricate an interaction or write game state to land a hit. The simulated Moonpool run loses first, verifies no Tide pin, retries in silence with the feedback hidden and completes three returns. The Briar run uses a pointer to enter the ring, then the virtual stick and buttons to sidestep and counter twice. Still needed on real equipment are drift, polling delay, controller ergonomics, menu coverage and focus handoff.
+
+Three repetitions of the corrected virtual controller checks passed, nine cases total. No physical controller was used.

@@ -4,6 +4,10 @@ Follow the [permanent world direction](CONTINUOUS_WORLD.md) for crafting, explor
 
 The owner’s morning direction applies across IH2-248 and the remaining roadmap. Keep the active task open until its combat acceptance evidence is complete. Treat the following work as planned until a dated checkpoint identifies a playable build. Keep the solo save, practice town and stand-alone demonstrations distinct in every report.
 
+## The return post · 10b6c2e5
+
+This playable solo route links a crafted light, the paper doll, a scene discovery, the print collection and a home finish. Check [the full route and regressions](../evidence/IH2-248/DEC15-PM.md) before extending it. Preserve the choice to keep older work on display. Keep solo discoveries separate from shared awards until a server owns the corresponding action. Follow up with character recognition, further reasons to visit a walk-in vendor and a hardware pass on real controllers. Keep portfolio work separate.
+
 ## Afternoon checkpoint · 7f6a399c
 
 Follow the [route and verification notes](../evidence/IH2-248/DEC15-PM.md). The square name now sits in the header. Check short landscape, portrait and wide layouts on every change to street signs or navigation. Keep testing both kinds of reward, a visible lamp with a new route and the print displayed back at the workshop. Keep local practice evidence separate from hosted checks.

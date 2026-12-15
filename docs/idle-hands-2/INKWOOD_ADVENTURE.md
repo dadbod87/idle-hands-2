@@ -11,6 +11,7 @@ Build one adventure people will tell friends about before multiplying regions. E
 | Social | Partial. Nearby speech, mute, wave replies and six physical greetings. Raise tea, Shrug and Point left joined the original three at dbb14729. In a shared square, Mossbank or Hidden Valley, use Chat for immediate actions or open Gestures with G or standard gamepad Y. Pick with arrows or D-pad, star with X, perform with Enter or A and cancel with Escape or B. Favorite is local per resident. Two clients and simulated standard controller verified at dbb14729. Real controller, headwear variations and more performances need review. |
 | World | Partial. Ledgerwick has workshops, professions, restoration, Pip’s deliveries and a first planter. The new market seal, shop steps, window boxes and lamps at 8b5f0d4d passed eight depot and town browser cases. Inkwood field notes, woodland outings, the Hollow and the Pumpworks offer pieces of an adventure. The first solo bridge and letter journey now returns to Pip. The signed receipt now leads to a bell puzzle and a keepsake for the workshop. The brass plate opens Moonpool and a separate invitation to optional sparring on the same solo profile. |
 | Combat | Partial. Existing bear, Stormhart and Collector encounters teach different responses. Two-player combat and restart checks cover specific revisions. Solo and shared modes have different availability. No complete procedural adventure, natural population simulation or new boss is claimed. |
+| Bestiary | Partial. After the signed receipt, six illustrated entries reveal habitats, clues and uses. The wren, three sketches, Stamp and the Counterclerk come from solo progress. A shared catalog and roaming families are future work. |
 
 ## First adventure · The unclaimed parcel
 
@@ -77,3 +78,9 @@ Next review the fastest route from a fresh crossing to Pip. Check whether first-
 ## December 14 · A map with the mail
 
 The receipt at be3e3ff8 offers both a walk to the bells and a look at the map. Players can read the clue again without travelling. Check whether the new route helps a first-time player notice the other paths. Approaching the mill, check that night lighting leads toward the bench and that the stairs still read as a return to the square. The new shared gestures need an uncoached test for legibility with gloves and hats.
+
+## December 14 · From the pearl to the book
+
+Players can now touch the actual stones, use the three buttons or play with number keys. The appeal ends with a pearl on the center stone. Night court previews the cap before players choose whether to fit it. The new bestiary looks up previous work and has no independent save. Its six entries include the clerk’s warning about trapped moons.
+
+Watch a first-time player choose a stone on a trapped moon, recover a leap and find the lamp bench. Check whether the pearl reveal, forecast and optional rematch work on a physical phone. Keep cooperative rewards separate until the server can verify a shared discovery. Consider a shared visit where the keeper of the lamp can show the recorded sighting to a guest.

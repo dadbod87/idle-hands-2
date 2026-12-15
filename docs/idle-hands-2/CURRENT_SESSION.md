@@ -1,3 +1,9 @@
+## December 14 · The bestiary and the hearing
+
+Resume IH2-248 on feat/stormhart-footwork at ce768c7d or later. Keep the current saves. In solo play use the Journal to carry Pip’s parcel, sign for the nest and unlock the bestiary. Open the receipt map to reach Echo Cleft. Find the letter and the mica to call the Counterclerk. Tap the painted stones or press 1 to 3. Use the pearl at the workshop or play Night court to win Stamp’s deputy cap. The separate shared arrival and later voiced letters now use the same recording-clock fades. See tools/OFFLINE.txt for a first route.
+
+The frozen 32601f33 browser run finished with 492 of 493 passing. The home repair passed in isolation and again during the new 469495a9 group three run. Inspect the remainder before repeating. That revision passed 1,269 isolated tests and a database restart. Five focused encounter cases passed at 5f613141. Later chapter and packaged tests are recorded in the IH2-248 evidence. No exact-head full browser claim.
+
 ## December 14 · Tea in company and the mill garden
 
 Resume IH2-248 on feat/stormhart-footwork at be3e3ff8 or later. Visit the workshop in solo play for the river, bridge and mill garden. Take Pip’s parcel across the bridge, return the signed docket and open the trail map from the receipt. Back to signed receipt restores the clue. G in shared play opens six gestures. Raise tea, Shrug and Point left work with a neighbor. The picker counts down the server rest period. Shared play requires the local town server.

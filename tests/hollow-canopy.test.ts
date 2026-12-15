@@ -10,7 +10,11 @@ import {hollowCanopy,prepareCrowns} from '../src/phaser/HollowCanopy.ts';
 
 test('each woodland caches its own ridge and shares crowns without blocking the path',t=>{
  const old=Object.getOwnPropertyDescriptor(globalThis,'Path2D');
- Object.defineProperty(globalThis,'Path2D',{configurable:true,value:class{moveTo(){}quadraticCurveTo(){}}});
+ Object.defineProperty(globalThis,'Path2D',{configurable:true,value:class{
+  moveTo(){}quadraticCurveTo(){}
+  lineTo(x:number,y:number){assert.ok(Number.isFinite(x)&&Number.isFinite(y));}
+  rect(x:number,y:number,w:number,h:number){assert.ok([x,y,w,h].every(Number.isFinite)&&w>0&&h>0);}
+ }});
  t.after(()=>{if(old)Object.defineProperty(globalThis,'Path2D',old);else Reflect.deleteProperty(globalThis,'Path2D');});
  const keys=new Set<string>();
  let painted=0;

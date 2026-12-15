@@ -1226,3 +1226,16 @@ The same approach logic warms three workshop surfaces or one lodging surface in 
 - These are single local observations. Frame gaps exceed budget. Profile the scene restart before widening preloading. Direct character passage, camera easing, hardware memory tests, prolonged outages and synchronized shared arrivals still need work. Keep the isolated wilderness crossing separate from live town evidence.
 
 The older f753306f shared Briar Hollow check assumed a silent neighbor. In the focused rerun on 701e7d68 with the updated test, the second player heard one local entry cue and no remote private fight cues. Muting effects before the second player's keyboard counter kept that count unchanged. The two-player Chrome case passed in 38.3 seconds using a disposable local database. This covers fight isolation, not simultaneous doorway travel.
+
+#### Repeated offline travel · 3c1422b5
+
+Local Chrome at 540 × 840, dusk, clear skies, audio on, portable file offline. Start at (19.5, 25.5), walk north, tap Enter workshop, walk south inside to the exit and tap Enter town square. Repeat at the doorstep for 20 round trips. Wait for the requested destination in the last crossing sample and removal of the previous frame before moving again. All 40 arrivals completed in the foreground without retries or external requests. Seven focused browser cases passed again.
+
+| Elapsed milliseconds | Median | p95 | Maximum |
+| --- | ---: | ---: | ---: |
+| Workshop entry | 8.7 | 12.2 | 109.4 |
+| Street return | 46.9 | 55.3 | 55.9 |
+| Largest frame gap per entry | 5.1 | 17.6 | 78.3 |
+| Largest frame gap per return | 32.3 | 40.8 | 42.1 |
+
+Timing now includes frame copy, at most 0.3 ms here. Percentiles use nearest rank. First entry included 41 ms loading and 57.8 ms building the room. Street returns used a median 0.1 ms loading, 15.7 ms restarting, 15.9 ms building and 15.1 ms through first paint. Prioritize town reconstruction and cold room setup. This measures scene work through the render callback, excluding input, travel and monitor presentation. Repeat on hardware before deciding memory budgets.

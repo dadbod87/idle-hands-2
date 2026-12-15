@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {approach} from '../src/game/door-approach.ts';
+import {approach,arrivalStep,arrivalPose} from '../src/game/door-approach.ts';
 import {hingedDoor} from '../src/audio/door.ts';
 import {AUDIO_RATE,renderAccent} from '../src/design/audio-sketch.ts';
 
@@ -30,4 +30,29 @@ test('a latch and hinge add distinct accents to the door within the original voi
   const heard=mix.some((n,i)=>i/AUDIO_RATE>=from&&i/AUDIO_RATE<to&&Math.abs(n-.73*knock[i])>.025);
   assert(heard);
  }
+});
+
+test('only a supported crossing adds a last step, independent of progress or movement',()=>{
+ for(const [from,to,at,sign] of [
+  ['square','workshop',{x:9,y:11},1],
+  ['workshop','square',{x:19.5,y:22.3},-1],
+  ['square','lodging',{x:6.4,y:6.3},1],
+  ['lodging','square',{x:10.5,y:21.7},-1],
+ ] as const){
+  const step=arrivalStep(from,to,at)!;
+  assert(step&&step.duration<400);
+  let last=Infinity;
+  for(let t=0;t<step.duration;t+=8){
+   const {offset,distance}=arrivalPose(step,at,t)!;
+   assert.equal(Math.sign(offset),sign);
+   assert(Math.abs(offset)<last);
+   assert(Math.abs(distance+Math.abs(offset)-Math.abs(step.dy))<1e-6);
+   last=Math.abs(offset);
+  }
+  assert.equal(arrivalPose(step,at,step.duration),undefined);
+  assert.equal(arrivalPose(step,{x:at.x+.05,y:at.y},1),undefined);
+  assert.equal(arrivalStep(from,to,{x:at.x,y:at.y+1}),undefined);
+ }
+ assert.equal(arrivalStep('pumpworks','lodging',{x:6.4,y:6.3}),undefined);
+ assert.equal(arrivalStep('lodging','lodging',{x:6.4,y:6.3}),undefined);
 });

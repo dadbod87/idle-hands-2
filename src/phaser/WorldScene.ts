@@ -1,3 +1,4 @@
+import {arrivalStep,arrivalPose,type ArrivalStep} from '../game/door-approach.ts';
 import {WorkshopOwl} from './WorkshopOwl.ts';
 import {prepareGarden} from './WorkshopLight.ts';
 import {ThresholdDoor} from './ThresholdDoor.ts';
@@ -1066,6 +1067,9 @@ export class WorldScene extends Phaser.Scene {
   private loadingRoom:Room='square';
   private roomRestartQueued=false;
   private roomFrame?:HTMLElement;
+  private arrival?:{step:ArrivalStep;start?:number};
+  private arrivalFrom?:string;
+  private landingOffset=0;
   private thresholds:ThresholdDoor[]=[];
   private crossingTimer?:ReturnType<typeof watchCrossing>;
   private lastCrossing?:CrossingSample;
@@ -1121,6 +1125,7 @@ export class WorldScene extends Phaser.Scene {
     frame.attachShadow({mode:'closed'}).append(copy);
     world.append(frame);
     this.roomFrame=frame;
+    this.arrivalFrom=this.room;
     this.crossingTimer=watchCrossing(world,this.room,this.session.room,started,()=>{
       // Retry the visual loader only. The movement, save and reward
       // commands were already accepted and must never run a second time.
@@ -1146,7 +1151,7 @@ export class WorldScene extends Phaser.Scene {
   private lastFrame = 0;
   private movementReset=true;
   frameSamples: number[] = [];
-  needsFullRate(){return this.thresholds.some(d=>d.animating)||!!this.homeKey&&!this.reducedMotion.matches||this.visiblePeerWalking|| (!this.reducedMotion.matches&&this.glasshouseRevealAt!==null)|| (this.bridgeRevealAt!==null&&!this.reducedMotion.matches&&performance.now()-this.bridgeRevealAt<950)||this.keys.size>0||!!this.fieldSteering||this.session.snapshot().walking||!!this.gardenMotion||!!this.carpentryMotion||!!this.orchardMotion||this.noticeReveal>0&&performance.now()-this.noticeReveal<800;}
+  needsFullRate(){return !!this.arrival||this.thresholds.some(d=>d.animating)||!!this.homeKey&&!this.reducedMotion.matches||this.visiblePeerWalking|| (!this.reducedMotion.matches&&this.glasshouseRevealAt!==null)|| (this.bridgeRevealAt!==null&&!this.reducedMotion.matches&&performance.now()-this.bridgeRevealAt<950)||this.keys.size>0||!!this.fieldSteering||this.session.snapshot().walking||!!this.gardenMotion||!!this.carpentryMotion||!!this.orchardMotion||this.noticeReveal>0&&performance.now()-this.noticeReveal<800;}
   onFrame?: () => void;
   onWalkFailure?:()=>void;
   movementBudget?:()=>number;
@@ -2091,6 +2096,11 @@ export class WorldScene extends Phaser.Scene {
     this.bridgeView=undefined;
     this.occluders = [];this.commonsLife=undefined;this.commonsSigns=[];
     this.frame = 0; this.facing = 'south'; this.travelled = 0;
+    const step=this.arrivalFrom&&arrivalStep(this.arrivalFrom,this.room,this.session.position);
+    this.arrivalFrom=undefined;
+    this.landingOffset=0;
+    this.arrival=step&&!document.hidden&&!this.reducedMotion.matches?{step}:undefined;
+    if(step)this.facing=step.dy>0?'north':'south';
     const w = worlds[this.session.room];
     const litWindows:Array<{x:number;y:number;width:number;height:number}>=[];
     const image=(key:string,x:number,y:number,depth:number)=>this.add.image(x,y,key).setOrigin(0).setDepth(depth);
@@ -2988,7 +2998,7 @@ export class WorldScene extends Phaser.Scene {
     nearbySpeech:[...this.speechLabels].map(([id,{label}])=>({id,bounds:label.getBounds()})),
     workDial:this.workOwl?.progress??-1,
     gardenReady:this.textures.exists('joinery-garden'),
-    crossing:this.lastCrossing??null,doorOpening:this.thresholds.reduce((v,d)=>Math.max(v,d.opening),0),
+    landingOffset:this.landingOffset,crossing:this.lastCrossing??null,doorOpening:this.thresholds.reduce((v,d)=>Math.max(v,d.opening),0),
     gardenFlowers:this.borderFlowers.length,wrenBed:this.gardenWren?.bed??null,bankRun:this.bankRun??null,tidePin:!!this.tideBrooch?.visible,
     fineRug:!!this.rugTrim?.visible,steering:!!this.fieldSteering,waveFrame:gestureFrame(this.actor),
     peerWaveFrames:[...this.residentViews.values()].map(view=>gestureFrame(view.image)).filter(frame=>frame>=0),
@@ -3049,7 +3059,7 @@ export class WorldScene extends Phaser.Scene {
     if(this.room==='square'||this.room==='hidden-valley'){
       const camera=this.cameras.main;
       const frame=this.room==='square'?commonsFrame(this.session.position,camera.width/camera.zoom,camera.height/camera.zoom):valleyFollow(this.session.position,camera.width/camera.zoom,camera.height/camera.zoom);
-      camera.setFollowOffset(frame.x,frame.y);
+      camera.setFollowOffset(frame.x,frame.y+this.landingOffset*.5);
     }
     const camera=this.cameras.main,visible=(x:number,y:number)=>x>camera.worldView.left-120&&x<camera.worldView.right+120&&y>camera.worldView.top-160&&y<camera.worldView.bottom+120;
     if(this.forgeGlow){
@@ -3157,12 +3167,32 @@ export class WorldScene extends Phaser.Scene {
       if(ring)this.workshopFinished?.(audible&&Math.hypot(this.session.position.x-19.5,this.session.position.y-22)<7);
     }
     for(const door of this.thresholds){
+      if(this.arrival&&this.arrival.start===undefined&&this.arrival.step.dy<0){
+        // The resident is already leaving through an open doorway.
+        door.update(this.session.position,0,true);
+      }
       if(!door.update(this.session.position,delta,reduced))continue;
       if(moving)this.warmInterior(door);
       if(door.kind==='workshop'&&door.warmed&&!document.hidden&&
          (dy<0||door.opening>0))prepareGarden(this,1.5);
     }
-    this.frame=walkFrame(this.travelled,moving,reduced);
+    let stepDistance=0;
+    if(this.arrival){
+      const {step}=this.arrival;
+      const now=performance.now();
+      this.arrival.start??=now;
+      const pose=reduced||document.hidden||moving||this.resting||this.session.locked||
+        direction.x||direction.y||this.session.path.length?undefined:arrivalPose(step,this.session.position,now-this.arrival.start);
+      this.landingOffset=(pose?.offset??0)*TILE;
+      // Half the actor's movement goes into the camera, subject to room bounds.
+      if(this.room!=='square'){
+        const rest=this.room==='lodging'?this.lodgingFollow(this.scale.gameSize.height):0;
+        this.cameras.main.setFollowOffset(0,rest+this.landingOffset*.5);
+      }
+      if(pose)stepDistance=pose.distance*TILE;
+      else this.arrival=undefined;
+    }
+    this.frame=walkFrame(this.travelled+stepDistance,moving||!!this.arrival,reduced);
     if(moving||document.hidden||this.gardenMotion&&performance.now()-this.gardenMotion.started>260)this.gardenMotion=null;
     const gardenMotion=this.gardenMotion;
     if(gardenMotion&&this.lastGardenAction){const frame=gardenActionFrame(gardenMotion.facing,gardenMotion.action,performance.now()-gardenMotion.started,reduced);this.lastGardenAction.renderedFrames++;if(!this.lastGardenAction.frames.includes(frame))this.lastGardenAction.frames.push(frame);}
@@ -3182,7 +3212,7 @@ export class WorldScene extends Phaser.Scene {
     const orchardFrame=orchard?['south','north','east','west'].indexOf(orchard.facing)*4+(reduced?2:orchardAge<190?1:orchardAge<345?2:3):0;
     const actorFrame=available&&orchard?orchardFrame:available&&motion?carpentryActionFrame(motion.facing,motion.action,performance.now()-motion.started,reduced):available&&gardenMotion?gardenActionFrame(gardenMotion.facing,gardenMotion.action,performance.now()-gardenMotion.started,reduced):residentFrame(this.facing,this.frame);
     if(this.actor.texture.key!==actorKey||String(this.actor.frame.name)!==String(actorFrame))this.actor.setTexture(actorKey,actorFrame);
-    const x=(this.session.position.x+.5)*TILE,y=(this.session.position.y+.5)*TILE;
+    const x=(this.session.position.x+.5)*TILE,y=(this.session.position.y+.5)*TILE+this.landingOffset;
     if(this.actor.x!==x||this.actor.y!==y)this.actor.setPosition(x,y);
     if(this.actor.depth!==y)this.actor.setDepth(y);
     if(this.tidePin&&!this.resting){

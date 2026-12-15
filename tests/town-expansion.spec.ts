@@ -178,6 +178,16 @@ for(const reduced of [true,false])test('workshop approach warms the doorway, bac
   expect((await visual()).crossing).toBeNull();
   await walk(true);
   expect(warm).toHaveLength(3);
+  await page.evaluate(()=>{
+   const probe=(window as any).doorFrames={inside:0,outside:0};
+   const sample=()=>{
+    const {landingOffset,crossing}=(window as any).__pilot.metrics().visual;
+    if(crossing?.to==='workshop')probe.inside=Math.max(probe.inside,landingOffset);
+    if(crossing?.to==='square')probe.outside=Math.min(probe.outside,landingOffset);
+    if(crossing?.to!=='square'||landingOffset)requestAnimationFrame(sample);
+   };
+   requestAnimationFrame(sample);
+  });
   await page.getByRole('button',{name:'Enter workshop',exact:true}).tap();
   if(!reduced){
    await expect(page.locator('.room-wait')).toContainText('Opening the workshop');
@@ -202,6 +212,14 @@ for(const reduced of [true,false])test('workshop approach warms the doorway, bac
   expect((await state(page)).position).toEqual({x:19.5,y:22.3});
   const back=(await visual()).crossing;
   expect(back.to).toBe('square');
+  await expect.poll(async()=>(await visual()).landingOffset).toBe(0);
+  const offsets=await page.evaluate(()=>(window as any).doorFrames);
+  if(reduced)expect(offsets).toEqual({inside:0,outside:0});
+  else{
+   expect(offsets.inside).toBeGreaterThan(20);
+   expect(offsets.outside).toBeLessThan(-10);
+  }
+  expect((await state(page)).position).toEqual({x:19.5,y:22.3});
   for(const sample of [crossing,back]){
    const phases=[sample.captureMs,sample.restartMs,sample.loadMs,sample.createMs,sample.paintMs];
    expect(phases.every(ms=>Number.isFinite(ms)&&ms>=0)).toBe(true);

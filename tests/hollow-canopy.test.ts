@@ -5,11 +5,12 @@ import {HOLLOW_WORLD} from '../src/game/briar-hollow-room.ts';
 import {TILE} from '../src/game/world.ts';
 import {inkwoodArt} from '../src/phaser/InkwoodArt.ts';
 import {TRAIL_ART} from '../src/art/trail.ts';
+import {crownCount} from '../src/art/woodland.ts';
 import {hollowCanopy} from '../src/phaser/HollowCanopy.ts';
 
 test('each woodland caches its own ridge and shares crowns without blocking the path',t=>{
  const old=Object.getOwnPropertyDescriptor(globalThis,'Path2D');
- Object.defineProperty(globalThis,'Path2D',{configurable:true,value:class{}});
+ Object.defineProperty(globalThis,'Path2D',{configurable:true,value:class{moveTo(){}quadraticCurveTo(){}}});
  t.after(()=>{if(old)Object.defineProperty(globalThis,'Path2D',old);else Reflect.deleteProperty(globalThis,'Path2D');});
  const keys=new Set<string>();
  let painted=0;
@@ -38,7 +39,8 @@ test('each woodland caches its own ridge and shares crowns without blocking the 
  hollowCanopy(scene,[]);
  const first=sprites.splice(0),ridge=painted;
  assert.ok(ridge>500&&first.length<200);
- assert.equal(keys.size,5);
+ assert.equal(keys.size,crownCount+2);
+ assert.equal(new Set(first.map(entry=>entry.split('/').at(-1)).filter(key=>key?.startsWith('hollow-tree-'))).size,crownCount);
  hollowCanopy(scene,[]);
  assert.deepEqual(sprites,first);
  assert.equal(painted,ridge);
@@ -47,7 +49,7 @@ test('each woodland caches its own ridge and shares crowns without blocking the 
  inkwoodArt(scene,445,546,[]);
  const trail=sprites.splice(0),second=painted;
  assert.ok(second>ridge+500&&trail.length<200);
- assert.equal(keys.size,8);
+ assert.equal(keys.size,crownCount+5);
  assert.ok(keys.has('inkwood-arbor')&&keys.has('inkwood-ridge'));
  inkwoodArt(scene,445,546,[]);
  assert.deepEqual(sprites,trail);

@@ -43,3 +43,16 @@ test('the wren points to available harvests before admired plants and leaves ful
  g.produce.radish=12;
  assert.deepEqual(wrenPerch(g,300000),{bed:2,ready:false});
 });
+
+test('a returning weaver gets the next useful step and never skips the receipt or bells',()=>{
+ const marks=new Set<ParcelMark>(['pass','lookout','trailhead','delivered']);
+ const fine={quality:2,state:'worn'} as const;
+ assert.match(inkwoodNote(marks,true,fine),/Return to Pip/);
+ marks.add('receipt');
+ assert.match(inkwoodNote(marks,true),/Nell/);
+ assert.match(inkwoodNote(marks,true,{quality:1,state:'worn'}),/eight moves/);
+ assert.match(inkwoodNote(marks,true,{quality:2,state:'stored'}),/Bag → Gear/);
+ assert.match(inkwoodNote(marks,true,fine),/bells/);
+ marks.add('plate');
+ assert.match(inkwoodNote(marks,true,fine),/one pinch/);
+});

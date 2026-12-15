@@ -2575,7 +2575,7 @@ function openingFieldNote(state:WorkshopState,now:number):string{
     if(note.watch&&!townMode)gardenUI?.watchBed(note.watch.bed,note.watch.crop,note.watch.readyAt,note.text);
     return note.text;
   }
-  if(!townMode&&room==='trail')return inkwoodNote(readParcel(morningStorage));
+  if(!townMode&&room==='trail')return inkwoodNote(readParcel(morningStorage),hasRootglass(morningStorage),readSash(morningStorage));
   if(room==='lodging')return scene.resting?'Get up when you’re ready.':'Read the note by the bed or step outside.';
   if(isLowerRoom(room))return 'Map in Places.';
   if(room===BRIAR_HOLLOW)return 'Cross the posts if you want to spar.';

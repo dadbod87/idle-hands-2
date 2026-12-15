@@ -296,6 +296,7 @@ test('Rootglass sash catches only the first missed step at Moonpool',async({page
  });
   await page.goto(baseURL+'/?sky-study=1&phase=night');
   await page.waitForFunction(()=>(window as any).__pilot?.metrics().ready);
+  await expect(page.locator('#feedback')).toContainText('one pinch per Moonpool Bank run');
   await page.locator('#interact').click();await tap('Descend to Moonpool');
   await expect(page.locator('#interact')).toHaveAccessibleName('Return to Inkwood');
   await page.locator('#places').click();

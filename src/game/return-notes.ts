@@ -1,3 +1,4 @@
+import type {Sash} from './rootglass-sash.ts';
 import {GARDEN_RULES,type GardenLike} from './garden.ts';
 import type {ParcelMark} from './unclaimed-parcel.ts';
 
@@ -19,7 +20,7 @@ export function gardenNote(g:GardenLike,now:number,letterboxMade:boolean){
  return {text:'Ask the allotment attendant about seeds.'};
 }
 
-export function inkwoodNote(marks:ReadonlySet<ParcelMark>|null){
+export function inkwoodNote(marks:ReadonlySet<ParcelMark>|null,rootglass=false,sash?:Sash|null){
  if(!marks)return 'Check the parcel in your Journal before setting out.';
  if(!marks.has('pass'))return 'Ask Pip in the square about a parcel for a tree.';
  if(!marks.has('trailhead')&&!marks.has('lookout'))return 'Follow cart tracks to the stump or birdsong to the lookout.';
@@ -27,6 +28,13 @@ export function inkwoodNote(marks:ReadonlySet<ParcelMark>|null){
  if(!marks.has('trailhead'))return 'Inspect the stump for the missing cart tracks.';
  if(!marks.has('delivered'))return 'Take the nest liner to the old sign.';
  if(!marks.has('receipt'))return 'Return to Pip in the square with two tiny signatures.';
+ if(rootglass){
+  if(!sash)return 'Take Rootglass to Nell’s loom in the market, or try Echo Cleft.';
+  if(sash.quality===1)return 'Reweave Buried light in eight moves at Nell’s loom for a Moonpool guard.';
+  if(sash.state==='stored')return 'Wear the fine Rootglass sash in Bag → Gear before the Moonpool Bank run.';
+  if(!marks.has('plate'))return 'Sash ready. Ring the bells at Echo Cleft to reach Moonpool.';
+  return 'Descend at Echo Cleft. Your sash catches one pinch per Moonpool Bank run.';
+ }
  if(!marks.has('plate'))return 'Try the bells at Echo Cleft or follow the rumbling to the stump.';
  return 'Descend at Echo Cleft for Moonpool. The stump is rumbling again.';
 }

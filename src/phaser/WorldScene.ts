@@ -758,6 +758,7 @@ export class WorldScene extends Phaser.Scene {
   private lastGardenAction:{action:GardenAnimation;renderedFrames:number;frames:number[]}|null=null;
   carpentryState?:()=>CarpentryState|undefined;
   noticeboardState?:()=>NoticeboardState|undefined;
+  private woodlandSigns:Array<{id:string;label:Phaser.GameObjects.Text}>=[];
   private pineViews:Array<{station:string;image:Phaser.GameObjects.Image}>=[];
   private rackView?:Phaser.GameObjects.Image;private noticeboardView?:Phaser.GameObjects.Image;
   private carpentryNextDraw=0;private carpentryKey='';private noticeReveal=0;
@@ -2065,6 +2066,7 @@ export class WorldScene extends Phaser.Scene {
     this.orchardMotion=null;this.orchardLabels=[];this.orchardLabelTick=0;this.orchardTable=undefined;this.orchardTableLabel=undefined;
     this.outingPost=undefined;this.outingCrossing=undefined;this.outingKey='';this.depotViews=[];this.surveyLabels=[];
     this.bridgeRibbon=undefined;this.bridgeRibbonLabel=undefined;this.bridgeRevealAt=null;
+    this.woodlandSigns=[];
     this.pineViews=[];this.rackView=undefined;this.noticeboardView=undefined;this.carpentryMotion=null;this.lastCarpentryAction=null;this.carpentryKey='';this.carpentryNextDraw=0;this.noticeReveal=0;
     this.thresholds=[];
     this.workOwl=undefined;this.workshopFront=undefined;
@@ -2172,7 +2174,7 @@ export class WorldScene extends Phaser.Scene {
         const view=this.add.image(px,py,meta.id).setOrigin(foot.x/meta.width,foot.y/meta.height).setDepth(py);
         this.pineViews.push({station,image:view});
         this.occluders.push({image:view,x:px-meta.width/2,y:py,width:meta.width,height:meta.height-12});
-        waySign(stop.point.x+.5,stop.point.y+2.85,'Pine deadfall');
+        this.woodlandSigns.push({id:stop.id,label:waySign(stop.point.x+.5,stop.point.y+2.85,'Pine deadfall')});
       }
       const desk=worlds.square.stops.find(s=>s.id==='carpentry-desk')!,dx=(desk.point.x+.5)*TILE,dy=(desk.point.y+.5)*TILE;this.add.image(dx,dy,'carpentry-attendant').setOrigin(ART.actorAnchor.x,ART.actorAnchor.y).setScale(.9).setDepth(dy);waySign(desk.point.x+.5,desk.point.y+1.1,'Nella · carpentry');
       const notice=carpentryArt('noticeboard-collecting');this.noticeboardView=this.add.image(dx+96,dy,notice.id).setOrigin(notice.foot!.x/notice.width,notice.foot!.y/notice.height).setDepth(dy);waySign(desk.point.x+3.5,desk.point.y+1.1,'Noticeboard');
@@ -2186,7 +2188,7 @@ export class WorldScene extends Phaser.Scene {
         if(desk)this.occluders.push({image,x:px-64,y:py,width:128,height:104});
         if(stop.id==='outing-post')this.outingPost=image;
         if(stop.id==='outing-crossing')this.outingCrossing=image;
-        waySign(stop.point.x+.5,stop.point.y+2.85,stop.name);
+        this.woodlandSigns.push({id:stop.id,label:waySign(stop.point.x+.5,stop.point.y+2.85,stop.name)});
       }
       if(this.session.hasLodging){
         const [x,y,width,height]=LODGING_FOOTPRINT;
@@ -2822,12 +2824,13 @@ export class WorldScene extends Phaser.Scene {
         // Caption taps use the same approach/arrival validation as a body tap.
         // They never open a panel or authorize a command from a distance.
         const sign=this.room==='square'?this.commonsSigns.find(s=>pos.x>=s.hit.x&&pos.x<=s.hit.x+s.hit.width&&pos.y>=s.hit.y&&pos.y<=s.hit.y+s.hit.height):undefined;
+        const woodland=this.woodlandSigns.find(({label})=>label.alpha>.5&&this.gardenLabelHit(label).contains(pos.x,pos.y));
         const branch=this.orchardLabels.find(item=>this.gardenLabelHit(item.label).contains(pos.x,pos.y));
         const table=this.orchardTable?.getBounds().contains(pos.x,pos.y)||
           this.orchardTableLabel&&this.gardenLabelHit(this.orchardTableLabel).contains(pos.x,pos.y);
         const depot=this.depotViews.find(({label,marker})=>this.gardenLabelHit(label).contains(pos.x,pos.y)||
           marker.visible&&Phaser.Math.Distance.Squared(pos.x,pos.y,marker.x,marker.y)<9**2);
-        const target=label>=0?this.gardenLabelTargets[label]:depot?.resource??branch?.stop.id??(table?'commons-orchard':sign?.id);
+        const target=label>=0?this.gardenLabelTargets[label]:depot?.resource??woodland?.id??branch?.stop.id??(table?'commons-orchard':sign?.id);
         const accepted=target?this.session.approach(target):this.session.point(to);
         if(!accepted)this.onWalkFailure?.();
       }

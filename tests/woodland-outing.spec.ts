@@ -103,3 +103,38 @@ test('two distinct woodland repairs unlock an inspectable workshop certificate',
   expect(errors).toEqual([]);
  }finally{await context.close();}
 });
+
+test('woodland labels walk to the marked pine and work desk without using supplies',async({browser},info)=>{
+ const page=await browser.newPage({viewport:{width:540,height:760},hasTouch:true});
+ try{
+  await page.addInitScript(()=>localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({
+   version:1,room:'square',position:{x:44,y:44}
+  })));
+  await page.goto('/?sky-study=1&phase=dusk&weather=clear');
+  await page.waitForFunction(()=>(window as any).__pilot?.metrics().ready);
+  const workshop=()=>page.evaluate(()=>localStorage.getItem('ih2:workshop:v2'));
+  const before=await workshop();
+  const tapSign=async(x:number,y:number)=>{
+   const point=await page.evaluate(({x,y})=>(window as any).__pilot.screenPoint(x,y+2.35),{x,y});
+   const canvas=(await page.locator('canvas').boundingBox())!;
+   await page.touchscreen.tap(canvas.x+point.x,canvas.y+point.y);
+   const distance=()=>page.evaluate(({x,y})=>{
+    const p=(window as any).__pilot.snapshot().position;
+    return Math.hypot(p.x-x,p.y-y);
+   },{x,y});
+   await expect.poll(distance).toBeLessThanOrEqual(1.25);
+   expect(await workshop()).toBe(before);
+  };
+  await page.screenshot({path:info.outputPath('verge.png')});
+  await tapSign(40,41);
+  await expect(page.locator('#panel-title')).toHaveText('Sheltered pine deadfall');
+  await page.keyboard.press('Escape');
+  await page.locator('canvas').focus();
+  await page.keyboard.down('ArrowRight');
+  try{await page.waitForFunction(()=>(window as any).__pilot.snapshot().position.x>=44);}
+  finally{await page.keyboard.up('ArrowRight');}
+  await tapSign(48,42);
+  await expect(page.locator('#panel-title')).toHaveText('Woodland work');
+  await page.screenshot({path:info.outputPath('work-counter.png')});
+ }finally{await page.close();}
+});

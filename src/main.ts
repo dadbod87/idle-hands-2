@@ -163,6 +163,8 @@ import {sharedObjective} from './game/shared-guidance.ts';
 import {PLOT_CLAIM_KITS,PLOT_UPGRADE_KITS} from './game/town-rules.ts';
 import {climateFixture} from './game/town-climate.ts';
 import {guestConversation} from './ui/biscuit-inquest.ts';
+import {localGreeting,followNews} from './ui/town-news.ts';
+import './ui/town-news.css';
 import {dialogueFor,type DialogueContext} from './game/town-people.ts';
 import {visitBaseline,parseVisit,type VisitBaseline} from './game/return-summary.ts';
 import {TownClient,TownUI,type TownSnapshot} from './ui/town.ts';
@@ -3111,7 +3113,11 @@ function activate(stop: Stop) {
   const job=workshop.state.job,objective=questStep(workshop.state);
   const dialogue=dialogueFor(stop.id,{room:session.room==='square'?'square':'workshop',questStage:objective.id as DialogueContext['questStage'],job:job?.recipe??'none',jobReady:!!job&&job.readyAt<=(remoteWorkshop?.now()??Date.now()),bridgeRestored:scene.bridgeRestored,bridgePhase:scene.bridgePhase,trailStamps:town?.snapshot?.trail?.stamps.length??0,pennantOwned:town?.snapshot?.trail?.pennantOwned??false,maintenanceSatisfied:!!(town?.snapshot?.lesson?.redeemed||town?.snapshot?.lesson?.legacySatisfied),...(town?.snapshot?{guidance:sharedObjective(town.snapshot,town.serverNow())}:{}),shared:townMode,phase:scene.climateState()?.phase??'day'});
   if(dialogue){
-    openPanel(dialogue.title);for(const line of dialogue.lines)body.append(paragraph(line));
+    openPanel(dialogue.title);
+    const greeting=townMode?null:localGreeting(stop.id,localResident?.name,morningStorage);
+    if(greeting)body.append(greeting.note);
+    // Pip's old bear anecdote gives way to news. Keep work and save instructions.
+    for(const line of greeting&&stop.id==='courier'?dialogue.lines.slice(2):dialogue.lines)body.append(paragraph(line));
     if(stop.id==='clerk'&&objective.id==='gather'){
       const depots=document.createElement('button');
       depots.type='button';
@@ -3122,6 +3128,7 @@ function activate(stop: Stop) {
     }
     if(stop.id==='courier')parcel?.link('courier');
     if(['courier','clerk','caretaker'].includes(stop.id))commissionUI?.addNpcLink(stop.id as RecipientId|'courier');
+    if(greeting?.visit)greeting.note.after(followNews(greeting.visit,id=>goNamedDestination(id==='lookout'?'trail':'square',id)));
     if(dialogue.action){const action=dialogue.action,button=document.createElement('button');button.type='button';button.className='destination';button.dataset.npcAction=action.destination;button.textContent=action.label;button.addEventListener('click',()=>{if(action.destination==='journal'){workshop.showJournal();return;}const target=worlds[session.room].stops.find(s=>s.id===action.destination||(action.destination==='workshop'&&s.id==='bench'));if(target)walkToPlace(target);});body.append(button);}
     if(stop.id==='caretaker'&&orchardAvailable()){
       const pantry=orchardUI.state;

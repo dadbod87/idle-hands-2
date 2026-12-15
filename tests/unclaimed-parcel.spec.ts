@@ -206,3 +206,36 @@ test('Moon mica crosses the trail into a reversible workshop lamp without spendi
   expect(errors).toEqual([]);
  }finally{await page.close();}
 });
+
+test('a signed parcel starts a personal trail of town gossip that leads back to the lookout',async({browser,baseURL},info)=>{
+ const page=await browser.newPage({viewport:{width:320,height:640},hasTouch:true,reducedMotion:'reduce'});
+ const errors:string[]=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ const press=(name:string)=>page.getByRole('button',{name,exact:true}).tap({timeout:18000});
+ try{
+  await page.addInitScript(()=>{
+   localStorage.setItem('ih2:browser-resident:v1',JSON.stringify({version:1,name:'Nell',look:'bea'}));
+   for(const key of ['pass','trailhead','lookout','delivered','receipt'])localStorage.setItem('ih2:solo:unclaimed:v1:'+key,'1');
+  });
+  await page.goto(baseURL+'/?sky-study=1&phase=dusk&weather=clear');
+  await page.waitForFunction(()=>(window as any).__pilot?.metrics()?.ready);
+  const stock=()=>page.evaluate(()=>(window as any).__pilot.workshop().inventory);
+  const before=await stock();
+  await page.locator('#places').tap();
+  await (await revealPlace(page,'[data-destination=courier]')).tap();
+  await page.waitForFunction(()=>(window as any).__pilot.snapshot().nearby==='courier');
+  await page.locator('#interact').tap();
+  for(const [text,label] of [['forwarded','Ask Marlow about the worm'],['paperwork','Visit Jun about the nest'],['tracks','Walk to the birdwatching sign']]){
+   const line=page.locator('.inkwood-news');
+   await expect(line).toContainText(text,{timeout:16000});
+   await expect(line).toContainText('Nell');
+   await expect(page.getByRole('button',{name:label,exact:true})).toBeInViewport({ratio:0.99});
+   await page.screenshot({path:info.outputPath(text+'.png')});
+   await press(label);
+  }
+  await page.waitForFunction(()=>(window as any).__pilot.snapshot().nearby==='lookout');
+  await expect(page.locator('#panel[open]')).toBeVisible();
+  expect(await stock()).toEqual(before);
+  expect(errors).toEqual([]);
+ }finally{await page.close();}
+});

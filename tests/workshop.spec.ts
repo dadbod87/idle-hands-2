@@ -479,3 +479,25 @@ test('find an earned bench recipe without hiding the current job or spending on 
   }finally{await context.close();}
  }
 });
+
+for(const [width,height] of [[320,640],[667,375],[1280,800]])test('newcomer can follow the compass to the planter without Places · '+width,async({browser,baseURL},info)=>{
+ const page=await browser.newPage({viewport:{width,height},hasTouch:true});
+ try{
+  await page.goto(baseURL+'/');
+  const first=page.getByRole('button',{name:'Find scrap',exact:true});
+  await expect(first).toBeEnabled();
+  await page.screenshot({path:info.outputPath('first.png')});
+  const count=()=>page.evaluate(()=>(window as any).__pilot.workshop().inventory.scrap);
+  const before=await count();
+  if(width===1280)await page.keyboard.press('e');else await first.tap();
+  await expect(page.locator('[data-collect]')).toBeVisible();
+  expect(await count()).toEqual(before);
+  for(const next of ['Timber depot','Supplies depot','the work bench']){
+   await page.locator('[data-collect]').tap();
+   await page.getByRole('button',{name:'Walk to '+next,exact:true}).tap({timeout:6500});
+  }
+  await expect(page.locator('[data-craft=planter]')).toBeEnabled({timeout:11000});
+  expect(await page.evaluate(()=>(window as any).__pilot.snapshot().room)).toBe('workshop');
+  await page.screenshot({path:info.outputPath('bench.png')});
+ }finally{await page.close();}
+});

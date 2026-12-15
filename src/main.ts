@@ -3668,6 +3668,15 @@ function activate(stop: Stop) {
     const note = paragraph(townMode?'Shared practice keeps your town projects and home progress.':'This workshop is saved in this browser. Shared bridge donations and plot ownership use the separate shared-practice town.'); note.className = 'disclosure'; body.append(note);
   }
 }
+// The training compass is a starting point, not a new stop. Leave
+// nearby residents, the guided walk and the shared town in control.
+function firstErrand(){
+ if(townMode||session.room!=='square'||namedWalk||placeWalk||session.path.length||
+    Math.hypot(session.position.x-24,session.position.y-25)>1.6)return;
+ const state=workshop.state;
+ if(state.stats.plantersCrafted||state.job)return;
+ return orientationMaterials(state)?.target;
+}
 function returnToSeal(){
  if(!scene.bankRun||session.room!==MOONPOOL||session.locked||panel.open||!scene.roomReady)return;
  const target=sealStride(scene.bankRun,session.position);
@@ -3683,7 +3692,9 @@ function interact() {
   if (sharedBedResting()&&!panel.open){pumpworks.show('bed');return;}
   if (session.locked) return;
   const stop = session.nearby();
-  if (stop){namedWalk=null;placeWalk=null;session.stop();activate(stop);}
+  if (stop){namedWalk=null;placeWalk=null;session.stop();activate(stop);return;}
+  const next=firstErrand();
+  if(next)goNamedDestination(next==='bench'?'workshop':'square',next);
 }
 if(!townMode)scene.onBridgeStep=id=>{
   if(!panel.open&&!transitionBusy&&session.nearby()?.id===id)interact();
@@ -3927,7 +3938,8 @@ scene.onFrame = () => {
   // the same space shows the next physical beat instead of an empty stop.
   const stamp=scene.bankRun&&(scene.bankRun.phase==='return'||!stop)?sealPrompt(scene.bankRun,session.position):'';
   const readyToReturn=stamp==='Return stamp';
-  const state = stamp+':'+(meadowNote??'')+':'+compass+':'+String(mosswardReady)+':'+(lowerArea??district?.name??'')+':'+contextKey(session.room,homePlotId)+':'+(stop?.id??'')+':'+(scene.bridgePhase??String(scene.bridgeRestored))+':'+String(resting()||recoveringInBed)+':'+(stop?.transition??'')+':'+String(pullValleyPrint)+':'+String(!!chestClaimed)+':'+(bellAction??'')+':'+(trayAction??'')+':'+(briarPress??'');
+  const errand=!stop&&firstErrand();
+  const state = (errand||'')+':'+stamp+':'+(meadowNote??'')+':'+compass+':'+String(mosswardReady)+':'+(lowerArea??district?.name??'')+':'+contextKey(session.room,homePlotId)+':'+(stop?.id??'')+':'+(scene.bridgePhase??String(scene.bridgeRestored))+':'+String(resting()||recoveringInBed)+':'+(stop?.transition??'')+':'+String(pullValleyPrint)+':'+String(!!chestClaimed)+':'+(bellAction??'')+':'+(trayAction??'')+':'+(briarPress??'');
   if (state !== lastContext) {
     lastContext = state;
     const atMarket=stop?.id===MARKET_SHELTER.id&&session.room==='square';
@@ -3980,14 +3992,15 @@ scene.onFrame = () => {
 
     interactButton.setAttribute('aria-label',pickupAction??(recoveringInBed?'Get up at the first-aid bed':trayActionLabel??depthsAction??homeAction??(pullValleyPrint?'Pull a cider print':stop?.id==='lodging-door'?'Enter boarding house':stop?.id==='lodging-exit'?'Step outside to the square':stop?.id==='pumpworks-exit'?pumpworksExitLabel:stop?.id==='trail-gate'&&!scene.bridgeRestored?'Inspect bridge committee':stop ? (stop.transition ? `Enter ${stop.transition === 'workshop' ? 'workshop' : stop.transition==='trail'?'Inkwood trail':stop.transition==='glasshouse'?'Inkwood Glasshouse':stop.transition==='mossbank'?'Mossbank':stop.transition==='hidden-valley'?'Hidden Valley':stop.transition==='pumpworks'?'the Pumpworks':stop.transition==='garden'?'your allotment':stop.transition==='neighborhood'?'your street':'town square'}` : `Inspect ${stop.name}`) : 'Nothing nearby')));
     interactButton.toggleAttribute('data-seal-ready',readyToReturn);
-    if(stamp){
-      interactLabel.textContent=stamp;
-      interactButton.setAttribute('aria-label',stamp);
+    if(stamp||errand){
+      const action=stamp||(errand==='bench'?'Find bench':'Find '+errand);
+      interactLabel.textContent=action;
+      interactButton.setAttribute('aria-label',action);
     }
   }
   // A named stop can be visible while its restored shared position is still syncing.
   // Keep Inspect unavailable until the same input guard would accept its click.
-  const disabled = (stamp ? !readyToReturn : !stop) || trayChecking || !!chestClaimed || session.locked&&!recoveringInBed || !scene.roomReady;
+  const disabled = (stamp ? !readyToReturn : !stop&&!errand) || trayChecking || !!chestClaimed || session.locked&&!recoveringInBed || !scene.roomReady;
   if (interactButton.disabled !== disabled) interactButton.disabled = disabled;
   const climate = scene.climateState();
   music.setOutdoorDrizzle(!!climate && !climate.interior && climate.weather === 'drizzle');

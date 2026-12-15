@@ -27,7 +27,8 @@ for(const shape of shapes) { test.describe(shape.name,()=>{ test.use({hasTouch:s
  await page.goto('/');
  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot?.metrics().ready)).toBe(true);
  await expect(page.locator('canvas')).toBeVisible();
- await expect(page.locator('#interact')).toBeDisabled();
+ await expect(page.locator('#interact')).toHaveAccessibleName('Find scrap');
+ await expect(page.locator('#interact')).toBeEnabled();
  const world=await page.locator('.world-wrap').boundingBox();expect(world!.height).toBeGreaterThanOrEqual(shape.height*.5);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  const navigation=page.getByRole('navigation',{name:'Game controls'});

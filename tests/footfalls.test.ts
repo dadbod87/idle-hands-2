@@ -33,3 +33,13 @@ test('surface sounds stay quiet and leave the activity and combat voices free',(
  }
  assert.equal(sizes.size,steps.length);
 });
+
+test('the Market Shelter opening and floorboards share a footprint, leaving resets stride',()=>{
+ const f=new Footfalls(),walk=(y:number,t:number)=>f.advance('square',{x:89,y},t);
+ assert.equal(walk(27,0),undefined);
+ assert.equal(walk(26.4,120),undefined);
+ assert.equal(walk(25.1,400),'board-right');
+ assert.equal(walk(26.8,740),undefined);
+ assert.equal(walk(26.2,900),undefined);
+ assert.equal(walk(24.9,1200),'board-left');
+});

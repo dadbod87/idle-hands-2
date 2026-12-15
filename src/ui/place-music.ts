@@ -1,4 +1,4 @@
-import {Footfalls} from '../audio/footfalls.ts';
+import {Footfalls,underCover} from '../audio/footfalls.ts';
 import {combatEar} from './combat-ear.ts';
 import {gameMotion,saveMotion} from './motion-preference.ts';
 import { EFFECT_CHANNELS,WorldSounds } from '../audio/world-sounds.ts';
@@ -216,6 +216,7 @@ export function mountPlaceMusic({ autoMusic=false, room, position, settings, com
         visibleRoom = nextRoom;
         moveSoundControl();
       }
+      effects.setSheltered(underCover(nextRoom,nextPosition));
       const step=footsteps.advance(nextRoom,nextPosition,performance.now());
       if(step)effects.play(step);
       journey.move(nextRoom,nextPosition);

@@ -90,6 +90,7 @@ export class WorldSounds {
   private rainVoice?: {source: AudioBufferSourceNode; gain: GainNode};
   private rainBuffer?: AudioBuffer;
   private rainHere = false;
+  private sheltered = false;
   private rainPreferred = false;
   private readonly clips = new Map<WorldCue, AudioBuffer>();
 
@@ -202,6 +203,20 @@ export class WorldSounds {
     this.syncRain();
   }
 
+  // Cross a walk-in threshold without restarting the rain loop or changing
+  // the listener's mix. Reversals ramp from the current audible level.
+  setSheltered(inside:boolean){
+    if(inside===this.sheltered)return;
+    this.sheltered=inside;
+    const level=this.rainVoice?.gain.gain;
+    if(!level||!this.context)return;
+    const now=this.context.currentTime;
+    const current=level.value;
+    level.cancelScheduledValues(now);
+    level.setValueAtTime(current,now);
+    level.linearRampToValueAtTime(inside?.022:.075,now+.18);
+  }
+
   setOutdoorDrizzle(active: boolean) {
     if (this.rainHere === active) return;
     this.rainHere = active;
@@ -243,7 +258,7 @@ export class WorldSounds {
     const gain = context.createGain();
     const time = context.currentTime;
     gain.gain.setValueAtTime(0, time);
-    gain.gain.linearRampToValueAtTime(.075, time + .2);
+    gain.gain.linearRampToValueAtTime(this.sheltered?.022:.075, time + .2);
     source.connect(gain);
     gain.connect(weather);
     this.rainVoice = {source, gain};

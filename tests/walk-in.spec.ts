@@ -25,3 +25,36 @@ for(const width of [360,1160])test('Market Shelter stays on the same street thro
   expect(await feet()).toMatchObject({room:'square',nearby:'commons-market'});
  }finally{await page.close();}
 });
+
+test('the open market muffles a single running drizzle loop through rapid reversals',async({page,baseURL})=>{
+ await page.addInitScript(()=>{
+  localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'square',position:{x:89,y:28}}));
+  localStorage.setItem('ih2:outdoor-rain-sound','on');
+  const levels:number[]=[];
+  (window as any).__roofLevels=levels;
+  const ramp=AudioParam.prototype.linearRampToValueAtTime;
+  AudioParam.prototype.linearRampToValueAtTime=function(value:number,time:number){
+   if(value===.075||value===.022)levels.push(value);
+   return ramp.call(this,value,time);
+  };
+ });
+ await page.goto(baseURL+'/?sky-study=1&phase=day&weather=drizzle');
+ await page.waitForFunction(()=>(window as any).__pilot?.metrics()?.ready);
+ await page.getByRole('button',{name:'Sound settings',exact:true}).click();
+ await page.getByRole('button',{name:'Close panel',exact:true}).click();
+ const levels=()=>page.evaluate(()=>(window as any).__roofLevels);
+ await expect.poll(levels).toEqual([.075]);
+ await page.locator('canvas').focus();
+ for(let i=0;i<3;i++){
+  for(const [key,inside] of [['ArrowUp',true],['ArrowDown',false]] as const){
+   await page.keyboard.down(key);
+   await page.waitForFunction(inside=>{
+    const p=(window as any).__pilot.snapshot().position;
+    return inside?p.y<25.5:p.y>27;
+   },inside,{timeout:2500});
+   await page.keyboard.up(key);
+  }
+ }
+ expect(await levels()).toEqual([.075,.022,.075,.022,.075,.022,.075]);
+ expect(await page.evaluate(()=>(window as any).__pilot.snapshot().room)).toBe('square');
+});

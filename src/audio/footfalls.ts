@@ -1,4 +1,9 @@
+import {COMMONS_SHELTERS} from '../game/town-expansion.ts';
+import {insideStall} from '../game/walk-in.ts';
 import type {Point,Room} from '../game/world.ts';
+
+export const underCover=(room:Room,p?:Point)=>room==='square'&&!!p&&
+ COMMONS_SHELTERS.some(s=>s.kind==='market'&&insideStall(s,p));
 
 const surfaces={trail:'leaf',moonpool:'pool',garden:'soil',lodging:'board'} as const;
 export const steps=['leaf-left','leaf-right','pool-left','pool-right','soil-left','soil-right','board-left','board-right'] as const;
@@ -13,7 +18,8 @@ export class Footfalls{
  private last=-Infinity;
  private right=false;
  advance(room:Room,point:Point|undefined,now:number):Step|undefined{
-  if(!point||!Object.hasOwn(surfaces,room)){
+  const floor=underCover(room,point)?'board':surfaces[room as keyof typeof surfaces];
+  if(!point||!floor){
    this.previous=undefined;this.distance=0;return;
   }
   const prev=this.previous;
@@ -29,7 +35,7 @@ export class Footfalls{
   this.distance%=1.18;
   if(now-this.last<205)return;
   this.last=now;this.right=!this.right;
-  return `${surfaces[room as keyof typeof surfaces]}-${this.right?'right':'left'}`;
+  return `${floor}-${this.right?'right':'left'}`;
  }
 }
 

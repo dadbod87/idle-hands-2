@@ -423,8 +423,13 @@ const tea=townMode?null:teaRound({
  },
  changed:cue=>{refreshMoonpool();wakeRender();music.cue(cue);},
 });
+function offerTrailMap(back?:()=>void){
+ if(!localHollow)return;
+ localHollow.refresh();
+ guideLink({body,storage:morningStorage,open:openPanel,walk:id=>goNamedDestination('trail',id),victory:localHollow.victory,back});
+}
 const parcel=townMode?null:new UnclaimedParcel({
- receipt:()=>cleft?.receipt(),
+ receipt:back=>{cleft?.receipt();offerTrailMap(back);},
  storage:morningStorage,body,open:openPanel,walk:goNamedDestination,chime:()=>music.cue('gather'),
  update:(pass,seals)=>{scene.bridgeRestored=pass;scene.setTrailStamps(seals);},
 });
@@ -1672,10 +1677,7 @@ const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,rugs:townMode?undefined
  const clothing=town?tailoringBagCards(town,()=>showTailoring(sewingHost,town,true),()=>showWorkshopCoat(sewingHost,town),()=>showCape(sewingHost,town),sewingDyeRoute)??[]:[];
  return [...field,...clothing,...(town?[mosswalkBootsCard(town),waterlinePinCard(town)]:[])];
 },parcelJournal:()=>{
- if(localHollow){
-  localHollow.refresh();
-  guideLink({body,storage:morningStorage,open:openPanel,walk:id=>goNamedDestination('trail',id),victory:localHollow.victory});
- }
+ offerTrailMap();
  parcel?.link('journal');
  tea?.link('journal');
  showSketchLink('journal');

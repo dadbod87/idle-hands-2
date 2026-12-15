@@ -44,6 +44,10 @@ test('a solo letter crosses Inkwood, survives reload and returns to Pip without 
   await tap('Keep the signed receipt');
   await expect(page.locator('#panel-title')).toHaveText('Signed for in Inkwood');
   await page.screenshot({path:info.outputPath('receipt.png')});
+  await tap('Inkwood · Trail map');
+  await expect(page.getByRole('button',{name:'Walk to Echo Cleft'})).toBeVisible();
+  await page.screenshot({path:info.outputPath('receipt-map.png')});
+  await tap('Back to signed receipt');
   await tap('Follow the bells');
   await expect(page.locator('#panel-title')).toHaveText('Echo Cleft',{timeout:18000});
   await tap('Close panel');

@@ -8,7 +8,7 @@ import {postMoth} from '../game/moonpool.ts';
 import {capState,pearlEarned} from '../game/counterclerk.ts';
 
 type Store=Pick<Storage,'getItem'|'setItem'>;
-type Guide={body:HTMLElement;storage:Store;open:(title:string)=>void;walk:(id:string)=>void;victory:boolean};
+type Guide={body:HTMLElement;storage:Store;open:(title:string)=>void;walk:(id:string)=>void;victory:boolean;back?:()=>void};
 
 function draw(c:CanvasRenderingContext2D){
  c.save();c.scale(2,2);
@@ -74,6 +74,7 @@ export function guideLink(h:Guide){
    b.style.left=x+'%';b.style.top=y+'%';return b;
   });
   const go=button('',info,()=>h.walk(selected===0&&active?active.site:sites[selected].id));
+  if(h.back)button('Back to signed receipt',info,h.back);
   function choose(i:number){
    selected=i;const site=sites[i];
    pins.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));

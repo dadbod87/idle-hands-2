@@ -14,11 +14,11 @@ import { revealPlace } from './helpers/places.ts';
 const output = 'test-results/browser/place-music';
 mkdirSync(output, { recursive: true });
 
-async function instrument(page: Page) {
-  await page.addInitScript(({ orchard:orchardFrames, lodging:lodgingFrames }) => {
+async function instrument(page: Page, returningMuted=true) {
+  await page.addInitScript(({ orchard:orchardFrames, lodging:lodgingFrames, returningMuted }) => {
     // These mixer and cue isolation cases model a returning, muted player.
     // Keep preferences changed by a test across subsequent navigation.
-    for(const key of ['ih2:world-effects','ih2:local-music','ih2:company-music']){
+    if(returningMuted)for(const key of ['ih2:world-effects','ih2:local-music','ih2:company-music']){
       if(localStorage.getItem(key)===null)localStorage.setItem(key,'off');
     }
     const evidence = { contexts: 0, workers: 0, terminated: 0, starts: 0, stops: 0, frames: 0, effects: [] as number[], rainStarts: 0, rainStops: 0, scoreHash: "", orchardHash: "", lodgingHash: "" };
@@ -67,7 +67,7 @@ async function instrument(page: Page) {
       if (this.loop && this.buffer?.sampleRate === 12_000) evidence.rainStops++;
       return stop.apply(this, args);
     };
-  }, SCORE_FRAMES);
+  }, {...SCORE_FRAMES,returningMuted});
 }
 
 const evidence = (page: Page) => page.evaluate(() => (window as any).__musicEvidence);
@@ -496,7 +496,7 @@ test('a shared doorway waits for its fictional accepted movement reply before li
   }
 });
 
-test('the quiet boarding-house score waits for audio opt-in and follows the real doorway', async ({ browser }) => {
+test('the muted boarding-house score waits for reactivation and follows the real doorway', async ({ browser }) => {
  const context = await browser.newContext({ viewport: { width:320, height:650 }, hasTouch:true });
  try {
   const page = await context.newPage();
@@ -665,7 +665,7 @@ test('short landscape puts the same Sound control beside the field guide and cle
 });
 
 
-test('regional music is opt-in, follows real entries, and restores the cached previous theme',async({browser})=>{
+test('a muted resident enables regional music, follows real entries, and restores the cached previous theme',async({browser})=>{
  test.setTimeout(80000);
  const places=[
   {room:'mossbank',from:'square',front:MOSSBANK_FRONT,enter:'Enter Mossbank',exit:'mossbank-return'},
@@ -972,4 +972,26 @@ test('garden effects wait for a saved planting or harvest, with silent previews 
   expect(await gardenEffects()).toEqual([pick]);
   await page.locator('[data-garden-action=plant]').click();
   await expect.poll(gardenEffects).toEqual([pick,sow]);
+});
+
+test('a fresh resident hears the score and footsteps on the first walk and keeps both mutes',async({page})=>{
+ await instrument(page,false);
+ await ready(page);
+ expect(await evidence(page)).toMatchObject({contexts:0,starts:0});
+ const walk=async()=>{
+  await page.locator('canvas').focus();
+  await page.keyboard.down('ArrowRight');
+  try{await page.waitForTimeout(800);}finally{await page.keyboard.up('ArrowRight');}
+ };
+ await walk();
+ await expect.poll(async()=>(await evidence(page)).scoreHash).not.toBe('');
+ await expect.poll(async()=>(await evidence(page)).effects.some((n:number)=>footfalls.has(n))).toBe(true);
+ const press=async(name:string)=>page.getByRole('button',{name,exact:true}).click({timeout:5000});
+ await press('Sound settings');
+ await press('Pause music');
+ await press('Turn off effects');
+ await page.reload();
+ await expect.poll(()=>page.evaluate(()=>(window as any).__pilot?.metrics()?.ready)).toBe(true);
+ await walk();
+ expect(await evidence(page)).toMatchObject({contexts:0,starts:0,effects:[]});
 });

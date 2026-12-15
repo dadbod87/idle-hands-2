@@ -1,3 +1,4 @@
+import {Footfalls} from '../audio/footfalls.ts';
 import {combatEar} from './combat-ear.ts';
 import {gameMotion,saveMotion} from './motion-preference.ts';
 import { EFFECT_CHANNELS,WorldSounds } from '../audio/world-sounds.ts';
@@ -54,6 +55,7 @@ export function mountPlaceMusic({ autoMusic=false, room, position, settings, com
   const journey=scoreJourney(room,position);
   const music = new PlaceMusic(journey.score, paint);
   const effects = new WorldSounds(paint);
+  const footsteps=new Footfalls();
   let rainPreferred = false;
   let effectsPreferred=true;
   try {
@@ -214,6 +216,8 @@ export function mountPlaceMusic({ autoMusic=false, room, position, settings, com
         visibleRoom = nextRoom;
         moveSoundControl();
       }
+      const step=footsteps.advance(nextRoom,nextPosition,performance.now());
+      if(step)effects.play(step);
       journey.move(nextRoom,nextPosition);
       music.setPlace(journey.score);
     },

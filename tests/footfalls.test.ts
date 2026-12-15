@@ -1,0 +1,35 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {steps,Footfalls,renderStep} from '../src/audio/footfalls.ts';
+import {cueLane,effectChannel} from '../src/audio/world-sounds.ts';
+import {AUDIO_RATE} from '../src/design/audio-sketch.ts';
+
+test('world distance alternates boots and skips stationary updates, teleports and room changes',()=>{
+ const f=new Footfalls(),p={x:2,y:3};
+ assert.equal(f.advance('trail',p,0),undefined);
+ p.x+=.9;assert.equal(f.advance('trail',p,120),undefined);
+ p.x+=.3;assert.equal(f.advance('trail',p,180),'leaf-right');
+ assert.equal(f.advance('trail',p,350),undefined);
+ p.y+=1.2;assert.equal(f.advance('trail',p,450),'leaf-left');
+ p.x+=12;assert.equal(f.advance('trail',p,680),undefined);
+ assert.equal(f.advance('moonpool',p,720),undefined);
+ p.y+=1.2;assert.equal(f.advance('moonpool',p,990),'pool-right');
+ p.y+=1.2;assert.equal(f.advance('moonpool',p,1000),undefined);
+ assert.equal(f.advance('square',p,1210),undefined);
+ assert.equal(f.advance('garden',p,1300),undefined);
+ p.x+=1.2;assert.equal(f.advance('garden',p,1600),'soil-left');
+});
+
+test('surface sounds stay quiet and leave the activity and combat voices free',()=>{
+ const sizes=new Set<number>();
+ for(const step of steps){
+  const wav=renderStep(step,AUDIO_RATE);
+  assert.equal(effectChannel(step),'activity');
+  for(const other of ['gather','equip','wax-crack','door'] as const)assert.notEqual(cueLane(step),cueLane(other));
+  assert(wav.every(v=>Math.abs(v)<.1));
+  assert(wav.some(v=>Math.abs(v)>.01));
+  assert(Math.abs(wav[0])+Math.abs(wav.at(-1)!)===0);
+  sizes.add(wav.length);
+ }
+ assert.equal(sizes.size,steps.length);
+});

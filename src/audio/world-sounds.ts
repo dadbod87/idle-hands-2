@@ -1,3 +1,4 @@
+import {renderStep,steps,type Step} from './footfalls.ts';
 import {gearCues,gearSound,type GearCue} from './clock-gears.ts';
 import {CAVE_CUES,HEARING_CUES,caveSound,type CaveCue} from './moonpool.ts';
 import {renderTradeChime,type TradeCue} from './trade-chime.ts';
@@ -7,7 +8,7 @@ import {FIELD_CUES,renderFieldCue,type FieldCue} from './combat-cues.ts';
 import {GARDEN_CUES,renderGardenCue,type GardenCue} from './garden-cues.ts';
 import {RIVER_CUES,renderRiverCue,type RiverCue} from './river-cues.ts';
 
-export type WorldCue = GearCue | CaveCue | 'door' | 'gather' | 'craft' | TradeCue | FieldCue | GardenCue | RiverCue | PondNote;
+export type WorldCue = Step | GearCue | CaveCue | 'door' | 'gather' | 'craft' | TradeCue | FieldCue | GardenCue | RiverCue | PondNote;
 
 export const EFFECT_CHANNELS=['combat','activity','weather'] as const;
 export type EffectChannel=typeof EFFECT_CHANNELS[number];
@@ -16,6 +17,7 @@ export function effectChannel(cue:WorldCue):EffectChannel{
   return cue!=='equip'&&FIELD_CUES.some(c=>c===cue)?'combat':'activity';
 }
 export function cueLane(cue:WorldCue){
+  if(steps.some(step=>step===cue))return 'footfall';
   if(cue==='field-rank')return 'field-promotion';
   if(cue==='trade-rank'||cue==='trade-mastery')return 'promotion';
   if(cue==='opening')return 'opening';
@@ -147,6 +149,7 @@ export class WorldSounds {
       for(const cue of ['door','gather','craft'] as const)add(cue,renderAccent(cue));
       for(const cue of ['trade-rank','trade-mastery'] as const)add(cue,renderTradeChime(cue,AUDIO_RATE));
       for(const cue of FIELD_CUES)add(cue,renderFieldCue(cue,AUDIO_RATE));
+      for(const step of steps)add(step,renderStep(step,AUDIO_RATE));
       for(const cue of gearCues)add(cue,gearSound(cue,AUDIO_RATE));
       for(const cue of [...CAVE_CUES,...HEARING_CUES])add(cue,caveSound(cue,AUDIO_RATE));
       for(const note of POND_NOTES)add(note,renderPondBell(note,AUDIO_RATE));

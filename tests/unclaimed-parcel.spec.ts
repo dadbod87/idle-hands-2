@@ -1,3 +1,4 @@
+import {renderStep} from '../src/audio/footfalls.ts';
 import {test,expect} from '@playwright/test';
 import {CAVE_CUES,caveSound} from '../src/audio/moonpool.ts';
 import {AUDIO_RATE} from '../src/design/audio-sketch.ts';
@@ -142,6 +143,9 @@ test('Moonpool redirects the beam and Stamp can travel home or rest',async({brow
   await expect.poll(moth).toBe(true);
   await shot('stamp');
   const played=await audio();
+  for(const step of ['pool-left','pool-right'] as const){
+   expect(played).toContain(renderStep(step,AUDIO_RATE).length);
+  }
   for(const cue of CAVE_CUES)expect(played).toContain(caveSound(cue,AUDIO_RATE).length);
   await page.reload();
   await expect.poll(async()=>(await game())?.room).toBe('trail');

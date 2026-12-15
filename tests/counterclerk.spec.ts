@@ -25,6 +25,7 @@ for(const width of [320,390,568,667,1120])test('Counterclerk · earn and fit a p
    for(const id of ['mica','letter'])localStorage.setItem('ih2:solo:moonpool:v1:'+id,'1');
    localStorage.setItem('ih2:solo:moonpool:v1:lamp','amber/plain');
   });
+  await page.addInitScript(()=>{if(localStorage.getItem('ih2:world-effects')===null)localStorage.setItem('ih2:world-effects','off');});
   await page.goto(baseURL+'/?sky-study=1&phase=night');
   await expect.poll(()=>page.evaluate(()=>(window as any).__pilot?.metrics().ready)).toBe(true);
   if(width===390){

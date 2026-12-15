@@ -108,6 +108,7 @@ test('Moonpool redirects the beam and Stamp can travel home or rest',async({brow
    for(const id of ['pass','trailhead','lookout','delivered','receipt','plate'])localStorage.setItem('ih2:solo:unclaimed:v1:'+id,'1');
    sessionStorage.setItem('cleft-test','1');
   });
+  await page.addInitScript(()=>{if(localStorage.getItem('ih2:world-effects')===null)localStorage.setItem('ih2:world-effects','off');});
   await page.goto(baseURL+'/');
   await expect.poll(async()=>(await game())?.room).toBe('trail');
   await page.locator('#interact').tap();

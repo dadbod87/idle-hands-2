@@ -81,6 +81,7 @@ test('Briar Hollow uses a private practice fight while neighbors keep the safe p
     };
    });
   }
+  await owner.addInitScript(()=>{if(localStorage.getItem('ih2:world-effects')===null)localStorage.setItem('ih2:world-effects','off');});
   await Promise.all([owner.goto(url),peer.goto(url.replace('phase=day','phase=night'))]);
   const visit=async(page:Page,touch:boolean,who:string)=>{
    await press(page,who,touch);

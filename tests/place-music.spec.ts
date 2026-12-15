@@ -14,6 +14,11 @@ mkdirSync(output, { recursive: true });
 
 async function instrument(page: Page) {
   await page.addInitScript(({ orchard:orchardFrames, lodging:lodgingFrames }) => {
+    // These mixer and cue isolation cases model a returning, muted player.
+    // Keep preferences changed by a test across subsequent navigation.
+    for(const key of ['ih2:world-effects','ih2:local-music','ih2:company-music']){
+      if(localStorage.getItem(key)===null)localStorage.setItem(key,'off');
+    }
     const evidence = { contexts: 0, workers: 0, terminated: 0, starts: 0, stops: 0, frames: 0, effects: [] as number[], rainStarts: 0, rainStops: 0, scoreHash: "", orchardHash: "", lodgingHash: "" };
     Object.assign(window, { __musicEvidence: evidence });
     const NativeContext = window.AudioContext;

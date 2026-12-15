@@ -19,6 +19,7 @@ async function enter(path,width,height){
    return start.apply(this,args);
   };
  });
+ await page.addInitScript(()=>{if(localStorage.getItem('ih2:world-effects')===null)localStorage.setItem('ih2:world-effects','off');});
  await page.goto(root+'/'+path);
  await page.waitForURL('**/play?**');
  await page.locator('#meadow-fight [data-move=spark]:enabled').waitFor();

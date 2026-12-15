@@ -328,6 +328,7 @@ test('The Collector alternates readable moves and awards a permanent keepsake af
   };
   const shot=(name:string)=>page.screenshot({path:info.outputPath(name+'.png')});
   try{
+    await page.addInitScript(()=>{if(localStorage.getItem('ih2:world-effects')===null)localStorage.setItem('ih2:world-effects','off');});
     await page.goto(baseURL+'/?town=1&sky-study=1&phase=day&weather=clear');
     await tap('Cypress');
     await tap('Enter the Pumpworks');

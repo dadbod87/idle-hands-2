@@ -820,6 +820,7 @@ test('Work trousers are a separate saved outfit layer while the ordinary bench r
   await Promise.all([owner,peer].map(async page=>{
    page.on('pageerror',error=>errors.push(error.message));
    if(browserName==='chromium')await page.addInitScript(()=>Object.defineProperty(document,'hidden',{get:()=>false,configurable:true}));
+   await page.addInitScript(()=>{if(localStorage.getItem('ih2:world-effects')===null)localStorage.setItem('ih2:world-effects','off');});
    await page.goto(url);
   }));
   await own('Twillmark').tap();

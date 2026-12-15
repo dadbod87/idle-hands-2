@@ -42,6 +42,7 @@ export function drawDocket(c:Brush,d:Duel,progress=0,destination?:Stone){
   if(moon){dot(u,174,17,17,'#fff3ab');dot(u+7,168,14,14,'#346477');}
  }
  drawClerk(c,270,103,slam,target,d.shells,w?.claws??[]);
+ if(!w&&d.shells===0){c.restore();return;}
  // A little brass hand mirror hops with the selected stone.
  const u=x(d.stone)+(x(target)-x(d.stone))*hop;
  if(w&&progress>.46){
@@ -133,6 +134,27 @@ export function drawClerk(c:Brush,x:number,y:number,slam:number,target:Stone,she
  dot(0,-69,9,10,ink);dot(0,-70,7,8,'#ffdfd6');dot(-2,-73,3,3,'white');
  for(let i=0;i<4;i++){
   dot(i*17-25.5,32,8,8,ink);dot(i*17-25.5,32,5,5,i<shells?'#ff96ba':'#684763');
+ }
+ c.restore();
+}
+
+// A pearl on a velvet-lined half shell, presented on the middle stone.
+export function pearlPrize(c:Brush){
+ c.save();c.scale(c.canvas.width/540,c.canvas.height/276);
+ const {path,dot,shine}=brushes(c);
+ c.translate(270,213);
+ shine(0,-13,86,'#ffe6a9a0');
+ dot(0,26,68,12,'#15294aaa');
+ path('M-60 5Q-72 -24 -48 -30Q-40 -49 -21 -43Q0 -62 21 -43Q40 -49 48 -30Q72 -24 60 5Z','#875175','#33283b',5);
+ for(let i=-2;i<=2;i++)path('M0 12L'+i*22+' '+(-43+Math.abs(i)*8),'','#ffb1ae',4);
+ dot(0,8,65,18,ink);dot(0,6,61,15,'#f6b06e');dot(0,4,52,12,'#a54053');
+ const pearl=c.createRadialGradient(-10,-23,1,1,-12,28);
+ pearl.addColorStop(0,'#fff');pearl.addColorStop(.32,'#fff4e5');pearl.addColorStop(.62,'#feb5dc');pearl.addColorStop(.88,'#92529c');pearl.addColorStop(1,'#81ddd6');
+ c.beginPath();c.arc(0,-14,26,0,Math.PI*2);c.fillStyle=pearl;c.fill();c.lineWidth=3;c.strokeStyle=ink;c.stroke();
+ dot(-9,-24,6,5,'#fff');dot(-1,-30,3,3,'#fff');
+ for(const [x,y,r] of [[55,-48,8],[-64,-29,7],[-36,-61,5],[73,-17,4]]){
+  c.save();c.translate(x,y);c.scale(r,r);
+  path('M0 -1.5L.24 -.24L1 0L.24 .24L0 1.5L-.24 .24L-1 0L-.24 -.24Z','#ffec9b',ink,0);c.restore();
  }
  c.restore();
 }

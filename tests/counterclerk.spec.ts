@@ -46,11 +46,23 @@ for(const width of [320,390,1120])test('Counterclerk · earn and fit a pearl wit
   expect(await duel.evaluate(b=>b.scrollWidth<=b.clientWidth+1)).toBe(true);
   for(const [i,n] of [0,1,1,0,2,2,1].entries()){
    const button=choices.nth(reverse?2-n:n);
-   if(width===1120)await button.press('Enter');else await button.tap();
+   if(width===390){
+    const art=duel.locator('canvas');
+    const rect=(await art.boundingBox())!;
+    if(!i){
+     await art.tap({position:{x:rect.width/2,y:rect.height/3}});
+     await expect(duel.locator('strong')).toContainText('Tide 1/');
+    }
+    await art.tap({position:{x:rect.width*((reverse?2-n:n)+.5)/3,y:rect.height*216/276}});
+   }else if(width===1120){
+    if(i%2===0)await page.keyboard.press(String((reverse?2-n:n)+1));
+    else await button.press('Enter');
+   }else await button.tap();
    if(i<6)await expect(duel.locator('strong')).toContainText('Tide '+(i+2)+'/');
    if(i===3)await page.screenshot({path:info.outputPath('split.png')});
   }
   await expect(duel).toContainText('Appeal upheld!');
+  await expect(duel.getByRole('img',{name:/pearl in a velvet/})).toBeVisible();
   const audio=await page.evaluate(()=>(window as any).__courtAudio as number[]);
   for(const cue of ['wax-crack','stone-step','appeal-upheld'] as const){
    expect(audio.includes(caveSound(cue,AUDIO_RATE).length)).toBe(width===390);
@@ -127,6 +139,7 @@ test('Night court · a clean appeal earns a removable deputy cap over Stamp’s 
    if(await beam.count())await beam.tap();
    else await duel.locator('.clerk-choices button').nth(1).tap();
   }
+  await expect(duel.getByRole('img',{name:/Stamp models/})).toBeVisible();
   await tap('Give Stamp the deputy cap');
   await page.screenshot({path:info.outputPath('earned.png')});
   await tap('Close panel');

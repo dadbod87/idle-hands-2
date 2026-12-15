@@ -1,4 +1,6 @@
-import {drawDocket} from '../art/counterclerk.ts';
+import {stampPortrait} from '../art/tiny-tea.ts';
+import {readRound} from '../game/tiny-tea.ts';
+import {drawDocket,pearlPrize} from '../art/counterclerk.ts';
 import {awardCap,capState,changeCap,lastTurn,type Shift,awardPearl,land,outcome,pearlEarned,qualified,startDuel,stones,warning,type Stone} from '../game/counterclerk.ts';
 import type {CaveCue} from '../audio/moonpool.ts';
 import {gameMotion} from './motion-preference.ts';
@@ -36,6 +38,31 @@ function contest(h:Court,reverse:boolean,shift:Shift=0){
  let duel=startDuel(reverse,shift),busy=false;
  const route:Stone[]=[];
  const buttons=stones.map((name,i)=>action(name,()=>step(i as Stone),choices));
+ // Map the painted stone footprints at any device scale. Native click
+ // cancels on touch scroll. The regular buttons remain available at all sizes.
+ const stoneAt=(event:MouseEvent)=>{
+  const rect=canvas.getBoundingClientRect();
+  const x=(event.clientX-rect.left)*540/rect.width;
+  const y=(event.clientY-rect.top)*276/rect.height;
+  return stones.findIndex((_,i)=>Math.abs(x-(90+180*i))<=83&&y>=171&&y<=261);
+ };
+ canvas.onmousemove=e=>{
+  const target=buttons[stoneAt(e)];
+  canvas.style.cursor=target?(target.disabled?'not-allowed':'pointer'):'';
+ };
+ function pick(i:number){
+  if(busy||!choices.isConnected||!buttons[i])return;
+  if(buttons[i].disabled){
+   feedback.textContent='Too far. Rest without leaping to recharge.';return;
+  }
+  buttons[i].focus({preventScroll:true});buttons[i].click();
+ }
+ canvas.onclick=e=>pick(stoneAt(e));
+ box.onkeydown=e=>{
+  if(!choices.isConnected||e.altKey||e.metaKey||e.ctrlKey||e.isComposing||!['1','2','3'].includes(e.key))return;
+  e.preventDefault();if(!e.repeat)pick(Number(e.key)-1);
+ };
+ buttons.forEach((b,i)=>b.setAttribute('aria-keyshortcuts',String(i+1)));
  const reduced=gameMotion();
  const paint=(text:string)=>{
   drawDocket(c,duel);
@@ -43,6 +70,7 @@ function contest(h:Court,reverse:boolean,shift:Shift=0){
   feedback.textContent=text;
   if(!wave){
    choices.remove();forecast.remove();
+   canvas.onmousemove=null;canvas.onclick=null;canvas.style.cursor='';box.onkeydown=null;
    const won=outcome(duel)==='won';
    if(shift){
     score.textContent=won?'Deputy appointed!':'Hearing adjourned';
@@ -53,6 +81,8 @@ function contest(h:Court,reverse:boolean,shift:Shift=0){
       hint.textContent='The clerk could not file the cap. Check storage and retry.';return false;
      }
      h.refresh();
+     stampPortrait(c,readRound(h.storage)?.bag??null,true);
+     canvas.setAttribute('aria-label','Stamp models the deputy cap over the mailbag.');
      hint.textContent='Change Stamp’s deputy cap in the Journal. The mailbag stays the same.';
      if(capState(h.storage)==='stored'){
       const wear=action('Give Stamp the deputy cap',()=>{
@@ -78,6 +108,8 @@ function contest(h:Court,reverse:boolean,shift:Shift=0){
    hint.textContent=earned?'Clerk’s pearl unlocked. Fit it to the Moonpool lamp at your bench. Your current lamp stays as it was.':
     won?'The finish could not be saved. Check storage and try the filing again.':'Your mica and your letter are safe. Try a different route.';
    if(earned){
+    pearlPrize(c);
+    canvas.setAttribute('aria-label','A pearl in a velvet-lined shell rests on the middle stone.');
     h.refresh();action('Fit the pearl at the work bench',h.bench,box);nightButton(h,box);
    }else if(won){
     action('Retry filing',()=>{if(awardPearl(h.storage,reverse,route))h.bench();},box);
@@ -98,7 +130,7 @@ function contest(h:Court,reverse:boolean,shift:Shift=0){
    b.disabled=leap&&!duel.dash;
   });
   hint.textContent='Mirror on '+stones[duel.stone]+'. '+(duel.dash?'Leap ready.':'Leap spent.')+
-   ' Moon breaks a seal. Avoid claws. A safe rest without a leap restores it.';
+   ' Tap a stone or press 1–3. Moon breaks a seal. Avoid claws. Rest without leaping to recharge.';
  };
  function step(dest:Stone){
   if(busy||!box.isConnected||!box.closest('dialog[open]'))return;

@@ -82,6 +82,7 @@ import {YARD_BIRD_ART,YARD_BIRD_TEXTURE} from '../art/yard-bird.ts';
 import {ALDER_RACK,BIRD_BOX} from '../game/alder-joinery.ts';
 import {emptyAnnex,type SurveyAnnex} from '../game/survey-annex.ts';
 import {gloveLayerKey,gloveSheet,validGloveDye,type GloveDye} from '../game/copperwork-gloves.ts';
+import {hollowFacing} from '../art/combat-readout.ts';
 import {BRIAR_HOLLOW,BRIAR_PRACTICE_SIGN,BRIAR_PRINT_STOP,HOLLOW_EXIT,HOLLOW_POSTS,INKWOOD_BRIAR_PATH,MOSSWARD_POST} from '../game/briar-hollow-room.ts';
 import type {BriarPracticeView} from '../game/briar-practice-protocol.ts';
 import {LANTERN_GLOW,LANTERN_ICON,NIGHT_LANTERN_ART,NIGHT_LANTERN_GLOW} from '../game/field-lantern.ts';
@@ -3403,6 +3404,9 @@ export class WorldScene extends Phaser.Scene {
     const moving=Math.hypot(dx,dy)>.00001;
     if(moving)this.travelled+=Math.hypot(dx,dy)*TILE;
     this.facing=facingFor(dx,dy,this.facing);
+    const duel=this.briarArt?this.briarView?.():null;
+    const duelNow=duel?this.briarNow():0;
+    if(duel)this.facing=hollowFacing(this.facing,moving,duel.field,duelNow);
     if(!moving&&this.room==='pumpworks'){
       const encounter=this.pumpworksEncounter?.();
       const draw=encounter?.draw;
@@ -3658,7 +3662,7 @@ export class WorldScene extends Phaser.Scene {
     this.lastFrame = this.samplePresentationFrames?time:0;
     this.updateDecorations(x,y);
     if(this.briarArt){
-      this.briarArt.paint(this.briarView?.()??null,this.briarNow(),delta,this.reducedMotion.matches,this.briarPrintReady?.()??false,true,this.session.position);
+      this.briarArt.paint(duel??null,duelNow,delta,this.reducedMotion.matches,this.briarPrintReady?.()??false,true,this.session.position);
       this.briarArt.paintFireflies(this.sky?.calmNight()??false,this.ambientEnabled,delta);
     }
     if(this.houseView)this.houseView.setVisible(true);this.drawNeighborhood();

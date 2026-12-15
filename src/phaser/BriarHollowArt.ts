@@ -36,6 +36,8 @@ export class BriarHollowArt {
  private dodgeVisible=false;
  private readonly impact:Phaser.GameObjects.Graphics;
  private hurtAt=-Infinity;
+ private readonly stamp:Phaser.GameObjects.Graphics;
+ private stampHeading=0;
  private readonly swing:Phaser.GameObjects.Graphics;
  private readonly pressMark:Phaser.GameObjects.Graphics;
  private readonly fireflies:Phaser.GameObjects.Graphics;
@@ -109,6 +111,7 @@ export class BriarHollowArt {
    this.dust.fillStyle(0xffdfa4,.8).fillEllipse(side*12,-5,4,2).fillEllipse(side*22,3,3,2);
   }
   this.impact=scene.add.graphics().setVisible(false);
+  this.stamp=scene.add.graphics().setVisible(false);
   this.swing=scene.add.graphics().setVisible(false);
  }
  paintFireflies(visible:boolean,motion:boolean,delta:number){
@@ -270,7 +273,7 @@ export class BriarHollowArt {
   if(!value){
    this.impact.setVisible(false);
    if(this.sweep.visible)this.sweep.setVisible(false);
-   if(this.view){this.previous=undefined;this.enemyHit.clear();this.residentHit.clear();this.enemy.setVisible(false);this.dust.setVisible(false);this.swing.setVisible(false);this.lane.clear();this.highChalk.clear();this.view=null;this.sequence=0;this.warningKey='';}
+   if(this.view){this.previous=undefined;this.enemyHit.clear();this.residentHit.clear();this.enemy.setVisible(false);this.dust.setVisible(false);this.swing.setVisible(false);this.stamp.setVisible(false);this.lane.clear();this.highChalk.clear();this.view=null;this.sequence=0;this.warningKey='';}
    return;
   }
   const foe=value.field.foe;
@@ -386,6 +389,23 @@ export class BriarHollowArt {
     const solid=contact==='hit'||contact==='counter';
     const radius=solid?Math.max(19,Math.min(47,Math.hypot(to.x-from.x,to.y-from.y)-8)):19;
     const color=contact==='counter'?0x98ffdb:solid?0xffdf82:0xc5cfc8;
+    // A tiny brass seal on the practice rod. The print flashes only on
+    // contact. Cache the ink once per swing, including a guarded attempt.
+    this.stampHeading=angle;
+    const tip=Math.min(32,radius);
+    const seal=this.stamp.clear();
+    seal.lineStyle(7,0x382c2f).lineBetween(6,0,tip,0);
+    seal.lineStyle(4,0xae5931).lineBetween(6,0,tip,0);
+    seal.lineStyle(1.5,0xffda82).lineBetween(7,-1,tip,-1);
+    seal.fillStyle(0x34252a).fillCircle(10,0,5).fillStyle(0xc5783c).fillCircle(10,0,3.6);
+    seal.fillStyle(0xffdc93).fillCircle(10,-1,2);
+    seal.fillStyle(0x322933).fillRoundedRect(tip-5,-7,10,14,3);
+    seal.fillStyle(0xebaa4b).fillRoundedRect(tip-3,-5,6,10,2);
+    seal.fillStyle(solid?color:0x75483a).fillRect(tip,-4,3,8);
+    if(solid){
+     seal.fillStyle(color,.22).fillCircle(tip+3,0,11);
+     seal.fillStyle(0xfffee2).fillTriangle(tip-1,0,tip+5,-3,tip+14,0).fillTriangle(tip-1,0,tip+5,3,tip+14,0);
+    }
     this.swing.lineStyle(solid?6:3,0x392f2a,.65).beginPath().arc(0,0,radius,angle-.68,angle+.6).strokePath();
     this.swing.lineStyle(solid?4:2,color,.96).beginPath().arc(0,0,radius,angle-.64,angle+.54).strokePath();
     if(solid){
@@ -473,7 +493,14 @@ export class BriarHollowArt {
    }
   }
   const pose=swingPose(value.field.effectUntil-now,reduced);
-  if(pose)this.swing.setRotation(pose.turn).setScale(pose.scale).setAlpha(pose.alpha);
+  if(pose){
+   const heading=this.stampHeading+pose.turn;
+   // Draw a backswing behind the head rather than across the face.
+   this.stamp.setPosition(feet.x,feet.y-14).setDepth(feet.y+(Math.sin(heading)<-.65?-.2:3))
+    .setRotation(heading).setScale(pose.scale).setAlpha(pose.alpha);
+   this.swing.setPosition(feet.x,feet.y-14).setRotation(pose.turn).setScale(pose.scale).setAlpha(pose.alpha);
+  }
+  if(this.stamp.visible!==!!pose)this.stamp.setVisible(!!pose);
   const showSwing=!!pose;
   if(this.swing.visible!==showSwing)this.swing.setVisible(showSwing);
  }

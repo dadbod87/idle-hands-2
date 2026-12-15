@@ -81,3 +81,15 @@ export function hollowDepth(foeX:number,foeY:number,feetX:number,feetY:number,se
  if(dx>=35||dy>=60)return {depth:foeY,alpha:1};
  return {depth:Math.min(foeY,feetY-2),alpha:1};
 }
+
+import {facingFor,type Facing} from './kit.ts';
+import type {BriarPracticeView} from '../game/briar-practice-protocol.ts';
+
+// The sidestep can end facing away. Turn the local rig and all its clothing
+// together, without redirecting a walk or changing the player's input vector.
+export function hollowFacing(previous:Facing,moving:boolean,field:BriarPracticeView['field'],now:number){
+ if(moving||!field.health)return previous;
+ const {foe,player}=field;
+ if(foe.phase!=='opening'&&!swingPose(field.effectUntil-now,true))return previous;
+ return facingFor(foe.position.x-player.x,foe.position.y-player.y,previous);
+}

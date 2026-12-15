@@ -120,3 +120,18 @@ test('Briar rush interpolation cannot hide the local traveler or dim a standing 
  assert.deepEqual(hollowDepth(240,380,240,310,false),{depth:380,alpha:1});
  assert.deepEqual(hollowDepth(240,310,240,310,true),{depth:310,alpha:.42});
 });
+
+import {hollowFacing} from '../src/art/combat-readout.ts';
+test('a stopped sidestep faces the opening, including the last contact, without steering the next walk',()=>{
+ const field={health:6,player:{x:5,y:6},effectUntil:0,snack:false,message:'',
+  foe:{position:{x:4,y:6},phase:'opening' as const,health:3,until:3000,warning:null}};
+ assert.equal(hollowFacing('east',false,field,1100),'west');
+ assert.equal(hollowFacing('east',true,field,1100),'east');
+ assert.equal(hollowFacing('east',false,{...field,health:0},1100),'east');
+ const won={...field,foe:{...field.foe,phase:'cleared' as const,health:0},effectUntil:1370};
+ assert.equal(hollowFacing('east',false,won,1100),'west');
+ assert.equal(hollowFacing('east',false,won,1370),'east');
+ for(const phase of ['returning','warning','chase','patrol'] as const){
+  assert.equal(hollowFacing('east',false,{...field,foe:{...field.foe,phase}},1100),'east');
+ }
+});

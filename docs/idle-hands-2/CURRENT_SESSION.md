@@ -1,3 +1,9 @@
+## December 14 · Inkwood clock
+
+Resume IH2-248 at 32601f33 or later on feat/stormhart-footwork. In solo play, earn the signed parcel receipt and make at least one field sketch from the birdwatching sign. Open Journal and walk to the bench for the Inkwood clock. Choose an animal from your sketchbook and change the two gears until they give twelve turns. The clock sits beside the pine rack. Making 2 or a full sketchbook unlocks the jade trim. No materials, XP or sketch pages are spent.
+
+Use 876407c0 or later for offline play. The earlier bcd34edc file build failed during workshop startup. The browser run at 269b7986 passed 484 out of 489 across three groups. Reload polling for the shared workshop timekeeper changed in 5db33b4b. The four other failures saw missing visual snapshots in the workroom and three clothing or equipment scenes. 32601f33 waits for those snapshots. A separate frozen run at 32601f33 is in progress. Check existing logs before repeating. No hosted run, merge or deployment.
+
 ## December 14 · Shared combat
 
 Resume IH2-248 at 7a11ad5d or later on feat/stormhart-footwork. In Stormhart, make the dodge first. During the final half second of the reposition, pick the next move. Tap again to cancel or pick another to replace it. After the beat changes, confirm the player is clear before sending the action. On the lower floor the Collector can lead a sideways run. Its teal chevrons indicate walkable escapes from the locked warning. Watch the dial, raised gauntlets and alternating feet. Reduced motion shows the fully wound pose.

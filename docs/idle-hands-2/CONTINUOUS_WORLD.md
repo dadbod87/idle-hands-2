@@ -1,0 +1,40 @@
+# A living world • permanent direction, December 15
+
+Nick and Athena set three pillars in priority order. Judge every new system by what it adds to one of them and how it connects to another.
+
+1. **Deep, rewarding crafting.** Practise each profession separately. Give regions distinctive materials and teach recipes through use, quests and discovery. Skill should affect quality, specialization, gear appearance, titles and eventual player trade.
+2. **Meaningful open-world exploration.** Physically travel between settlements. Give forests, farmland, mountains, wilderness, dangerous territory and waterways their own resources, secrets, encounters and landmarks. Discover a destination on foot before unlocking a magical waypoint or travel service. Leave room for taming, collectible regional mounts, saddles and other gear, pack animals, caravans and stables. Generally dismount in towns.
+3. **Responsive, visually satisfying combat.** Build toward real-time encounters in the world. Show weight, weapon identity, attack direction, reach, dodges, kiting, counter windows and environmental impacts. Teach through movement even with audio muted. Reward encounters with useful discoveries and crafting options.
+
+Housing, trading, collecting, quests, social play and multiplayer should connect those experiences. Keep the shared town, original art, characters and dry humor. A player who finds a rare reed by a flooded fort should have a reason to bring it home and a reason to return with a friend.
+
+## Technical decisions to make now
+
+Keep Phaser and the current saves. Grow only as far as content quality and measurements allow. No wholesale engine rewrite or blanket map enlargement. These implementation choices are working proposals until the isolated tests pass.
+
+- Give each persistent object and discovery a stable world ID independent of sprites, scene lifetime and chunk boundaries. Use world-space feet for movement, path costs, combat and camera. Convert legacy room and position only through a tested reversible adapter. Keep old saves readable. No saved chunk indices as identity.
+- Separate durable world facts, local view state and disposable geometry. Keep authoritative reward receipts and ownership outside rendering. Pin active interactions. Deduplicate commands across retries. Never award on scene mount. Restore the last confirmed safe position if a destination disappears.
+- Partition terrain into cells. Compare 32 and 64 tile chunks. Rank missing work by time until visible, velocity and route ahead, including mounted speeds. Preload neighboring cells and keep a short return cache. Keep the visible set until replacements are decoded and ready. Budget uploads per frame, cull by camera, share immutable textures and audio, reference-count handles and release distant unpinned resources. Cancel stale loads by generation and dispose late completions. Keep offline sources packaged.
+- Index static walls and mobile entities spatially. Query nearby cells and check exact shapes. Keep collision and attack obstruction independent of drawing. Compare a portal graph between regions with bounded local searches and a cancellable worker. Validate every smoothed segment and replan on changed geometry. Never run a town-to-town grid scan on input.
+- Run full enemy behavior near players, reduce distant update frequency and sleep inactive regions. Preserve deadlines and resolve elapsed time once. Subscribe each of ten players to nearby cells with overlap at boundaries. Keep a single authoritative owner per entity and validate transfers, sequence numbers and purchases server-side. Test peers seeing opposite sides of a threshold.
+
+## Crossings and sound
+
+Choose the least disruptive crossing appropriate for each place.
+
+- Shops, vendor stalls, forts and courtyards can share the surrounding terrain. Remove or fade only the obstructing roof or near wall per camera. Keep exits, far walls, depth, vendor and enemies readable while walking, buying and fighting around corners.
+- For a separate room, preload on approach. Reach for the handle, sound a latch and hinge, walk through, ease the camera and blend exterior light and audio into the interior at the threshold. Exit at the proper approach with the correct facing. Aim for 0.6–1.2 seconds where natural. Keep frequent doors quick. Never delay an instant crossing for show.
+- For larger regions, cities and dungeons, use fog, forest, a pass, gateway, stairs, lift, tunnel, boat or magic to cover necessary work. Keep the source playable until ready. On a slow load show progress with a return option. On timeout or cancellation restore controls, focus, sound and location. Never strand a resident behind a blank frame or indefinite fade.
+- Keep first-input music and effects, remembered mutes, zero levels, weather controls and reduced motion. Blend outdoor, indoor, weather and proximity audio. Match footsteps to terrain. Distinguish equipment, crafting tools, gathering, rare finds, spells, enemies, impacts and doors. Record real game audio in review clips and verify the track.
+
+## First route and acceptance
+
+1. Open the existing Market Shelter in Ledgerwick. Walk around it, enter through the front, meet a vendor, make a confirmed exchange and leave without a room change. Verify touch, keyboard, controller, other residents, saved positions and immediate reversal.
+2. Build a separate browser wilderness proof. Provisional route from Ledgerwick to Brackenford through orchard, pine boundary, flooded toll fort and ferry fields. At five tiles per second, start with 900 traversable tiles for three minutes. Tune to 2–4 minutes of uninterrupted walking through real play. Hide an optional reed bed and a bypass. Give the fort enemy a visible windup, a dodgeable charge and a counter. Let a crafter turn the reeds and recovered fitting into a visible satchel. Returning home should unlock a display and a new order. Allow a shortcut only after first arrival.
+3. Compare uninterrupted walking, simulated mounts, abrupt reversal, interrupted loads, cold offline boot and rapid door cycling. Under throttling, forced failures and memory pressure, verify no missing collision, asset pop, lockout, duplicate purchase, lost reward or incorrect spawn. Repeat with ten clients and reconnects. Promote one boundary at a time only after the proof and save regressions pass.
+
+Target 60 FPS on desktop and capable phones (16.67 ms per frame), stable 30 FPS on minimum supported phones (33.33 ms). Initial experimental budgets are 2 ms per frame for foreground streaming and navigation combined and no synchronous route task over 8 ms. Report p50, p95 and worst frame and crossing latency, dropped frames, first input, memory, texture and audio counts, battery use and a repeated travel soak. Measure retained resources after unloading. Set device memory limits from hardware measurements. Report physical phones separately from emulation, desktop browser and Node. Preserve browser, phone, controller and solo offline support. The ten-player target remains open.
+
+## Evidence and limits
+
+See [route measurements](../evidence/IH2-248/ROUTES.md) and [gameplay checks](../evidence/IH2-248/README.md). Planned features above remain requirements until accompanied by playable evidence. Keep isolated studies separately labelled.

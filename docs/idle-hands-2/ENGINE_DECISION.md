@@ -1,5 +1,7 @@
 # Engine decision — 2026-11-09
 
+Follow the [permanent world direction](CONTINUOUS_WORLD.md) for crafting, exploration, combat, walk-in buildings, streaming and performance. Start with the Market Shelter and an isolated wilderness boundary. Keep existing maps and saves intact.
+
 Status: **agent-selected working architecture under Nick's delegated authority**. Initial source/documentation review is now followed by the local Phaser pilot in docs/evidence/IH2-010. No comparative RPGJS runtime benchmark or physical-phone test performed. Validate this choice in task IH2-010 before producing bulk content. This is a decision for the separate sequel, not a migration of Idle Hands 1.0.
 
 ## Choice

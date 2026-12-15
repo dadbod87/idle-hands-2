@@ -1,5 +1,7 @@
 ## December 15 · Returning to Ledgerwick
 
+Follow the [permanent world direction](idle-hands-2/CONTINUOUS_WORLD.md) for crafting, exploration, combat, walk-in buildings, streaming and performance. Start with the Market Shelter and an isolated wilderness boundary. Keep existing maps and saves intact.
+
 Resume IH2-248 on feat/stormhart-footwork at 4d125df9 or newer. Read the [integration and consolidation plan](idle-hands-2/DEC15_INTEGRATION.md) before selecting work. Follow the signed parcel from Pip to Marlow and Jun in solo play. Keep shared verification separate. The earlier full regression run has partial results only. Preserve all saves and avoid duplicate workers.
 
 Read [sound and buildings](idle-hands-2/DEC15_SOUND_AND_BUILDINGS.md). Athena’s 23fa30fc is included via dba69e2a. Review the remaining browser results before consolidation. Try the solo Journal’s rumbling stump after signing the receipt. Next, animate the Counterclerk’s attack and dodge, expand shared sound cues and test continuous walk-in buildings. Capture actual music and effects. Athena refreshed the public portfolio. Keep new review material local.

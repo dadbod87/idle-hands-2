@@ -1,5 +1,7 @@
 # First neighborhood — working product brief
 
+Follow the [permanent world direction](CONTINUOUS_WORLD.md) for crafting, exploration, combat, walk-in buildings, streaming and performance. Start with the Market Shelter and an isolated wilderness boundary. Keep existing maps and saves intact.
+
 Updated 2026-11-10 after IH2-054 design. Agent-selected defaults remain distinct from Nick's direct requirements in [DECISIONS](DECISIONS.md) and [owner directions](design/OWNER_DIRECTIONS.md). The [expanded design package](design/README.md) extends the long-term direction without expanding the next implementation into a giant MMO. Its models and diagrams do not implement new game rules.
 
 For the December 14 visual direction, first-session review and proposed follow-ups, see [Playable quality review](PLAYABLE_QUALITY.md).

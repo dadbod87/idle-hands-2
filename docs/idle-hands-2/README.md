@@ -1,5 +1,7 @@
 Public source verified November13 at https://github.com/dadbod87/idle-hands-2 after explicit owner request. Standard public Linux CI is free; prior private-allowance hold is historical. No public game hosting or cloud backend is enabled. See ACTIONS_USAGE_POLICY.md and CURRENT_SESSION.md for current checks and actual continuation source.
 
+Follow the [permanent world direction](CONTINUOUS_WORLD.md) for crafting, exploration, combat, walk-in buildings, streaming and performance. Start with the Market Shelter and an isolated wilderness boundary. Keep existing maps and saves intact.
+
 # Idle Hands 2.0 — planning and build home
 
 [Production checklist](PRODUCTION.md) · [Ten-player browser test and screenshots](../evidence/company/README.md)

@@ -1,3 +1,4 @@
+import {bluff,drawBluff} from '../art/ferry-bluff.ts';
 import type Phaser from 'phaser';
 import {oval,wash} from '../art/inkwood-verge.ts';
 
@@ -68,6 +69,9 @@ export function postRoad(scene:Phaser.Scene){
   const t=scene.textures.createCanvas(key,w,h);
   if(!t)return false;
   draw(t.context);t.refresh();return true;
+ }
+ if(bake('post-bluff',bluff.width,bluff.height,drawBluff)){
+  scene.add.image(bluff.left,bluff.top,'post-bluff').setOrigin(0).setDepth(-9.5);
  }
  if(bake('post-road',256,320,lane))scene.add.image(672,384,'post-road').setOrigin(0).setDepth(-988);
  const edges=[0,1,2].map(v=>bake('clover-verge-'+v,200,88,c=>clover(c,v)));

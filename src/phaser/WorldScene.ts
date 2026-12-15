@@ -1,3 +1,4 @@
+import {LampLight} from './LampLight.ts';
 import {DaceTrail} from '../game/lantern-dace.ts';
 import {FordCurrent} from './FordCurrent.ts';
 import {SceneryRetention} from '../game/scenery-retention.ts';
@@ -277,11 +278,13 @@ export class WorldScene extends Phaser.Scene {
     this.clockStep=step;
   }
   private lamp?:Phaser.GameObjects.Image;
+  private lampLight?:LampLight;
   private fittedLamp:Lamp|null=null;
   setMoonLamp(value:Lamp|null){
     this.fittedLamp=value;
     if(!this.lamp)return;
     this.lamp.setVisible(!!value);
+    this.lampLight?.fit(value,this.lamp.x,this.lamp.y);
     if(!value)return;
     const key='moon-lamp-'+value.cut+(value.filigree?'-vine':'');
     if(!this.textures.exists(key)){
@@ -2126,7 +2129,7 @@ export class WorldScene extends Phaser.Scene {
     this.glasshouseRevealAt=null;
     this.rugView=undefined;this.rugTrim=undefined;
     this.forestClock=undefined;
-    this.lamp=undefined;
+    this.lamp=undefined;this.lampLight=undefined;
     this.printTrim=undefined;
     this.workshopPrintFrame=undefined;
     this.workshopPrintArt=undefined;
@@ -2781,6 +2784,7 @@ export class WorldScene extends Phaser.Scene {
         this.forestClock=this.add.image(15.93*TILE,4.88*TILE,'__WHITE').setVisible(false).setDepth(6.5*TILE);
         this.setInkwoodClock(this.clockModel);
         this.lamp=this.add.image(2.05*TILE,5.14*TILE,'__WHITE').setDepth(6.5*TILE);
+        this.lampLight=new LampLight(this);
         this.setMoonLamp(this.fittedLamp);
         this.workshopPrintArt=this.add.image(0,0,'__WHITE');
         const stand=WORKSHOP_PRINT_STAND;
@@ -3169,6 +3173,7 @@ export class WorldScene extends Phaser.Scene {
     if(cider?.animating)cider.update(this.ambientEnabled,cider.inView(this.cameras.main.worldView));
     this.riverCrewArt?.paint(this.riverCrewHold,this.skyNow());
     const minute=this.sky?.minuteOfDay()??720;
+    this.lampLight?.update(this.ambientMs,this.ambientEnabled,minute);
     this.paintPaperDuck();
     if(this.room==='trail'){
       this.ford?.update(this.ambientMs,this.ambientEnabled,this.cameras.main.worldView.bottom,this.actor.x,this.actor.y);

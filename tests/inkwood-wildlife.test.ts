@@ -2,6 +2,8 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {animals,findTrack,markSketch,readSketches,sightings,wildlifeKey} from '../src/game/inkwood-wildlife.ts';
 import {parcelMarks} from '../src/game/unclaimed-parcel.ts';
+import {bestiary} from '../src/game/inkwood-bestiary.ts';
+import {lightKey} from '../src/game/moonpool.ts';
 
 function fixture(){
  const data=new Map<string,string>();
@@ -45,4 +47,30 @@ test('denied writes and unrecognized sketchbooks leave earlier records intact',(
   assert.equal(markSketch(store,blank,'owl','lookout'),false);
   assert.equal(data.get(wildlifeKey),value);
  }
+});
+
+
+test('the bestiary derives six records without mutating the sketchbook or rolling new tracks',()=>{
+ const {store,data,sign}=fixture();
+ assert.equal(bestiary(store),null);
+ sign();
+ assert.equal(bestiary(store)?.count,1);
+ data.set(wildlifeKey,JSON.stringify({active:'owl',pages:['snail','fox']}));
+ const start=new Map(data);
+ const entry=bestiary(store)!;
+ assert.equal(entry.count,3);
+ assert.equal(entry.leaves[2].seen,false);
+ assert.match(entry.leaves[2].use,/these tracks/);
+ assert.deepEqual(data,start);
+ data.set(lightKey+'letter','1');
+ assert.equal(bestiary(store)?.count,3);
+ data.set('ih2:solo:unclaimed:v1:plate','1');
+ assert.equal(bestiary(store)?.count,4);
+ data.set(lightKey+'mica','1');
+ assert.equal(bestiary(store)?.count,5);
+ data.set(wildlifeKey,JSON.stringify({active:null,pages:animals}));
+ assert.equal(bestiary(store)?.count,6);
+ data.set(wildlifeKey,'broken');
+ assert.equal(bestiary(store),null);
+ assert.equal(data.get(wildlifeKey),'broken');
 });

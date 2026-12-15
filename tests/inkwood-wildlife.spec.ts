@@ -128,3 +128,43 @@ test('the landscape trail map follows an active fox trail without changing the s
   expect(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)!),wildlifeKey)).toEqual({active:'fox',pages:[]});
  }finally{await page.close();}
 });
+
+test('the pocket bestiary turns from clues to portraits without spending supplies',async({browser,baseURL},info)=>{
+ const p=await browser.newPage({viewport:{width:320,height:660},hasTouch:true,reducedMotion:'reduce'});
+ const tap=(name:string)=>p.getByRole('button',{name,exact:true}).tap();
+ const errors:string[]=[];p.on('pageerror',e=>errors.push(e.message));
+ try{
+  await p.goto(baseURL+'/');
+  await p.waitForFunction(()=>(window as any).__pilot?.metrics().ready);
+  await p.evaluate(()=>{
+   for(const id of ['pass','trailhead','lookout','delivered','receipt'])localStorage.setItem('ih2:solo:unclaimed:v1:'+id,'1');
+  });
+  const inventory=()=>p.evaluate(()=>(window as any).__pilot.workshop().inventory);
+  const before=await inventory();
+  await p.locator('#journal').tap();await tap('Inkwood bestiary · 1 / 6');
+  const title=p.locator('.wild-book h3');
+  await expect(title).toHaveText('Waypost wren');
+  await tap('Next ›');await expect(title).toHaveText('Four ink marks');
+  await p.screenshot({path:info.outputPath('clue.png')});
+  await p.evaluate(key=>{
+   localStorage.setItem('ih2:solo:unclaimed:v1:plate','1');
+   for(const id of ['letter','mica'])localStorage.setItem('ih2:solo:moonpool:v1:'+id,'1');
+   localStorage.setItem(key,JSON.stringify({active:null,pages:['fox','owl','snail']}));
+  },wildlifeKey);
+  await p.reload();await p.waitForFunction(()=>(window as any).__pilot?.metrics().ready);
+  await p.locator('#journal').tap();await tap('Inkwood bestiary · 6 / 6');
+  for(const [i,name] of ['Waypost wren','Inkbrush fox','Lamplighter owl','Raincoat snail','Stamp the post moth','The Counterclerk'].entries()){
+   await expect(title).toHaveText(name);
+   expect(await p.locator('dialog').evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+   await p.screenshot({path:info.outputPath('leaf-'+i+'.png')});
+   await tap('Next ›');
+  }
+  await expect(title).toHaveText('Waypost wren');
+  await p.setViewportSize({width:844,height:390});
+  await p.getByRole('button',{name:'Next ›'}).focus();
+  await p.keyboard.press('ArrowLeft');
+  await expect(title).toHaveText('The Counterclerk');
+  await p.screenshot({path:info.outputPath('clerk-wide.png')});
+  expect(await inventory()).toEqual(before);expect(errors).toEqual([]);
+ }finally{await p.close();}
+});

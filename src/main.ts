@@ -1,3 +1,4 @@
+import {bestiaryLink} from './ui/inkwood-bestiary.ts';
 import {sketchLink} from './ui/inkwood-wildlife.ts';
 import {readSketches,wildlifeKey,type Site} from './game/inkwood-wildlife.ts';
 import {lampLink} from './ui/moon-lamp.ts';
@@ -1681,6 +1682,7 @@ const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,rugs:townMode?undefined
  parcel?.link('journal');
  tea?.link('journal');
  showSketchLink('journal');
+ if(!townMode)bestiaryLink(body,morningStorage,openPanel);
  showWorkshopDecor(true);
  if(!localHollow)return;
  if(qualified(morningStorage)){

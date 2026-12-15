@@ -13,7 +13,9 @@ export class RelicCard<T extends WearChoice>{
  private toggle=document.createElement('button');
  private current?:T;
  private signature='';
- constructor(refresh:()=>void,private design:Design<T>){
+ private readonly design:Design<T>;
+ constructor(refresh:()=>void,design:Design<T>){
+  this.design=design;
   this.root.hidden=true;this.root.className='relic-card '+design.style;
   const description=document.createElement('div');
   const source=document.createElement('span');

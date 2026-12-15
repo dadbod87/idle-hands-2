@@ -1,3 +1,9 @@
+## December 14 · Night court and the trail map
+
+Resume IH2-248 at 4b9d26c9 or later on feat/stormhart-footwork. Solo Journal → Inkwood · Trail map opens after Pip signs the receipt. Choose a marker, then walk. With a sketch in progress the lookout leads to the tracks. The hearing link goes to Echo Cleft outside the cave and Moon mica inside it. The crab appears after both discoveries. Win a pearl, then try Night court for a removable deputy cap.
+
+The b6bd2be3 solo build passed 1,267 isolated checks, a PostgreSQL restart, ten browser cases and five packaged checks. It predates the map. The separate complete browser run uses 32601f33 and passed groups one and two. Inspect group three before repeating. Keep hardware, human onboarding and listening review open. Preserve local saves and the separate server economy.
+
 ## December 14 · Moonpool and the woodland edge
 
 Resume IH2-248 at 2c091222 or later on feat/stormhart-footwork. Solo play has a new optional mirror duel. Meet Stamp and gather moon mica in either order, then inspect Moon mica or the Dead letter office and challenge the Counterclerk. Pick a resting stone when moonlight lands under a claw. Leaping two stones spends the leap. An adjacent safe rest restores it. Reflect four beams within nine tides and take the pearl design to the work bench. The original finish stays fitted until you choose another.

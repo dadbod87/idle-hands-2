@@ -67,3 +67,9 @@ For the next art review, compare the path edges, tree roots, ground depth and si
 After both mirror discoveries the clerk accepts an appeal. The encounter is a turn-based illustrated panel in the solo cave. The raised claws and marked stones show danger. A safe moon reflects a beam and removes one of four seals. Moving one stone or staying on a safe unlit stone recovers a leap. The third pinch or the end of the ninth tide ends the hearing. Players can retry the opposite tide. Closing the panel abandons the current round without changing the letter, mica, lamp or inventory. Victory unlocks a reusable pearl setting with a pair of little claws at the work bench.
 
 Check whether new players discover the invitation when returning from home. Try teaching leap recovery through the first two moves. The office and seam are the only entrances to the duel. A future visit could show the clerk waiting in the pool after both discoveries. An in-world fight, a guest viewing the lamp and an authoritative shared unlock are still open.
+
+## December 14 · Returning to the pool
+
+The clerk now appears below the beam after both discoveries. Watch the wax seals disappear after the first win. Journal routes to the hearing and the trail map keep walks voluntary. Players can still leave the cave without a hearing. The next tide appears under the three stones. After the pearl, try Night court for a short challenge with one heart. No time limit. Step onto every safe moon and rest on an adjacent stone when the moon is trapped. A win issues a deputy cap. Fit it at the result screen or change it in the Journal. It works with any of Stamp’s mailbags.
+
+Next review the fastest route from a fresh crossing to Pip. Check whether first-time players notice the receipt and the map. Preserve the animal path through the lookout. Keep the small-screen directions next to the map in landscape.

@@ -179,3 +179,78 @@ test('a fine sash catches only the first pinch and never earns a counter',()=>{
  assert.equal(finish(next).hearts,1);
  assert.equal(finish(finish(startRun(here))).hearts,1);
 });
+
+test('Double entry reads the last escape, locks both marks and leaves the far step open',async()=>{
+ const {clearOfClaw,bankHint}=await import('../src/game/bank-run.ts');
+ const {bankLandings,bankTap}=await import('../src/game/bank-footwork.ts');
+ const first=turn(startRun(here,false,false,false,{double:true,star:false}));
+ assert.equal(first.lastSide,1);
+ const lock=finish(first);
+ assert.equal(lock.phase,'tell');
+ assert.ok(lock.second&&lock.second.x>here.x);
+ assert.match(bankHint(lock,here),/Dodge left/);
+ const [exit]=bankLandings(lock);
+ assert.ok(exit.x<here.x);
+ assert.ok(clearOfClaw(lock,exit));
+ assert.deepEqual(bankTap(lock,here,exit),exit);
+ assert.equal(advanceRun(lock,exit,50).second,lock.second);
+ assert.ok(!clearOfClaw(lock,safe));
+ assert.equal(finish(lock,safe).hearts,1);
+ assert.equal(finish(lock,exit).hearts,2);
+ assert.equal(finish(turn(startRun(here))).second,undefined);
+});
+
+test('a two-claw warning always offers a reachable dry landing, including both ends of the bank',async()=>{
+ const {bankLandings}=await import('../src/game/bank-footwork.ts');
+ const {clearOfClaw}=await import('../src/game/bank-run.ts');
+ const {canStand,clearSegment}=await import('../src/game/world.ts');
+ const {CAVE,MOONPOOL}=await import('../src/game/moonpool.ts');
+ let doubles=0,singles=0;
+ for(const counters of [0,1,2])for(let x=7;x<=18;x+=.25)for(let y=1.75;y<=4.21;y+=.25){
+  const p={x,y};
+  if(!canStand(MOONPOOL,p,CAVE))continue;
+  for(const lastSide of [-1,1] as const){
+   const r={...startRun(p),double:true,lastSide,counters,age:1199};
+   const lock=advanceRun(r,p,10);
+   if(lock.second)doubles++;else singles++;
+   const options=bankLandings(lock);
+   assert.ok(options.length>0);
+   for(const step of options){
+    assert.ok(clearSegment(MOONPOOL,p,step,CAVE)&&clearOfClaw(lock,step));
+    if(lock.second)assert.equal(Math.sign(step.x-x),-lastSide);
+   }
+  }
+ }
+ assert.ok(doubles>0&&singles>0);
+});
+
+test('the star requires a prior pin and a returned double, upgrades in place and only boosts the worn final seal',async()=>{
+ const {awardStar,starKey,starEarned,returnWindow}=await import('../src/game/bank-run.ts');
+ const s=storage(),base=turn(turn(turn(startRun(here))));
+ const mode={double:true,star:false};
+ let run=turn(startRun(here,false,false,false,mode));
+ const opposite={x:11,y:3};
+ run=finish(finish(finish(finish(finish(run),opposite),opposite)));
+ const win=turn(run);
+ assert.equal(win.phase,'won');
+ assert.equal(win.answered,2);
+ assert.ok(!awardStar(s,win));
+ assert.ok(awardSeal(s,base));
+ assert.ok(!awardStar(s,base));
+ assert.ok(!awardStar(s,{...win,answered:0}));
+ assert.ok(!awardStar(s,{...win,phase:'left'}));
+ assert.ok(!awardStar({...s,setItem(){}},win));
+ assert.ok(!awardStar({...s,setItem(){throw Error('blocked');}},win));
+ assert.ok(awardStar(s,win));
+ assert.equal(sealState(s),'stored');
+ assert.ok(wearSeal(s,'stored'));
+ assert.ok(awardStar(s,win));
+ assert.ok(starEarned(s));
+ assert.equal(sealState(s),'worn');
+ for(const counters of [0,1,2])for(const worn of [true,false]){
+  assert.equal(returnWindow(counters,worn,true)-returnWindow(counters,worn),worn&&counters===2?250:0);
+ }
+ s.values.set(starKey,'future');
+ assert.ok(!awardStar(s,win));
+ assert.equal(s.getItem(starKey),'future');
+});

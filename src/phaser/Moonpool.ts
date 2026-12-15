@@ -7,7 +7,7 @@ import type {Facing} from '../art/kit.ts';
 import {crossing} from '../game/moon-mica.ts';
 import type Phaser from 'phaser';
 import {drawClerk} from '../art/counterclerk.ts';
-import {cavern,surround} from '../art/moonstone.ts';
+import {cavern,surround,moonBasin} from '../art/moonstone.ts';
 import {lit,type Mirrors} from '../game/moonpool.ts';
 import {wayplate} from './Wayplate.ts';
 
@@ -101,15 +101,13 @@ export class MoonpoolArt{
    g.fillStyle(color).fillRoundedRect(288-pad,160-pad,288+pad*2,224+pad*2,34);
    g.fillRoundedRect(352-pad,128-pad,160+pad*2,288+pad*2,27);
   }
-  for(let i=0;i<8;i++)g.fillStyle(0x27979b,.13).fillEllipse(432,272,282-i*18,210-i*10);
-  for(let i=0;i<58;i++){
-   const x=320+i*71%206,y=174+i*43%193;
-   g.lineStyle(1.4,0x9ce5cc,.15+.08*(i%4)).lineBetween(x,y,x+8+i%23,y);
+  const basin='moonpool-basin';
+  if(!scene.textures.exists(basin)){
+   const texture=scene.textures.createCanvas(basin,288,288);
+   if(texture){moonBasin(texture.context);texture.refresh();}
   }
-  halo(g,432,235,85,0x80dfea);
-  g.fillStyle(0xbaf4e4,.75).fillCircle(432,235,32);
-  g.fillStyle(0x487e90).fillCircle(445,227,28);
-  for(let i=0;i<5;i++)g.lineStyle(2,0x346074).lineBetween(398+i*2,240+i*6,467-i*2,240+i*6);
+  if(scene.textures.exists(basin))scene.add.image(288,128,basin).setOrigin(0).setDepth(-3.9);
+  g=scene.add.graphics().setDepth(-3.8);
   for(const [x,y] of [[296,206],[548,367],[324,366],[532,193],[368,397],[484,150]]){
    rock(g,x,y,41,20,true);prism(g,x,y-5,16);prism(g,x+11,y-4,10);
   }
@@ -148,12 +146,21 @@ export class MoonpoolArt{
   }
   for(const [x,y] of [[83,215],[780,383],[297,476],[501,526],[162,125],[562,104]])lantern(g,x,y);
   // Sorting house built into the far wall, with pigeonholes and a brass slot.
+  g.fillStyle(0x101626,.46).fillEllipse(661,126,134,24);
+  halo(g,657,92,85,0xffbb57);
+  g.fillStyle(ink).fillRoundedRect(605,109,102,23,3);
+  g.fillStyle(0x806348).fillRect(609,121,94,8);
   g.fillStyle(ink).fillRoundedRect(606,29,100,97,6);
   g.fillStyle(0x875538).fillRect(610,38,92,84);
   for(let i=0;i<5;i++)for(let j=0;j<2;j++){
    const x=614+17*i,y=52+18*j;
    g.fillStyle(0x412f35).fillRect(x,y,15,15);
-   if((i+j)%3)g.fillStyle(0xe5c79a).fillRect(x+2,y+6,11,8);
+   g.lineStyle(1.2,0xffd28d).lineBetween(x,y+15,x+14,y+15);
+   if((i+j)%3){
+    g.fillStyle(0xe5c79a).fillRect(x+2,y+5,11,9);
+    g.fillStyle(0xffefc0).fillTriangle(x+2,y+5,x+13,y+5,x+7,y+11);
+    g.fillStyle(0xbd4335).fillCircle(x+7,y+10,1.7);
+   }
   }
   g.fillStyle(ink).fillTriangle(591,50,656,6,721,50);
   g.fillStyle(0x347071).fillTriangle(602,46,656,11,710,46);
@@ -163,6 +170,9 @@ export class MoonpoolArt{
    g.lineStyle(2,0x163749).lineBetween(656-w,23+i*9,656+w,23+i*9);
    g.lineStyle(1,0x638d80).lineBetween(656-w,25+i*9,656+w,25+i*9);
   }
+  g.fillStyle(ink,.5).fillRect(602,50,108,6);
+  g.lineStyle(2,0xffce80).lineBetween(600,48,712,48);
+  halo(g,656,33,32,0xffc35c);
   g.fillStyle(0x433533).fillCircle(656,33,10);
   g.fillStyle(0xffca77).fillCircle(656,33,7);
   g.fillStyle(0xfff1aa).fillCircle(654,31,3);

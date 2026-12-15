@@ -88,3 +88,51 @@ export function cavern(c:Brush){
  }
  c.restore();
 }
+
+// One 288-square underpainting. Keep rays, the clerk, fish and moving surface
+// streaks on separate layers. The two lobes follow the actual stone coping.
+export function moonBasin(c:Brush){
+ c.save();c.translate(-288,-128);
+ const pool=new Path2D('M322 160H352V155Q352 128 379 128H485Q512 128 512 155V160H542Q576 160 576 194V350Q576 384 542 384H512V389Q512 416 485 416H379Q352 416 352 389V384H322Q288 384 288 350V194Q288 160 322 160Z');
+ c.clip(pool);
+ const water=c.createRadialGradient(423,256,11,432,269,170);
+ water.addColorStop(0,'#16415a');water.addColorStop(.48,'#1b566d');
+ water.addColorStop(.77,'#298487');water.addColorStop(1,'#153450');
+ c.fillStyle=water;c.fillRect(288,128,288,288);
+ // Sunken courses and scattered shells sink into shadow beneath the rim.
+ for(let i=0;i<105;i++){
+  const a=i*2.4,r=104+Math.sin(i*171)*29;
+  const x=432+Math.cos(a)*r,y=270+Math.sin(a)*r;
+  const w=3+i%8,h=2+i%5;
+  lens(c,x+1,y+3,w+2,h,'#0b243979');
+  lens(c,x,y,w,h,i%3?'#41908a71':'#58abab83');
+  lens(c,x-1,y-h*.54,w*.64,.75,'#9bddd86b');
+ }
+ c.strokeStyle='#0e254aa1';c.lineWidth=26;c.stroke(pool);
+ c.strokeStyle='#0c2033';c.lineWidth=8;c.stroke(pool);
+ c.strokeStyle='#6dcac394';c.lineWidth=2;c.stroke(pool);
+ c.lineWidth=1.4;
+ for(let j=0;j<12;j++){
+  c.beginPath();
+  for(let i=0;i<=16;i++){
+   const x=283+i*19+Math.sin(j+i)*5,y=153+j*21+Math.sin(i*1.32+j)*5;
+   if(!i)c.moveTo(x,y);
+   else c.quadraticCurveTo(x-8,y-9+(i*13+j*5)%18,x,y);
+  }
+  c.strokeStyle=j%2?'#80f2d134':'#7eecde21';c.stroke();
+ }
+ // Crystal reflections break into horizontal bands at the water line.
+ for(const [x,y] of [[310,209],[367,191],[472,149],[518,197],[548,341],[328,336],[385,385]] as const){
+  glow(c,x,y,34,'#5afff982');
+  for(let j=0;j<9;j++)lens(c,x+Math.sin(j*7+x)*4,y+j*3,11-j,1.3,j%2?'#61ebdf70':'#cfffe17b');
+ }
+ // A crescent reflected in the well, with a broken path of light beneath.
+ glow(c,432,235,83,'#8cead884');
+ const moon=new Path2D('M446 206A32 32 0 1 0 459 252A27 27 0 0 1 446 206Z');
+ c.fillStyle='#beffdc';c.fill(moon);
+ for(let i=0;i<15;i++){
+  const u=427+Math.sin(i*3.45)*10;
+  lens(c,u,237+i*5,12+i%4*4,.9,i<6?'#226481a1':'#abfada81');
+ }
+ c.restore();
+}

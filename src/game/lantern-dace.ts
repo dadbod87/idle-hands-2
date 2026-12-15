@@ -4,9 +4,9 @@ import type {Point} from './world.ts';
 // The fish swims inside the basin. Its reflections fall on reachable paving.
 // No deadline between steps, and no progress for passing through a glint.
 export const glints=[
- {x:16,y:12.5,fishX:491,fishY:332},
+ {x:16,y:12.5,fishX:502,fishY:349},
  {x:13,y:13.5,fishX:435,fishY:372},
- {x:11,y:13.5,fishX:379,fishY:332},
+ {x:11,y:13.5,fishX:382,fishY:354},
 ] as const;
 export const daceKey=lightKey+'dace';
 type Store=Pick<Storage,'getItem'|'setItem'>;

@@ -11,8 +11,8 @@ function glow(g:Pen,x:number,y:number,r:number){
 // A body turns independently of the forked tail. Keep the silhouette readable
 // without motion. The lantern and its matching mark both stay on the south side.
 export class LanternDace{
- private x=491;
- private y=332;
+ private x:number=glints[0].fishX;
+ private y:number=glints[0].fishY;
  private last=-1;
  private changedAt=0;
  private startX=this.x;
@@ -25,7 +25,7 @@ export class LanternDace{
    this.startX=this.x;this.startY=this.y;this.changedAt=frame;
    this.last=trail.step;
   }
-  const travel=reduced?1:Math.min(1,(frame-this.changedAt)/6);
+  const travel=reduced?1:Math.min(1,Math.max(0,frame-this.changedAt)/6);
   const mix=travel*travel*(3-2*travel);
   this.x=this.startX+(target.fishX-this.startX)*mix;
   this.y=this.startY+(target.fishY-this.startY)*mix;

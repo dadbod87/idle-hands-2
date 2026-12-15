@@ -360,3 +360,8 @@ MOONPOOL BANK RUN
   strike, then step back onto gold. Return three stamps in five tries.
   Wear the Tide pin to extend the gold window on your next run.
   Leave the north bank to quit. The clerk will file a small complaint.
+
+INKWOOD VISITOR
+  Get Pip’s signed receipt and return to the allotment. Inspect soil
+  with the wren and look for her beside a ripe crop. Each Gardening
+  level after the first adds flowers. Compare a Tide pin in Bag → Gear.

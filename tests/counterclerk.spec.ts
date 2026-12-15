@@ -213,12 +213,15 @@ for(const width of [390,1120])test('Moonpool bank run · dodge and return on foo
    await phase('tell');
    const dir=i===1?-1:1;
    const out=dir===1?'ArrowRight':'ArrowLeft',back=dir===1?'ArrowLeft':'ArrowRight';
-   if(width===390)await step(dir*2.5);else await page.keyboard.down(out);
+   if(!i)await page.screenshot({path:info.outputPath('sidestep.png')});
+   // A slightly short tap on the near edge of the marker still finds dry ground.
+   if(width===390)await step(dir*1.91);else await page.keyboard.down(out);
    await page.waitForFunction(d=>{
     const p=(window as any).__pilot;
     return d*(p.snapshot().position.x-p.metrics().visual.bankRun.target.x)>2;
    },dir,{timeout:2200});
    if(width!==390)await page.keyboard.up(out);
+   await expect(page.locator('#feedback')).toContainText('Clear.',{timeout:1200});
    if(!i)await page.screenshot({path:info.outputPath('claw.png')});
    await phase('return');
    if(!i)await page.screenshot({path:info.outputPath('seal.png')});

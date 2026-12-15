@@ -3511,7 +3511,7 @@ function tickBank(now:number){
   if(next.phase==='counter')music.cue('paper-wings');
  }
  if(next.phase==='counter'&&run.age<stampFlightMs&&next.age>=stampFlightMs)music.cue('wax-crack');
- const note=bankHint(next);
+ const note=bankHint(next,session.position);
  if(feedback.textContent!==note)feedback.textContent=note;
 }
 scene.onFrame = () => {

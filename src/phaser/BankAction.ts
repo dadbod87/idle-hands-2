@@ -1,6 +1,7 @@
 import {drawClerk,drawPincer} from '../art/counterclerk.ts';
 import type Phaser from 'phaser';
-import {closeShave,closeShaveMs,duration,radius,stampFlightMs,type BankRun} from '../game/bank-run.ts';
+import {bankLandings} from '../game/bank-footwork.ts';
+import {clearOfClaw,closeShave,closeShaveMs,duration,radius,stampFlightMs,type BankRun} from '../game/bank-run.ts';
 import {TILE,type Point} from '../game/world.ts';
 
 const ink=0x152137,white=0xfff5c5,red=0xff664f,gold=0xffc44d,foam=0x9cfff8;
@@ -12,6 +13,8 @@ export class BankAction{
  private crab:Phaser.GameObjects.Image;
  private pincer:Phaser.GameObjects.Image;
  private lastX=0;
+ private locked?:Point;
+ private landings:Point[]=[];
  constructor(scene:Phaser.Scene){
   for(const side of [-1,1]){
    const key='clerk-lift-'+side;
@@ -39,15 +42,19 @@ export class BankAction{
    return;
   }
   const g=this.ground.clear(),f=this.front.clear();
+  if(r.phase==='tell'&&this.locked!==r.target){
+   this.locked=r.target;
+   this.landings=bankLandings(r);
+  }
   const t=clamp(r.age/(duration(r)||1));
   const aim=r.phase==='aim',tell=r.phase==='tell',impact=r.phase==='impact',open=r.phase==='return',counter=r.phase==='counter';
   const pt=aim?p:r.target;
-  const x=(pt.x+.5)*TILE,y=(pt.y+.5)*TILE,reach=radius(r)*TILE;
+  const x=(pt.x+.5)*TILE,y=(pt.y+.5)*TILE,reach=(counter?radius({...r,counters:r.counters-1}):radius(r))*TILE;
   if(!this.crab.visible||reduced)this.lastX=x;
   this.lastX+=(x-this.lastX)*clamp(delta/115);
   const side=r.strikes%2===Number(impact)?1:-1;
   const wind=tell?clamp(t/.8):0;
-  const thrust=reduced?Number(impact):impact?1-clamp((t-.2)/.8)**2:clamp((t-.81)/.19)**3;
+  const thrust=reduced?Number(impact):impact?1-clamp((t-.2)/.8)**2:tell?clamp((t-.81)/.19)**3:0;
   const hit=counter?clamp((r.age-stampFlightMs)/(duration(r)-stampFlightMs)):0;
   const recoil=reduced?0:Math.sin(Math.PI*hit)*(1-hit*.5);
   const cx=this.lastX+side*recoil*10,cy=205+(reduced?0:recoil*32+wind*11*(1-thrust)-thrust*17);
@@ -79,9 +86,27 @@ export class BankAction{
     // The last part of the rim marks the optional close-shave interval.
     const windowAngle=Math.PI*2*closeShaveMs/duration(r);
     g.lineStyle(3,foam).beginPath().arc(x,y,reach+9,-Math.PI/2-windowAngle,-Math.PI/2,false).strokePath();
-    for(const dir of [-1,1]){
-     const edge=x+dir*(reach+12);
-     g.fillStyle(white).fillTriangle(edge+dir*9,y,edge-dir*4,y-8,edge-dir*4,y+8);
+    if(clearOfClaw(r,p)){
+     // Both feet are currently outside. This is withdrawn immediately if the
+     // resident steps back into reach, even after earning a close shave.
+     const px=(p.x+.5)*TILE,py=(p.y+.5)*TILE;
+     g.fillStyle(foam,.2).fillEllipse(px,py,54,19);
+     for(const side of [-1,1]){
+      for(const [width,color] of [[6,ink],[3,foam]]){
+       f.lineStyle(width,color).beginPath().moveTo(px+side*22,py-1)
+        .lineTo(px+side*22,py+6).lineTo(px+side*12,py+10).strokePath();
+      }
+     }
+    }else for(const goal of this.landings){
+     const u=(goal.x+.5)*TILE,v=(goal.y+.5)*TILE;
+     const length=Math.hypot(u-x,v-y),dx=(u-x)/length,dy=(v-y)/length;
+     g.fillStyle(ink,.94).fillCircle(u,v,17);
+     g.lineStyle(2,foam).strokeCircle(u,v,16);
+     for(const d of [-4,3]){
+      const bx=u+(d-3)*dx,by=v+(d-3)*dy;
+      g.lineStyle(3,white).beginPath().moveTo(bx+6*dy,by-6*dx)
+       .lineTo(bx+6*dx,by+6*dy).lineTo(bx-6*dy,by+6*dx).strokePath();
+     }
     }
    }
   }

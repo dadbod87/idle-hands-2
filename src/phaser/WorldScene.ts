@@ -1,3 +1,4 @@
+import {bankTap} from '../game/bank-footwork.ts';
 import {BenchTray} from './BenchTray.ts';
 import {arrivalStep,arrivalPose,type ArrivalStep} from '../game/door-approach.ts';
 import {WorkshopOwl} from './WorkshopOwl.ts';
@@ -2753,6 +2754,11 @@ export class WorldScene extends Phaser.Scene {
       const to = { x: pos.x / TILE - .5, y: pos.y / TILE - .5 };
       if(!this.session.locked){
         this.onSteer?.();
+        if(this.room===MOONPOOL&&this.bankRun){
+          const target=bankTap(this.bankRun,this.session.position,to);
+          if(!this.session.walk(target))this.onWalkFailure?.();
+          return;
+        }
         if(this.room==='pumpworks'&&(this.pumpworksEncounter?.().hopper.phase??'idle')!=='idle'||isLowerRoom(this.room)&&!!this.depthsView?.()?.enemy){
           if(!this.session.walk(to))this.onWalkFailure?.();
           return;

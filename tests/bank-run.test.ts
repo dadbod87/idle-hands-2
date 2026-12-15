@@ -101,3 +101,40 @@ test('a late first dodge buys time on gold, stacks with the pin and resets at th
   assert.equal(advanceRun(caught,here,30).hearts,1);
  }
 });
+
+test('every reachable bank stance has a walkable sidestep, including both ends and the water lip',async()=>{
+ const {bankLandings}=await import('../src/game/bank-footwork.ts');
+ const {canStand,clearSegment}=await import('../src/game/world.ts');
+ const {CAVE,MOONPOOL}=await import('../src/game/moonpool.ts');
+ const {clearOfClaw,bankHint}=await import('../src/game/bank-run.ts');
+ for(const counters of [0,1,2])for(let x=7;x<=18;x+=.125)for(let y=1.75;y<=4.21;y+=.125){
+  const p={x,y};
+  if(!canStand(MOONPOOL,p,CAVE))continue;
+  const lock={...startRun(p),counters,phase:'tell' as const};
+  const options=bankLandings(lock);
+  assert(options.length>0,'No clear step from '+x+','+y);
+  for(const goal of options){
+   assert(clearOfClaw(lock,goal));
+   assert(clearSegment(MOONPOOL,p,goal,CAVE));
+   assert.match(bankHint(lock,goal),/Wait for gold/);
+   assert.match(bankHint(lock,p),/Dodge/);
+  }
+ }
+});
+
+test('bank aim assists touch without replaying an action or moving feet outside the bank',async()=>{
+ const {bankLandings,bankTap}=await import('../src/game/bank-footwork.ts');
+ const p={x:16.25,y:3.375},r={...startRun(p),counters:2,phase:'tell' as const};
+ const [goal]=bankLandings(r);
+ assert(goal&&goal.y<p.y);
+ assert.deepEqual(bankTap(r,p,{...goal,x:goal.x-.3}),goal);
+ assert.deepEqual(p,r.target);
+ const tap={x:10,y:3};
+ assert.equal(bankTap(r,p,tap),tap);
+ assert.equal(bankTap(r,goal,tap),tap);
+ const back={...r,phase:'return' as const};
+ assert.equal(bankTap(back,goal,{x:p.x+.8,y:p.y}),r.target);
+ assert.equal(advanceRun(back,goal,16).counters,2);
+ assert.equal(advanceRun(back,p,16).counters,3);
+ assert.equal(bankTap({...r,phase:'impact'},p,tap),tap);
+});

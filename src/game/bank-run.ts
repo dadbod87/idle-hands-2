@@ -58,11 +58,15 @@ export function duration(run:BankRun){
   default:return 0;
  }
 }
-export function bankHint(r:BankRun){
+export function clearOfClaw(r:BankRun,p:Point){
+ return onBank(p)&&Math.hypot(p.x-r.target.x,p.y-r.target.y)>radius(r);
+}
+
+export function bankHint(r:BankRun,feet?:Point){
  const tally=r.counters+'/3 · '+r.hearts+'♥ · ';
  switch(r.phase){
   case 'aim':return tally+'Bait the claw on the bank.';
-  case 'tell':return tally+'Dodge out of the red ring!';
+  case 'tell':return tally+(feet&&clearOfClaw(r,feet)?'Clear. Wait for gold.':'Dodge out of the red ring!');
   case 'impact':return tally+(r.dodged?'Clear! Turn back.':'Pinched!');
   case 'return':return tally+(closeShave(r)?'Close shave! Gold +0.4s':'Step on the gold seal!');
   case 'counter':return tally+'Stamp returned!';
@@ -82,12 +86,12 @@ export function advanceRun(r:BankRun,feet:Point,dt:number):BankRun{
  const distance=Math.hypot(feet.x-r.target.x,feet.y-r.target.y);
  if(r.phase==='return'&&distance<=.78)return {...advance('counter'),counters:r.counters+1};
  const age=r.age+Math.min(dt,70);
- const crossed=r.phase==='tell'&&r.clearedAt===undefined&&distance>radius(r);
+ const crossed=r.phase==='tell'&&r.clearedAt===undefined&&clearOfClaw(r,feet);
  if(age<duration(r))return crossed?{...r,age,clearedAt:age}:{...r,age};
  switch(r.phase){
   case 'aim':return {...advance('tell'),target:{...feet},dodged:false,clearedAt:undefined};
   case 'tell':{
-   const dodged=distance>radius(r);
+   const dodged=clearOfClaw(r,feet);
    return {...advance('impact'),dodged,clearedAt:crossed?duration(r):r.clearedAt,hearts:r.hearts-Number(!dodged),strikes:r.strikes+1};
   }
   case 'impact':return advance(!r.hearts?'lost':r.dodged?'return':'recover');

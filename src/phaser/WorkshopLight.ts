@@ -2,6 +2,37 @@ import {millGarden,gardenPlate,gardenLights,nightLamp,floorLight} from '../art/j
 import type Phaser from 'phaser';
 import type {TownClimate} from '../game/town-climate.ts';
 
+// One resumable canvas per game. The street never displays an unfinished
+// texture. A direct arrival (save reload or fast crossing) drains the same job.
+type GardenDraft={expiry:number;canvas:HTMLCanvasElement;paint:ReturnType<typeof millGarden>};
+const drafts=new WeakMap<Phaser.Textures.TextureManager,GardenDraft>();
+const gardenKey='joinery-garden';
+export function prepareGarden(scene:Phaser.Scene,budgetMs:number){
+ const manager=scene.textures;
+ if(manager.exists(gardenKey))return;
+ const deadline=performance.now()+budgetMs;
+ let draft=drafts.get(manager);
+ if(!draft){
+  const canvas=document.createElement('canvas');
+  canvas.width=gardenPlate.width;canvas.height=gardenPlate.height;
+  const brush=canvas.getContext('2d',{willReadFrequently:true});
+  if(!brush)return;
+  // Keep the draft through a quick reversal, then let the browser reclaim
+  // its 1664 × 1088 backing store if the player has gone elsewhere.
+  const expiry=window.setTimeout(()=>drafts.delete(manager),12_000);
+  draft={canvas,expiry,paint:millGarden(brush)};
+  drafts.set(manager,draft);
+ }
+ while(budgetMs===Infinity||performance.now()<deadline){
+  if(draft.paint.next().done){
+   window.clearTimeout(draft.expiry);
+   drafts.delete(manager);
+   manager.addCanvas(gardenKey,draft.canvas);
+   return;
+  }
+ }
+}
+
 // The joinery-room floor includes a daylight view, three shafts of sun
 // and two fixed sconces. Keep the changing sky underneath movable objects.
 export class WorkshopLight{
@@ -23,11 +54,8 @@ export class WorkshopLight{
    const x=-1100+(i*307)%2790,y=-180+(i*113)%290;
    stars.fillStyle(0xffedbd,.18+.075*(i%4)).fillCircle(x,y,i%5===0?1.6:1);
   }
-  const key='joinery-garden';
-  if(!scene.textures.exists(key)){
-   const t=scene.textures.createCanvas(key,gardenPlate.width,gardenPlate.height);
-   if(t){millGarden(t.context);t.refresh();}
-  }
+  const key=gardenKey;
+  prepareGarden(scene,Infinity);
   if(scene.textures.exists(key))scene.add.image(gardenPlate.left,gardenPlate.top,key).setOrigin(0).setDepth(-1000.4);
   if(!scene.textures.exists('joinery-glow')){
    const t=scene.textures.createCanvas('joinery-glow',128,128);

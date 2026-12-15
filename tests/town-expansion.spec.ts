@@ -168,8 +168,10 @@ for(const reduced of [true,false])test('workshop approach warms the doorway, bac
    await expect.poll(async()=>(await visual()).doorOpening).toBe(near?1:0);
   };
   await page.screenshot({path:info.outputPath('street.png')});
+  expect((await visual()).gardenReady).toBe(false);
   await walk(true);
   await expect.poll(()=>new Set(warm).size).toBe(3);
+  await expect.poll(async()=>(await visual()).gardenReady).toBe(true);
   await page.screenshot({path:info.outputPath('open.png')});
   await walk(false);
   expect((await state(page)).room).toBe('square');

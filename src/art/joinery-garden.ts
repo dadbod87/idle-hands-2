@@ -45,12 +45,13 @@ function span(c:Brush){
  }
  c.restore();
 }
-function stream(c:Brush,rand:()=>number){
+function* stream(c:Brush,rand:()=>number){
  const river='M-335 -320Q-211 -104 -303 18T-241 184Q-165 266 -250 378T-208 865';
  for(const [w,color] of [[183,'#374e3ec7'],[170,'#927e5a'],[159,'#614d3c'],[151,'#89bbac'],[139,'#468986'],[118,'#337983'],[84,'#2c6a79']] as const)path(c,river,'',color,w);
  c.save();c.lineWidth=144;
  const shape=new Path2D(river);
  for(let i=0;i<1050;i++){
+  if(i%36===0)yield;
   const x=-451+rand()*401,y=-280+rand()*1080;
   if(!c.isPointInStroke(shape,x-gardenPlate.left,y-gardenPlate.top))continue;
   oval(c,x,y,3+rand()*24,1+rand()*3,i%2?'#1d566d59':'#63a29e61');
@@ -127,18 +128,24 @@ function lantern(c:Brush,x:number,y:number){
  oval(c,x,y-60,3,3,'#ffd380');
  wash(c,x,y-35,35,'#ffe9a7a1');
 }
-export function millGarden(c:Brush){
+// Pause only between complete brush operations. Preserve the seed and canvas
+// transform so the final picture is identical after a direction change.
+export function* millGarden(c:Brush){
  let seed=5518;
  const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
  c.save();c.translate(-gardenPlate.left,-gardenPlate.top);c.lineJoin='round';c.lineCap='round';
  const ranch=c.createRadialGradient(288,242,110,288,242,886);
  ranch.addColorStop(0,'#a19b60');ranch.addColorStop(.51,'#6b8653');ranch.addColorStop(1,'#284640');
  c.fillStyle=ranch;c.fillRect(-544,-288,1664,1088);
- for(let i=0;i<330;i++)wash(c,rand()*1664-544,rand()*1088-288,34+rand()*90,i%3?'#27443940':'#f8d37939');
+ for(let i=0;i<330;i++){
+  if(i%24===0)yield;
+  wash(c,rand()*1664-544,rand()*1088-288,34+rand()*90,i%3?'#27443940':'#f8d37939');
+ }
  const lane='M-395 217Q-115 157 -78 321T131 544Q265 547 319 598T306 878M319 582Q792 529 713 297T962 39';
  for(const [w,col]of [[86,'#33483153'],[76,'#987e55'],[72,'#b99e70'],[55,'#cbb17e']] as const)path(c,lane,'',col,w);
  const road=new Path2D(lane);
  for(let i=0;i<2700;i++){
+  if(i%24===0)yield;
   const x=rand()*1550-500,y=rand()*1000-250;
   c.lineWidth=77;
   if(c.isPointInStroke(road,x+544,y+288)){
@@ -153,25 +160,30 @@ export function millGarden(c:Brush){
    }
   }
  }
- stream(c,rand);
+ yield* stream(c,rand);
+ yield;
  const trees=new Map<number,HTMLCanvasElement>();
  for(let j=-3;j<10;j++)for(let i=-6;i<=12;i++){
+  if(i%5===0)yield;
   const x=i*94+rand()*65,y=j*89+rand()*52;
   if(x>-99&&x<670&&y>-60&&y<613||x>-379&&x<-120||y>490&&x>150&&x<467)continue;
   c.lineWidth=115;if(c.isPointInStroke(road,x+544,y+288))continue;
   const kind=Math.floor(rand()*crownCount),size=.72+rand()*.61;
   if(!trees.has(kind)){
    const tile=document.createElement('canvas');tile.width=128;tile.height=148;
+   yield;
    paintWoodlandTree(tile.getContext('2d')!,kind);trees.set(kind,tile);
   }
   c.drawImage(trees.get(kind)!,x-64*size,y-131*size,size*128,size*148);
  }
+ yield;
  stack(c,655,170);stack(c,651,233);
  // Group cut flowers beneath the windows rather than scattering them
  // across the approach to the door.
  for(const side of [-1,1]){
   c.save();c.translate(288,0);c.scale(side,1);
   for(let j=0;j<3;j++){
+   yield;
    c.save();c.translate(304,92+148*j);
    oval(c,9,14,27,68,'#1d342d5c');
    board(c,-16,-54,34,108,'#874d39');
@@ -193,8 +205,10 @@ export function millGarden(c:Brush){
  const shade=c.createRadialGradient(288,257,156,288,257,855);
  shade.addColorStop(0,'#17363310');shade.addColorStop(.62,'#17363346');shade.addColorStop(1,'#122f38af');
  c.fillStyle=shade;c.fillRect(-544,-288,1664,1088);
+ yield;
  plinth(c);
  for(const [x,y] of gardenLights)lantern(c,x,y);
+ yield;
  c.globalCompositeOperation='destination-in';
  for(const vertical of [false,true]){
   const g=vertical?c.createLinearGradient(0,-288,0,800):c.createLinearGradient(-544,0,1120,0);

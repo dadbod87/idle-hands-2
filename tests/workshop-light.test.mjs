@@ -56,3 +56,30 @@ test('the joinery sky paints once per weather change and scales dusk without reb
  assert.equal(window.clears,3);
  assert.equal(stars.alpha,1);
 });
+
+test('a partial garden stays private, survives a reversal and expires if abandoned',async()=>{
+ const {prepareGarden}=await import('../src/phaser/WorkshopLight.ts');
+ const previous=[globalThis.window,globalThis.document];
+ const timers=[];
+ let canvases=0;
+ try{
+  globalThis.window={setTimeout(callback,delay){assert.equal(delay,12_000);return timers.push(callback);}};
+  globalThis.document={createElement(tag){
+   assert.equal(tag,'canvas');canvases++;
+   return {getContext(){return {};}};
+  }};
+  const scene={textures:{exists:()=>false,addCanvas(){assert.fail('incomplete garden was published');}}};
+  prepareGarden(scene,0);
+  prepareGarden(scene,0);
+  assert.equal(canvases,1);
+  assert.equal(timers.length,1);
+  timers[0]();
+  prepareGarden(scene,0);
+  assert.equal(canvases,2);
+ }finally{
+  for(const [i,name] of ['window','document'].entries()){
+   if(previous[i]===undefined)delete globalThis[name];
+   else globalThis[name]=previous[i];
+  }
+ }
+});

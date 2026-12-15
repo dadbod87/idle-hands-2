@@ -1,3 +1,4 @@
+import {prepareGarden} from './WorkshopLight.ts';
 import {ThresholdDoor} from './ThresholdDoor.ts';
 import {boardingArt,joineryArt} from '../game/door-approach.ts';
 import {watchCrossing,type CrossingSample} from '../ui/room-crossing.ts';
@@ -2976,6 +2977,7 @@ export class WorldScene extends Phaser.Scene {
     wornCloth:{own:this.peerLocalKerchief?.ink.visible?this.peerLocalKerchief.key:null,
       peers:[...this.residentViews].filter(([,view])=>view.kerchief?.ink.visible).map(([id,view])=>({id,appearance:view.kerchief!.key}))},
     nearbySpeech:[...this.speechLabels].map(([id,{label}])=>({id,bounds:label.getBounds()})),
+    gardenReady:this.textures.exists('joinery-garden'),
     crossing:this.lastCrossing??null,doorOpening:this.thresholds.reduce((v,d)=>Math.max(v,d.opening),0),
     gardenFlowers:this.borderFlowers.length,wrenBed:this.gardenWren?.bed??null,bankRun:this.bankRun??null,tidePin:!!this.tideBrooch?.visible,
     fineRug:!!this.rugTrim?.visible,steering:!!this.fieldSteering,waveFrame:gestureFrame(this.actor),
@@ -3140,7 +3142,10 @@ export class WorldScene extends Phaser.Scene {
     }
     const reduced=this.reducedMotion.matches;
     for(const door of this.thresholds){
-      if(door.update(this.session.position,delta,reduced)&&moving)this.warmInterior(door);
+      if(!door.update(this.session.position,delta,reduced))continue;
+      if(moving)this.warmInterior(door);
+      if(door.kind==='workshop'&&door.warmed&&!document.hidden&&
+         (dy<0||door.opening>0))prepareGarden(this,1.5);
     }
     this.frame=walkFrame(this.travelled,moving,reduced);
     if(moving||document.hidden||this.gardenMotion&&performance.now()-this.gardenMotion.started>260)this.gardenMotion=null;

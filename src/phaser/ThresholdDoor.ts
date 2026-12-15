@@ -64,7 +64,7 @@ export class ThresholdDoor{
  private last=-1;
  opening=0;
  animating=false;
- constructor(private scene:Phaser.Scene,x:number,y:number,depth:number,private kind:Interior){
+ constructor(private scene:Phaser.Scene,x:number,y:number,depth:number,readonly kind:Interior){
   this.key=prefix(kind);
   this.art=kind==='workshop'?joineryArt:boardingArt;
   this.door={x:x/TILE-.5,y:y/TILE-.5};

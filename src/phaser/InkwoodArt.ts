@@ -2,6 +2,7 @@ import {TILE} from '../game/world.ts';
 import {finishIllustration} from './HouseFront.ts';
 import type Phaser from 'phaser';
 import {TRAIL_ART} from '../art/trail.ts';
+import {fern} from '../art/woodland.ts';
 import {woodlandRidge} from './HollowCanopy.ts';
 
 type Brush=CanvasRenderingContext2D;
@@ -49,6 +50,40 @@ function verge(c:Brush,rand:()=>number,w:number,h:number){
  }
  c.lineWidth=78;c.strokeStyle='#e1c18d61';c.stroke(path);
  c.lineWidth=58;c.strokeStyle='#ffe3ae30';c.stroke(path);
+ // Loose stone and fallen leaves along the two shoulders. Keep the
+ // central lane quiet for footprints, the tea tins and the post moth.
+ c.save();
+ for(let i=0;i<1700;i++){
+  const x=rand()*400+80,y=rand()*680+160;
+  c.lineWidth=111;
+  if(!c.isPointInStroke(path,x+128,y+128))continue;
+  c.lineWidth=64;
+  if(c.isPointInStroke(path,x+128,y+128))continue;
+  c.save();c.translate(x,y);c.rotate(rand()*.8-.4);
+  const size=.45+rand()*.78;c.scale(size,size);
+  if(i%3){
+   oval(c,1,2,5,1.7,'#71513461');
+   c.fillStyle=i%2?'#a3815894':'#aa976eae';
+   c.fill(new Path2D('M-5 1L-3 -2L1 -3L5 -1L4 2L-3 2Z'));
+   oval(c,-1,-1.5,2.8,1,'#f8df9b9c');
+  }else{
+   oval(c,0,1,6,1.5,'#71513441');
+   c.fillStyle=i%2?'#b6763fbf':'#ac9b48b0';
+   c.fill(new Path2D('M-6 1Q-2 -6 6 -2Q3 3 -6 1Z'));
+   oval(c,-2,-1,2.4,.6,'#fadd859c');
+  }
+  c.restore();
+ }
+ c.restore();
+ for(const tree of TRAIL_ART.treePlacements){
+  const x=(tree.tileX+1)*TILE,y=(tree.tileY+2)*TILE;
+  for(let i=0;i<32;i++){
+   const u=x+rand()*106-29,v=y+rand()*50-34;
+   oval(c,u,v,5+rand()*14,3+rand()*6,'#1e493628');
+   if(i%3===0)oval(c,u-4,v-3,4,2,'#ffe89566');
+  }
+  fern(c,x-21,y+4,.85,true);fern(c,x+14,y+6,.63,false);
+ }
  const shadows=[
   ...TRAIL_ART.treePlacements.map(t=>[(t.tileX+1)*TILE,(t.tileY+2)*TILE]),
   ...Object.values(TRAIL_ART.landmarks).map(({point})=>[(point.x+.5)*TILE,point.y*TILE])
@@ -97,10 +132,39 @@ function finishSign(c:Brush,key:string,w:number,h:number){
   c.lineWidth=width;c.strokeStyle=color;c.stroke(new Path2D(path));
  };
  if(key.startsWith('glasshouse-')){
+  const open=key==='glasshouse-restored';
+  const glass=c.createLinearGradient(0,18,0,47);
+  glass.addColorStop(0,'#f7edb886');glass.addColorStop(.46,open?'#55b5ab9e':'#46959c77');
+  glass.addColorStop(1,'#254858c9');
+  c.fillStyle=glass;c.fill(new Path2D('M44 44L70 18H114L143 44Z'));
+  line('M48 44L73 19M64 43L74 19M94 44V19M114 44L112 19M138 44L114 19','#24413f',2);
+  line('M70 18H115M47 45H141M10 58H45','#58412f',3);
+  line('M70 17H115M48 44H140M12 57H45','#e9b764',1);
+  line('M78 20L66 40M83 20L78 29M106 21L99 33','#eaf7c88e',2.4);
+  for(const x of [52,112]){
+   c.fillStyle=open?'#ebbc4140':'#16545842';c.fillRect(x,51,23,31);
+   line(`M${x} 82h24`,'#47352d',3);
+   line(`M${x} 81h23`,'#eab65d',1);
+  }
   line('M46 44L70 19H111M10 58L24 37H50M52 53V81M112 53V81','#fff9c98c',1.5);
   line('M45 47H141M9 61H45','#223d3680',3);
   line('M22 65L15 74M29 65L16 81M61 51L52 63M73 51L53 78M122 51L112 64M134 51L113 79','#fffedf56',2.5);
-  if(key==='glasshouse-restored')for(const x of [63,122])wash(c,x,66,28,'#ffde79af');
+  c.globalCompositeOperation='source-over';
+  if(open){
+   for(const x of [77,107]){
+    wash(c,x,65,33,'#ffc73dad');oval(c,x,65,2.4,3,'#fff3aa');
+   }
+  }else if(key==='glasshouse-overgrown'){
+   for(const x of [21,38,58,72,121,135]){
+    const y=x<44?95:102;
+    fern(c,x,y,.82,x%2===0);
+    for(let j=0;j<4;j++){
+     const u=x+Math.sin(j+x)*8,v=y-3-j*3;
+     oval(c,u,v,3.2,3,'#394d37');oval(c,u,v-.8,2.5,2.1,j%2?'#b75c43':'#e5b55f');
+     oval(c,u-.4,v-1,1,1,'#ffe9a1');
+    }
+   }
+  }
  }else if(key===TRAIL_ART.landmarks.trailhead.key){
   line('M21 56Q51 80 75 55M18 86Q51 101 78 85','#423830',5);
   line('M21 55Q51 79 75 54M18 85Q51 100 78 84','#baa15c',2);
@@ -114,6 +178,7 @@ function finishSign(c:Brush,key:string,w:number,h:number){
  }else{
   line('M14 50H74L83 40M15 70L24 79H70','#563c2a94',4);
   line('M16 30H73L81 39M16 69L23 62H66M45 86V82','#fff0bdbe',2);
+  line('M19 36Q27 38 33 36T44 36M58 44Q63 41 73 44M27 69L42 68M58 73L68 72','#a4794c7f',1.4);
   for(const y of [34,46,65,74])oval(c,48,y,2,2,'#745434');
  }
  c.restore();

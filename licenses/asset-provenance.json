@@ -683,6 +683,16 @@
       "modifications": "Nell’s original pattern for the loom, Journal and workshop. No imported media."
     },
     {
+      "id": "rug-appeal",
+      "path": "public/art/interiors/rug-appeal.svg",
+      "sha256": "b73aa172008036b00ab4d15f6079c6586c706c7890552c8197dd868bf6588d3b",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-workshop.mjs",
+      "date": "2026-12-15",
+      "modifications": "Nell’s original pattern for Double entry, Journal and workshop. No imported media."
+    },
+    {
       "id": "joinery-room",
       "path": "public/art/interiors/joinery-room.svg",
       "sha256": "91d1379d446eb74f9e9ed8805f955e9e27f9df7d52b0716980d29f179c9bbe57",

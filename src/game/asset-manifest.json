@@ -220,6 +220,11 @@
       "kind": "original-svg"
     },
     {
+      "id": "rug-appeal",
+      "path": "art/interiors/rug-appeal.svg",
+      "kind": "original-svg"
+    },
+    {
       "id": "joinery-room",
       "path": "art/interiors/joinery-room.svg",
       "kind": "original-svg"

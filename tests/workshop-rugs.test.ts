@@ -33,3 +33,15 @@ test('a full four-stamp book unlocks the crown and a missing book falls back saf
  assert.equal(currentRug(store,{...complete,fullBook:false}),'hearth');
  assert.equal(currentRug(store,complete),'laundry');
 });
+
+test('Floor of appeals requires star enamel even after fitting and preserves the previous choice',()=>{
+ const map=new Map<string,string>();
+ const store={getItem:(key:string)=>map.get(key)??null,setItem:(key:string,value:string)=>{map.set(key,value);}};
+ const basic={planter:true,stamp:true,fullBook:true},star={...basic,star:true};
+ assert.equal(saveRug(store,basic,'marigold'),true);
+ assert.equal(saveRug(store,basic,'appeal'),false);
+ assert.equal(currentRug(store,basic),'marigold');
+ assert.equal(saveRug(store,star,'appeal'),true);
+ assert.equal(currentRug(store,basic),'hearth');
+ assert.equal(currentRug(store,star),'appeal');
+});

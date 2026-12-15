@@ -136,3 +136,12 @@ weave('burrow','#44938a','#1d313f','#17495a','#ffe193',
  path('M0-28L6-4L0 24L-13-5Z','#cef784','none')+
  path('M0-28L-2-4L-13-5Z','#faffc8','none')+
  path('M-28-14L-24-9L-19-7L-25-4L-27 1L-30-5L-36-7L-30-9Z','#fff3b8','none')));
+
+// Nell's paired pincers frame the star earned at Moonpool.
+const pincer=path('M-16 17L-35 6L-51 15L-68 10L-79-5L-73-22L-62-8L-49-21L-42-6L-46 0L-33-5Z','#cd5044','#241e39',3)+
+ path('M-76-5L-72-16L-63-4L-50-16L-47-9L-59 2L-69 1Z','#ffa15a','none')+
+ path('M-73 25L-56 19L-40 25L-31 19M-38-20L-30-25L-22-20','none','#7ecdc6',3);
+weave('appeal','#336268','#25253d','#144355','#fac873',at(111,58,
+ threadRays('#417177','#63aaa1')+pincer+at(0,0,pincer,'scale(-1 1)')+
+ path('M0-30L8-8L28 0L8 8L0 30L-8 8L-28 0L-8-8Z','#f59a42','#392538',3)+
+ path('M0-19L4-4L18 0L4 4L0 19L-4 4L-18 0L-4-4Z','#fff5bd','none')));

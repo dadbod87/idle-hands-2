@@ -1762,6 +1762,7 @@ function readPaperDoll():PaperDollView{
 }
 const rugRights=():RugRights=>({planter:workshop.state.stats.plantersCrafted>0,stamp:printRights.drySocks,
  woven:townMode?undefined:Object.fromEntries(weaves.map(pattern=>[pattern.id,threadQuality(morningStorage,pattern.id)])),
+ star:!townMode&&starEarned(morningStorage),
  fullBook:!townMode&&pumpworks.current()?.drySocks?.length===4});
 const rugs={
  weaving:()=>weaving(morningStorage),
@@ -2955,6 +2956,7 @@ function rugCounter(){
   craft?.rank?'“'+who+', my favorite '+craft.title.toLowerCase()+'. I saved you the good thread. Don’t tell the curtains.”':
   '“Every rug here has been walked all over. I insist on references.”'));
  if(!townMode){
+  if(starEarned(morningStorage))body.append(paragraph('“The clerk sent a strongly worded letter about your star. I made it into a rug.”'));
   body.append(weavingDesk({
    store:morningStorage,body,open:openPanel,back:rugCounter,wear:changeSash,refreshSash,
    access:()=>({planter:workshop.state.stats.plantersCrafted>0,rootglass:hasRootglass(morningStorage)}),
@@ -3579,7 +3581,9 @@ function finishBank(run:BankRun){
     refreshMoonpool();wakeRender();
    }else if(!awardSeal(morningStorage,run))return false;
    body.prepend(tidePresentation(starEarned(morningStorage)));
-   tidePinControl();return true;
+   tidePinControl();
+   if(run.double)body.append(paragraph('Nell made you a rug. Open Journal → Workshop rugs to try Floor of appeals.'));
+   return true;
   };
   if(!claim()){
    const retry=stallButton('Check storage and retry saving the Tide pin',()=>{if(claim())retry.remove();});

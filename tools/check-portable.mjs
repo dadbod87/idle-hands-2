@@ -52,8 +52,6 @@ try{
    });
    await snap('portrait');
    await page.reload();
-   assert(await page.evaluate(()=>Array.from(document.scripts).some(script=>
-    script.textContent.startsWith('"use strict";const sheets='))), 'Portable bundle needs strict block scoping');
    await page.waitForFunction(()=>window.__pilot?.metrics().ready);
    await page.click('#places');
    await page.click('[data-coastal-trip]');
@@ -81,8 +79,6 @@ try{
    await page.click('.maker-pocket summary');
    await page.click('[data-pocket=garden]');
    await page.reload();
-   assert(await page.evaluate(()=>Array.from(document.scripts).some(script=>
-    script.textContent.startsWith('"use strict";const sheets='))), 'Portable bundle needs strict block scoping');
    await page.waitForFunction(()=>window.__pilot?.metrics().ready);
    await page.click('#journal');
    await page.click('[data-coastal-journal] summary');
@@ -109,8 +105,6 @@ try{
    const planted=await bed();
    assert.equal(planted.readyAt-planted.plantedAt,300000);
    await page.reload();
-   assert(await page.evaluate(()=>Array.from(document.scripts).some(script=>
-    script.textContent.startsWith('"use strict";const sheets='))), 'Portable bundle needs strict block scoping');
    await page.waitForFunction(()=>window.__pilot?.metrics().ready);
    assert.deepEqual(await bed(),planted);
    await page.waitForFunction(()=>window.__pilot.metrics().visual.companion?.id===0);

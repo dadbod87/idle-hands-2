@@ -47,3 +47,68 @@ test('Storage failures and stale previews cannot erase or spend another finish',
  assert.equal(s.getItem(lampKey),'future-cut');
  assert.equal(fitLamp({...s,getItem(){throw Error();}},expert,plain,null),false);
 });
+
+import {DaceTrail,daceKey,foundDace,glints} from '../src/game/lantern-dace.ts';
+import {CAVE,CAVE_START,MOONPOOL} from '../src/game/moonpool.ts';
+import {canStand,routeTo} from '../src/game/world.ts';
+import {DACE_CUES,caveSound} from '../src/audio/moonpool.ts';
+
+const sun={cut:'sunscale',filigree:false} as const;
+test('the south shore is walkable, waiting is deliberate and the lamp reuses the original flake',()=>{
+ const s=storage(),trail=new DaceTrail();
+ s.setItem(micaKey,'1');
+ assert.equal(fitLamp(s,expert,sun,null),false);
+ let from=CAVE_START;
+ for(const [i,p] of glints.entries()){
+  assert.ok(canStand(MOONPOOL,p,CAVE));
+  assert.ok(routeTo(MOONPOOL,from,p,CAVE).length);
+  from=p;
+  trail.follow(p,10000,s);
+  trail.follow(p,10000,s);
+  assert.equal(trail.step,i);
+  trail.pause();
+  for(let j=0;j<8;j++)trail.follow(p,100,s);
+  assert.equal(trail.step,i);
+  assert.equal(trail.follow(p,100,s),i===2?'found':'follow');
+ }
+ assert.equal(foundDace(s),true);
+ assert.ok(fitLamp(s,novice,sun,null));
+ assert.deepEqual(readLamp(s),sun);
+ assert.equal(fitLamp(s,novice,plain,null),false);
+ s.values.delete(daceKey);
+ assert.equal(readLamp(s),null);
+ assert.equal(fitLamp(s,expert,plain,'sunscale/plain'),false);
+ assert.equal(s.getItem(lampKey),'sunscale/plain');
+});
+test('drifting, interrupted and failed glints do not duplicate saves or overwrite newer discoveries',()=>{
+ const s=storage(),trail=new DaceTrail();
+ const first=glints[0],last=glints[2];
+ for(let i=0;i<25;i++)trail.follow({...first,x:first.x+(i%2)*.18},100,s);
+ assert.equal(trail.step,0);
+ let writes=0;
+ const blocked={...s,setItem(){writes++;throw Error();}};
+ s.setItem(micaKey,'1');
+ trail.step=2;
+ for(let i=0;i<30;i++)trail.follow(last,100,blocked);
+ assert.equal(writes,1);
+ assert.equal(foundDace(s),false);
+ trail.follow(first,100,s);s.setItem(daceKey,'v2');
+ for(let i=0;i<30;i++)trail.follow(last,100,s);
+ assert.equal(s.getItem(daceKey),'v2');
+ s.setItem(daceKey,'1');trail.follow(first,100,s);
+ for(let i=0;i<30;i++)trail.follow(last,100,blocked);
+ assert.equal(writes,1);
+ assert.equal(trail.step,3);
+ trail.reset();assert.equal(trail.step,0);
+});
+test('the three dace calls are distinct and fade to silence',()=>{
+ for(const rate of [22050,44100,48000]){
+  const sounds=DACE_CUES.map(id=>caveSound(id,rate));
+  assert.equal(new Set(sounds.map(s=>s.length)).size,3);
+  for(const s of sounds){
+   assert.ok(s.every(v=>Number.isFinite(v)&&Math.abs(v)<.24));
+   assert.ok(s.some(v=>Math.abs(v)>.035));
+   assert.ok(s[0]===0&&s.at(-1)===0);
+  }
+ }
+});

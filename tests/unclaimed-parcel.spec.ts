@@ -535,3 +535,49 @@ test('a locked bridge stays shut and a release during a delayed crossing stops a
  await page.waitForTimeout(450);
  expect(await state()).toMatchObject({room:'trail',walking:false,position:{x:9,y:22}});
 });
+
+for(const width of [360,960])test('Lantern dace · walk the three glints and bring Sunscale home at '+width,async({browser,baseURL},info)=>{
+ const page=await browser.newPage({viewport:{width,height:760},hasTouch:true,reducedMotion:width===360?'reduce':'no-preference'});
+ const errors:string[]=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ const tap=(name:string)=>page.getByRole('button',{name,exact:true}).tap({timeout:25000});
+ const snap=(name:string)=>page.screenshot({path:info.outputPath(name+'.png')});
+ const ready=()=>page.waitForFunction(()=>(window as any).__pilot?.metrics().ready);
+ const step=async(x:number,y:number)=>{
+  const pt=await page.evaluate(([x,y])=>(window as any).__pilot.screenPoint(x,y),[x,y]);
+  await page.locator('canvas').first().tap({position:pt});
+ };
+ try{
+  await page.addInitScript(()=>{
+   if(sessionStorage.getItem('dace-test'))return;
+   localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'trail',position:{x:4,y:14}}));
+   for(const k of ['pass','trailhead','lookout','delivered','receipt','plate'])localStorage.setItem('ih2:solo:unclaimed:v1:'+k,'1');
+   localStorage.setItem('ih2:solo:moonpool:v1:mica','1');
+   sessionStorage.setItem('dace-test','1');
+  });
+  await page.goto(baseURL+'/');await ready();
+  const bag=()=>page.evaluate(()=>(window as any).__pilot.workshop().inventory);
+  const before=await bag();
+  await page.locator('#interact').tap();await tap('Descend to Moonpool');
+  const note=page.locator('#feedback');
+  await expect(note).toContainText('Lantern dace');
+  await page.waitForFunction(()=>(window as any).__pilot.snapshot().room==='moonpool');
+  await expect(page.locator('#interact')).toHaveAccessibleName('Return to Inkwood');
+  await snap('shore');
+  await step(16,12.5);await expect(note).toContainText('1 / 3');
+  await snap('first');
+  await step(13,13.5);await expect(note).toContainText('2 / 3');
+  await step(11,13.5);await expect(note).toContainText('Sunscale unlocked');
+  await snap('found');
+  await page.locator('#journal').tap();
+  await tap('Walk to the bench for the Moonpool lamp');
+  await tap('Make a Moonpool lamp');await tap('Sunscale');
+  await snap('lamp');
+  await tap('Fit beside the work bench');await tap('Close panel');
+  await page.reload();await ready();
+  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.moonLamp)).toBe('moon-lamp-sunscale');
+  await snap('workshop');
+  expect(await bag()).toEqual(before);
+  expect(errors).toEqual([]);
+ }finally{await page.close();}
+});

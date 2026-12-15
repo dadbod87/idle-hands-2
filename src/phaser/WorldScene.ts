@@ -1,3 +1,4 @@
+import {DaceTrail} from '../game/lantern-dace.ts';
 import {FordCurrent} from './FordCurrent.ts';
 import {SceneryRetention} from '../game/scenery-retention.ts';
 import {inkwoodPreview} from './InkwoodPreview.ts';
@@ -213,6 +214,7 @@ export class WorldScene extends Phaser.Scene {
     this.outingCrossing?.setTexture(woodlandMarker(this,run?.variant??'wind',run?.route==='main'));
   }
   private trailStamps:readonly string[]=[];
+  readonly dace=new DaceTrail();
   moonpool?:Mirrors;
   stampFollows=false;
   deputyCap=false;
@@ -3416,7 +3418,7 @@ export class WorldScene extends Phaser.Scene {
       }
       this.tideBrooch.setVisible(true).setPosition(x+(this.facing==='west'?-8:8),y-21).setDepth(y+1.7);
     }else this.tideBrooch?.setVisible(false);
-    if(this.caveArt&&this.moonpool)this.caveArt.paint(this.moonpool,delta,reduced||!this.ambientEnabled,this.micaTaken,this.clerkStatus,this.bankRun,this.session.position);
+    if(this.caveArt&&this.moonpool)this.caveArt.paint(this.moonpool,delta,reduced||!this.ambientEnabled,this.micaTaken,this.clerkStatus,this.bankRun,this.session.position,this.micaTaken?this.dace:undefined);
     if(this.stampFollows&&!isFieldRoute(this.room)&&this.room!==BRIAR_HOLLOW){
       this.stamp??=new PostMoth(this,x,y);
       if(this.scouting&&(!this.teaCase?.visible||Math.hypot(x-this.teaCase.x,y-this.teaCase.y)>7*TILE))this.scouting=false;

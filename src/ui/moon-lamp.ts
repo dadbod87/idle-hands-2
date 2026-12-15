@@ -1,3 +1,4 @@
+import {foundDace} from '../game/lantern-dace.ts';
 import {hasRootglass} from '../game/toll-mole.ts';
 import {cuts,fitLamp,hasMica,lampKey,permitsLamp,readLamp,type Cut,type Lamp,type MicaSkills} from '../game/moon-mica.ts';
 import {pearlEarned} from '../game/counterclerk.ts';
@@ -18,6 +19,7 @@ export function lampLink(h:Host,journal:boolean){
  if(journal){
   const p=document.createElement('p');
   p.textContent=fitted?'Moonpool lamp · '+cuts[fitted.cut].name+' fitted by the work bench.':'Moon mica · One flake ready for the work bench.';
+  if(foundDace(h.storage)&&fitted?.cut!=='sunscale')p.textContent+=' Sunscale unlocked. A fish has licensed its likeness.';
   h.body.append(p);
  }
  if(!h.atBench()){button('Walk to the bench for the Moonpool lamp',h.walk);return;}
@@ -43,11 +45,12 @@ export function lampLink(h:Host,journal:boolean){
    message.textContent='Preview · '+cuts[draft.cut].name+(draft.filigree?' with brass vines.':'.')+' One reusable flake. Refit it any time.';
   };
   const options=new Map<Cut,HTMLButtonElement>();
-  const pearl=pearlEarned(h.storage),rootglass=hasRootglass(h.storage);
+  const dace=foundDace(h.storage),pearl=pearlEarned(h.storage),rootglass=hasRootglass(h.storage);
   for(const id of Object.keys(cuts) as Cut[]){
+   if(id==='sunscale'&&!dace)continue;
    if(id==='rootglass'&&!rootglass)continue;
    if(id==='pearl'&&!pearl)continue;
-   const available=permitsLamp({cut:id,filigree:false},h.skills(),pearl,rootglass);
+   const available=permitsLamp({cut:id,filigree:false},h.skills(),pearl,rootglass,dace);
    const option=button(cuts[id].name+(available?'':' · Gathering 2'),()=>{draft.cut=id;paint();},choices);
    option.disabled=!available;options.set(id,option);
   }

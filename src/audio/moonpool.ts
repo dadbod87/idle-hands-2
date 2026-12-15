@@ -2,8 +2,9 @@
 // reflections from the far bank. They use the existing activity voice.
 export const CAVE_CUES=['glass-west','glass-east','letter-lock','paper-wings'] as const;
 export const HEARING_CUES=['double-knock','tunnel-roll','root-chord','claw-snap','wax-crack','stone-step','appeal-upheld'] as const;
-export type CaveCue=typeof CAVE_CUES[number]|typeof HEARING_CUES[number];
-const durations={'double-knock':.57,'tunnel-roll':.48,'root-chord':.86,'glass-west':.51,'glass-east':.56,'letter-lock':1.08,'paper-wings':.68,'claw-snap':.29,'wax-crack':.61,'stone-step':.37,'appeal-upheld':1.32};
+export const DACE_CUES=['dace-rise','dace-fall','dace-song'] as const;
+export type CaveCue=typeof DACE_CUES[number]|typeof CAVE_CUES[number]|typeof HEARING_CUES[number];
+const durations={'dace-rise':.39,'dace-fall':.45,'dace-song':1.22,'double-knock':.57,'tunnel-roll':.48,'root-chord':.86,'glass-west':.51,'glass-east':.56,'letter-lock':1.08,'paper-wings':.68,'claw-snap':.29,'wax-crack':.61,'stone-step':.37,'appeal-upheld':1.32};
 export function caveSound(id:CaveCue,rate:number){
  const out=new Float32Array(Math.round(rate*durations[id]));
  function tone(start:number,hz:number,gain:number,decay:number,bend=0){
@@ -16,7 +17,14 @@ export function caveSound(id:CaveCue,rate:number){
  }
  // Paired shell clicks, a falling drop and a bright wax fracture use
  // distinct rhythms, even when the high partials disappear on small speakers.
- if(id==='double-knock'){
+ if(id==='dace-rise'||id==='dace-fall'||id==='dace-song'){
+  const notes=id==='dace-rise'?[392,587]:id==='dace-fall'?[784,659]:[392,587,659,988,1175];
+  notes.forEach((hz,i)=>{
+   tone(.105*i,hz,.065,8);
+   tone(.105*i,hz*.46,.058,31,hz*2.6);
+   tone(.105*i+.066,hz*2,.018,10);
+  });
+ }else if(id==='double-knock'){
   for(const [at,hz] of [[0,310],[.145,462]]){
    tone(at,hz,.077,20,-300);
    tone(at+.009,hz*3.12,.042,49,-500);

@@ -3,7 +3,7 @@ import {hingedDoor} from './door.ts';
 import {shuttleCues,shuttleSound,type ShuttleCue} from './shuttle.ts';
 import {renderStep,steps,type Step} from './footfalls.ts';
 import {gearCues,gearSound,type GearCue} from './clock-gears.ts';
-import {CAVE_CUES,HEARING_CUES,caveSound,type CaveCue} from './moonpool.ts';
+import {DACE_CUES,CAVE_CUES,HEARING_CUES,caveSound,type CaveCue} from './moonpool.ts';
 import {renderTradeChime,type TradeCue} from './trade-chime.ts';
 import {POND_NOTES,renderPondBell,type PondNote} from './pond-bells.ts';
 import {FIELD_CUES,renderFieldCue,type FieldCue} from './combat-cues.ts';
@@ -165,7 +165,7 @@ export class WorldSounds {
       for(const cue of shuttleCues)add(cue,shuttleSound(cue,AUDIO_RATE));
       for(const step of steps)add(step,renderStep(step,AUDIO_RATE));
       for(const cue of gearCues)add(cue,gearSound(cue,AUDIO_RATE));
-      for(const cue of [...CAVE_CUES,...HEARING_CUES])add(cue,caveSound(cue,AUDIO_RATE));
+      for(const cue of [...CAVE_CUES,...HEARING_CUES,...DACE_CUES])add(cue,caveSound(cue,AUDIO_RATE));
       for(const note of POND_NOTES)add(note,renderPondBell(note,AUDIO_RATE));
       for(const cue of GARDEN_CUES)add(cue,renderGardenCue(cue,AUDIO_RATE));
       for(const cue of RIVER_CUES)add(cue,renderRiverCue(cue,AUDIO_RATE));

@@ -1,3 +1,5 @@
+import {LanternDace} from './LanternDace.ts';
+import type {DaceTrail} from '../game/lantern-dace.ts';
 import {BankAction} from './BankAction.ts';
 import type {BankRun} from '../game/bank-run.ts';
 import type {Point} from '../game/world.ts';
@@ -49,6 +51,9 @@ function prism(g:Ink,x:number,y:number,r:number){
 export class MoonpoolArt{
  private bank:BankAction;
  private fighting=false;
+ private dace=new LanternDace();
+ private lastGlint=-1;
+ private lastHold=0;
  private light:Ink;
  private shimmer:Ink;
  private elapsed=0;
@@ -204,7 +209,7 @@ export class MoonpoolArt{
   this.shimmer=scene.add.graphics().setDepth(-2);
   this.light=scene.add.graphics().setDepth(-1);
  }
- paint(m:Mirrors,delta:number,reduced:boolean,gathered:boolean,clerk:'away'|'waiting'|'approved'='away',run?:BankRun,feet:Point={x:13,y:3}){
+ paint(m:Mirrors,delta:number,reduced:boolean,gathered:boolean,clerk:'away'|'waiting'|'approved'='away',run?:BankRun,feet:Point={x:13,y:3},trail?:DaceTrail){
   this.fighting=!!run;
   this.bank.paint(run,feet,reduced,delta);
   const visible=clerk!=='away'&&!run;
@@ -212,10 +217,13 @@ export class MoonpoolArt{
   if(visible&&this.clerk.texture.key!=='clerk-'+clerk)this.clerk.setTexture('clerk-'+clerk);
   if(!reduced)this.elapsed+=Math.min(delta,64);
   const frame=reduced?0:Math.floor(this.elapsed/110);
-  if(frame!==this.phase){
+  const glint=run||!trail?-1:trail.step,hold=trail?Math.floor(trail.held/80):0;
+  if(frame!==this.phase||this.lastGlint!==glint||this.lastHold!==hold){
+   this.lastGlint=glint;this.lastHold=hold;
    this.phase=frame;
    const g=this.shimmer;
    g.clear();
+   if(trail&&!run)this.dace.draw(g,trail,frame,reduced);
    if(visible){
     const u=432+Math.sin(frame*.075)*7;
     this.clerk.setPosition(u,321+Math.sin(frame*.23)*2);

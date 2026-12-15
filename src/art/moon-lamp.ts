@@ -83,5 +83,12 @@ export function drawMoonLamp(c:CanvasRenderingContext2D,lamp:Lamp){
    c.restore();
   }
  }
+ if(lamp.cut==='sunscale'){
+  shape('M70 79L56 66Q52 79 57 90Z','#ec8452',ink,2);
+  shape('M66 79Q79 58 99 77Q87 98 66 79Z',gold,ink,2.5);
+  shape('M69 79Q79 65 96 77L80 76Z','#fffad3',ink,0);
+  line('M82 72Q76 80 83 86M76 85L70 93L86 87',edge,2);
+  c.fillStyle=ink;c.beginPath();c.arc(91,77,2.4,0,Math.PI*2);c.fill();
+ }
  c.restore();
 }

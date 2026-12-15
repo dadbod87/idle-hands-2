@@ -1,3 +1,4 @@
+import {foundDace,glints} from './game/lantern-dace.ts';
 import {tidePresentation} from './ui/tide-pin.ts';
 import {readSash,wearSash,type Sash} from './game/rootglass-sash.ts';
 import {bridgeCrossing} from './game/door-approach.ts';
@@ -13,10 +14,10 @@ import {bestiaryLink} from './ui/inkwood-bestiary.ts';
 import {sketchLink} from './ui/inkwood-wildlife.ts';
 import {readSketches,wildlifeKey,type Site} from './game/inkwood-wildlife.ts';
 import {lampLink} from './ui/moon-lamp.ts';
-import {readLamp,hasMica} from './game/moon-mica.ts';
+import {crossing,readLamp,hasMica} from './game/moon-mica.ts';
 import {stampPortrait} from './art/tiny-tea.ts';
 import {qualified,pearlEarned,capState,changeCap} from './game/counterclerk.ts';
-import {MOONPOOL,MICA_SEAM,CAVE_EXIT,postMoth,readMirrors,setPostMoth,lightKey} from './game/moonpool.ts';
+import {lit,MOONPOOL,MICA_SEAM,CAVE_EXIT,postMoth,readMirrors,setPostMoth,lightKey} from './game/moonpool.ts';
 import {guideLink} from './ui/inkwood-guide.ts';
 import {visitMoonpool} from './ui/moonpool.ts';
 import {EchoCleft} from './ui/echo-cleft.ts';
@@ -405,11 +406,26 @@ function changeSash(sash:Sash){
  feedback.textContent=scene.sash?'Rootglass sash worn. Nell has hemmed the loose ends.':'Rootglass sash stored.';
  return true;
 }
+function moonpoolNote(){
+ const mirrors=readMirrors(morningStorage);
+ if(hasMica(morningStorage)&&!foundDace(morningStorage))return 'Lantern dace! Stand still on each gold spark by the south shore.';
+ if(postMoth(morningStorage)==='waiting'){
+  if(lit(mirrors))return 'The slot is glowing. Check the Dead letter office.';
+  if(mirrors.west!=='east')return 'Follow the light to the west mirror. Aim across the water.';
+  return 'Turn the east mirror toward the Dead letter office.';
+ }
+ if(!hasMica(morningStorage))return crossing(mirrors)?'Light on the north bank! Inspect Moon mica.':'Face the mirrors toward each other to light Moon mica.';
+ if(!sealState(morningStorage))return 'The Counterclerk is in. Inspect Moon mica on the north bank.';
+ if(!starEarned(morningStorage))return 'Two claws, one appeal. Try Double entry at Moon mica.';
+ return 'The clerk has hired a third claw. It starts Monday.';
+}
 function refreshMoonpool(){
  refreshSash();
  refreshTea();
  scene.moonpool=readMirrors(morningStorage);
  scene.micaTaken=hasMica(morningStorage);
+ if(foundDace(morningStorage))scene.dace.step=glints.length;
+ else if(!scene.micaTaken||scene.dace.step===glints.length)scene.dace.reset();
  scene.deputyCap=capState(morningStorage)==='worn';
  scene.tidePin=sealState(morningStorage)==='worn';
  scene.starPin=scene.tidePin&&starEarned(morningStorage);
@@ -430,8 +446,7 @@ const cleft=townMode?null:new EchoCleft({
   if(session.room!=='trail'||!session.canInspect(ECHO_CLEFT)||!readParcel(morningStorage)?.has('plate'))return;
   closePanel();session.enter(MOONPOOL);refreshMoonpool();
   music.setLocation(MOONPOOL,session.position);confirmedDoor();save();focusWorld();
-  feedback.textContent=scene.clerkStatus==='away'?'Read the instructions on the left, or follow the light to the west mirror.':
-   'The Counterclerk is in. Inspect Moon mica on the north bank for a hearing.';
+  feedback.textContent=moonpoolNote();
  },
  storage:morningStorage,body,open:openPanel,walk:goNamedDestination,sound:cue=>music.cue(cue),
  earned:()=>refreshWorkshopPrint(),
@@ -2578,6 +2593,7 @@ function openingFieldNote(state:WorkshopState,now:number):string{
     if(note.watch&&!townMode)gardenUI?.watchBed(note.watch.bed,note.watch.crop,note.watch.readyAt,note.text);
     return note.text;
   }
+  if(!townMode&&room===MOONPOOL)return moonpoolNote();
   if(!townMode&&room==='trail')return inkwoodNote(readParcel(morningStorage),hasRootglass(morningStorage),readSash(morningStorage));
   if(room==='lodging')return scene.resting?'Get up when you’re ready.':'Read the note by the bed or step outside.';
   if(isLowerRoom(room))return 'Map in Places.';
@@ -3596,6 +3612,26 @@ function finishBank(run:BankRun){
  }
  stallButton('Try another bank run',beginBank);
 }
+let daceTime=0;
+function tickDace(now:number){
+ if(townMode||!scene.micaTaken||scene.dace.step===glints.length)return;
+ if(session.room!==MOONPOOL){
+  if(daceTime){scene.dace.reset();daceTime=0;}
+  return;
+ }
+ const dt=daceTime?now-daceTime:0;daceTime=now;
+ if(panel.open||session.locked||scene.bankRun||!scene.roomReady||document.hidden||dt>450){
+  scene.dace.pause();return;
+ }
+ const result=scene.dace.follow(session.position,dt,morningStorage);
+ if(result==='follow'){
+  music.cue(scene.dace.step===1?'dace-rise':'dace-fall');
+  feedback.textContent=scene.dace.step===1?'1 / 3 · Follow the dace to the middle spark.':'2 / 3 · One more spark by the sign.';
+ }else if(result==='found'){
+  music.cue('dace-song');
+  feedback.textContent='Sunscale unlocked! Fit the fish lantern at your work bench.';
+ }else if(result==='retry')feedback.textContent='Couldn’t save Sunscale. Check storage, step away and return.';
+}
 function tickBank(now:number){
  const run=scene.bankRun;
  if(!run)return;
@@ -3768,6 +3804,7 @@ scene.onFrame = () => {
       if (guide && guide.textContent !== clockLabel) guide.textContent = clockLabel;
     }
   }
+  tickDace(now);
   tickBank(now);
 };
 window.addEventListener('pagehide',()=>{rememberVisit();save();});

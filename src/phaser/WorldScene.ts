@@ -3591,7 +3591,7 @@ export class WorldScene extends Phaser.Scene {
     this.lastFrame = this.samplePresentationFrames?time:0;
     this.updateDecorations(x,y);
     if(this.briarArt){
-      this.briarArt.paint(this.briarView?.()??null,this.briarNow(),delta,this.reducedMotion.matches,this.briarPrintReady?.()??false);
+      this.briarArt.paint(this.briarView?.()??null,this.briarNow(),delta,this.reducedMotion.matches,this.briarPrintReady?.()??false,true,this.session.position);
       this.briarArt.paintFireflies(this.sky?.calmNight()??false,this.ambientEnabled,delta);
     }
     if(this.houseView)this.houseView.setVisible(true);this.drawNeighborhood();

@@ -108,3 +108,15 @@ test('combat readouts stay in the camera during a rise and return to their origi
  hit.paint(1200,false);
  assert.equal(caption.visible,false);
 });
+
+import {hollowDepth} from '../src/art/combat-readout.ts';
+test('Briar rush interpolation cannot hide the local traveler or dim a standing foe',()=>{
+ for(const dx of [-34,-16,0,16,34]){
+  const layer=hollowDepth(240+dx,340,240,310,false);
+  assert.ok(layer.depth<310);
+  assert.equal(layer.alpha,1);
+ }
+ assert.deepEqual(hollowDepth(280,340,240,310,false),{depth:340,alpha:1});
+ assert.deepEqual(hollowDepth(240,380,240,310,false),{depth:380,alpha:1});
+ assert.deepEqual(hollowDepth(240,310,240,310,true),{depth:310,alpha:.42});
+});

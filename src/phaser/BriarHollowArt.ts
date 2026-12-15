@@ -8,7 +8,7 @@ import {hollowFinish} from '../art/hollow-finish.ts';
 import {paintMossward,paintFallenMossward} from './Mossward.ts';
 import {paintBailiff} from './Bailiff.ts';
 import {HitLabel} from './HitLabel.ts';
-import {bailiffRush,combatReadout,contactLabels,confirmedSwing,swingPose} from '../art/combat-readout.ts';
+import {hollowDepth,bailiffRush,combatReadout,contactLabels,confirmedSwing,swingPose} from '../art/combat-readout.ts';
 import {SWEEP_HALF_ANGLE,SWEEP_RADIUS,sweepHeading} from '../game/lower-pumpworks.ts';
 import {RUSH_RADIUS,briarStrikeInReach,counterSteps} from '../game/briar-hollow.ts';
 import Phaser from 'phaser';
@@ -34,6 +34,8 @@ export class BriarHollowArt {
  private readonly dust:Phaser.GameObjects.Graphics;
  private dodgedAt=-Infinity;
  private dodgeVisible=false;
+ private readonly impact:Phaser.GameObjects.Graphics;
+ private hurtAt=-Infinity;
  private readonly swing:Phaser.GameObjects.Graphics;
  private readonly pressMark:Phaser.GameObjects.Graphics;
  private readonly fireflies:Phaser.GameObjects.Graphics;
@@ -106,6 +108,7 @@ export class BriarHollowArt {
    this.dust.lineStyle(2,0xccffe1,.95).lineBetween(side*9,3,side*16,1).lineBetween(side*16,1,side*20,-3);
    this.dust.fillStyle(0xffdfa4,.8).fillEllipse(side*12,-5,4,2).fillEllipse(side*22,3,3,2);
   }
+  this.impact=scene.add.graphics().setVisible(false);
   this.swing=scene.add.graphics().setVisible(false);
  }
  paintFireflies(visible:boolean,motion:boolean,delta:number){
@@ -262,9 +265,10 @@ export class BriarHollowArt {
   ink.fillStyle(0x534b33,1).fillRoundedRect(-barWidth/2,-55,barWidth,7,2);
   ink.fillStyle(0xd5ad6d,1).fillRect(-barWidth/2+2,-53,(barWidth-4)*foe.health/7,3);
  }
- paint(value:BriarPracticeView|null,now:number,delta:number,reduced:boolean,printReady:boolean,showSteps=true){
+ paint(value:BriarPracticeView|null,now:number,delta:number,reduced:boolean,printReady:boolean,showSteps=true,traveler?:Point){
   if(this.pressMark.visible!==printReady)this.pressMark.setVisible(printReady);
   if(!value){
+   this.impact.setVisible(false);
    if(this.sweep.visible)this.sweep.setVisible(false);
    if(this.view){this.previous=undefined;this.enemyHit.clear();this.residentHit.clear();this.enemy.setVisible(false);this.dust.setVisible(false);this.swing.setVisible(false);this.lane.clear();this.highChalk.clear();this.view=null;this.sequence=0;this.warningKey='';}
    return;
@@ -280,7 +284,7 @@ export class BriarHollowArt {
    value.field.health>0&&briarStrikeInReach(value.field.player,foe.position);
   if(!same||value.sequence>this.sequence){
    const first=!same||!this.view||this.view.variant!==foe.variant;
-   if(first){this.dodgeVisible=false;this.recoilAt=-Infinity;this.dodgedAt=-Infinity;this.residentHit.clear();this.enemyHit.clear();}
+   if(first){this.hurtAt=-Infinity;this.dodgeVisible=false;this.recoilAt=-Infinity;this.dodgedAt=-Infinity;this.residentHit.clear();this.enemyHit.clear();}
    const snapshot={encounter:value.encounter,sequence:value.sequence,hp:value.field.health,
     enemy:foe.health,warning:foe.phase==='warning',opening:foe.phase==='opening',
     pairStep:value.field.pairStep,chasing:foe.phase==='chase'};
@@ -305,6 +309,11 @@ export class BriarHollowArt {
    this.previous=snapshot;
    if(result.player||result.enemy||contact){
     const labels=contactLabels(pixel(value.field.player),pixel(foe.position));
+    if(result.hurt){
+     this.hurtAt=now;
+     const at=pixel(traveler??value.field.player);
+     this.impact.setPosition(at.x,at.y-18).setDepth(at.y+64);
+    }
     if(result.dodge&&!reduced){
      const point=pixel(value.field.player);
      this.dodgedAt=now;
@@ -321,9 +330,6 @@ export class BriarHollowArt {
    const gait=hollowGait(first?null:this.view,foe,this.gaitCycle,reduced);
    this.gaitCycle=gait.cycle;
    this.view=foe;this.sequence=value.sequence;
-   const overlap=foe.phase==='cleared'&&
-    Math.abs(value.field.player.x-foe.position.x)*TILE<40&&Math.abs(value.field.player.y-foe.position.y)*TILE<48;
-   this.enemy.setAlpha(overlap ? .42 : 1);
    const stride=gait.stride;
    const dx=(foe.warning?.target??value.field.player).x-foe.position.x;
    const look=foe.phase==='returning'||foe.phase==='patrol'?gait.look:
@@ -411,6 +417,23 @@ export class BriarHollowArt {
    const x=Phaser.Math.Linear(this.enemy.x,target.x,fraction),y=Phaser.Math.Linear(this.enemy.y,target.y,fraction);
    if(x!==this.enemy.x||y!==this.enemy.y)this.enemy.setPosition(x,y).setDepth(y);
   }
+  const feet=pixel(traveler??value.field.player);
+  const layer=hollowDepth(this.enemy.x,this.enemy.y,feet.x,feet.y,foe.phase==='cleared');
+  if(this.enemy.depth!==layer.depth)this.enemy.setDepth(layer.depth);
+  if(this.enemy.alpha!==layer.alpha)this.enemy.setAlpha(layer.alpha);
+  const age=(now-this.hurtAt)/350;
+  if(age>=0&&age<1){
+   const burst=this.impact.clear().setVisible(true);
+   const fade=1-age*age;
+   for(const side of [-1,1]){
+    for(let i=-1;i<=1;i++){
+     const x=side*(20+(reduced?0:age*16)),y=i*13-(reduced?0:10*Math.sin(age*Math.PI));
+     const length=side*(i?8:12);
+     burst.lineStyle(6,0x452b31,fade).lineBetween(x,y,x+length,y+i*8);
+     burst.lineStyle(3,i?0xff8c54:0xffe49c,fade).lineBetween(x,y,x+length,y+i*8);
+    }
+   }
+  }else if(this.impact.visible)this.impact.setVisible(false);
   const wave=foe.warning?.kind==='sweep'?sweepTrail(foe.until-now,reduced):null;
   if(wave&&foe.warning){
    const anchor=pixel(foe.warning.from),heading=sweepHeading(foe.warning.from,foe.warning.target);

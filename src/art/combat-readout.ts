@@ -72,3 +72,12 @@ export function clearOpeningCorner(edge:number,top:number,side:number,row:number
  return Math.max(edge,innerX)<px-24||Math.min(edge,innerX)>px+24||
   Math.max(top,innerY)<py-65||Math.min(top,innerY)>py+5;
 }
+
+// Collision resolves at the locked mark. Paint uses the two *rendered*
+// positions because a rushing bear can still be between server snapshots.
+export function hollowDepth(foeX:number,foeY:number,feetX:number,feetY:number,seated:boolean){
+ const dx=Math.abs(foeX-feetX),dy=Math.abs(foeY-feetY);
+ if(seated&&dx<40&&dy<48)return {depth:foeY,alpha:.42};
+ if(dx>=35||dy>=60)return {depth:foeY,alpha:1};
+ return {depth:Math.min(foeY,feetY-2),alpha:1};
+}

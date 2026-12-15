@@ -72,7 +72,7 @@ function contest(h:Court,reverse:boolean){
    if(t<1){drawDocket(c,duel,t,dest);requestAnimationFrame(frame);return;}
    const leap=Math.abs(dest-duel.stone)>1;
    duel=move.next;route.push(dest);busy=false;
-   h.sound(outcome(duel)==='won'?'letter-lock':move.result==='reflected'?'glass-east':move.result==='pinched'?'glass-west':'paper-wings');
+   h.sound(outcome(duel)==='won'?'appeal-upheld':move.result==='reflected'?'wax-crack':move.result==='pinched'?'claw-snap':'stone-step');
    paint(move.result==='reflected'?'A wax seal cracks.':move.result==='pinched'?'Pinched! One heart lost.':leap?'Clear across. Leap spent.':'Safe footing. Leap ready.');
   }
   frame();

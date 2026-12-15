@@ -86,3 +86,19 @@ test('Stamp flies above the hat on a turn, keeps the side on stairs and settles 
  assert.deepEqual(flight.step('south',50,true),quiet);
  assert.equal(flight.step('west',800,false).x,42);
 });
+
+import {HEARING_CUES} from '../src/audio/moonpool.ts';
+test('duel cues have distinct lengths, bounded peaks and silent edges on the combat bus',()=>{
+ for(const rate of [22050,44100,48000]){
+  const lengths=new Set<number>();
+  for(const cue of HEARING_CUES){
+   assert.equal(effectChannel(cue),'combat');
+   const wave=caveSound(cue,rate);
+   assert.ok(wave.every(v=>Number.isFinite(v)&&Math.abs(v)<.21));
+   assert.ok(wave.some(v=>Math.abs(v)>.035));
+   assert.ok(wave[0]===0&&wave.at(-1)===0);
+   lengths.add(wave.length);
+  }
+  assert.equal(lengths.size,HEARING_CUES.length);
+ }
+});

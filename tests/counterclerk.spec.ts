@@ -1,4 +1,6 @@
 import {test,expect} from '@playwright/test';
+import {AUDIO_RATE} from '../src/design/audio-sketch.ts';
+import {caveSound} from '../src/audio/moonpool.ts';
 import {revealPlace} from './helpers/places.ts';
 
 for(const width of [320,390,1120])test('Counterclerk · earn and fit a pearl without spending the lamp · '+width,async({browser,baseURL},info)=>{
@@ -9,6 +11,13 @@ for(const width of [320,390,1120])test('Counterclerk · earn and fit a pearl wit
  const tap=(name:string)=>page.getByRole('button',{name,exact:true}).tap({timeout:18000});
  try{
   await page.addInitScript(()=>{
+   const played:number[]=[];
+   (window as any).__courtAudio=played;
+   const start=AudioBufferSourceNode.prototype.start;
+   AudioBufferSourceNode.prototype.start=function(...args:Parameters<typeof start>){
+    if(!this.loop&&this.buffer)played.push(this.buffer.length);
+    start.apply(this,args);
+   };
    if(sessionStorage.getItem('tide'))return;
    sessionStorage.setItem('tide','1');
    localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'trail',position:{x:4,y:14}}));
@@ -18,6 +27,11 @@ for(const width of [320,390,1120])test('Counterclerk · earn and fit a pearl wit
   });
   await page.goto(baseURL+'/?sky-study=1&phase=night');
   await expect.poll(()=>page.evaluate(()=>(window as any).__pilot?.metrics().ready)).toBe(true);
+  if(width===390){
+   await tap('Sound settings');await tap('Turn on effects');
+   await expect(page.getByRole('button',{name:'Turn off effects',exact:true})).toBeVisible();
+   await tap('Close panel');
+  }
   await page.locator('#interact').tap();await tap('Descend to Moonpool');
   await expect(page.locator('#interact')).toHaveAccessibleName('Return to Inkwood');
   await page.locator('#places').tap();
@@ -37,6 +51,10 @@ for(const width of [320,390,1120])test('Counterclerk · earn and fit a pearl wit
    if(i===3)await page.screenshot({path:info.outputPath('split.png')});
   }
   await expect(duel).toContainText('Appeal upheld!');
+  const audio=await page.evaluate(()=>(window as any).__courtAudio as number[]);
+  for(const cue of ['wax-crack','stone-step','appeal-upheld'] as const){
+   expect(audio.includes(caveSound(cue,AUDIO_RATE).length)).toBe(width===390);
+  }
   await page.screenshot({path:info.outputPath('win.png')});
   expect(await page.evaluate(()=>localStorage.getItem('ih2:solo:moonpool:v1:lamp'))).toBe('amber/plain');
   await tap('Fit the pearl at the work bench');await tap('Refit the Moonpool lamp');

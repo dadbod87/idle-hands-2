@@ -2127,6 +2127,11 @@ gardenUI=new GardenUI({open:openPanel,body,
    if(scene.gardenVisitor)music.cue('garden-wren');
   }}},workshop);
 scene.ordinaryJob=()=>workshop.confirmedBenchJob();
+const BENCH_WAITING='Your bench is working. Check Journal.';
+scene.workshopFinished=nearby=>{
+ if(nearby)music.cue('gear-mesh');
+ if(feedback.textContent===BENCH_WAITING)feedback.textContent='Work ready. Collect at the bench. The owl is on break.';
+};
 scene.sewingDeadline=()=>fieldSewingOrder(town?.fieldView?.state)?.readyAt??sewingJob(town?.snapshot?.tailoring)?.readyAt;
 if(!townMode){
  scene.workshopRug=rugs.read;
@@ -2435,7 +2440,7 @@ function openingFieldNote(state:WorkshopState,now:number):string{
   if(room==='workshop')return workshopArrivalNote(state);
   const district=townDistrict(position);
   if(district.name!=='Town square')return district.hint;
-  if(state.job)return 'Your bench is working. Check Journal.';
+  if(state.job)return BENCH_WAITING;
   const step=questStep(state);
   if(step.id==='gather')return FIRST_DEPOT_HINT;
   if(step.id==='craft')return 'Make a planter at the workshop bench.';

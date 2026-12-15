@@ -83,3 +83,25 @@ test('a partial garden stays private, survives a reversal and expires if abandon
   }
  }
 });
+
+test('the owl follows the confirmed job, suppresses old orders and ignores repeated crossings of the same deadline',async()=>{
+ const {WorkshopOwl,dialStep}=await import('../src/phaser/WorkshopOwl.ts');
+ const view=new Proxy({alpha:1},{get:(obj,key)=>obj[key]??(()=>view)});
+ const owl=new WorkshopOwl({add:{graphics:()=>view,text:()=>view}},0,0,0);
+ const job={recipe:'planter',startedAt:5000,readyAt:10000};
+ const tick=(now,j=job)=>owl.update(j,now,17,false,1);
+ assert.equal(dialStep(null,10000),-1);
+ assert.equal(dialStep(job,0),0);
+ assert.equal(dialStep(job,7500),30);
+ assert.equal(dialStep(job,9999),59);
+ assert.equal(tick(10000),false);
+ assert.equal(tick(9999),false);
+ assert.equal(tick(10001),false);
+ const next={...job,startedAt:12000,readyAt:17000};
+ assert.equal(tick(15000,next),false);
+ assert.equal(tick(17000,next),true);
+ assert.equal(tick(16999,next),false);
+ assert.equal(tick(17001,next),false);
+ assert.equal(tick(17002,null),false);
+ assert.equal(owl.progress,-1);
+});

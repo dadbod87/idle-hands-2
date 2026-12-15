@@ -1,3 +1,4 @@
+import {WorkshopOwl} from './WorkshopOwl.ts';
 import {prepareGarden} from './WorkshopLight.ts';
 import {ThresholdDoor} from './ThresholdDoor.ts';
 import {boardingArt,joineryArt} from '../game/door-approach.ts';
@@ -914,6 +915,9 @@ export class WorldScene extends Phaser.Scene {
   }
   refreshGarden(){this.gardenKey='';this.gardenNextDraw=0;}
   playGardenAction(action:GardenAnimation){if(this.room==='garden'&&this.actor?.active){this.carpentryMotion=null;this.gardenMotion={action,started:performance.now(),facing:this.facing};this.lastGardenAction={action,renderedFrames:0,frames:[]};}}
+  private workOwl?:WorkshopOwl;
+  private workshopFront?:Phaser.GameObjects.Image;
+  workshopFinished?:(nearby:boolean)=>void;
   ordinaryJob?:()=>WorkshopState['job'];
   private benchPiece?:Phaser.GameObjects.Image;
   private benchCard?:Phaser.GameObjects.Text;
@@ -2031,6 +2035,7 @@ export class WorldScene extends Phaser.Scene {
     this.bridgeRibbon=undefined;this.bridgeRibbonLabel=undefined;this.bridgeRevealAt=null;
     this.pineViews=[];this.rackView=undefined;this.noticeboardView=undefined;this.carpentryMotion=null;this.lastCarpentryAction=null;this.carpentryKey='';this.carpentryNextDraw=0;this.noticeReveal=0;
     this.thresholds=[];
+    this.workOwl=undefined;this.workshopFront=undefined;
     this.gardenWren=undefined;this.borderFlowers=[];this.borderLevel=0;
     this.harvestLamps=[];this.gardenViews=[];this.gardenLabels=[];this.gardenKey='';this.gardenNextDraw=0;this.gardenMotion=null;this.lastGardenAction=null;this.gardenWelcomeView=undefined;
     this.benchPiece=undefined;this.benchCard=undefined;this.benchPhase='idle';this.benchRecipe=null;
@@ -2135,7 +2140,11 @@ export class WorldScene extends Phaser.Scene {
         const meta=art('building-'+key),foot=meta.foot!,left=x*TILE-8,top=22*TILE-foot.y;
         const building=image('variety-building-'+key,left,top,22*TILE);
         squareFront(this,building,key,foot.y);
-        if(key==='workshop')this.thresholds.push(new ThresholdDoor(this,left+104,top+240,22*TILE,'workshop'));
+        if(key==='workshop'){
+          this.thresholds.push(new ThresholdDoor(this,left+104,top+240,22*TILE,'workshop'));
+          this.workshopFront=building;
+          this.workOwl=new WorkshopOwl(this,left+162,top+214,22*TILE+.2);
+        }
         for(const box of meta.lightingWindows??[])litWindows.push({...box,x:left+box.x,y:top+box.y});
         const bounds=meta.occlusion??{x:0,y:foot.y-180,width:meta.width,height:180};
         this.occluders.push({image:building,x:left+bounds.x,y:top+bounds.y+bounds.height,width:bounds.width,height:bounds.height});
@@ -2977,6 +2986,7 @@ export class WorldScene extends Phaser.Scene {
     wornCloth:{own:this.peerLocalKerchief?.ink.visible?this.peerLocalKerchief.key:null,
       peers:[...this.residentViews].filter(([,view])=>view.kerchief?.ink.visible).map(([id,view])=>({id,appearance:view.kerchief!.key}))},
     nearbySpeech:[...this.speechLabels].map(([id,{label}])=>({id,bounds:label.getBounds()})),
+    workDial:this.workOwl?.progress??-1,
     gardenReady:this.textures.exists('joinery-garden'),
     crossing:this.lastCrossing??null,doorOpening:this.thresholds.reduce((v,d)=>Math.max(v,d.opening),0),
     gardenFlowers:this.borderFlowers.length,wrenBed:this.gardenWren?.bed??null,bankRun:this.bankRun??null,tidePin:!!this.tideBrooch?.visible,
@@ -3141,6 +3151,11 @@ export class WorldScene extends Phaser.Scene {
       if(aim)this.facing=facingFor(aim.x-this.session.position.x,aim.y-this.session.position.y,this.facing);
     }
     const reduced=this.reducedMotion.matches;
+    if(this.workOwl&&this.workshopFront){
+      const audible=!document.hidden&&!this.session.locked;
+      const ring=this.workOwl.update(this.ordinaryJob?.()??null,this.gardenNow(),delta,audible&&!reduced,this.workshopFront.alpha);
+      if(ring)this.workshopFinished?.(audible&&Math.hypot(this.session.position.x-19.5,this.session.position.y-22)<7);
+    }
     for(const door of this.thresholds){
       if(!door.update(this.session.position,delta,reduced))continue;
       if(moving)this.warmInterior(door);

@@ -249,3 +249,66 @@ for(const label of ['harvest','pond-watch','still-growing','surveyed','depleted'
   }
  });
 }
+
+test('the brass owl shows saved work from the street and rings only at completion',async({page},info)=>{
+ const started=Date.now()-3000;
+ let state=createWorkshop(started);
+ for(const command of [...RESOURCE_IDS.map(resource=>({kind:'gather',resource})),{kind:'craft',recipe:'planter'}]){
+  const result=applyWorkshop(state,{...command,id:'owl-'+state.revision,expectedRevision:state.revision},started);
+  expect(result.ok,result.message).toBe(true);
+  state=result.state;
+ }
+ const errors:string[]=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ await page.clock.setFixedTime(started+2500);
+ await page.addInitScript(save=>{
+  if(!localStorage.getItem('ih2:workshop:v2'))localStorage.setItem('ih2:workshop:v2',JSON.stringify(save));
+  localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'square',position:{x:19.5,y:23}}));
+  const sounds:number[]=[];
+  Object.defineProperty(window,'owlSounds',{get:()=>sounds});
+  const start=AudioBufferSourceNode.prototype.start;
+  AudioBufferSourceNode.prototype.start=function(...args:Parameters<typeof start>){
+   if(!this.loop&&this.buffer)sounds.push(this.buffer.length);
+   start.apply(this,args);
+  };
+ },state);
+ const step=()=>page.evaluate(()=>(window as any).__pilot?.metrics().visual?.workDial);
+ const played=()=>page.evaluate(()=>(window as any).owlSounds);
+ await page.setViewportSize({width:540,height:840});
+ await page.goto('/?sky-study=1&phase=dusk&weather=clear');
+ await expect.poll(step).toBe(30);
+ await page.locator('#journal').click();
+ await page.getByRole('button',{name:'Close panel'}).click();
+ await page.screenshot({path:info.outputPath('making.png')});
+ const prior=await played();
+ await page.clock.setFixedTime(state.job!.readyAt+1);
+ await expect.poll(step).toBe(60);
+ await expect(page.locator('#feedback')).toContainText('Collect at the bench');
+ const {gearSound}=await import('../src/audio/clock-gears.ts');
+ const {AUDIO_RATE}=await import('../src/design/audio-sketch.ts');
+ const expected=[...prior,gearSound('gear-mesh',AUDIO_RATE).length];
+ await expect.poll(played).toEqual(expected);
+ for(const [width,height] of [[540,840],[320,640],[844,390],[1440,900]]){
+  await page.setViewportSize({width,height});
+  await expect.poll(()=>page.evaluate(()=>{
+   const canvas=document.querySelector('canvas')!.getBoundingClientRect();
+   const camera=(window as any).__pilot.metrics().visual.camera;
+   return Math.abs(canvas.width-camera.worldView.width*camera.zoom)<1&&
+    Math.abs(canvas.height-camera.worldView.height*camera.zoom)<1&&
+    document.querySelector('#interact')!.getBoundingClientRect().bottom<=innerHeight;
+  })).toBe(true);
+  await page.evaluate(()=>new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+  await page.screenshot({path:info.outputPath('ready-'+width+'.png')});
+ }
+ expect(await played()).toEqual(expected);
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.reload();
+ await expect.poll(step).toBe(60);
+ await page.locator('#journal').click();
+ await page.getByRole('button',{name:'Close panel'}).click();
+ expect(await played()).toEqual([]);
+ const after=await page.evaluate(()=>JSON.parse(localStorage.getItem('ih2:workshop:v2')!));
+ expect(after.job).toEqual(state.job);
+ expect(after.inventory).toEqual(state.inventory);
+ expect(errors).toEqual([]);
+});

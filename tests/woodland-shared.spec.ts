@@ -13,3 +13,61 @@ test('woodland shared: native phone walk and repair, lost completion reply and e
  const after=(await pool.query("select workshop from ih2.players where id='outing-walker'")).rows[0].workshop;const elapsed=loadWorkshop(state,after.observedAt).state;for(const field of['inventory','owned','stats','bridgeKits','job','garden','carpentry'])expect(after[field]).toEqual((elapsed as any)[field]);expect(errors).toEqual([]);writeFileSync(out+'/outing-shared-native.json',JSON.stringify({isolatedFixture:'Wren in disposable ih2_browser only; legal elapsed both-busy/full-stock/completed-marker state and starting feet. No real progress.',realSignedAPI:true,nativeMovementAndAllRepairSteps:true,interceptedFixture:'Only completion response was dropped AFTER route.fetch committed the actual request; retry sent exact payload UUID.',samePayload:requests[0],onceOnlyJournal:1,reload:true,ordinaryHoldingsJobsAndSkillsEqualNormalElapsedSettlement:true,comparisonAt:after.observedAt,errors},null,2));
  }finally{await pool.end();}
 });
+
+test('Pavilion shared · independent roofs, moving musicians and a return through the doorway',async({browser,baseURL},info)=>{
+ const {pool}=await openBrowserDatabase();
+ const pages:import('@playwright/test').Page[]=[];
+ const errors:string[]=[];
+ const join=async(id:string,name:string,width:number,x:number)=>{
+  await pool.query('insert into ih2.players(id,name,workshop,position) values($1,$2,$3,$4)',[
+   id,name,busyGuidanceFixture(Date.now()),{room:'square',position:{x,y:61.6}}
+  ]);
+  const page=await browser.newPage({viewport:{width,height:740},hasTouch:true,reducedMotion:width===360?'reduce':'no-preference'});
+  pages.push(page);
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.goto(baseURL+'/?town=1');
+  await page.getByRole('button',{name,exact:true}).tap({timeout:10000});
+  const visual=()=>page.evaluate(()=>(window as any).__pilot.metrics().visual);
+  const roof=async()=>(await visual())?.commons?.shelters?.[1]?.alpha;
+  const song=async()=>(await visual()).pavilion.played;
+  const step=async(x:number,y:number)=>{
+   const position=await page.evaluate(([x,y])=>(window as any).__pilot.screenPoint(x,y),[x,y]);
+   await page.locator('canvas').first().tap({position,timeout:4000});
+  };
+  const shot=(id:string)=>page.screenshot({path:info.outputPath(id+'.png')});
+  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot?.town()?.playerId)).toBe(id);
+  await expect.poll(roof).toBe(1);
+  return {page,visual,roof,song,step,shot};
+ };
+ try{
+  const a=await join('reed-player','Pip',360,63.5);
+  const b=await join('reed-guest','Della',960,64.3);
+  await a.step(63.5,59.32);
+  await expect.poll(a.roof).toBe(0);
+  await a.step(64.72,58.4);
+  await expect.poll(a.song).toBe(1);
+  await expect.poll(async()=>(await b.visual()).peerMotion.find((p:any)=>p.id==='reed-player')?.position.x).toBeCloseTo(64.72,1);
+  expect(await b.roof()).toBe(1);
+  await b.shot('outside');
+  await b.step(63.5,59.32);
+  await expect.poll(b.roof,{timeout:12000}).toBe(0);
+  await b.step(62.28,58.4);
+  await expect.poll(async()=>(await a.visual()).peerMotion.find((p:any)=>p.id==='reed-guest')?.position.x).toBeCloseTo(62.28,1);
+  expect(await b.song()).toBe(0);
+  await a.shot('together');
+  await b.shot('duet');
+  await a.step(63.5,61.3);
+  await expect.poll(a.roof).toBe(1);
+  await expect.poll(a.song).toBe(0);
+  expect(await b.roof()).toBe(0);
+  await b.page.reload();
+  await expect.poll(b.roof,{timeout:12000}).toBe(0);
+  await b.step(63.5,61.3);
+  await expect.poll(b.roof).toBe(1);
+  for(const p of pages)expect(await p.evaluate(()=>localStorage.getItem('ih2:solo:pavilion:v1'))).toBeNull();
+  expect(errors).toEqual([]);
+ }finally{
+  for(const p of pages)await p.close();
+  await pool.end();
+ }
+});

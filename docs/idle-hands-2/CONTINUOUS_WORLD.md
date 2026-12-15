@@ -40,3 +40,9 @@ Target 60 FPS on desktop and capable phones (16.67 ms per frame), stable 30 FPS 
 See [route measurements](../evidence/IH2-248/ROUTES.md) and [gameplay checks](../evidence/IH2-248/README.md). Planned features above remain requirements until accompanied by playable evidence. Keep isolated studies separately labelled.
 
 Use the workshop and boarding house as the first separate-room examples. Reuse the approach and room art queue, keep action acceptance independent from visual retry and record the departing and arriving frames. Check both directions and interrupt a load. See [the measured doorway checks](../evidence/IH2-248/README.md#ledgerwick-doors--1e5e4277-and-701e7d68). Before adding more rooms, measure how much time is spent capturing the departing frame, restarting the scene and drawing the first arrival.
+
+### Continuity checks for future changes
+
+Keep the last complete view while a replacement is pending. Include pending decodes in memory budgets. If the active and arriving views together exceed the soft target, trim speculative work first. Release the departing view only after all visible replacements are ready. Give trees and other overlapping scenery consistent world coordinates and draw order on both sides of a boundary. Blend the terrain across regional joins. Verify a return trip after eviction. The isolated four-surface trial is a stress case, not a device limit or a production configuration.
+
+After an interrupted shared journey, reconcile the player, server and location before offering a new route. Keep the player stationary near enemies until they explicitly continue. Never replay the interaction. Test with combat controls visible, accept manual steering and make the whole action reachable at 320 pixels. See the [gallery walk](../evidence/IH2-248/README.md#a-walk-interrupted--010c2996-and-231d083c).

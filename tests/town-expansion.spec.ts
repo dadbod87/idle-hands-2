@@ -200,6 +200,12 @@ for(const reduced of [true,false])test('workshop approach warms the doorway, bac
   expect((await state(page)).position).toEqual({x:19.5,y:22.3});
   const back=(await visual()).crossing;
   expect(back.to).toBe('square');
+  for(const sample of [crossing,back]){
+   const phases=[sample.captureMs,sample.restartMs,sample.loadMs,sample.createMs,sample.paintMs];
+   expect(phases.every(ms=>Number.isFinite(ms)&&ms>=0)).toBe(true);
+   expect(phases.reduce((a,b)=>a+b,0)).toBeCloseTo(sample.durationMs,3);
+  }
+  if(!reduced)expect(crossing.loadMs).toBeGreaterThan(3000);
   writeFileSync(info.outputPath('timings.json'),JSON.stringify({crossing,back},null,2));
   expect(await page.evaluate(()=>localStorage.getItem('ih2:workshop:v2'))).toBe(before);
   expect(faults).toEqual([]);

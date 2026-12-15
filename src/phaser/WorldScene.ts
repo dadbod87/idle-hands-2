@@ -1062,7 +1062,7 @@ export class WorldScene extends Phaser.Scene {
   private roomRestartQueued=false;
   private roomFrame?:HTMLElement;
   private thresholds:ThresholdDoor[]=[];
-  private finishCrossing?:()=>CrossingSample;
+  private crossingTimer?:ReturnType<typeof watchCrossing>;
   private lastCrossing?:CrossingSample;
   private queueRoomArt(key:string,url:string){
     if(this.textures.exists(key))return false;
@@ -1099,6 +1099,7 @@ export class WorldScene extends Phaser.Scene {
   private keepRoomFrame(){
     const canvas=this.game.canvas,world=canvas.parentElement;
     if(!world||!canvas.width||!canvas.height)return;
+    const started=performance.now();
     const ratio=Math.min(1,1280/canvas.width,720/canvas.height);
     const copy=document.createElement('canvas');
     copy.width=Math.max(1,Math.round(canvas.width*ratio));
@@ -1115,7 +1116,7 @@ export class WorldScene extends Phaser.Scene {
     frame.attachShadow({mode:'closed'}).append(copy);
     world.append(frame);
     this.roomFrame=frame;
-    this.finishCrossing=watchCrossing(world,this.room,this.session.room,()=>{
+    this.crossingTimer=watchCrossing(world,this.room,this.session.room,started,()=>{
       // Retry the visual loader only. The movement, save and reward
       // commands were already accepted and must never run a second time.
       if(this.roomFrame!==frame||this.sys.settings.status!==Phaser.Scenes.LOADING)return false;
@@ -1128,8 +1129,8 @@ export class WorldScene extends Phaser.Scene {
     if(!frame)return;
     this.game.events.once(Phaser.Core.Events.POST_RENDER,()=>{
       if(!this.roomReady||this.roomFrame!==frame)return;
-      this.lastCrossing=this.finishCrossing?.();
-      this.finishCrossing=undefined;
+      this.lastCrossing=this.crossingTimer?.finish();
+      this.crossingTimer=undefined;
       frame.remove();
       this.roomFrame=undefined;
     });
@@ -1850,6 +1851,7 @@ export class WorldScene extends Phaser.Scene {
     if(!texture.has('0'))this.textures.addSpriteSheet('',texture,{frameWidth:64*density,frameHeight:80*density});
   }
   preload() {
+    this.crossingTimer?.preload();
     const renderer=this.game.renderer;
     this.travelerDensity='getMaxTextureSize' in renderer&&renderer.getMaxTextureSize()<3584?1:2;
     const room=this.loadingRoom=this.session.room;
@@ -2003,6 +2005,7 @@ export class WorldScene extends Phaser.Scene {
     }
   }
   create() {
+    this.crossingTimer?.create();
     if(this.loadingRoom!==this.session.room||(this.loadingRoom.startsWith('home')&&this.loadingInteriorKey!==this.interiorKey())){
       this.room=this.loadingRoom;
       this.scene.restart();
@@ -2838,6 +2841,7 @@ export class WorldScene extends Phaser.Scene {
       this.scale.off(Phaser.Scale.Events.RESIZE,resizeTouch);
       cancelTouch();touchRing?.remove();
     });
+    this.crossingTimer?.reveal();
     this.revealRoom();
     this.events.once('shutdown', () => { this.clearHomeOpening();this.reducedMotion.removeEventListener('change',motionChanged);document.removeEventListener('focusin',readingFocus);document.removeEventListener('keydown', onDown); document.removeEventListener('keyup', onUp); window.removeEventListener('blur', clear); document.removeEventListener('visibilitychange', clear);document.removeEventListener('freeze', clear);window.removeEventListener('pagehide', clear); });
   }

@@ -1,10 +1,14 @@
 // The departing view stays visible until the first painted arrival. Only
 // an unusually slow crossing needs text or an extra control.
 export type CrossingSample={
+ captureMs:number;restartMs:number;loadMs:number;createMs:number;paintMs:number;
  from:string;to:string;durationMs:number;worstFrameMs:number;retries:number;hidden:boolean;
 };
-export function watchCrossing(world:HTMLElement,from:string,to:string,retry:()=>boolean){
- const started=performance.now();
+export function watchCrossing(world:HTMLElement,from:string,to:string,started:number,retry:()=>boolean){
+ const captured=performance.now();
+ let loading=captured,creating=captured,painting=captured;
+ // Count retries and their wait in the load phase, starting at first preload.
+ let began=false;
  let previous=started,worst=0,frame=0,retries=0,done=false,hidden=document.hidden;
  const sample=(now:number)=>{
   if(done)return;
@@ -36,7 +40,7 @@ export function watchCrossing(world:HTMLElement,from:string,to:string,retry:()=>
   world.append(status);
   timer=window.setTimeout(offer,3000);
  },500);
- return ():CrossingSample=>{
+ function finish():CrossingSample{
   done=true;
   clearTimeout(timer);cancelAnimationFrame(frame);
   document.removeEventListener('visibilitychange',visibility);
@@ -44,6 +48,13 @@ export function watchCrossing(world:HTMLElement,from:string,to:string,retry:()=>
   status.remove();
   if(focused)world.querySelector('canvas')?.focus({preventScroll:true});
   const end=performance.now();
-  return {from,to,durationMs:end-started,worstFrameMs:Math.max(worst,end-previous),retries,hidden};
+  return {from,to,captureMs:captured-started,restartMs:loading-captured,loadMs:creating-loading,
+   createMs:painting-creating,paintMs:end-painting,durationMs:end-started,worstFrameMs:Math.max(worst,end-previous),retries,hidden};
+ }
+ return {
+  preload(){if(!began){began=true;loading=performance.now();}},
+  create(){creating=performance.now();},
+  reveal(){painting=performance.now();},
+  finish,
  };
 }

@@ -46,12 +46,32 @@ save('trail-pennant-world',96,112,b,kind='wall-cosmetic',foot={'x':48,'y':106},m
 save('trail-pennant-icon',64,64,f'<g transform="translate(8 3) scale(.5)">{b}</g>',kind='cosmetic-icon')
 # All stages share exact dimensions and threshold, anchored at world832,408 by renderer.
 for stage in ['collecting','building','ready','open']:
- b=ellipse(48,103,44,6,'#53604728')
- for i in range(7):
-  y=9+i*13
-  if stage=='collecting'and i in [2,4]:continue
-  b+=rect(12,y,72,12,'#bd9866',1)+path(f'M20 {y+5}h55',stroke='#dfc797',sw=1)
- b+=rect(12,100,72,11,'#bd9866',1)+path('M20 105h55',stroke='#dfc797',sw=1)+path('M9 5v104M87 5v104',stroke='#786447',sw=6)
+ b=ellipse(48,105,47,7,'#34352f54')
+ # Underside, stringers and the lip below each board. Leave the missing
+ # spans visibly open until the carpenters arrive.
+ for x in [11,74]:
+  b+=rect(x,8,12,103,'#553e37',2)+rect(x+2,8,3,100,'#865b40',1,'none')
+ for i in range(8):
+  y=8+i*13
+  if stage=='collecting' and i in [2,4]:continue
+  b+=rect(11,y,74,12,'#764c3a',2,sw=1.6)
+  b+=rect(12,y,72,9,['#b87c53','#bd895f','#c59466'][i%3],1,'none')
+  b+=path(f'M14 {y+1}h67',stroke='#edc088',sw=1.4)
+  knot=30+(i*13)%39
+  b+=ellipse(knot,y+5,3.5,1.4,'#8d583d')
+  b+=path(f'M{knot-8} {y+5}q7-5 16 0m-13 2q5 2 10 0',stroke='#e3ab76',sw=1)
+  for x in [19,77]:
+   b+=ellipse(x,y+5,1.5,1.5,'#674b39')+ellipse(x,y+4.5,.8,.7,'#ffdc93')
+ # Reflected water, twisted ropes, cleats and end grain.
+ for x in [9,87]:
+  b+=rect(x-5,7,10,98,'#3e3430',3,'none')
+  b+=rect(x-3,6,5,94,'#956043',2,'none')
+  b+=path(f'M{x-2} 8v92',stroke='#d9a169',sw=2)
+  for y in [12,52,92]:
+   b+=ellipse(x,y+9,9,5,'#32293352')+rect(x-6,y-5,12,15,'#80523b',2)
+   b+=rect(x-4,y-4,4,12,'#af7950',1,'none')
+   for j in [1,4]:b+=path(f'M{x-6} {y+j}l12 1',stroke='#e7bf78',sw=1.8)
+   b+=ellipse(x,y-5,7,3.7,'#cf9761',INK,1.5)+ellipse(x,y-5,3.7,1.6,'#9e6342')
  if stage=='collecting':
   b+=path('M8 77h80',stroke='#d9be7e',sw=11)+path('M13 73l8 8M31 73l8 8M49 73l8 8M67 73l8 8',stroke='#6e7155',sw=4)+rect(27,39,42,25,PAPER,2)+text(48,50,'KITS',8)+text(48,59,'WELCOME',7)
  elif stage=='building':
@@ -61,7 +81,8 @@ for stage in ['collecting','building','ready','open']:
   b+=path('M10 88h76',stroke='#ddc58c',sw=5)+rect(27,40,42,35,PAPER,2)+path('M34 48h27M34 54h20',stroke='#75876e',sw=1.5)+path('M35 64l6 5 15-13',stroke='#48685f',sw=3)+ellipse(74,88,9,9,'#d9b96b',INK)+text(74,92,'!',11)
  else:
   # No crossbar at the entry. Side signs leave the centre physically inviting.
-  b+=rect(3,82,21,19,'#48685f',2)+rect(72,82,21,19,'#48685f',2)+text(13.5,94,'GO',7,PAPER)+path('M78 91h9m-3-3 3 3-3 3',stroke=PAPER,sw=1.5)+path('M27 104h42',stroke='#dfc797',sw=2)
+  for x in [12,84]:
+   b+=rect(x-10,79,20,19,'#264f47',3)+path(f'M{x} 94V83m-5 5 5-5 5 5',stroke='#ffe4a3',sw=2.5)
  save('trail-bridge-'+stage,96,112,b,kind='bridge-stage',phase=stage,foot={'x':48,'y':112},collisionNote='Shared visual threshold only. Server bridge phase controls passage; foot maps to832,408 for every phase. Ready retains inspection bar, opened removes it.')
 (ROOT/'catalog.json').write_text(json.dumps({'version':1,'authoring':'Original deterministic SVG artwork; no external media.','generator':'tools/create-trail-art.py','treePlacements':[{'tileX':1,'tileY':1,'kind':'oak'},{'tileX':14,'tileY':1,'kind':'birch'},{'tileX':1,'tileY':8,'kind':'birch'},{'tileX':15,'tileY':10,'kind':'oak'},{'tileX':1,'tileY':20,'kind':'fruit'},{'tileX':14,'tileY':20,'kind':'birch'}],'treePlacementNote':'Reuse existing trunk/canopy metadata and feet. Candidate edge plantings inside blocked envelopes; never expand collision from canopy bounds.','assets':CAT},indent=2)+'\n')
 print('Authored',len(CAT),'original trail SVGs.')

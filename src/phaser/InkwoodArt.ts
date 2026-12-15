@@ -203,3 +203,36 @@ export function inkwoodArt(scene:Phaser.Scene,x:number,y:number,glass:readonly s
  }
  scene.add.image(x,y,'inkwood-arbor').setOrigin(.5,105/144).setDepth(y);
 }
+
+// The same rope-bound lamps mark both banks. Their feet sit off the path,
+// so passing beneath the glow never changes the clear width of the route.
+export function ferryLights(scene:Phaser.Scene,x:number,y:number){
+ const key='inkwood-bank-light';
+ if(!scene.textures.exists(key)){
+  const lamp=scene.textures.createCanvas(key,136,132);
+  if(!lamp)return;
+  const c=lamp.context;
+  c.translate(64,106);
+  const line=(d:string,color:string,w:number)=>{
+   c.strokeStyle=color;c.lineWidth=w;c.lineCap='round';c.stroke(new Path2D(d));
+  };
+  wash(c,6,0,38,'#47363168');
+  oval(c,7,1,22,5,'#382e3552');
+  fern(c,12,0,.55,true);
+  line('M0 0V-32','#3f3433',13);
+  line('M0 -2V-31','#925339',9);
+  line('M-2 -3V-31','#d69554',3);
+  for(const h of [9,12,24]){
+   line('M-6 -'+h+'l12 -2','#4e352f',4);
+   line('M-6 -'+h+'l12 -2','#edc47c',2);
+  }
+  c.fillStyle='#293a40';c.fill(new Path2D('M-9 -28V-46H-13L0 -57L13 -46H9V-28Z'));
+  c.fillStyle='#b67243';c.fill(new Path2D('M-8 -48L0 -55L-2 -48Z'));
+  c.fillStyle='#ec973e';c.fillRect(-6,-44,12,13);
+  c.fillStyle='#fff1a5';c.fillRect(-5,-44,7,11);
+  line('M2 -44V-31','#82532a',1.5);
+  wash(c,0,-38,60,'#ffb33585');wash(c,0,-38,23,'#ffe37c99');
+  lamp.refresh();
+ }
+ for(const side of [-1,1])scene.add.image(x+side*62,y,key).setOrigin(64/136,106/132).setDepth(y);
+}

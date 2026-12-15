@@ -147,9 +147,8 @@ import {gardenArt,gardenActionFrame,type GardenAnimation} from '../art/garden.ts
 import Phaser from 'phaser';
 import {footShade} from './FootShade.ts';
 import {CiderTrayArt,type CiderTrayState} from './CiderTrayArt.ts';
-import {inkwoodArt} from './InkwoodArt.ts';
+import {ferryLights,inkwoodArt} from './InkwoodArt.ts';
 import {TRAIL_ART} from '../art/trail.ts';
-
 import {HOME_ART,HOME_CATALOG} from '../art/home.ts';
 import {TownSky} from './TownSky.ts';
 import {type TownClimate} from '../game/town-climate.ts';
@@ -2259,6 +2258,7 @@ export class WorldScene extends Phaser.Scene {
       squareFront(this,this.houseView,'registry',HOME_ART.exteriorFoot.y);
       this.occluders.push({image:this.houseView,x:30.5*TILE-HOME_ART.exteriorFoot.x,y:36*TILE,width:208,height:240});
       const registry=neighborhoodArt('housing-registry');for(const box of registry.lightingWindows??[])litWindows.push({...box,x:30.5*TILE-104+box.x,y:36*TILE-240+box.y});
+      ferryLights(this,26*TILE,9.95*TILE);
       this.bridgeView=image(this.bridgeTexture(),26*TILE-TRAIL_ART.bridge.foot.x,12.75*TILE-TRAIL_ART.bridge.foot.y,12.7*TILE);
       waySign(24.5,13.7,'!  Bridge committee');
       this.bridgeRibbon=this.add.graphics().setPosition(26*TILE,11.2*TILE).setDepth(13*TILE).setVisible(false);
@@ -2365,6 +2365,7 @@ export class WorldScene extends Phaser.Scene {
       const texture=glasshouseTextures[this.glasshousePhase];
       if(this.textures.exists(texture))this.glasshouseView=this.add.image((glasshouse.x+.5)*TILE,threshold,texture).setOrigin(.5,1).setDepth(threshold);
       trailSign(glasshouse.x+.5,glasshouse.y+1.2,'Glasshouse');
+      ferryLights(this,9.5*TILE,24.95*TILE);
       wayplate(this,7.8*TILE,24.4*TILE,'Town square ↓',true);
     } else if(this.room==='mossbank') {
       const point=(id:string)=>MOSSBANK_STOPS.find(stop=>stop.id===id)!.point;

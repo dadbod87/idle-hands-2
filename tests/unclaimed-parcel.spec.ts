@@ -340,6 +340,7 @@ for(const reduced of [false,true])test('Inkwood bridge prepares the far bank and
   await page.waitForFunction(()=>(window as any).__pilot.snapshot().nearby==='trail-exit',null,{timeout:3000});
   await page.keyboard.up('ArrowDown');
   const back=await cross('square');
+  await expect(page.locator('#feedback')).toContainText('Pip’s footbridge');
   expect((await state()).position).toEqual({x:25.5,y:12.6});
   const steps=await page.evaluate(()=>(window as any).bridgeSteps);
   const {writeFileSync}=await import('node:fs');

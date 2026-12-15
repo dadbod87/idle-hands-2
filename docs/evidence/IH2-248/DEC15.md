@@ -36,6 +36,28 @@ From the unlocked bridge at (25.5, 12.6), a separate offline Chromium run entere
 
 The gameplay build passed 29 served Chromium cases in counterclerk, crafting-clarity (excluding shared crafting in this run), first-morning and lodging-room. They include the opening through Marlow to a first planter, retrying a denied wake, returning a saved resident to the front step, journal detours, a first collection, Moonpool and Night court, comparing and fitting the Tide pin, the Rootglass sash and Double entry. The 320 and short-landscape checks use browser emulation.
 
-Another 11 cases passed using a fresh disposable database and signed local server. Shared crafting, delayed and lost garden replies, a failed retry after a free swap, both Ada access cases, the pine lesson, commission recovery, a live letterbox visitor, a woodland repair and pavilion harmony all passed. The two Ada cases repeat the focused checks above. Do not count those twice.
+Another 11 cases passed using a fresh disposable database and signed local server. Shared crafting, delayed and lost garden replies, a failed retry after a free swap, both Ada access cases, the pine lesson, commission recovery, a live letterbox visitor, a woodland repair and pavilion harmony all passed. The two Ada cases repeat the focused checks above. With the place-music run below, the total is 67 distinct browser cases (5 + 29 + 11 + 22).
 
 The extracted The-Last-Ferry.html in desktop Chrome showed 48 word spans. At 3.054 seconds of audio the first three words had opacity 0.712, 0.057 and 0. The transition paused with the recording and resumed through the last spoken cue. Replay and Show all worked. At a reduced-motion 360 × 740 viewport all 48 words were visible without fading.
+
+## Offline return and audio
+
+An additional December 14 solo archive upgrade ran against the extracted dea20fe0 package at the same Play.html path in a new offline Chrome profile. Gathered scrap, timber and supplies, made and collected the planter, planted a first radish and set the local music and effects preference keys to off with both levels at zero before closing the old browser. After replacing the game files the actual inventory, owned planter and garden state matched, including the original deadline. After five real minutes the crop was harvested once. A fresh launch retained the planter, one radish and the four explicit preferences. This exercise covers those records only. Keep equipment, old woodland journals, other saves, backup restore and the shared migration in the review matrix.
+
+The extracted Ferry link opened the town square in a single offline tab at 320 × 640, 667 × 375 and 1280 × 800. Both pages fit their respective widths and Journal opened and closed in town.
+
+All 22 place-music cases passed using an isolated local browser server. These include first-gesture playback, worker failure recovery, the accepted movement boundary, gathering and trade sounds, combat training cues, sheltered rain and muted activity. The nine local review videos decoded with audio in Chrome. Total picture duration was 170.016 seconds. The recordings cover multiple revisions and use scripted play. Human listening, content balance and device battery use remain open.
+
+## What stays in memory at the bridge
+
+[Seventeen samples](retention-dea20fe0.json) came from the extracted archive in a 390 × 760 desktop Chrome touch viewport. The fixture started in the square at (25.5, 14) with a synthetic Inkwood pass, dusk and clear weather. Open and close Journal, then repeat eight times. Walk south past y=23, check that the two images are still present immediately, wait for their release, then walk north to y=13.2 and wait for both images to return. At each settled point wait 350 ms and collect garbage explicitly before reading browser heap and DOM counters. Finally cross and verify the player lands at (9, 22). All eight cycles and that crossing passed. No missing texture warnings or external requests appeared.
+
+| Observation after each trip | Away from the bridge | Back at the bridge |
+| --- | ---: | ---: |
+| Retained Inkwood images | 0 | 2 |
+| Browser backing storage, bytes | 33,397,812–33,397,855 | 42,064,994–42,065,037 |
+| JavaScript heap used, bytes | 26,529,984–27,993,376 | 26,365,428–28,630,116 |
+| DOM nodes | 17,958 | 17,960 |
+| JavaScript event listeners | 382 | 386 |
+
+The approximately 8.27 MiB difference is consistent with the two images’ dimensions. Backing storage covers other allocations as well. Forced collection changes timing. This short desktop sample cannot establish GPU reclamation, sustained frame rate or long-session phone memory. Repeat without forced collection during profiling and measure physical devices separately.

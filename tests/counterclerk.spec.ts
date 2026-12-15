@@ -173,3 +173,65 @@ test('Night court · a clean appeal earns a removable deputy cap over Stamp’s 
   expect(errors).toEqual([]);
  }finally{await page.close();}
 });
+
+for(const width of [390,1120])test('Moonpool bank run · dodge and return on foot · '+width,async({browser,baseURL},info)=>{
+ const page=await browser.newPage({viewport:{width,height:790},hasTouch:true,reducedMotion:width===390?'reduce':'no-preference'});
+ const errors:string[]=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ const tap=(name:string)=>page.getByRole('button',{name,exact:true}).tap();
+ const phase=(key:string)=>page.waitForFunction(k=>(window as any).__pilot.metrics().visual.bankRun?.phase===k,key,{timeout:6000});
+ try{
+  await page.addInitScript(()=>{
+   if(sessionStorage.getItem('bank'))return;
+   sessionStorage.setItem('bank','1');
+   localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'trail',position:{x:4,y:14}}));
+   for(const id of ['pass','trailhead','lookout','delivered','receipt','plate'])localStorage.setItem('ih2:solo:unclaimed:v1:'+id,'1');
+   for(const id of ['mica','letter'])localStorage.setItem('ih2:solo:moonpool:v1:'+id,'1');
+  });
+  await page.goto(baseURL+'/?sky-study=1&phase=night');
+  await page.waitForFunction(()=>(window as any).__pilot?.metrics().ready);
+  await page.locator('#interact').tap();await tap('Descend to Moonpool');
+  await expect(page.locator('#interact')).toHaveAccessibleName('Return to Inkwood');
+  await page.locator('#places').tap();
+  await (await revealPlace(page,'[data-destination=mica-seam]')).tap();
+  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.snapshot().nearby),{timeout:16000}).toBe('mica-seam');
+  await page.locator('#interact').tap();await tap('Bank run · Dodge the stamp');
+  await phase('tell');
+  await page.locator('#places').tap();
+  const age=()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.bankRun.age);
+  const paused=await age();await page.waitForTimeout(300);expect(await age()).toBe(paused);
+  await tap('Close panel');
+  const step=async(dx:number)=>{
+   const at=await page.evaluate(x=>{
+    const p=(window as any).__pilot,t=p.metrics().visual.bankRun.target;
+    return p.screenPoint(t.x+x,t.y);
+   },dx);
+   const box=(await page.locator('canvas').boundingBox())!;
+   await page.touchscreen.tap(box.x+at.x,box.y+at.y);
+  };
+  for(let i=0;i<3;i++){
+   await phase('tell');
+   const dir=i===1?-1:1;
+   const out=dir===1?'ArrowRight':'ArrowLeft',back=dir===1?'ArrowLeft':'ArrowRight';
+   if(width===390)await step(dir*2.5);else await page.keyboard.down(out);
+   await page.waitForFunction(d=>{
+    const p=(window as any).__pilot;
+    return d*(p.snapshot().position.x-p.metrics().visual.bankRun.target.x)>2;
+   },dir,{timeout:2200});
+   if(width!==390)await page.keyboard.up(out);
+   if(!i)await page.screenshot({path:info.outputPath('claw.png')});
+   await phase('return');
+   if(!i)await page.screenshot({path:info.outputPath('seal.png')});
+   if(width===390)await step(0);else await page.keyboard.down(back);
+   await phase('counter');
+   if(width!==390)await page.keyboard.up(back);
+  }
+  await tap('Wear the Tide pin');
+  await tap('Close panel');
+  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.tidePin)).toBe(true);
+  await page.reload();
+  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot?.metrics().visual?.tidePin)).toBe(true);
+  expect(await page.evaluate(()=>(window as any).__pilot.metrics().visual.bankRun)).toBeNull();
+  expect(errors).toEqual([]);
+ }finally{await page.close();}
+});

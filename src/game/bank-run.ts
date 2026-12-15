@@ -1,0 +1,90 @@
+import {qualified} from './counterclerk.ts';
+import type {Point} from './world.ts';
+
+export const bankKey='ih2:solo:moonpool:v1:bank-seal';
+export const requiredCounters=3,maxStrikes=5;
+export type BankPhase='aim'|'tell'|'impact'|'return'|'counter'|'recover'|'won'|'lost'|'left';
+export type BankRun={
+ phase:BankPhase;age:number;target:Point;hearts:number;counters:number;strikes:number;
+ dodged:boolean;pin:boolean;
+};
+type Store=Pick<Storage,'getItem'|'setItem'>;
+export function sealState(store:Store):'stored'|'worn'|null{
+ try{
+  const value=store.getItem(bankKey);
+  if(qualified(store)&&(value==='worn'||value==='stored'))return value;
+ }catch{/* Unavailable storage never grants a pin. */}
+ return null;
+}
+export function wearSeal(store:Store,expected:'worn'|'stored'){
+ const next=expected==='stored'?'worn':'stored';
+ try{
+  if(sealState(store)!==expected)return false;
+  store.setItem(bankKey,next);
+  return sealState(store)===next;
+ }catch{return false;}
+}
+export function awardSeal(store:Store,run:BankRun){
+ if(run.phase!=='won'||run.counters!==requiredCounters||!run.hearts||run.strikes>maxStrikes||
+    run.strikes<requiredCounters||!qualified(store))return false;
+ try{
+  if(sealState(store))return true;
+  if(store.getItem(bankKey)!==null)return false;
+  store.setItem(bankKey,'stored');
+  return sealState(store)==='stored';
+ }catch{return false;}
+}
+export const onBank=(p:Point)=>p.x>=7&&p.x<=18&&p.y>=1.75&&p.y<=4.2;
+export function startRun(p:Point,pin=false):BankRun{
+ return {phase:'aim',age:0,target:{...p},hearts:2,counters:0,strikes:0,dodged:false,pin};
+}
+export function radius(run:BankRun){return 1.16+run.counters*.16;}
+export function duration(run:BankRun){
+ switch(run.phase){
+  case 'aim':return run.strikes?700:1200;
+  case 'tell':return 1600-run.counters*190;
+  case 'impact':return 240;
+  case 'return':return 1800-run.counters*130+(run.pin?350:0);
+  case 'counter':return 540;
+  case 'recover':return 720;
+  default:return 0;
+ }
+}
+export function bankHint(r:BankRun){
+ const tally=r.counters+'/3 · '+r.hearts+'♥ · ';
+ switch(r.phase){
+  case 'aim':return tally+'Bait the claw on the bank.';
+  case 'tell':return tally+'Dodge out of the red ring!';
+  case 'impact':return tally+(r.dodged?'Clear! Turn back.':'Pinched!');
+  case 'return':return tally+'Step on the gold seal!';
+  case 'counter':return tally+'Stamp returned!';
+  case 'recover':return tally+'Next claw follows your feet.';
+  case 'left':return 'You left the bank. Retry at Moon mica.';
+  case 'won':return 'Three stamps returned. The clerk objects.';
+  case 'lost':return 'The tide turned. Try again at Moon mica.';
+ }
+}
+// Each visible phase gets its full opportunity, even after a stalled frame.
+// The renderer and the collision test use the same locked point and radius.
+export function advanceRun(r:BankRun,feet:Point,dt:number):BankRun{
+ if(!duration(r))return r;
+ const advance=(phase:BankPhase):BankRun=>({...r,phase,age:0});
+ if(!onBank(feet))return advance('left');
+ if(!Number.isFinite(dt)||dt<=0)return r;
+ const distance=Math.hypot(feet.x-r.target.x,feet.y-r.target.y);
+ if(r.phase==='return'&&distance<=.78)return {...advance('counter'),counters:r.counters+1};
+ const age=r.age+Math.min(dt,70);
+ if(age<duration(r))return {...r,age};
+ switch(r.phase){
+  case 'aim':return {...advance('tell'),target:{...feet},dodged:false};
+  case 'tell':{
+   const dodged=distance>radius(r);
+   return {...advance('impact'),dodged,hearts:r.hearts-Number(!dodged),strikes:r.strikes+1};
+  }
+  case 'impact':return advance(!r.hearts?'lost':r.dodged?'return':'recover');
+  case 'return':return advance('recover');
+  case 'counter':
+  case 'recover':return advance(r.counters===requiredCounters?'won':r.strikes>=maxStrikes?'lost':'aim');
+  default:return r;
+ }
+}

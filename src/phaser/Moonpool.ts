@@ -1,3 +1,6 @@
+import {BankAction} from './BankAction.ts';
+import type {BankRun} from '../game/bank-run.ts';
+import type {Point} from '../game/world.ts';
 import type {Facing} from '../art/kit.ts';
 import {crossing} from '../game/moon-mica.ts';
 import type Phaser from 'phaser';
@@ -44,6 +47,8 @@ function prism(g:Ink,x:number,y:number,r:number){
 }
 
 export class MoonpoolArt{
+ private bank:BankAction;
+ private fighting=false;
  private light:Ink;
  private shimmer:Ink;
  private elapsed=0;
@@ -180,9 +185,10 @@ export class MoonpoolArt{
   g.lineStyle(2,0xffe3a1).lineBetween(311,416,359,416);
   for(const u of [312,361])g.fillStyle(ink).fillCircle(u,418,1.6);
   rock(g,432,62,74,34,true);prism(g,432,62,25);prism(g,410,64,13);prism(g,452,64,16);
-  wayplate(scene,432,26,'Moon mica',false,{});
-  wayplate(scene,208,183,'West mirror',false,{});wayplate(scene,656,183,'East mirror',false,{});
-  wayplate(scene,656,63,'Dead letter office',false,{});wayplate(scene,335,393,'Instructions',false,{});
+  const signs={hidden:()=>this.fighting};
+  wayplate(scene,432,26,'Moon mica',false,signs);
+  wayplate(scene,208,183,'West mirror',false,signs);wayplate(scene,656,183,'East mirror',false,signs);
+  wayplate(scene,656,63,'Dead letter office',false,signs);wayplate(scene,335,393,'Instructions',false,signs);
   wayplate(scene,375,559,'Inkwood ↓',true);
   for(const won of [false,true]){
    const frame=won?'clerk-approved':'clerk-waiting';
@@ -193,12 +199,15 @@ export class MoonpoolArt{
    drawClerk(c,180,100,0,1,won?0:4,[]);
    tex.refresh();
   }
+  this.bank=new BankAction(scene);
   this.clerk=scene.add.image(432,321,'clerk-waiting').setDepth(-1.5).setScale(.31).setVisible(false);
   this.shimmer=scene.add.graphics().setDepth(-2);
   this.light=scene.add.graphics().setDepth(-1);
  }
- paint(m:Mirrors,delta:number,reduced:boolean,gathered:boolean,clerk:'away'|'waiting'|'approved'='away'){
-  const visible=clerk!=='away';
+ paint(m:Mirrors,delta:number,reduced:boolean,gathered:boolean,clerk:'away'|'waiting'|'approved'='away',run?:BankRun,feet:Point={x:13,y:3}){
+  this.fighting=!!run;
+  this.bank.paint(run,feet,reduced,delta);
+  const visible=clerk!=='away'&&!run;
   if(this.clerk.visible!==visible){this.clerk.setVisible(visible);this.phase=-1;}
   if(visible&&this.clerk.texture.key!=='clerk-'+clerk)this.clerk.setTexture('clerk-'+clerk);
   if(!reduced)this.elapsed+=Math.min(delta,64);

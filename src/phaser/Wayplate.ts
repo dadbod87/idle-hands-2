@@ -11,7 +11,7 @@ export function fitTrailSign(x:number,width:number,left:number,right:number,seal
 }
 
 /** Fixed world signs. Moving labels and hideable prompts keep a single text object. */
-export function wayplate(scene:Phaser.Scene,x:number,y:number,title:string,route=false,keepInView:boolean|{seal?:Phaser.GameObjects.Graphics}=false,depth=y){
+export function wayplate(scene:Phaser.Scene,x:number,y:number,title:string,route=false,keepInView:boolean|{seal?:Phaser.GameObjects.Graphics;hidden?:()=>boolean}=false,depth=y){
   const text=scene.add.text(x,y,title,{
     fontFamily:'Georgia,serif',fontStyle:'bold',fontSize:13,
     color:route?'#382914':'#fff3d1',padding:{x:8,y:4}
@@ -32,7 +32,7 @@ export function wayplate(scene:Phaser.Scene,x:number,y:number,title:string,route
         const {seal}=keepInView;
         const {center,alpha:horizontal}=fitTrailSign(x,w,view.left,view.right,Boolean(seal?.visible));
         const clearance=Math.min(y-view.top-h/2-(seal?.visible?9:1),view.bottom-y-h/2-7);
-        const alpha=horizontal*Math.max(0,Math.min(1,clearance/10));
+        const alpha=keepInView.hidden?.()?0:horizontal*Math.max(0,Math.min(1,clearance/10));
         if(text.x!==center){text.setX(center);plate.setX(center);seal?.setX(center+w/2);}
         if(text.alpha!==alpha){text.setAlpha(alpha);plate.setAlpha(alpha);seal?.setAlpha(alpha);}
         return;

@@ -1,3 +1,4 @@
+import {advanceRun,awardSeal,bankHint,onBank,sealState,startRun,wearSeal,type BankRun} from './game/bank-run.ts';
 import {weavingDesk} from './ui/loom.ts';
 import {threadQuality,weaving,weaves} from './game/loom.ts';
 import {hasRootglass} from './game/toll-mole.ts';
@@ -388,6 +389,7 @@ function refreshMoonpool(){
  scene.moonpool=readMirrors(morningStorage);
  scene.micaTaken=hasMica(morningStorage);
  scene.deputyCap=capState(morningStorage)==='worn';
+ scene.tidePin=sealState(morningStorage)==='worn';
  scene.clerkStatus=!qualified(morningStorage)?'away':pearlEarned(morningStorage)?'approved':'waiting';
  scene.setMoonLamp(readLamp(morningStorage));
  scene.stampFollows=postMoth(morningStorage)==='following';
@@ -1699,6 +1701,7 @@ const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,rugs:townMode?undefined
  showWorkshopDecor(true);
  if(!localHollow)return;
  if(qualified(morningStorage)){
+  tidePinControl();
   const hearing=document.createElement('button'),here=session.room===MOONPOOL;
   hearing.type='button';hearing.className='destination';
   hearing.textContent=here?'Walk to Moon mica for a hearing':'Walk to Echo Cleft for a hearing';
@@ -3247,7 +3250,7 @@ function activate(stop: Stop) {
     openPanel(stop.name);body.append(paragraph(stop.text));return;
   }
   if(cleft&&session.room===MOONPOOL&&!stop.transition){
-   visitMoonpool({body,actor:()=>scene.encounterActor(),open:openPanel,bench:()=>goNamedDestination('workshop','bench'),storage:morningStorage,sound:cue=>music.cue(cue),
+   visitMoonpool({body,bank:beginBank,running:!!scene.bankRun,actor:()=>scene.encounterActor(),open:openPanel,bench:()=>goNamedDestination('workshop','bench'),storage:morningStorage,sound:cue=>music.cue(cue),
     walk:target=>goNamedDestination(MOONPOOL,target.id),refresh:()=>{refreshMoonpool();wakeRender();}},stop);
    return;
   }
@@ -3340,6 +3343,69 @@ document.addEventListener('keydown', e => {
 const paintMeadow=companyMode?meadowHud(document.querySelector<HTMLElement>('.world-wrap')!,async()=>{
  await flushMovement(true);if(needResync||!nearStorm(session))throw Error('Position changed');
 },cue=>music.cue(cue)):null;
+let bankTime=0;
+function tidePinControl(){
+ let state=sealState(morningStorage);
+ if(!state)return;
+ body.append(paragraph('Tide pin · Wear it for 0.35 seconds longer on each gold seal in Bank run.'));
+ const label=()=>state==='stored'?'Wear the Tide pin':'Store the Tide pin';
+ const toggle=stallButton(label(),()=>{
+  if(!state||!wearSeal(morningStorage,state)){
+   toggle.disabled=true;toggle.textContent='Reopen the Journal to check the pin.';return;
+  }
+  state=sealState(morningStorage);toggle.textContent=label();
+  refreshMoonpool();wakeRender();music.cue('glass-west');
+ });
+}
+function beginBank(){
+ if(scene.bankRun){
+  scene.bankRun=undefined;closePanel();feedback.textContent='Appeal withdrawn. No fees. Yet.';return;
+ }
+ if(townMode||session.room!==MOONPOOL||!qualified(morningStorage))return;
+ if(!onBank(session.position)){goNamedDestination(MOONPOOL,MICA_SEAM.id);return;}
+ closePanel();session.stop();focusWorld();wakeRender();
+ scene.bankRun=startRun(session.position,sealState(morningStorage)==='worn');
+ bankTime=performance.now();music.cue('tunnel-roll');
+}
+function finishBank(run:BankRun){
+ scene.bankRun=undefined;feedback.textContent=bankHint(run);
+ if(run.phase==='left')return;
+ session.stop();
+ const won=run.phase==='won';
+ openPanel(won?'Return to sender':'Overdrawn');
+ body.append(paragraph(won?'“You cannot stamp a civil servant.” The clerk checks the bylaws. “Apparently you can.”':
+   'The clerk files your appeal under Lunch. Move sideways when the ring turns red. Wait for gold before running back.'));
+ if(won){
+  music.cue('appeal-upheld');
+  const claim=()=>{
+   if(!awardSeal(morningStorage,run))return false;
+   tidePinControl();return true;
+  };
+  if(!claim()){
+   const retry=stallButton('Check storage and retry saving the Tide pin',()=>{if(claim())retry.remove();});
+  }
+ }
+ stallButton('Try another bank run',beginBank);
+}
+function tickBank(now:number){
+ const run=scene.bankRun;
+ if(!run)return;
+ const elapsed=now-bankTime;
+ bankTime=now;
+ if(session.room!==MOONPOOL){scene.bankRun=undefined;return;}
+ if(panel.open||document.hidden||session.locked||!scene.roomReady)return;
+ const next=advanceRun(run,session.position,elapsed);
+ if(next.phase==='won'||next.phase==='lost'||next.phase==='left'){finishBank(next);return;}
+ scene.bankRun=next;
+ if(next.phase!==run.phase){
+  if(next.phase==='tell')music.cue('tunnel-roll');
+  if(next.phase==='impact')music.cue(next.dodged?'stone-step':'claw-snap');
+  if(next.phase==='return')music.cue('glass-east');
+  if(next.phase==='counter')music.cue('wax-crack');
+ }
+ const note=bankHint(next);
+ if(feedback.textContent!==note)feedback.textContent=note;
+}
 scene.onFrame = () => {
   if(replyToWave&&replyToWave.room!==session.room)clearWaveReply();
   const meadowNote=paintMeadow?.(ready&&!session.locked&&!panel.open&&!needResync&&!!town?.snapshot&&nearStorm(session),session.position);
@@ -3353,11 +3419,11 @@ scene.onFrame = () => {
   if(town)paintJournalReady();
   const briarPhase=session.room===BRIAR_HOLLOW?briarView()?.field.foe.phase:undefined;
   const thunder=town&&nearStorm(session)?meadowCue(performance.now()):'none';
-  music.battle(thunder==='clear'||thunder==='warning'||thunder==='surge'||
+  music.battle(!!scene.bankRun||thunder==='clear'||thunder==='warning'||thunder==='surge'||
     session.room==='pumpworks'&&!!pumpworks?.encounterActive()||
     isLowerRoom(session.room)&&town?.depthsView?.room===session.room&&!!town.depthsView.enemy||
     !!briarPhase&&briarPhase!=='patrol'&&briarPhase!=='cleared',now);
-  frameLimit(!ready||panel.open||now<wakeRenderUntil||scene.needsFullRate()||pumpworks?.encounterActive()||session.room===BRIAR_HOLLOW&&!!briarView()?.field.health&&briarPhase!=='cleared'||isLowerRoom(session.room)&&!!town?.depthsView?.enemy?0:10);
+  frameLimit(!ready||!!scene.bankRun||panel.open||now<wakeRenderUntil||scene.needsFullRate()||pumpworks?.encounterActive()||session.room===BRIAR_HOLLOW&&!!briarView()?.field.health&&briarPhase!=='cleared'||isLowerRoom(session.room)&&!!town?.depthsView?.enemy?0:10);
   if(panel.open){const second=Math.floor((town?.serverNow()??Date.now())/1000);if(second!==guidanceSecond){guidanceSecond=second;paintGuideObjective();paintHousingJournal();}}
   if(town&&!document.hidden)void flushMovement().catch(()=>{});
   else if(!town)music.setLocation(session.room,session.position);
@@ -3491,6 +3557,7 @@ scene.onFrame = () => {
       if (guide && guide.textContent !== clockLabel) guide.textContent = clockLabel;
     }
   }
+  tickBank(now);
 };
 window.addEventListener('pagehide',()=>{rememberVisit();save();});
 document.addEventListener('visibilitychange', () => { if(document.hidden){rememberVisit();save();}else if(town){needResync=true;session.lock(true);void town.load().catch(()=>{});} });

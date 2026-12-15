@@ -343,7 +343,8 @@ export class WorkshopUI {
   practice.append(caption,meter,next);
   bag.setAttribute('aria-describedby','bench-work-detail bench-promotion bench-practice');
   practice.id='bench-practice';
-  work.append(title,job,detail,claim,rank,bag,practice);b.append(work);
+  // Keep the replacement action in the same slot even on a first mark or promotion.
+  work.append(title,job,detail,claim,bag,rank,practice);b.append(work);
   this.host.parcelBench?.();
   const outing=document.createElement('section');
   outing.className='bench-outing';

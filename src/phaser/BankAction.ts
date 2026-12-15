@@ -1,3 +1,4 @@
+import {bankHearts} from './BankHearts.ts';
 import {drawClerk,drawPincer} from '../art/counterclerk.ts';
 import type Phaser from 'phaser';
 import {bankLandings} from '../game/bank-footwork.ts';
@@ -188,6 +189,19 @@ export class BankAction{
    g.lineStyle(3,white).strokeCircle(x,y,size);
    g.fillStyle(white).fillTriangle(x,y-14,x+10,y,x,y+14).fillTriangle(x,y-14,x-10,y,x,y+14);
    if(open){
+    // A successful sidestep now has a visible way back. The gold marker
+    // stays anchored to the actual return radius, never to the camera.
+    const dx=(p.x+.5)*TILE-x,dy=(p.y+.5)*TILE-y;
+    const dist=Math.hypot(dx,dy);
+    if(dist>size+33){
+     const nx=dx/dist,ny=dy/dist;
+     const d=39+(reduced?0:6*(1-(t*4)%1));
+     const u=x+d*nx,v=y+d*ny;
+     for(const [width,tone] of [[7,ink],[4,gold]]){
+      f.lineStyle(width,tone).beginPath().moveTo(u+7*ny+6*nx,v-7*nx+6*ny)
+       .lineTo(u,v).lineTo(u-7*ny+6*nx,v+7*nx+6*ny).strokePath();
+     }
+    }
     const extra=closeShave(r);
     g.lineStyle(4,extra?foam:gold).beginPath().arc(x,y,size+5,-Math.PI/2,Math.PI*(1.5-2*t),false).strokePath();
     if(extra)for(const d of [-1,1]){
@@ -224,6 +238,7 @@ export class BankAction{
     }
    }
   }
+  bankHearts(f,r,(p.x+.5)*TILE,(p.y+.5)*TILE,t,reduced);
   // Light the next pip when the returned seal actually hits the clerk.
   const confirmed=r.counters-Number(counter&&!stung);
   for(let i=0;i<3;i++){

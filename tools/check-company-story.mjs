@@ -30,7 +30,10 @@ try{
  console.log('Prior chart',seen.marks.length);
  assert(seen.marks.includes('bench'));
  for(let i=0;i<9;i++){
-  const go=p.locator('#panel button').filter({hasText:'Walk to'}).first();
+  // Closed mill and letter pages can also offer a walk. Follow only the
+  // current story or fairground objective, never a hidden side trip.
+  const chapter=p.getByText(/The last ferry ·/).first().locator('..');
+  const go=chapter.locator(':scope > button:visible').filter({hasText:/^Walk to /}).first();
   if(!await go.count())break;
   const label=await go.innerText();
   console.log(label);
@@ -38,6 +41,12 @@ try{
   await p.waitForTimeout(1500);
   await shot('walk-'+i);
   try{
+   // The meadow deliberately gives control back for a live encounter.
+   if(label==='Walk to South meadow'){
+    await p.locator('#meadow-fight').waitFor({timeout:50000});
+    await p.locator('#feedback').filter({hasText:'step clear of your ring'}).waitFor();
+    await p.locator('#resident').click();
+   }
    await p.getByText(/The last ferry ·/).first().waitFor({timeout:50000});
    await shot('story-'+i);
   }catch(e){await shot('stuck');console.log((await p.locator('body').innerText()).slice(-500));throw e;}
@@ -47,7 +56,7 @@ try{
  const chart=p.getByRole('combobox',{name:'Charted destination'});
  await chart.selectOption('commons-pond');
  await p.getByRole('button',{name:'Zoom in',exact:true}).click();
- const canvas=p.locator('canvas[aria-label^="Discovered landmarks"]');
+ const canvas=p.locator('canvas[aria-label*="Discovered landmarks"]');
  assert(await canvas.evaluate(el=>el.clientWidth>el.parentElement.clientWidth));
  await shot('charted-route');
  await p.getByRole('button',{name:'Zoom out',exact:true}).click();

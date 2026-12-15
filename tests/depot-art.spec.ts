@@ -23,3 +23,15 @@ test('depot vectors rasterize into three distinct unclipped material silhouettes
  const labelGeometry=await labelFrames();
  mkdirSync(out,{recursive:true});writeFileSync(out+'/depot-raster-shapes.json',JSON.stringify({disclosure:'Actual browser SVG decode and56x48raster; alpha>150 excludes soft ground shadow. Structural difference is not a human-recognition score.',rasters:rasters.map(({solid,...r})=>({...r,solidPixels:solid.length})),comparisons,labelGeometry},null,2));
 });
+
+test('a crossing resident stays visible under the timber tag and the tag returns',async({page},info)=>{
+ await page.setViewportSize({width:390,height:760});
+ await page.addInitScript(()=>localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'square',position:{x:23,y:27}})));
+ await page.goto('/');
+ await page.waitForFunction(()=>(window as any).__pilot?.metrics().ready);
+ const opacity=()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.depots.map((d:any)=>d.labelAlpha));
+ await expect.poll(opacity).toEqual([1,.18,1]);
+ await page.screenshot({path:info.outputPath('crossing.png')});
+ await page.keyboard.down('ArrowUp');
+ try{await expect.poll(opacity).toEqual([1,1,1]);}finally{await page.keyboard.up('ArrowUp');}
+});

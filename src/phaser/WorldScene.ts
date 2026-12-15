@@ -1,5 +1,3 @@
-import {paintClock} from '../art/inkwood-clock.ts';
-import type {Clock} from '../game/inkwood-clock.ts';
 import {TrailWildlife} from './TrailWildlife.ts';
 import {sightings,type Animal} from '../game/inkwood-wildlife.ts';
 import type {Lamp} from '../game/moon-mica.ts';
@@ -16,6 +14,8 @@ import {counterMark,currentCast,MARK_REVEAL_MS} from '../art/storm-weather.ts';
 import type {BorderFinish} from '../game/garden-fence.ts';
 import {hallStation,pumpworksHall} from './PumpworksHall.ts';
 import {homeItemArt,carpentryDirectory} from '../art/joinery.ts';
+import {paintClock} from '../art/inkwood-clock.ts';
+import type {Clock} from '../game/inkwood-clock.ts';
 import {squareFront} from './SquareFront.ts';
 import {paintShiftBell} from '../art/shift-bell.ts';
 import {RUGS,type Rug} from '../game/workshop-rugs.ts';

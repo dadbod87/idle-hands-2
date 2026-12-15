@@ -1,5 +1,3 @@
-import {clockLink} from './ui/inkwood-clock.ts';
-import {readClock,clockKey} from './game/inkwood-clock.ts';
 import {sketchLink} from './ui/inkwood-wildlife.ts';
 import {readSketches,wildlifeKey,type Site} from './game/inkwood-wildlife.ts';
 import {lampLink} from './ui/moon-lamp.ts';
@@ -16,6 +14,8 @@ import {caseJournal,witnessSection} from './ui/briar-statement.ts';
 import {BriarScorecard} from './game/briar-scorecard.ts';
 import {lowerWarningSound} from './audio/lower-warning.ts';
 import {wardrobe} from './ui/traveler-style.ts';
+import {clockLink} from './ui/inkwood-clock.ts';
+import {readClock,clockKey} from './game/inkwood-clock.ts';
 import {outfitName,dressSet} from './game/traveler-style.ts';
 import {surveyCompass,surveyBearing,withinSurvey} from './game/ledgerwick-survey.ts';
 import {meadowHud} from './ui/meadow-hud.ts';

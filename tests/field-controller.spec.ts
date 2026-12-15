@@ -1,0 +1,102 @@
+import {test,expect,type Page} from '@playwright/test';
+import {revealPlace} from './helpers/places.ts';
+import {INKWOOD_BRIAR_PATH} from '../src/game/briar-hollow-room.ts';
+import {bankKey} from '../src/game/bank-run.ts';
+
+async function controller(page:Page,baseURL:string,area:'square'|'clearing'|'cave'){
+ const errors:string[]=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ await page.addInitScript(({area,entry})=>{
+  const host=window as any;
+  host.pad={x:0,button:-1,connected:true};
+  Object.defineProperty(navigator,'getGamepads',{value:()=>{
+   const {x,button,connected}=host.pad;
+   return connected?[{index:0,mapping:'standard',connected,axes:[x,0],
+    buttons:Array.from({length:16},(_,i)=>({pressed:i===button,value:Number(i===button)}))}]:[];
+  }});
+  if(sessionStorage.getItem('started'))return;
+  sessionStorage.setItem('started','1');
+  localStorage.setItem('ih2:world-effects','off');localStorage.setItem('ih2:local-music','off');
+  if(area==='square')return;
+  localStorage.setItem('ih2:field-controller:v1','1');
+  localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'trail',position:area==='cave'?{x:4,y:14}:entry}));
+  for(const id of ['pass','trailhead','lookout','delivered','receipt','plate'])localStorage.setItem('ih2:solo:unclaimed:v1:'+id,'1');
+  for(const id of ['mica','letter'])localStorage.setItem('ih2:solo:moonpool:v1:'+id,'1');
+ },{area,entry:INKWOOD_BRIAR_PATH.point});
+ await page.goto(baseURL+'/');
+ const ready=()=>page.waitForFunction(()=>(window as any).__pilot?.metrics()?.ready);
+ await ready();
+ const set=(x=0,button=-1,connected=true)=>page.evaluate(s=>{(window as any).pad=s;},{x,button,connected});
+ const press=async(id:number)=>{await set(0,id);await page.waitForTimeout(100);await set();};
+ const tap=(name:string)=>page.getByRole('button',{name,exact:true}).click();
+ const x=()=>page.evaluate(()=>(window as any).__pilot.snapshot().position.x);
+ return {errors,ready,press,tap,set,x};
+}
+
+test('Standard controller · opt in, neutral gate, release on disconnect and respect saved off',async({page,baseURL})=>{
+ const {errors,ready,tap,set,x}=await controller(page,baseURL!,'square');
+ const origin=await x();
+ await set(1);await page.waitForTimeout(350);expect(await x()).toBe(origin);
+ await page.locator('#field-guide').click();await page.locator('#guide-pad').click();await tap('Close panel');
+ await page.waitForTimeout(400);expect(await x()).toBe(origin);
+ await set();await page.waitForTimeout(180);
+ await set(1);await expect.poll(x).toBeGreaterThan(origin+.28);
+ await set(0,-1,false);await page.waitForTimeout(150);const end=await x();
+ await set(-1);await page.waitForTimeout(350);expect(await x()).toBe(end);
+ await set();await page.waitForTimeout(150);await set(0,14);
+ await expect.poll(x).toBeLessThan(end-.26);await set();
+ await page.locator('#field-guide').click();await page.locator('#guide-pad').click();await tap('Close panel');
+ await page.reload();await ready();await page.waitForTimeout(250);const saved=await x();
+ await set(-1);await page.waitForTimeout(350);expect(await x()).toBe(saved);
+ expect(errors).toEqual([]);
+});
+
+test('Standard controller · survive a silent Moonpool retry with three physical returns',async({page,baseURL},info)=>{
+ const {errors,tap,press,set}=await controller(page,baseURL!,'cave');
+ await page.waitForTimeout(300);await press(0);await tap('Descend to Moonpool');
+ await expect(page.locator('#interact')).toHaveAccessibleName('Return to Inkwood');
+ await page.locator('#places').click();await (await revealPlace(page,'[data-destination=mica-seam]')).click();
+ await page.waitForFunction(()=>(window as any).__pilot.snapshot().nearby==='mica-seam');
+ await page.locator('#interact').click();await tap('Bank run · Dodge the stamp');
+ await expect(page.getByRole('dialog',{name:'Overdrawn'})).toBeVisible({timeout:14000});
+ expect(await page.evaluate(k=>localStorage.getItem(k),bankKey)).toBeNull();
+ await tap('Try another bank run');
+ await page.addStyleTag({content:'#feedback{visibility:hidden!important}'});
+ const phase=(key:string)=>page.waitForFunction(key=>(window as any).__pilot.metrics().visual.bankRun?.phase===key,key,{timeout:7000});
+ for(const side of [1,-1,1]){
+  await phase('tell');await set(side);
+  await page.waitForFunction(side=>{
+   const p=(window as any).__pilot;
+   return side*(p.snapshot().position.x-p.metrics().visual.bankRun.target.x)>1.87;
+  },side,{timeout:1700});
+  await set();await phase('return');await set(-side);await phase('counter');await set();
+ }
+ await expect(page.getByRole('dialog',{name:'Return to sender'})).toBeVisible();
+ await page.screenshot({path:info.outputPath('controller-return.png')});
+ expect(await page.evaluate(k=>localStorage.getItem(k),bankKey)).toBe('stored');
+ expect(errors).toEqual([]);
+});
+
+test('Standard controller · dodge and answer the Bailiff twice with the feedback covered',async({page,baseURL},info)=>{
+ const {errors,tap,press,set,x}=await controller(page,baseURL!,'clearing');
+ await tap('Inspect Briar Hollow');await tap('Enter the safe clearing');
+ await expect(page.locator('.briar-phase')).toHaveText('Safe trail');
+ await page.addStyleTag({content:'#feedback{visibility:hidden!important}'});
+ const step=async(y:number)=>{
+  const position=await page.evaluate(y=>(window as any).__pilot.screenPoint(12.5,y),y);
+  await page.locator('canvas').first().click({position});
+ };
+ await step(13.35);await page.waitForFunction(()=>(window as any).__pilot.snapshot().position.y<13.6);
+ await step(10.9);
+ const phase=(key:string)=>page.waitForFunction(key=>(window as any).__pilot.briarPractice()?.field.foe.phase===key,key,{timeout:6500});
+ await phase('warning');const start=await x();await set(1);
+ await page.waitForFunction(a=>(window as any).__pilot.snapshot().position.x>a+1.06,start,{timeout:1500});
+ await set();
+ for(let i=0;i<2;i++){
+  await page.locator('[data-counter]:enabled').waitFor({timeout:3500});
+  await press(i?5:0);
+ }
+ await phase('cleared');await page.screenshot({path:info.outputPath('controller-briar.png')});
+ expect(await page.evaluate(()=>(window as any).__pilot.briarPractice().field.health)).toBe(6);
+ expect(errors).toEqual([]);
+});

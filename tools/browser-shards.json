@@ -113,6 +113,7 @@
     "solo-hollow.spec.ts",
     "lamp-trail.spec.ts",
     "lampwright.spec.ts",
+    "field-controller.spec.ts",
     "return-post.spec.ts",
     "unclaimed-parcel.spec.ts",
     "counterclerk.spec.ts",

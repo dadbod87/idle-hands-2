@@ -5,6 +5,12 @@ in a regular Chrome window for the narrated opening, then choose Enter
 Ledgerwick. Open Play.html directly whenever you want to skip the prologue.
 Ledgerwick music and effects start with your first gameplay input.
 Use Sound to mute either channel. Rain is optional.
+In the town field guide, switch Controller walking on to use a standard
+controller. Release the stick first. Walk with the D-pad or left stick.
+Use A or the right bumper to inspect, or to counter in Briar Hollow.
+At Moonpool, run off the red ring, then back onto the gold seal. Use
+a mouse, keys or touch for menus. The separate Practice game has its
+own controller setting.
 Use Bag → Equipment → Wardrobe to change your clothes and colors.
 No install or connection is needed. Leave the art
 and licenses folders, Briar-Hollow.html and low-water.svg alongside Play.html.

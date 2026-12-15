@@ -1,3 +1,4 @@
+import {worldPad} from './ui/world-pad.ts';
 import {picnicStop,boardNames,knowsChorus,rememberChorus,chorusKey} from './game/pond-pavilion.ts';
 import {POND_NOTES} from './audio/pond-bells.ts';
 import {foundDace,glints} from './game/lantern-dace.ts';
@@ -2582,6 +2583,18 @@ const briarControls=new BriarControls(document.querySelector('#briar-controls')!
   return town.briarPractice(intent);
  },
 });
+const fieldPad=worldPad({
+ allowed:()=>ready&&scene.roomReady&&!panel.open&&!transitionBusy&&(!townMode||!needResync),
+ steer:()=>scene.onSteer?.(),
+ use:()=>{
+  if(scene.bankRun)return;
+  if(session.room===BRIAR_HOLLOW&&inHollow(session.position)&&briarView()?.field.foe.phase!=='cleared'){
+   briarControls.press('strike');return;
+  }
+  if(!interactButton.disabled)interact();
+ },
+});
+scene.samplePad=fieldPad.direction;
 scene.briarView=briarView;
 scene.briarPrintReady=()=>briarPrintAvailable()&&!hasLeaf();
 scene.briarNow=briarClock;
@@ -2678,6 +2691,7 @@ document.querySelector('#field-guide')!.addEventListener('click',()=>{
   paintGuideObjective();
   const viewButton=body.querySelector<HTMLButtonElement>('#guide-view')!;
   viewButton.before(practiceGuide());
+  fieldPad.mount(body);
   const showView=()=>viewButton.setAttribute('aria-pressed',String(scene.closeOutdoors));
   showView();
   viewButton.addEventListener('click',()=>{

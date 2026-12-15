@@ -3317,9 +3317,11 @@ export class WorldScene extends Phaser.Scene {
     if(image.flipX!==flipped)image.setFlipX(flipped);
   }
   consumeStep?:(ms:number)=>{ms:number;direction:Point;distance:number}|null;
+  samplePad?:(blocked:boolean)=>Point|undefined;
+  private padDirection?:Point;
   travelDirection(){
     const pressed = (...keys: string[]) => keys.some(key => this.keys.has(key));
-    return this.fieldSteering??{
+    return this.fieldSteering??this.padDirection??{
       x: Number(pressed('ArrowRight', 'd')) - Number(pressed('ArrowLeft', 'a')),
       y: Number(pressed('ArrowDown', 's')) - Number(pressed('ArrowUp', 'w'))
     };
@@ -3329,6 +3331,11 @@ export class WorldScene extends Phaser.Scene {
       this.startNextRoom();
       return;
     }
+    // Poll once per visible game frame. Queries by the movement budget
+    // must never consume a second button edge or open a second panel.
+    this.padDirection=this.samplePad?.(this.movementReset||this.session.locked||
+      !!this.fieldSteering||this.keys.size>0);
+    if(this.needsRoomReload())return;
     const direction=this.travelDirection();
     if (this.session.locked) this.keys.clear();
     const before={...this.session.position};

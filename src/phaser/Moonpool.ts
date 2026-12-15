@@ -1,7 +1,8 @@
 import type {Facing} from '../art/kit.ts';
 import {crossing} from '../game/moon-mica.ts';
 import type Phaser from 'phaser';
-import {CAVE,lit,type Mirrors} from '../game/moonpool.ts';
+import {cavern,surround} from '../art/moonstone.ts';
+import {lit,type Mirrors} from '../game/moonpool.ts';
 import {wayplate} from './Wayplate.ts';
 
 type Ink=Phaser.GameObjects.Graphics;
@@ -29,10 +30,16 @@ function lantern(g:Ink,x:number,y:number){
 }
 function prism(g:Ink,x:number,y:number,r:number){
  halo(g,x,y-r,2*r,0x48d5cf);
- g.fillStyle(ink).fillTriangle(x-r*.6,y,x,y-r*2,x+r*.6,y);
- g.fillStyle(0x3f9fa0).fillTriangle(x-r*.49,y-2,x,y-r*1.8,x+r*.49,y-2);
- g.fillStyle(0x94efce).fillTriangle(x-r*.44,y-3,x,y-r*1.73,x,y-r*.52);
- g.lineStyle(1.4,0xeeffe4).lineBetween(x-r*.3,y-r*.65,x,y-r*1.7);
+ const face=(color:number,points:number[])=>{
+  g.fillStyle(color).beginPath().moveTo(x+r*points[0],y+r*points[1]);
+  for(let i=2;i<points.length;i+=2)g.lineTo(x+r*points[i],y+r*points[i+1]);
+  g.closePath().fillPath();
+ };
+ face(ink,[-.54,-.14,-.55,-1.35,-.08,-2.12,.48,-1.5,.55,-.2,.06,0]);
+ face(0x337893,[-.42,-.23,-.43,-1.31,-.06,-1.97,.38,-1.44,.44,-.28,.04,-.11]);
+ face(0x5ad1c4,[-.4,-.27,-.42,-1.3,-.05,-1.03,0,-.15]);
+ face(0xadffe5,[-.43,-1.32,-.07,-1.95,.37,-1.44,-.04,-1.06]);
+ g.lineStyle(1.4,0xeeffe4).lineBetween(x-r*.3,y-r*.56,x-r*.32,y-r*1.18);
 }
 
 export class MoonpoolArt{
@@ -42,7 +49,7 @@ export class MoonpoolArt{
  private phase=-1;
  private previous='';
  constructor(scene:Phaser.Scene){
-  const g=scene.add.graphics().setDepth(-4);
+  let g=scene.add.graphics().setDepth(-5);
   g.fillStyle(0x101c30).fillRect(-1600,-960,4100,2600);
   g.fillStyle(0x314357).fillRoundedRect(30,32,804,542,76);
   g.fillStyle(0x485965).fillRoundedRect(57,57,750,494,60);
@@ -53,13 +60,13 @@ export class MoonpoolArt{
    if(k%3===0)g.lineStyle(1.6,0xb0baa6,.3).lineBetween(x+5,y+3,x+19,y+3);
    if(k===2)g.lineStyle(1.5,0x243447,.6).lineBetween(x+19,y,x+24,y+9).lineBetween(x+24,y+9,x+18,y+12);
   }
-  for(const [x,y,w,h] of CAVE.blocked.slice(0,8)){
-   for(let i=0;i<w;i++)for(let j=0;j<h;j++){
-    const px=(x+i)*32+16,py=(y+j)*32+31,n=(x+i)*19+(y+j)*37;
-    rock(g,px,py,36+n%9,38+n%24,n%3===0);
-    if(n%5===0)prism(g,px,py-9,9+n%12);
-   }
+  const key='moonpool-basalt';
+  if(!scene.textures.exists(key)){
+   const texture=scene.textures.createCanvas(key,surround.width,surround.height);
+   if(texture){cavern(texture.context);texture.refresh();}
   }
+  if(scene.textures.exists(key))scene.add.image(surround.x,surround.y,key).setOrigin(0).setDepth(-4.9);
+  g=scene.add.graphics().setDepth(-4);
   // Chips, mica and tiny bracket fungi break up the courses at the edges.
   for(let i=0;i<68;i++){
    const x=i%2?68+i*31%67:726+i*47%71,y=131+i*71%296;
@@ -93,6 +100,24 @@ export class MoonpoolArt{
   for(let i=0;i<5;i++)g.lineStyle(2,0x346074).lineBetween(398+i*2,240+i*6,467-i*2,240+i*6);
   for(const [x,y] of [[296,206],[548,367],[324,366],[532,193],[368,397],[484,150]]){
    rock(g,x,y,41,20,true);prism(g,x,y-5,16);prism(g,x+11,y-4,10);
+  }
+  // Tidal marks and small rosettes break the straight stone coping.
+  for(const side of [-1,1]){
+   const x=432+side*143;
+   for(let i=0;i<7;i++){
+    const y=202+i*23;
+    g.lineStyle(2,0x11273b,.88).lineBetween(x,y,x+side*9,y+3);
+    g.lineStyle(1,0xb5d5be,.7).lineBetween(x,y+2,x+side*8,y+5);
+    if(i%3===1){
+     g.fillStyle(ink).fillCircle(x+side*5,y,6);
+     g.fillStyle(0xc68a47).fillCircle(x+side*5,y,4);
+     g.fillStyle(0xffdc88).fillCircle(x+side*5-1,y-1,2);
+    }
+   }
+   for(let i=0;i<33;i++){
+    const y=195+i*4.4,x=432+side*(104+Math.sin(i*.55)*17);
+    g.fillStyle(0x79dcc7,.11+i%4*.05).fillEllipse(x,y,4+i%8,2);
+   }
   }
   // A glowing seam feeds the west dial. The mount casts a shadow across its plinth.
   rock(g,83,245,40,22,true);prism(g,89,243,19);
@@ -147,10 +172,15 @@ export class MoonpoolArt{
   g.fillStyle(ink).fillRect(306,411,62,35).fillRect(333,434,7,23);
   g.fillStyle(0xe8cf9a).fillRect(309,414,56,29);
   g.lineStyle(2,0x805437).lineBetween(315,422,357,422).lineBetween(315,428,352,428).lineBetween(315,434,337,434);
+  g.fillStyle(0x4a2e32).fillCircle(352,433,6);
+  g.fillStyle(0xc14936).fillCircle(352,432,5);
+  g.fillStyle(0xffa866).fillCircle(351,430,2);
+  g.lineStyle(2,0xffe3a1).lineBetween(311,416,359,416);
+  for(const u of [312,361])g.fillStyle(ink).fillCircle(u,418,1.6);
   rock(g,432,62,74,34,true);prism(g,432,62,25);prism(g,410,64,13);prism(g,452,64,16);
-  wayplate(scene,432,78,'Moon mica');
-  wayplate(scene,208,183,'West mirror');wayplate(scene,656,183,'East mirror');
-  wayplate(scene,656,63,'Dead letter office');wayplate(scene,335,393,'Instructions');
+  wayplate(scene,432,78,'Moon mica',false,{});
+  wayplate(scene,208,183,'West mirror',false,{});wayplate(scene,656,183,'East mirror',false,{});
+  wayplate(scene,656,63,'Dead letter office',false,{});wayplate(scene,335,393,'Instructions',false,{});
   wayplate(scene,375,559,'Inkwood ↓',true);
   this.shimmer=scene.add.graphics().setDepth(-2);
   this.light=scene.add.graphics().setDepth(-1);

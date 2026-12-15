@@ -164,7 +164,11 @@ test('place music controls fit narrow touch and enlarged landscape layouts', asy
       if (layout.name === 'phone') expect(label.y + label.height).toBeLessThan(box.y + box.height);
       expect(glyph.y).toBeGreaterThanOrEqual(box.y);
       expect(glyph.y + glyph.height).toBeLessThanOrEqual(box.y + box.height);
-      if (location) expect(location.x + location.width).toBeLessThan(box.x);
+      // The town name is now above Sound on phones and beside it on
+      // short landscape screens. Require a gap on the appropriate axis.
+      expect(location).toBeTruthy();
+      if(layout.name==='phone')expect(location!.bottom).toBeLessThan(box.top);
+      else expect(location!.right).toBeLessThan(box.left);
       await page.screenshot({ path: output + '/' + layout.name + '-world.png' });
       await sound.tap();
       const sheet = page.locator('.place-music-controls');

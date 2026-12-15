@@ -68,3 +68,27 @@ test('Inkwood footfalls meet the boards and the shallows at the painted edge',()
  assert.equal(ford.advance('trail',{x:7,y:23.2},220),'leaf-right');
  assert.equal(ford.advance('trail',{x:7,y:24.5},450),'pool-left');
 });
+
+import {lampCrossing} from '../src/audio/lamp-crossing.ts';
+test('a lamp answers a single bridge board through the activity mixer',()=>{
+ const wav=lampCrossing(AUDIO_RATE);
+ const board=renderStep('board-left',AUDIO_RATE);
+ const start=Math.floor(.06*AUDIO_RATE);
+ assert.deepEqual(wav.slice(0,start),board.slice(0,start));
+ assert.equal(cueLane('lamp-crossing'),'activity');
+ assert.ok(wav.slice(board.length).some(n=>Math.abs(n)>.002));
+ assert.ok(wav.every(n=>Math.abs(n)<.15));
+ assert.ok(Math.abs(wav.at(-1)!)<.0001);
+});
+test('workshop, house, hollow, valley and lower roads have quiet starts and distinct soles',()=>{
+ for(const [room,sound] of [
+  ['workshop','board'],['home','board'],['home-expanded','board'],['neighborhood','stone'],
+  ['briar-hollow','grass'],['glasshouse','stone'],['mossbank','needles'],['hidden-valley','soil'],
+  ['pumpworks','stone'],['pumpworks-depths','stone'],['pumpworks-sluice','pool'],
+ ] as const){
+  const f=new Footfalls();
+  assert.equal(f.advance(room,{x:4,y:8},0),undefined);
+  assert.equal(f.advance(room,{x:4,y:9.3},300),sound+'-right');
+  assert.equal(f.advance(room,{x:4,y:9.3},600),undefined);
+ }
+});

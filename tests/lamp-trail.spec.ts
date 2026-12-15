@@ -1,3 +1,5 @@
+import {lampCrossing} from '../src/audio/lamp-crossing.ts';
+import {AUDIO_RATE} from '../src/design/audio-sketch.ts';
 import {test,expect} from '@playwright/test';
 test('Inkwood responds to the fitted cut across tabs without a duplicate flake',async({context,page,baseURL},info)=>{
  await page.setViewportSize({width:390,height:844});
@@ -32,4 +34,34 @@ test('Inkwood responds to the fitted cut across tabs without a duplicate flake',
  await expect.poll(trail).toBe(null);
  expect(await page.evaluate(()=>localStorage.getItem('ih2:solo:moonpool:v1:mica'))).toBe('1');
  expect(errors).toEqual([]);
+});
+
+for(const mute of [true,false])test('a fitted lamp names the crossing and answers once · '+(mute?'muted':'default'),async({browser,baseURL},info)=>{
+ const p=await browser.newPage({viewport:{width:360,height:740},hasTouch:true});
+ try{
+  await p.addInitScript(mute=>{
+   const plays:number[]=[];
+   (window as any).__boardClips=plays;
+   const start=AudioBufferSourceNode.prototype.start;
+   AudioBufferSourceNode.prototype.start=function(...args:Parameters<typeof start>){
+    if(this.buffer&&!this.loop)plays.push(this.buffer.length);
+    start.apply(this,args);
+   };
+   localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'square',position:{x:25.5,y:12.6}}));
+   for(const id of ['pass','trailhead','lookout','delivered','receipt','plate'])localStorage.setItem('ih2:solo:unclaimed:v1:'+id,'1');
+   localStorage.setItem('ih2:solo:moonpool:v1:mica','1');
+   localStorage.setItem('ih2:solo:moonpool:v1:lamp','amber/plain');
+   if(mute)localStorage.setItem('ih2:world-effects','off');
+  },mute);
+  await p.goto(baseURL+'/');
+  await p.waitForFunction(()=>(window as any).__pilot?.metrics()?.ready);
+  await p.locator('#journal').tap();
+  await p.getByRole('button',{name:'Close panel',exact:true}).tap();
+  await p.locator('#interact').tap();
+  await expect(p.locator('#feedback')).toContainText('Follow the moths to Inkwood Glasshouse');
+  await expect.poll(()=>p.evaluate(()=>(window as any).__pilot.metrics().visual.lampTrail)).toBe('amber');
+  await p.screenshot({path:info.outputPath('ford.png')});
+  const clips=await p.evaluate(()=>(window as any).__boardClips as number[]);
+  expect(clips.filter(n=>n===lampCrossing(AUDIO_RATE).length)).toHaveLength(mute?0:1);
+ }finally{await p.close();}
 });

@@ -4,6 +4,7 @@ import {foundDace,glints} from './game/lantern-dace.ts';
 import {tidePresentation} from './ui/tide-pin.ts';
 import {readSash,wearSash,type Sash} from './game/rootglass-sash.ts';
 import {bridgeCrossing} from './game/door-approach.ts';
+import {mothStop} from './game/lamp-trail.ts';
 import {gardenNote,inkwoodNote} from './game/return-notes.ts';
 import {advanceRun,awardSeal,awardStar,starEarned,bankHint,closeShave,stampFlightMs,onBank,sealState,startRun,wearSeal,type BankRun} from './game/bank-run.ts';
 import {weavingDesk} from './ui/loom.ts';
@@ -330,9 +331,19 @@ const music = mountPlaceMusic({
 });
 
 const doorLight = mountDoorLight(document.querySelector<HTMLElement>('#door-light')!);
+function lampDirection(){
+  if(townMode)return;
+  const lamp=readLamp(morningStorage);
+  if(lamp)return lampCuts[lamp.cut].name+' · Follow the moths to '+mothStop[lamp.cut].name+'.';
+}
+let lastLampCrossing=-Infinity;
 function confirmedDoor(from='',to='') {
   if(bridgeCrossing(from,to)){
-    music.cue(to==='trail'?'board-left':'board-right');
+    const now=performance.now();
+    if(to==='trail'&&now-lastLampCrossing>5000&&lampDirection()){
+      lastLampCrossing=now;
+      music.cue('lamp-crossing');
+    }else music.cue(to==='trail'?'board-left':'board-right');
     return;
   }
   music.cue('door');
@@ -2613,7 +2624,7 @@ function openingFieldNote(state:WorkshopState,now:number):string{
     return note.text;
   }
   if(!townMode&&room===MOONPOOL)return moonpoolNote();
-  if(!townMode&&room==='trail')return inkwoodNote(readParcel(morningStorage),hasRootglass(morningStorage),readSash(morningStorage));
+  if(!townMode&&room==='trail')return lampDirection()??inkwoodNote(readParcel(morningStorage),hasRootglass(morningStorage),readSash(morningStorage));
   if(room==='lodging')return scene.resting?'Get up when you’re ready.':'Read the note by the bed or step outside.';
   if(isLowerRoom(room))return 'Map in Places.';
   if(room===BRIAR_HOLLOW)return safeTrailHint;
@@ -3600,7 +3611,8 @@ function activate(stop: Stop) {
     const from=session.room;
     session.enter(stop.transition, stop.arrival); music.setLocation(stop.transition,stop.arrival); confirmedDoor(from,stop.transition); save(); focusWorld(); feedback.textContent = stop.id===CAVE_EXIT.id?
      (scene.stampFollows?'Stamp is on duty. The post may now arrive slightly nibbled.':'Back at Echo Cleft. The night post is open.'):
-     stop.transition==='trail'&&readParcel(morningStorage)?.has('receipt')?'The parcel is delivered. Check the Journal for the next stop.':
+     stop.id==='trail-gate'&&readParcel(morningStorage)?.has('receipt')?
+      lampDirection()??inkwoodNote(readParcel(morningStorage),hasRootglass(morningStorage),readSash(morningStorage)):
      stop.transition==='trail'?'Inkwood trail. Check the stump for tracks or head uphill to the bird sign. Your Journal keeps the clues.':stop.id===MOSSBANK_VALLEY_ROAD.id?'Hidden Valley. Follow the road up to the orchard or down to the cider court.':stop.id==='valley-mossbank-road'?'Back above the Mossbank sawmill.':stop.id==='pumpworks-door'?'Gear up at the locker. The hopper guards the far bank.':stop.id==='mossbank-road'?'Mossbank outskirts. See Wren at the sawmill.':stop.id==='mossbank-return'?'Back by the Ledgerwick orchard.':stop.id==='pumpworks-exit'?'Back in Willow meadow.':stop.id==='lodging-exit'?'Follow the path east to Marlow.':stop.id==='trail-exit'?'Back in Ledgerwick. Pip’s footbridge still holds. No committee required.':stop.transition==='lodging'?'One room, two adequate blankets. Look for the note by the bed.':stop.transition==='garden'?'Your allotment. Inspect the beds or visit the attendant.':stop.transition === 'workshop' ? workshopArrivalNote() : (scene.bridgeRestored?'Back in the square. The bridge is repaired; the committee has finally earned its name.':'Back in the square. The committee has made no measurable progress.');
   if(session.room==='workshop')offerPlanterWalk();
   } else {

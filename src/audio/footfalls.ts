@@ -7,7 +7,14 @@ import {TILE,type Point,type Room} from '../game/world.ts';
 export const underCover=(room:Room,p?:Point)=>room==='square'&&!!p&&
  COMMONS_SHELTERS.some(s=>insideStall(s,p));
 
-const surfaces={trail:'leaf',moonpool:'pool',garden:'soil',lodging:'board'} as const;
+// Every step follows traveled distance. Entering a room alone never sounds
+// a footfall, leaving the threshold free for its own cue.
+const surfaces={
+ trail:'leaf',moonpool:'pool',garden:'soil',lodging:'board',
+ workshop:'board',home:'board','home-expanded':'board',neighborhood:'stone',
+ 'briar-hollow':'grass',glasshouse:'stone',mossbank:'needles','hidden-valley':'soil',
+ pumpworks:'stone','pumpworks-depths':'stone','pumpworks-sluice':'pool',
+} as const satisfies Record<Exclude<Room,'square'>,string>;
 export const steps=['leaf-left','leaf-right','pool-left','pool-right','soil-left','soil-right','board-left','board-right','stone-left','stone-right','grass-left','grass-right','needles-left','needles-right'] as const;
 export type Step=typeof steps[number];
 

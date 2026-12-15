@@ -1140,6 +1140,7 @@ export class WorldScene extends Phaser.Scene {
   private readonly warming=new Map<string,HTMLImageElement>();
   private readonly forestRetention=new SceneryRetention(worlds.square.stops.find(s=>s.id==='trail-gate')!.point,9);
   private readonly gardenRetention=new SceneryRetention(WORKSHOP_FRONT,8);
+  private readonly caveRetention=new SceneryRetention(ECHO_CLEFT.point,8);
   private releasedPaint=0;
   private trimScenery(now:number){
     if(this.roomFrame||document.hidden||this.room!==this.session.room)return;
@@ -1150,6 +1151,14 @@ export class WorldScene extends Phaser.Scene {
       this.trailQueue=undefined;this.trailReady=false;
       this.releasePaint('inkwood-ridge');
       this.releasePaint('inkwood-verge');
+    }
+    // Keep both paintings through a quick return at Echo Cleft. Once the
+    // traveler moves on, reclaim their canvases without touching discoveries.
+    const trailFeet=this.room==='trail'?this.session.position:undefined;
+    const cave=this.textures.exists('moonpool-basalt')||this.textures.exists('moonpool-basin');
+    if(this.caveRetention.due(now,this.room===MOONPOOL,trailFeet,cave)){
+      this.releasePaint('moonpool-basalt');
+      this.releasePaint('moonpool-basin');
     }
     if(this.gardenRetention.due(now,this.room==='workshop',feet,this.textures.exists('joinery-garden'))){
       this.releasePaint('joinery-garden');
@@ -3144,6 +3153,7 @@ export class WorldScene extends Phaser.Scene {
     workDial:this.workOwl?.progress??-1,
     gardenReady:this.textures.exists('joinery-garden'),releasedPaint:this.releasedPaint,
     ford:this.ford?.activity,
+    cavePaint:['moonpool-basalt','moonpool-basin'].filter(key=>this.textures.exists(key)).length,
     trailPaint:['inkwood-ridge','inkwood-verge'].filter(key=>this.textures.exists(key)).length,
     benchMark:this.benchTray?.visibleMark??0,landingOffset:this.landingOffset,crossing:this.lastCrossing??null,doorOpening:this.thresholds.reduce((v,d)=>Math.max(v,d.opening),0),
     gardenFlowers:this.borderFlowers.length,wrenBed:this.gardenWren?.bed??null,bankRun:this.bankRun??null,tidePin:!!this.tideBrooch?.visible,starPin:this.starPin&&!!this.tideBrooch?.visible,sash:this.sashView?.visible?this.sash:0,

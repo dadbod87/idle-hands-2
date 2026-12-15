@@ -563,6 +563,16 @@ for(const [width,height] of [[320,568],[360,760],[667,375],[960,760]])test('Lant
   await expect(note).toContainText('Lantern dace');
   await page.waitForFunction(()=>(window as any).__pilot.snapshot().room==='moonpool');
   await expect(page.locator('#interact')).toHaveAccessibleName('Return to Inkwood');
+  const paintings=()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.cavePaint);
+  if(width===360){
+   await expect.poll(paintings).toBe(2);
+   await tap('Return to Inkwood');
+   await page.waitForFunction(()=>(window as any).__pilot.snapshot().room==='trail');
+   expect(await paintings()).toBe(2);
+   await page.locator('#interact').tap();await tap('Descend to Moonpool');
+   await expect(page.locator('#interact')).toHaveAccessibleName('Return to Inkwood');
+   await expect.poll(paintings).toBe(2);
+  }
   await snap('shore');
   await step(16,12.5);await expect(note).toContainText('1 / 3');
   await snap('first');
@@ -574,6 +584,7 @@ for(const [width,height] of [[320,568],[360,760],[667,375],[960,760]])test('Lant
   await tap('Make a Moonpool lamp');await tap('Sunscale');
   await snap('lamp');
   await tap('Fit beside the work bench');await tap('Close panel');
+  if(width===360)await expect.poll(paintings,{timeout:12000}).toBe(0);
   await page.reload();await ready();
   await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.moonLamp)).toBe('moon-lamp-sunscale');
   await snap('workshop');

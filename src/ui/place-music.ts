@@ -34,10 +34,13 @@ export function mountPlaceMusic({ autoMusic=false, room, position, settings, com
   settings.innerHTML = speaker + '<span class="sound-label">Sound</span>';
   const landscape = matchMedia('(min-width: 651px) and (max-height: 480px)');
   const narrow = matchMedia('(max-width: 430px)');
+  const solo=!settings.closest('.town-mode');
   let visibleRoom = room;
   const worldNext = settings.nextElementSibling!;
   const moveSoundControl = () => {
-    const compact = landscape.matches || (narrow.matches && (visibleRoom === 'pumpworks' || isLowerRoom(visibleRoom) || visibleRoom.startsWith('home')));
+    // Keep the solo map available for signs and touch targets. The
+    // shared header also needs the resident picker and nearby chat.
+    const compact = solo || landscape.matches || (narrow.matches && (visibleRoom === 'pumpworks' || isLowerRoom(visibleRoom) || visibleRoom.startsWith('home')));
     const anchor = compact ? compactBefore : worldNext;
     if (settings.parentElement === anchor.parentElement) return;
     const hadFocus = document.activeElement === settings;

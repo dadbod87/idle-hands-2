@@ -338,7 +338,8 @@ test('square heading stays clear of Marlow, the boarding house and street on rot
   await expect.poll(()=>page.evaluate(()=>{
    const card=document.querySelector('#location')!.getBoundingClientRect();
    const canvas=document.querySelector('canvas')!.getBoundingClientRect();
-   return card.bottom<=canvas.top&&card.left>=0&&card.right<=innerWidth&&document.documentElement.scrollWidth===innerWidth;
+   const sound=document.querySelector('#place-sound')!.getBoundingClientRect();
+   return sound.bottom<=canvas.top&&sound.left>card.right&&card.bottom<=canvas.top&&card.left>=0&&card.right<=innerWidth&&document.documentElement.scrollWidth===innerWidth;
   })).toBe(true);
   await expect(page.locator('#location')).toContainText('Town square');
  }

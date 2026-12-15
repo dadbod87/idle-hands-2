@@ -164,11 +164,10 @@ test('place music controls fit narrow touch and enlarged landscape layouts', asy
       if (layout.name === 'phone') expect(label.y + label.height).toBeLessThan(box.y + box.height);
       expect(glyph.y).toBeGreaterThanOrEqual(box.y);
       expect(glyph.y + glyph.height).toBeLessThanOrEqual(box.y + box.height);
-      // The town name is now above Sound on phones and beside it on
-      // short landscape screens. Require a gap on the appropriate axis.
+      // Both layouts leave the whole canvas available for play.
       expect(location).toBeTruthy();
-      if(layout.name==='phone')expect(location!.bottom).toBeLessThan(box.top);
-      else expect(location!.right).toBeLessThan(box.left);
+      expect(location!.right).toBeLessThan(box.left);
+      expect(box.bottom).toBeLessThanOrEqual((await page.locator('#world').boundingBox())!.y);
       await page.screenshot({ path: output + '/' + layout.name + '-world.png' });
       await sound.tap();
       const sheet = page.locator('.place-music-controls');
@@ -597,7 +596,8 @@ test('short landscape puts the same Sound control beside the field guide and cle
     const sound = page.getByRole('button', { name: 'Sound settings', exact: true });
     const control = await sound.elementHandle();
     const world = page.getByRole('region', { name: 'Neighborhood playfield' });
-    await expect(world.getByRole('button', {name:'Sound settings'})).toBeVisible();
+    await expect(page.locator('.header-actions > #place-sound')).toBeVisible();
+    expect((await sound.boundingBox())!.y+(await sound.boundingBox())!.height).toBeLessThanOrEqual((await world.boundingBox())!.y);
     await sound.focus();
     await page.setViewportSize({ width: 844, height: 390 });
     await page.evaluate(() => document.documentElement.style.fontSize = '200%');
@@ -659,7 +659,8 @@ test('short landscape puts the same Sound control beside the field guide and cle
     await expect(sound).toBeFocused();
     await page.setViewportSize({ width: 320, height: 640 });
     await page.evaluate(() => document.documentElement.style.fontSize = '100%');
-    await expect(world.getByRole('button', {name:'Sound settings'})).toBeVisible();
+    await expect(page.locator('.header-actions > #place-sound')).toBeVisible();
+    expect((await sound.boundingBox())!.y+(await sound.boundingBox())!.height).toBeLessThanOrEqual((await world.boundingBox())!.y);
     await expect(sound).toBeFocused();
     expect(await control!.evaluate(node => node === document.querySelector('#place-sound'))).toBe(true);
     expect(errors).toEqual([]);

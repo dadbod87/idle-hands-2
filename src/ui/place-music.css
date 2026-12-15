@@ -21,6 +21,19 @@
 
 .header-actions > #place-sound .sound-label { display: none; }
 
+@media (min-height:481px) {
+ .shell:not(.town-mode) > header .header-actions > #place-sound {
+   width:60px;
+   gap:0;
+   align-content:center;
+ }
+ .shell:not(.town-mode) .header-actions > #place-sound .sound-label {
+   display:block;
+   font-size:.72rem;
+   line-height:1.1;
+ }
+}
+
 .sound-icon,
 .dialog-head .sound-icon {
   width: 44px;

@@ -547,7 +547,7 @@ if(townMode){
 let glasshouseUI:GlasshouseBoard|undefined;
 let cafeUI:CafeUI|undefined;let snackShelfUI:SnackShelfUI|undefined;let gardenUI:GardenUI|undefined;let carpentryUI:CarpentryUI|undefined;let commissionUI:CommissionUI|undefined;
 let namedWalk:{room:Room;stopId:string;startedRoom:string;legName?:string;owner:string;arrive?:()=>void}|null=null;
-let placeWalk:{room:Room;stopId:string;owner:string;retryUntil?:number;retried?:boolean}|null=null;
+let placeWalk:{room:Room;stopId:string;owner:string;retryUntil?:number;retried?:boolean;interrupted?:boolean}|null=null;
 let ready = false;
 let riverSurvey:RiverSurvey|null=null;
 let workshopPrint:WorkshopPrint|null=null;
@@ -835,6 +835,7 @@ let walkedDistance=0,confirmedDistance=0,movementEpoch=0,confirmedContext=contex
 scene.movementBudget=()=>!townMode?Infinity:!town?.snapshot||town.retryAvailable||contextKey(session.room,homePlotId)!==confirmedContext?0:Math.max(0,1.5-(walkedDistance-confirmedDistance));
 scene.showGuidedTrail=()=>companyMode&&!!namedWalk;
 scene.onSteer=()=>{
+ if(feedback.querySelector('[data-resume-place]'))feedback.textContent='Walking freely.';
  const interrupted=namedWalk;
  namedWalk=null;placeWalk=null;pendingHomePlotId=undefined;pendingDistrictId=undefined;
  if(!companyMode||!interrupted?.legName||feedback.textContent!=='Walking to '+interrupted.legName+'.')return;
@@ -857,7 +858,10 @@ function adoptTownPosition(snapshot:TownSnapshot, throughDoor=false){
  // Continue one plain square walk after a short authoritative correction.
  // Never repeat an interaction, portal, scripted path or economic command.
  const interrupted=placeWalk;
- const resume=interrupted?.retryUntil&&performance.now()<=interrupted.retryUntil&&
+ const offer=interrupted?.interrupted&&interrupted.owner===snapshot.playerId&&
+  interrupted.room===snapshot.position.room&&serverInstance===snapshot.serverInstance&&
+  contextKey(snapshot.position.room,snapshot.position.homePlotId,snapshot.position.districtId)===confirmedContext;
+ const resume=!offer&&interrupted?.retryUntil&&performance.now()<=interrupted.retryUntil&&
   interrupted.room==='square'&&snapshot.position.room==='square'&&session.room==='square'&&
   interrupted.owner===snapshot.playerId&&serverInstance===snapshot.serverInstance&&
   !document.hidden&&!panel.open&&!transitionBusy&&!throughDoor;
@@ -875,6 +879,10 @@ function adoptTownPosition(snapshot:TownSnapshot, throughDoor=false){
    moveBackoff=0;
    feedback.textContent='Walking to '+stop.name+'.';
   }else feedback.textContent='The route changed. Choose a clear nearby stop.';
+ }
+ if(offer&&interrupted&&!session.locked){
+  const stop=session.stops.find(s=>s.id===interrupted.stopId);
+  if(stop)offerInterruptedWalk(stop);
  }
  if(choosingResident)feedback.textContent=openingFieldNote(snapshot.workshop,snapshot.serverTime);
  if(entered)confirmedDoor();
@@ -1141,6 +1149,10 @@ const town=townMode?new TownClient({
   }
   if(townConnection&&message.startsWith('Connection interrupted.'))townConnection.textContent='';
   feedback.textContent=message;
+  if(message.startsWith('Connection interrupted.')&&placeWalk&&!placeWalk.retried&&
+     session.snapshot().walking&&!transitionBusy&&!panel.open){
+   placeWalk.interrupted=true;
+  }
   if(message.includes('interrupted')){needResync=true;session.lock(true);scene.residents=[];scene.localWaveUntil=0;clearWaveReply();refreshPlaces?.(null);}
  },
  beforeCommand:()=>flushMovement(true)
@@ -2267,6 +2279,25 @@ function lowerChestAction(claim:LowerClaim,collected:boolean){
  const {name}=LOWER_LOOT[claim];
  return collected?name+' collected':'Open '+name;
 }
+// A stream loss can leave a player beside a hostile patrol. Never set off
+// again until they choose to. Re-resolve the stop against the fresh room.
+function offerInterruptedWalk(stop:Stop){
+ const epoch=movementEpoch;
+ const button=document.createElement('button');
+ button.type='button';button.className='resume-thread';
+ button.dataset.resumePlace=stop.id;
+ button.textContent='Resume · '+stop.name;
+ button.onclick=()=>{
+  if(!button.isConnected||panel.open||needResync||session.locked)return;
+  const current=session.stops.find(s=>s.id===stop.id);
+  if(epoch!==movementEpoch||!current||session.snapshot().walking){
+   feedback.textContent='Choose a fresh route in Places.';
+   return;
+  }
+  walkToPlace(current);
+ };
+ feedback.replaceChildren(button);
+}
 function placeArrival(stop:Stop){
  if(stop.id===LOWER_RECOVERY_STOP){feedback.textContent='At your pickup. Choose Recover '+recoveryName(currentLowerRecovery()?.item??'oatcake')+'.';return;}
  stop=resolvedStop(stop);if(stop.id==='home-door'&&stop.transition==='neighborhood'){feedback.textContent='At the front door. Choose Enter street.';return;}
@@ -2343,7 +2374,7 @@ document.addEventListener('keydown', event => {
  if (event.key === 'Escape' && !event.repeat && !event.defaultPrevented && stopAssistedWalk()) event.preventDefault();
 });
 function paintPlaceArrival(){
- if(!placeWalk||placeWalk.retryUntil&&needResync)return;
+ if(!placeWalk||needResync)return;
  if(placeWalk.room!==session.room||placeWalk.owner!==(town?.snapshot?.playerId??'local')){placeWalk=null;return;}
  if(session.snapshot().walking)return;
  const stop=session.stops.find(s=>s.id===placeWalk!.stopId);placeWalk=null;

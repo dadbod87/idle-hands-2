@@ -137,6 +137,8 @@ import {OrchardUI} from './ui/orchard.ts';
 import {sharedOrchard} from './ui/town-orchard.ts';
 import {ORCHARD_BRANCHES,ORCHARD_STOPS,orchardBranchFromStop,type BranchId} from './game/orchard.ts';
 import {homeDisplay} from './game/live-home-layout.ts';
+import {teaRound} from './ui/tiny-tea.ts';
+import {readRound,teaKey,teaTin,tinId} from './game/tiny-tea.ts';
 import {UnclaimedParcel} from './ui/unclaimed-parcel.ts';
 import {CommissionUI} from './ui/commission.ts';
 import {commissionLocation,type RecipientId} from './game/commission.ts';
@@ -364,7 +366,12 @@ function showSketchLink(place:Site|'journal'){
   at:site=>session.room==='trail'&&session.stops.some(stop=>stop.id===site&&session.canInspect(stop)),
   changed:()=>{refreshTracks();wakeRender();music.cue('gather');}},place);
 }
+function refreshTea(){
+ const round=readRound(morningStorage);
+ session.setTeaTin(teaTin(round));scene.setTeaRound(round);
+}
 function refreshMoonpool(){
+ refreshTea();
  scene.moonpool=readMirrors(morningStorage);
  scene.micaTaken=hasMica(morningStorage);
  scene.setMoonLamp(readLamp(morningStorage));
@@ -375,7 +382,7 @@ if(!townMode){
  window.addEventListener('storage',event=>{
   if(!event.key||event.key===clockKey||event.key===wildlifeKey||event.key.startsWith('ih2:solo:unclaimed:')){refreshTracks();wakeRender();}
  });
- window.addEventListener('storage',event=>{if(!event.key||event.key.startsWith(lightKey)){refreshMoonpool();wakeRender();}});
+ window.addEventListener('storage',event=>{if(!event.key||event.key===teaKey||event.key.startsWith(lightKey)){refreshMoonpool();wakeRender();}});
 }
 const cleft=townMode?null:new EchoCleft({
  descend:()=>{
@@ -393,6 +400,17 @@ const cleft=townMode?null:new EchoCleft({
    return saved;
   }catch{return false;}
  },
+});
+const tea=townMode?null:teaRound({
+ storage:morningStorage,body,open:openPanel,
+ at:id=>session.room===(id==='cafe'?'square':'trail')&&session.stops.some(stop=>stop.id===id&&session.canInspect(stop)),
+ walk:(id,arrive)=>goNamedDestination(id==='cafe'?'square':'trail',id,()=>{
+  const stop=session.stops.find(s=>s.id===id);
+  if(stop)placeArrival(stop);
+  arrive();
+ }),
+ search:message=>{closePanel();feedback.textContent=message;focusWorld();},
+ changed:cue=>{refreshMoonpool();wakeRender();music.cue(cue);},
 });
 const parcel=townMode?null:new UnclaimedParcel({
  receipt:()=>cleft?.receipt(),
@@ -1643,6 +1661,7 @@ const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,rugs:townMode?undefined
  return [...field,...clothing,...(town?[mosswalkBootsCard(town),waterlinePinCard(town)]:[])];
 },parcelJournal:()=>{
  parcel?.link('journal');
+ tea?.link('journal');
  showSketchLink('journal');
  showWorkshopDecor(true);
  if(!localHollow)return;
@@ -3002,7 +3021,7 @@ function activate(stop: Stop) {
    if(branch){orchardUI.showBranch(stop,branch);return;}
   }
   if(stop.id.startsWith('outing-')){outingUI.show();return;}
-  if(stop.id==='cafe'){cafeUI?.show();return;}
+  if(stop.id==='cafe'){cafeUI?.show();tea?.link('cafe');return;}
   stop=resolvedStop(stop);
   if(stop.id==='residential-gate'){if(town)void enterNeighborhood(pendingDistrictId??(town.snapshot?.plot?addressForPlot(town.snapshot.plot.id).block:'1'),pendingHomePlotId);else openSharedTownChoice('Homes & neighbors');return;}
   if(session.room==='neighborhood'&&town&&stop.id==='neighborhood-directory'){if(pendingDistrictId){const id=pendingDistrictId,home=pendingHomePlotId;pendingDistrictId=undefined;pendingHomePlotId=undefined;void enterNeighborhood(id,home);}else townUI!.showNeighborhoods();return;}
@@ -3119,9 +3138,10 @@ function activate(stop: Stop) {
     walk:target=>goNamedDestination(MOONPOOL,target.id),refresh:()=>{refreshMoonpool();wakeRender();}},stop);
    return;
   }
+  if(tea&&session.room==='trail'&&stop.id===tinId){tea.show();return;}
   if(cleft&&session.room==='trail'&&stop.id===ECHO_CLEFT.id){cleft.cave();return;}
   if(parcel&&session.room==='trail'&&(stop.id==='trailhead'||stop.id==='lookout'||stop.id==='old-sign')){
-    parcel.show(stop.id);showSketchLink(stop.id);return;
+    parcel.show(stop.id);tea?.link(stop.id);showSketchLink(stop.id);return;
   }
   if(town&&session.room==='trail'&&(TRAIL_LANDMARK_IDS as readonly string[]).includes(stop.id)){townUI!.showTrail(stop.id);return;}
   if(!town&&(stop.id==='plot'||stop.id==='home-front')){openSharedTownChoice(stop.id==='plot'?'Housing Registry':'Home visits',stop.id==='plot'?stop.text:'Earned homes and their front doors are in shared practice. Your browser-only workshop stays saved separately.');return;}

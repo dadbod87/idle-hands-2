@@ -94,6 +94,7 @@
     "housing-plan-preview.spec.ts",
     "housing-study.spec.ts",
     "inkwood-wildlife.spec.ts",
+    "tiny-tea.spec.ts",
     "movement-backpressure.spec.ts",
     "nearby-chat.spec.ts",
     "orchard-picking-study.spec.ts",

@@ -94,8 +94,14 @@ export class Session {
     return true;
   }
   private readonly mailTrail=[...worlds.trail.stops,ECHO_CLEFT];
+  private teaTrail?:readonly Stop[];
+  setTeaTin(stop:Stop|null){
+    if(!this.hasLodging)return;
+    this.teaTrail=stop?[...this.mailTrail,stop]:undefined;
+    if(this.room==='trail'&&this.pendingStop&&!this.stops.some(s=>s.id===this.pendingStop))this.stop();
+  }
   get stops(): readonly Stop[] {
-    if(this.room==='trail'&&this.hasLodging)return this.mailTrail;
+    if(this.room==='trail'&&this.hasLodging)return this.teaTrail??this.mailTrail;
     if(this.room==='square')return this.squareStops;
     if(this.room==='workshop')return this.workshopStops;
     if(this.room==='mossbank')return this.mossbankValleyStops??(this.hasLodging?MOSSBANK_STOPS:worlds.mossbank.stops);

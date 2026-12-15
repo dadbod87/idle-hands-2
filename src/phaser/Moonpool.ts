@@ -225,10 +225,13 @@ export class PostMoth{
  private body:Phaser.GameObjects.Container;
  private wings:Ink;
  private flight=new MothFlight();
+ private bag:Ink;
+ private finish='';
  constructor(scene:Phaser.Scene,x:number,y:number){
   const glow=scene.add.graphics(),body=scene.add.graphics();
   this.wings=scene.add.graphics();
-  this.body=scene.add.container(x,y,[glow,this.wings,body]);
+  this.bag=scene.add.graphics();
+  this.body=scene.add.container(x,y,[glow,this.wings,body,this.bag]);
   halo(glow,0,0,23,0xffc858);
   for(const side of [-1,1]){
    const w=this.wings;
@@ -244,7 +247,18 @@ export class PostMoth{
   body.fillStyle(ink).fillRect(-6,3,12,9).fillStyle(0xffecc4).fillRect(-5,4,10,7);
   body.lineStyle(1,0x8c543e).lineBetween(-5,4,0,8).lineBetween(0,8,5,4);
  }
- move(x:number,y:number,facing:Facing,delta:number,reduced:boolean){
+ move(x:number,y:number,facing:Facing,delta:number,reduced:boolean,bag:{color:string;trim:string}|null=null){
+  const finish=bag?.color??'';
+  if(finish!==this.finish){
+   this.finish=finish;this.bag.clear();
+   if(bag){
+    const leather=parseInt(bag.color.slice(1),16),trim=parseInt(bag.trim.slice(1),16);
+    this.bag.fillStyle(ink).fillRoundedRect(-9,2,18,13,3)
+      .fillStyle(leather).fillRoundedRect(-7,4,14,9,2)
+      .fillStyle(trim).fillTriangle(-7,4,7,4,0,10)
+      .fillStyle(ink).fillCircle(0,9,2.6).fillStyle(0xffda6c).fillCircle(0,9,1.5);
+   }
+  }
   const pose=this.flight.step(facing,delta,reduced);
   this.body.setPosition(x+pose.x,y+pose.y).setDepth(y+1);
   this.wings.setScale(pose.wings,1);

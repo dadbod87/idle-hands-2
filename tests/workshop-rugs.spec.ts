@@ -137,7 +137,7 @@ for(const [width,height] of [[320,640],[667,375],[1280,800]]){
    await page.locator('#journal').tap();
    await page.locator('[data-workshop-prints] summary').tap();
    const album=page.locator('.field-album');
-   await album.getByRole('button',{name:/Museum of Questionable Finds · 3\/12/}).tap();
+   await album.getByRole('button',{name:/Museum of Questionable Finds · 3\/13/}).tap();
    await expect(album.locator('blockquote')).toHaveCount(1);
    await expect(album.locator('img')).toHaveCount(3);
    await album.getByRole('button',{name:'Clue 1 · Out of office'}).tap();

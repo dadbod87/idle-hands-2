@@ -6,8 +6,10 @@ const exhibits=[
  {name:'Industrial accidents',items:['pumpworks-seal','dry-socks','cider-press-print'],note:'Marlow found a sock in the cider press. Nobody has asked which vintage.'},
  {name:'Court records',items:['bailiff-leaf'],note:'The verdict is pressed flat. The Bailiff is still appealing.'},
  {name:'After dark',items:['night-shift'],note:'Our newest member sleeps through every meeting. Attendance has never been better.'},
+ {name:'By water',items:['post-boat'],note:'The captain has agreed to deliver inland mail, subject to flooding.'},
 ] as const;
 const clues:Record<WorkshopPrint,string>={
+ 'post-boat':'Make a travel lens from a fitted Moonpool lamp. Pause beside the post boat west of the town bridge.',
  'bailiff-leaf':'Follow the Inkwood trail to Briar Hollow. Win a bout and pull a leaf at the press below the posts.',
  'night-shift':'Deliver the wren’s parcel in Inkwood. Follow the receipt to Echo Cleft and pull a print at the workshop bench.',
  reeds:'Cast at the Reed bank on the Riverwalk. Come back to check the line.',

@@ -1,3 +1,5 @@
+import type {Lens} from '../game/lampwright.ts';
+import {cuts} from '../game/moon-mica.ts';
 import type Phaser from 'phaser';
 import {oval, wash} from '../art/inkwood-verge.ts';
 
@@ -63,13 +65,40 @@ export function moorSkiff(scene:Phaser.Scene){
  for(let i=0;i<5;i++)wake.lineStyle(2,0xffbb52,.58-i*.09).lineBetween(35+i%2*4,9+i*3,48-i,9+i*3);
  const boat=scene.add.image(x,y,hull).setOrigin(.5,86/116).setScale(.5).setDepth(-8);
  let frame=-1;
- return (ms:number,motion:boolean,camera:Phaser.Geom.Rectangle)=>{
+ let mail:Phaser.GameObjects.Graphics|undefined;
+ let previous='';
+ return (ms:number,motion:boolean,camera:Phaser.Geom.Rectangle,lens?:Lens|null,marked=false)=>{
   if(camera.right<x-80||camera.left>x+80||camera.bottom<y-90||camera.top>y+30)return;
   const tick=motion?Math.floor(ms/80)%60:0;
-  if(frame===tick)return;
+  const signal=marked?'posted':lens?.cut??'';
+  if(frame===tick&&signal===previous)return;
+  if(previous!==signal){
+   previous=signal;
+   if(!signal)mail?.setVisible(false);
+   else{
+    mail??=scene.add.graphics().setDepth(-7);
+    const g=mail.clear().setVisible(true);
+    const hue=marked?0xffcd6a:parseInt(cuts[lens!.cut].color.slice(1),16);
+    const u=marked?-23:43,v=marked?-69:5;
+    for(let i=6;i>0;i--)g.fillStyle(hue,.095).fillCircle(u,v,i*5);
+    if(!marked){
+     g.fillStyle(hue).fillCircle(43,-10,5);
+     g.fillStyle(0xffffce).fillCircle(43,-10,2);
+     for(const side of [-1,1]){
+      const px=u+side*17,py=v+side*5;
+      g.lineStyle(2,0xfffee0).lineBetween(px,py-5,px,py+5).lineBetween(px-3,py,px+3,py);
+     }
+    }
+    g.fillStyle(0xffefbb).fillRoundedRect(u-11,v-7,22,14,2);
+    g.lineStyle(1.8,0x542c2c).strokeRoundedRect(u-11,v-7,22,14,2)
+     .lineBetween(u-10,v-6,u,v+1).lineBetween(u,v+1,u+10,v-6);
+    g.fillStyle(0xb83b28).fillCircle(u,v+1,3);
+   }
+  }
   frame=tick;
   const tide=tick*Math.PI/30;
   boat.setAngle(1.8*Math.sin(tide)).setY(y+1.6*Math.sin(2*tide));
+  if(mail?.visible)mail.setPosition(x,y+1.6*Math.sin(2*tide)+(marked?0:3*Math.sin(tide))).setAngle(1.8*Math.sin(tide));
   wake.setScale(1+.045*Math.sin(tide),1);
  };
 }

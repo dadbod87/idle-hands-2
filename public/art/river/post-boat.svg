@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 216 180" width="216" height="180">
+ <title>Second-class passage</title>
+ <defs>
+  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#1c4251"/><stop offset=".4" stop-color="#629a95"/><stop offset=".64" stop-color="#ffd378"/><stop offset="1" stop-color="#f8824c"/></linearGradient>
+  <linearGradient id="river" x2="0" y2="1"><stop stop-color="#3a8982"/><stop offset="1" stop-color="#152f42"/></linearGradient>
+ </defs>
+ <path fill="url(#sky)" d="M0 0h216v180H0z"/>
+ <circle cx="156" cy="65" r="34" fill="#fff0b4"/>
+ <path fill="#426466" d="M0 51l19 10 20-19 49 45 25 2 35 6 68-43v62H0"/>
+ <path fill="#193d3e" d="M0 50l22 19-6-1 19 18-6-25 22 28 83 18 51-23 9-21 3 15 19-36v87H0"/>
+ <path fill="url(#river)" d="M0 102h216v78H0z"/>
+ <g fill="none" stroke-linecap="round" stroke-width="4">
+  <path stroke="#f8c667" d="M129 105h43m-34 6h41m-44 8h31m-18 8h36m-54 11h37m-24 14h29m-31 9h15"/>
+  <path stroke="#70bead" d="M12 113h29m-18 7h7m-18 27h43m24 9h20m-44 7h6m120-47h23m-37 30h24"/>
+  <path stroke="#fbe8b3" d="M31 35q7-3 13 4 3-8 13-8m111-14q6 0 8 7 6-6 14-3"/>
+ </g>
+ <g stroke="#322938" stroke-width="5" stroke-linejoin="round">
+  <path fill="#e2a362" d="M83 17l5 106 8 1-5-107z"/>
+  <path fill="#ce543b" d="M88 16Q61 6 47 16l12 9-12 11q20-8 41-2z"/>
+  <path fill="#ffedb9" d="M75 42L24 101l55 4z"/>
+  <path fill="#d85c39" d="M100 36q45 11 61 65-23-11-57 5z"/>
+  <path fill="#fae7b5" stroke-width="2" d="M109 61l23 4 3 16-23-4zM109 61l13 11 10-7"/>
+  <path fill="#7e3e37" d="M16 112q76-12 155 1l-26 24q-50 12-101 0z"/>
+  <path stroke="#edb16a" fill="none" d="M31 119q64 12 125 1"/>
+  <path fill="#ffce58" d="M145 111V99l7-7 7 7v12z"/>
+ </g>
+</svg>

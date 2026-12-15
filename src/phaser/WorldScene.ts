@@ -289,6 +289,7 @@ export class WorldScene extends Phaser.Scene {
   private lampLight?:LampLight;
   private moths?:ReturnType<typeof lampMoths>;
   travelLens:Lens|null=null;
+  postmark=false;
   private lensView?:ReturnType<typeof hangLens>;
   private fittedLamp:Lamp|null=null;
   setMoonLamp(value:Lamp|null){
@@ -3186,7 +3187,7 @@ export class WorldScene extends Phaser.Scene {
     workDial:this.workOwl?.progress??-1,
     gardenReady:this.textures.exists('joinery-garden'),releasedPaint:this.releasedPaint,
     ford:this.ford?.activity,
-    beltLens:this.travelLens,
+    beltLens:this.travelLens,postmark:this.postmark,
     lampTrail:this.moths?.cut??null,
     cavePaint:['moonpool-basalt','moonpool-basin'].filter(key=>this.textures.exists(key)).length,
     trailPaint:['inkwood-ridge','inkwood-verge'].filter(key=>this.textures.exists(key)).length,
@@ -3255,7 +3256,7 @@ export class WorldScene extends Phaser.Scene {
     this.residentialLife?.update(this.ambientMs,this.ambientEnabled&&this.room==='neighborhood',
       this.room==='neighborhood'&&!document.hidden&&minute>=360&&minute<1140,this.session.position,this.sky?.gardenLights()??0);
     this.moths?.update(this.ambientMs,this.ambientEnabled);
-    this.commonsLife?.update(this.ambientMs,this.ambientEnabled,this.cameras.main.worldView,this.session.locked?undefined:this.session.position);
+    this.commonsLife?.update(this.ambientMs,this.ambientEnabled,this.cameras.main.worldView,this.session.locked?undefined:this.session.position,this.travelLens,this.postmark);
     this.commonsLife?.showRiverFloat(this.riverCast,this.cameras.main.worldView,this.ambientMs,this.ambientEnabled,this.riverCast?this.riverNow():0);
     if(this.room==='square'||this.room==='hidden-valley'){
       const camera=this.cameras.main;

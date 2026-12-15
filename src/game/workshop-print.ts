@@ -6,8 +6,8 @@ import type { Stop } from './world.ts';
 
 // Preserve preferences created before the stand could display other fieldwork.
 export const WORKSHOP_PRINT_KEY = 'ih2:river-print:v1';
-export type WorkshopPrint = RiverSpot | 'marigold' | 'woodland-certificate' | 'pond' | 'mossbank-swatch' | 'pumpworks-seal' | 'dry-socks' | 'cider-press-print' | 'night-shift' | 'bailiff-leaf';
-export type WorkshopPrintRights = Readonly<{marigold:boolean;woodland:boolean;pond:boolean;alder?:boolean;pumpworks?:boolean;drySocks?:boolean;valley?:boolean;nightShift?:boolean;bailiff?:boolean}>;
+export type WorkshopPrint = RiverSpot | 'marigold' | 'woodland-certificate' | 'pond' | 'mossbank-swatch' | 'pumpworks-seal' | 'dry-socks' | 'cider-press-print' | 'night-shift' | 'bailiff-leaf' | 'post-boat';
+export type WorkshopPrintRights = Readonly<{marigold:boolean;woodland:boolean;pond:boolean;alder?:boolean;pumpworks?:boolean;drySocks?:boolean;valley?:boolean;nightShift?:boolean;bailiff?:boolean;postmark?:boolean}>;
 export const WORKSHOP_PRINTS: Record<WorkshopPrint, {name:string; art:string; story:string}> = {
   reeds: {name:RIVER_SPOTS.reeds.find,art:'/art/river/pondweed.svg',story:RIVER_SPOTS.reeds.note},
   bridge: {name:RIVER_SPOTS.bridge.find,art:'/art/river/wet-boot.svg',story:RIVER_SPOTS.bridge.note},
@@ -19,6 +19,7 @@ export const WORKSHOP_PRINTS: Record<WorkshopPrint, {name:string; art:string; st
   'pumpworks-seal': {name:'Pumpworks inspection seal',art:'/art/pumpworks/field-seal.svg',story:'The pump passed. The hopper has requested an independent inspection.'},
   'cider-press-print': {name:'Hidden Valley cider press',art:'/art/hidden-valley/cider-print.svg',story:'Pulled from the old press plate. Cider production is pending committee approval.'},
   'bailiff-leaf':BRIAR_PRINT,
+  'post-boat':{name:'Second-class passage',art:'/art/river/post-boat.svg',story:'You signalled the post boat with your belt lamp. The captain sent back this view of the sunset. It was Tuesday when he posted it.'},
   'night-shift': {name:'The night shift',art:'/art/inkwood/night-shift.svg',story:'Printed from the brass plate at Echo Cleft. The bat delivers the midnight post. Most of it arrives upside down.'},
   'woodland-certificate': {name:'Qualified to point left',art:'/art/outing/field-certificate.svg',story:'Awarded for two different woodland repairs. The arrow now reports to you.'},
 };
@@ -40,6 +41,7 @@ export function earnedWorkshopPrints(survey: RiverSurvey | null, rights: Worksho
   if (rights.valley) prints.push('cider-press-print');
   if (rights.nightShift) prints.push('night-shift');
   if (rights.bailiff) prints.push('bailiff-leaf');
+  if (rights.postmark) prints.push('post-boat');
   return prints;
 }
 

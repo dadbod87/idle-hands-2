@@ -1640,6 +1640,11 @@
       "kind": "original-svg"
     },
     {
+      "id": "river-post-boat",
+      "path": "art/river/post-boat.svg",
+      "kind": "original-svg"
+    },
+    {
       "id": "river-wet-boot",
       "path": "art/river/wet-boot.svg",
       "kind": "original-svg"

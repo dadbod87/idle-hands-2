@@ -20,7 +20,7 @@ export function framePicker(selected:Frame,rights:Parameters<typeof frameAvailab
   button.onclick=()=>{
    if(!fit(id)){announce.textContent='Could not save that finish. Your frame stays as it was.';return;}
    paint(id);
-   announce.textContent=name+' fitted. '+({briar:'The court has turned over a new leaf.',midnight:'Postage paid in moths.',guild:'Six sides. The bees checked.',walnut:'A solid choice. Literally.'})[id];
+   announce.textContent=name+' fitted. '+({post:'Forwarding address confirmed. Eventually.',briar:'The court has turned over a new leaf.',midnight:'Postage paid in moths.',guild:'Six sides. The bees checked.',walnut:'A solid choice. Literally.'})[id];
   };
   buttons.set(id,button);box.append(button);
  }

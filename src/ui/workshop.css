@@ -857,3 +857,4 @@
  #panel-body .lens-bench p[role=status] {grid-column:1 / -1}
  #panel-body .lens-bench > button {margin:0}
 }
+.print-frames button[data-frame=post]::before { border-color:#20636c; background:repeating-linear-gradient(45deg,#bc4a31 0 4px,#fff2ce 4px 8px); }

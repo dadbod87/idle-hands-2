@@ -1,3 +1,4 @@
+import {postmarked} from '../game/return-post.ts';
 import {cuts,type Cut} from '../game/moon-mica.ts';
 import {aligned,blanks,grindLens,lampwright,lensPar,lensQuality,rotateLens,type Ring} from '../game/lampwright.ts';
 import type {LampHost} from './moon-lamp.ts';
@@ -73,7 +74,7 @@ export function cutLens(h:LampHost,cut:Cut){
   }
   h.changed();clip.hidden=true;
   const progress=lampwright(h.storage);
-  status.textContent=progress.title+' · '+(moves.length===par?'Precision lens. Wider pool of light.':'Travel lens. Try '+par+' turns for a wider glow.')+' Fitted to your belt. The moths have filed a flight plan.';
+  status.textContent=progress.title+' · '+(moves.length===par?'Precision lens. Wider pool of light.':'Travel lens. Try '+par+' turns for a wider glow.')+' Fitted to your belt.'+(postmarked(h.storage)?' The moths have filed a flight plan.':' Pause beside the post boat west of the bridge.');
  });
  action('Reset rings',()=>{moves.length=0;angles=blanks[cut];paint();});
  function paint(){

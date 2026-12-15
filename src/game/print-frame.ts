@@ -3,13 +3,14 @@ export const frames={
  walnut:{name:'Walnut',hint:'The original brass corners.'},
  briar:{name:'Laurel court',hint:'Pull the Bailiff’s woodland print.'},
  midnight:{name:'Midnight post',hint:'Print the bat’s night post at the bench.'},
+ post:{name:'Return postage',hint:'Pause beside the post boat west of the bridge with a belt light.'},
  guild:{name:'Honeycomb',hint:'Reach Making level 2 by completing bench jobs.'},
 } as const;
 export type Frame=keyof typeof frames;
-type Rights={bailiff?:boolean;nightShift?:boolean;making:number};
+type Rights={postmark?:boolean;bailiff?:boolean;nightShift?:boolean;making:number};
 type Store=Pick<Storage,'getItem'|'setItem'>;
 export function frameAvailable(id:Frame,r:Rights){
- return id==='walnut'||id==='briar'&&r.bailiff===true||id==='midnight'&&r.nightShift===true||id==='guild'&&r.making>=2;
+ return id==='post'&&r.postmark===true||id==='walnut'||id==='briar'&&r.bailiff===true||id==='midnight'&&r.nightShift===true||id==='guild'&&r.making>=2;
 }
 function known(id:string):id is Frame{return Object.hasOwn(frames,id);}
 export function currentFrame(store:Store,r:Rights):Frame{

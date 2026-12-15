@@ -86,8 +86,8 @@ export class TownCommonsLife{
   if(ready)view.lineStyle(2,0xffedb9,.95).lineBetween(-10,-10,-14,-14).lineBetween(10,-10,14,-14);
   this.riverFloat={spot:cast.spot,...point,ready,motion,offset};
  }
- update(ms:number,enabled:boolean,camera:Phaser.Geom.Rectangle,player?:Point){
-  this.skiff?.(ms,enabled,camera);
+ update(ms:number,enabled:boolean,camera:Phaser.Geom.Rectangle,player?:Point,lens?:import('../game/lampwright.ts').Lens|null,postmark=false){
+  this.skiff?.(ms,enabled,camera,lens,postmark);
   this.workers.update(ms,enabled,camera,player);
   const visiblePondLife=document.hidden?0:visibleMask(camera,pondLifeAreas);
   const visibleRings=document.hidden?0:visibleMask(camera,pondRingAreas);

@@ -1,3 +1,4 @@
+import {postmarked} from '../game/return-post.ts';
 import {cutLens} from './lampwright.ts';
 import {lampwright,lensQuality} from '../game/lampwright.ts';
 import {mothHint} from '../game/lamp-trail.ts';
@@ -24,6 +25,8 @@ export function lampLink(h:LampHost,journal:boolean){
   const p=document.createElement('p');
   p.textContent=fitted?'Moonpool lamp · '+cuts[fitted.cut].name+' fitted by the work bench.':'Moon mica · One flake ready for the work bench.';
   if(foundDace(h.storage)&&fitted?.cut!=='sunscale')p.textContent+=' Sunscale unlocked. A fish has licensed its likeness.';
+  if(postmarked(h.storage))p.textContent+=' Post boat found · Return postage at the print stand.';
+  else if(fitted&&lensQuality(h.storage,fitted.cut))p.textContent+=' Pause by the post boat west of the bridge.';
   h.body.append(p);
  }
  if(!h.atBench()){button('Walk to the bench for the Moonpool lamp',h.walk);return;}

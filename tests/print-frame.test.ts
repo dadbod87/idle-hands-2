@@ -4,9 +4,9 @@ import {currentFrame,fitFrame,FRAME_KEY,frameAvailable,frames,type Frame} from '
 import {skillLevel} from '../src/game/workshop.ts';
 
 test('each frame follows its own existing achievement, with no material or print writes',()=>{
- for(const bailiff of [true,false])for(const nightShift of [true,false])for(const xp of [0,29,30,160]){
-  const rights={bailiff,nightShift,making:skillLevel(xp)};
-  const expected={walnut:true,briar:bailiff,midnight:nightShift,guild:xp>=30};
+ for(const postmark of [true,false])for(const bailiff of [true,false])for(const nightShift of [true,false])for(const xp of [0,29,30,160]){
+  const rights={postmark,bailiff,nightShift,making:skillLevel(xp)};
+  const expected={post:postmark,walnut:true,briar:bailiff,midnight:nightShift,guild:xp>=30};
   for(const id of Object.keys(frames) as Frame[]){
    const data=new Map<string,string>();
    const store={getItem:(key:string)=>data.get(key)??null,setItem:(key:string,value:string)=>data.set(key,value)};

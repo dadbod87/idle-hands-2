@@ -3253,6 +3253,16 @@
       "modifications": "Original illustrated browser-practice field record. No imported media or game items."
     },
     {
+      "id": "river-post-boat",
+      "path": "public/art/river/post-boat.svg",
+      "sha256": "678fbe13799cbb1e94635eb2ef202f72aa12247d2604bfaba290c79658d95d8b",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/river/post-boat.svg",
+      "date": "2026-12-15",
+      "modifications": "Original sunset print of the Ledgerwick post skiff. No imported media."
+    },
+    {
       "id": "river-wet-boot",
       "path": "public/art/river/wet-boot.svg",
       "sha256": "9aef4f7881abadefe848b5dd463febccbcfb676c8af8f1c0a6add75aa67d4e06",

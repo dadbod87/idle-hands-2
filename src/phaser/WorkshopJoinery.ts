@@ -57,6 +57,7 @@ export function finishEasel(g:Phaser.GameObjects.Graphics,id:import('../game/pri
  const [edge,face,shine]={
   briar:[0x173b33,0x35634b,0xb4d87c],
   midnight:[0x252440,0x404570,0xa2d9e4],
+  post:[0x182f40,0x27737b,0xfff2ce],
   guild:[0x643722,0xb76727,0xffdc6a],
  }[id];
  g.lineStyle(9,edge).strokeRect(-40,-33,80,66);
@@ -75,6 +76,8 @@ export function finishEasel(g:Phaser.GameObjects.Graphics,id:import('../game/pri
    if(id==='briar'){
     g.fillStyle(shine).fillTriangle(x-side*2,y+4,x-side*2,y-1,x+side*4,y-4);
     g.fillStyle(0xf4b664).fillCircle(x+side*2,y+2,1.6);
+   }else if(id==='post'){
+    g.lineStyle(3,i%2?0xda5739:shine).lineBetween(x-2,y+2,x+2,y-2);
    }else if(id==='midnight'){
     g.fillStyle(shine).fillCircle(x,y,i%2?1.4:2.5);
     if(i%2===0)g.lineStyle(1,0xfff2cb).lineBetween(x,y-4,x,y+4);
@@ -88,6 +91,10 @@ export function finishEasel(g:Phaser.GameObjects.Graphics,id:import('../game/pri
  g.fillStyle(0xf7ca72).fillCircle(0,-36,7);
  if(id==='midnight')g.fillStyle(edge).fillCircle(3,-38,6);
  else if(id==='briar')g.fillStyle(face).fillTriangle(-5,-32,-2,-39,5,-41).fillTriangle(-5,-32,2,-33,5,-41);
- else g.fillStyle(face).fillCircle(0,-36,4);
+ else if(id==='post'){
+  g.fillStyle(shine).fillRect(-8,-41,16,10);
+  g.lineStyle(1.4,edge).strokeRect(-8,-41,16,10).lineBetween(-8,-41,0,-35).lineBetween(0,-35,8,-41);
+  g.fillStyle(0xbf472c).fillCircle(0,-35,2.5);
+ }else g.fillStyle(face).fillCircle(0,-36,4);
  g.fillStyle(0xeeb758).fillRoundedRect(-10,33,20,6,1);
 }

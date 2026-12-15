@@ -4,6 +4,7 @@ import {foundDace,glints} from './game/lantern-dace.ts';
 import {tidePresentation} from './ui/tide-pin.ts';
 import {readSash,wearSash,type Sash} from './game/rootglass-sash.ts';
 import {bridgeCrossing} from './game/door-approach.ts';
+import {ReturnPost,besideSkiff,postmarked,postmarkKey} from './game/return-post.ts';
 import {travelLens} from './game/lampwright.ts';
 import {mothStop} from './game/lamp-trail.ts';
 import {gardenNote,inkwoodNote} from './game/return-notes.ts';
@@ -449,6 +450,7 @@ function refreshMoonpool(){
  scene.clerkStatus=!qualified(morningStorage)?'away':pearlEarned(morningStorage)?'approved':'waiting';
  scene.setMoonLamp(readLamp(morningStorage));
  scene.travelLens=travelLens(morningStorage);
+ scene.postmark=postmarked(morningStorage);
  scene.stampFollows=postMoth(morningStorage)==='following';
 }
 if(!townMode){
@@ -621,7 +623,7 @@ const readMossbankSurvey=()=>townMode?null:readMossbank(morningStorage)?.state??
 let mossbankSurvey=readMossbankSurvey();
 session.setHiddenValleyRoad(mossbankSurvey?.finished===true);
 scene.mossbankSurvey=()=>mossbankSurvey;
-const printRights={bailiff:!!localHollow?.printed,nightShift:!townMode&&!!readParcel(morningStorage)?.has('print'),marigold:false,woodland:false,pond:completePondWatch(readLocalPondWatch()),alder:mossbankSurvey?.finished===true,pumpworks:!!(fieldSave?.ok&&fieldSave.state.reported),drySocks:!!(fieldSave?.ok&&fieldSave.state.drySocks?.length),valley:!townMode&&earnedValleyPrint(morningStorage)};
+const printRights={postmark:!townMode&&postmarked(morningStorage),bailiff:!!localHollow?.printed,nightShift:!townMode&&!!readParcel(morningStorage)?.has('print'),marigold:false,woodland:false,pond:completePondWatch(readLocalPondWatch()),alder:mossbankSurvey?.finished===true,pumpworks:!!(fieldSave?.ok&&fieldSave.state.reported),drySocks:!!(fieldSave?.ok&&fieldSave.state.drySocks?.length),valley:!townMode&&earnedValleyPrint(morningStorage)};
 function refreshValleyPrint(){
  printRights.valley=earnedValleyPrint(morningStorage);
  refreshWorkshopPrint();
@@ -720,6 +722,7 @@ function refreshPondPrint(){
  refreshWorkshopPrint();
 }
 function refreshWorkshopPrint(){
+ printRights.postmark=!townMode&&postmarked(morningStorage);
  if(localHollow){localHollow.refresh();printRights.bailiff=localHollow.printed;}
  if(!townMode)printRights.nightShift=!!readParcel(morningStorage)?.has('print');
  try{workshopPrint=selectedWorkshopPrint(localStorage.getItem(WORKSHOP_PRINT_KEY),riverSurvey,printRights);}
@@ -2286,7 +2289,7 @@ if(!townMode){
  scene.fineRug=id=>(id==='shuttle'||id==='orchard'||id==='burrow')&&threadQuality(morningStorage,id)===2;
 }
 function frameRights(){
- return {bailiff:printRights.bailiff,nightShift:printRights.nightShift,making:skillLevel(workshop.state.skills.making)};
+ return {postmark:postmarked(morningStorage),bailiff:printRights.bailiff,nightShift:printRights.nightShift,making:skillLevel(workshop.state.skills.making)};
 }
 function refreshFrame(){
  scene.setPrintTrim(currentFrame(morningStorage,frameRights()));
@@ -2294,7 +2297,7 @@ function refreshFrame(){
 if(!townMode){
  refreshFrame();
  window.addEventListener('storage',event=>{
-  if(event.key===FRAME_KEY||event.key===null){refreshWorkshopPrint();refreshFrame();wakeRender();}
+  if(event.key===FRAME_KEY||event.key===postmarkKey||event.key===null){refreshWorkshopPrint();refreshFrame();wakeRender();}
  });
 }
 scene.gardenState=()=>workshop.state.garden;scene.gardenNow=()=>workshop.gardenClock();scene.welcomeCredits=()=>town?.snapshot?.gardenTown?.credits??Math.min(6,workshop.state.garden?.requests??0);
@@ -3717,6 +3720,21 @@ function finishBank(run:BankRun){
  stallButton('Try another bank run',beginBank);
 }
 let daceTime=0;
+const returnPost=new ReturnPost();
+let lastPostTick=0;
+function tickPost(now:number){
+ const elapsed=now-lastPostTick;lastPostTick=now;
+ if(townMode||scene.postmark||!scene.travelLens||session.room!=='square'||
+    !besideSkiff(session.position)||panel.open||session.locked||!scene.roomReady||
+    document.hidden||elapsed>450||session.snapshot().walking){
+  returnPost.reset();return;
+ }
+ const result=returnPost.follow(now,scene.travelLens,morningStorage);
+ if(result==='found'){
+  scene.postmark=true;refreshWorkshopPrint();refreshFrame();wakeRender();music.cue('letter-lock');
+  feedback.textContent='Postage paid! New print in Journal and a frame for the stand.';
+ }else if(result==='retry')feedback.textContent='Post delayed. Check storage, step away and return.';
+}
 function tickDace(now:number){
  if(townMode||!scene.micaTaken||scene.dace.step===glints.length)return;
  if(session.room!==MOONPOOL){
@@ -3927,6 +3945,7 @@ scene.onFrame = () => {
   }
   tickPicnic(now);
   tickDace(now);
+  tickPost(now);
   tickBank(now);
 };
 window.addEventListener('pagehide',()=>{rememberVisit();save();});

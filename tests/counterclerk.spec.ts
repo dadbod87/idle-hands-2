@@ -3,8 +3,8 @@ import {AUDIO_RATE} from '../src/design/audio-sketch.ts';
 import {caveSound} from '../src/audio/moonpool.ts';
 import {revealPlace} from './helpers/places.ts';
 
-for(const width of [320,390,1120])test('Counterclerk · earn and fit a pearl without spending the lamp · '+width,async({browser,baseURL},info)=>{
- const page=await browser.newPage({viewport:{width,height:width===320?660:820},hasTouch:true,reducedMotion:width===320?'reduce':'no-preference'});
+for(const width of [320,390,568,667,1120])test('Counterclerk · earn and fit a pearl without spending the lamp · '+width,async({browser,baseURL},info)=>{
+ const page=await browser.newPage({viewport:{width,height:width===568?320:width===667?375:width===320?660:820},hasTouch:true,reducedMotion:width===320?'reduce':'no-preference'});
  const errors:string[]=[];
  page.on('pageerror',e=>errors.push(e.message));
  page.on('request',r=>{if(r.url().includes('/api/'))errors.push(r.url());});
@@ -44,7 +44,14 @@ for(const width of [320,390,1120])test('Counterclerk · earn and fit a pearl wit
   const choices=duel.locator('.clerk-choices button');
   const reverse=await choices.nth(2).getAttribute('data-intent')==='moon';
   expect(await duel.evaluate(b=>b.scrollWidth<=b.clientWidth+1)).toBe(true);
+  const firstTarget=await choices.first().boundingBox();
   for(const [i,n] of [0,1,1,0,2,2,1].entries()){
+   if(width===568||width===667){
+    expect(await choices.first().boundingBox()).toEqual(firstTarget);
+    for(const target of [duel.locator('canvas'),...await choices.all(),duel.locator('.clerk-forecast'),duel.locator('strong')]){
+     await expect(target).toBeInViewport({ratio:0.99});
+    }
+   }
    const button=choices.nth(reverse?2-n:n);
    if(width===390){
     const art=duel.locator('canvas');

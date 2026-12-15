@@ -1973,7 +1973,7 @@ export class WorldScene extends Phaser.Scene {
       for(const id of ['desk','wind','soft-bank','detour','post-broken','post-aligned','post-pinned','post-repaired'])loadRoomArt('outing-'+id,'/art/outing/'+id+'.svg');
       for(const key of DEPOT_ASSETS)loadRoomArt(key,'/art/grove/'+key+'.svg');
       const bridge=TRAIL_ART.bridge;
-      for(const key of [bridge.collecting,bridge.building,bridge.ready,bridge.open])loadRoomArt(key,'/art/trail/'+key+'.svg');
+      for(const key of [bridge.collecting,bridge.building,bridge.ready,bridge.open])loadRoomArt(key,'/art/footbridge/'+key+'.svg');
     }
     if(room==='trail'){
       for(const [key,url] of approachArt(this.session.hasLodging))loadRoomArt(key,url);

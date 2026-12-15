@@ -1,3 +1,4 @@
+import {inlineDrawing} from './portable-svg.mjs';
 import {portableFerry} from './portable-ferry.mjs';
 // Build a file:// edition. No file server, browser extensions or runtime dependencies.
 // All adaptations are scoped to this build, leaving the ordinary game loader intact.
@@ -15,7 +16,7 @@ cpSync('.local/Briar-Hollow.html',output+'/Briar-Hollow.html');
 cpSync('tools/OFFLINE.txt',output+'/Readme.txt');
 const data={};
 for(const path of readdirSync('public/art',{recursive:true})){
- if(path.endsWith('.svg'))data['./art/'+path]='data:image/svg+xml;base64,'+readFileSync('public/art/'+path).toString('base64');
+ if(path.endsWith('.svg'))data['./art/'+path]=inlineDrawing(readFileSync('public/art/'+path,'utf8'));
 }
 assert(Object.keys(data).length>390);
 const shore=resolve('.local/trip.html');

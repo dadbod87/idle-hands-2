@@ -18,6 +18,11 @@ try{
    await page.goto(address);
    assert(await page.evaluate(()=>Array.from(document.scripts).some(script=>
     script.textContent.startsWith('"use strict";const sheets='))), 'Portable bundle needs strict block scoping');
+   const cafe=await page.evaluate(()=>{
+    const xml=atob(sheets['./art/variety/building-cafe.svg'].split(',')[1]);
+    return new DOMParser().parseFromString(xml,'image/svg+xml').documentElement.textContent;
+   });
+   assert.match(cafe,/THE ALMOST OPEN CAFÉ/);
    await page.waitForFunction(()=>window.__pilot?.metrics().ready);
    await snap('start');
    await page.getByRole('button',{name:'Open field guide'}).click();

@@ -1227,6 +1227,7 @@ function changeSoloBoots(receipt:string,wear:boolean){
  if(townMode||receipt!==soloFootwear().receipt||!setSoloBoots(morningStorage,receipt,wear))return false;
  refreshWoodlandCertificate();
  if(wear)music.cue('equip');
+ feedback.textContent=wear?'Mosswalk Boots equipped. The moss is optional.':'Mosswalk Boots packed.';
  return true;
 }
 function refreshWoodlandCertificate(){
@@ -3278,7 +3279,10 @@ function activate(stop: Stop) {
    const branch=orchardBranchFromStop(stop.id);
    if(branch){orchardUI.showBranch(stop,branch);return;}
   }
-  if(stop.id.startsWith('outing-')){outingUI.show();return;}
+  if(stop.id.startsWith('outing-')){
+    feedback.textContent='At '+stop.name+'.';
+    outingUI.show();return;
+  }
   if(stop.id==='cafe'){cafeUI?.show();tea?.link('cafe');return;}
   stop=resolvedStop(stop);
   if(stop.id==='residential-gate'){if(town)void enterNeighborhood(pendingDistrictId??(town.snapshot?.plot?addressForPlot(town.snapshot.plot.id).block:'1'),pendingHomePlotId);else openSharedTownChoice('Homes & neighbors');return;}

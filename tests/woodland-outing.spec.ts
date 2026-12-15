@@ -227,6 +227,7 @@ for(const reduced of [false,true])test('repair the illustrated arrow directly an
   await route.tap();
   await expect(page.locator('[data-outing-action=finish]')).toBeVisible({timeout:18000});
   await expect(page.locator('[data-outing-action^=borrow]')).toHaveCount(0);
+  await expect(page.locator('#feedback')).toHaveText('At Woodland work desk.');
   expect((await read()).journal).toEqual([]);
   await page.locator('[data-outing-action=finish]').tap();
   await expect.poll(async()=>(await read()).journal.length).toBe(1);
@@ -277,6 +278,7 @@ test('solo certificate unlocks Mosswalk Boots on the paper doll and walking resi
   await page.screenshot({path:info.outputPath('doll.png')});
   await page.keyboard.press('Escape');
   await expect.poll(worn).not.toBeNull();
+  await expect(page.locator('#feedback')).toContainText('Mosswalk Boots equipped.');
   await page.reload();await ready();
   await expect.poll(worn).not.toBeNull();
   await page.screenshot({path:info.outputPath('worn.png')});

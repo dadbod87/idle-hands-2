@@ -5,6 +5,7 @@ import {readLamp,hasMica} from './game/moon-mica.ts';
 import {stampPortrait} from './art/tiny-tea.ts';
 import {qualified,pearlEarned,capState,changeCap} from './game/counterclerk.ts';
 import {MOONPOOL,MICA_SEAM,CAVE_EXIT,postMoth,readMirrors,setPostMoth,lightKey} from './game/moonpool.ts';
+import {guideLink} from './ui/inkwood-guide.ts';
 import {visitMoonpool} from './ui/moonpool.ts';
 import {EchoCleft} from './ui/echo-cleft.ts';
 import {ECHO_CLEFT,readParcel} from './game/unclaimed-parcel.ts';
@@ -1670,6 +1671,10 @@ const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,rugs:townMode?undefined
  const clothing=town?tailoringBagCards(town,()=>showTailoring(sewingHost,town,true),()=>showWorkshopCoat(sewingHost,town),()=>showCape(sewingHost,town),sewingDyeRoute)??[]:[];
  return [...field,...clothing,...(town?[mosswalkBootsCard(town),waterlinePinCard(town)]:[])];
 },parcelJournal:()=>{
+ if(localHollow){
+  localHollow.refresh();
+  guideLink({body,storage:morningStorage,open:openPanel,walk:id=>goNamedDestination('trail',id),victory:localHollow.victory});
+ }
  parcel?.link('journal');
  tea?.link('journal');
  showSketchLink('journal');

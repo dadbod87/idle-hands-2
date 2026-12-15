@@ -107,3 +107,24 @@ test('a signed sketch becomes a working clock at the bench and survives a reload
   expect(errors).toEqual([]);
  }finally{await page.close();}
 });
+
+test('the landscape trail map follows an active fox trail without changing the sketchbook',async({browser,baseURL},info)=>{
+ const page=await browser.newPage({viewport:{width:844,height:390},hasTouch:true,reducedMotion:'reduce'});
+ try{
+  await page.addInitScript(key=>{
+   localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'trail',position:{x:8,y:14}}));
+   for(const id of ['pass','trailhead','lookout','delivered','receipt'])localStorage.setItem('ih2:solo:unclaimed:v1:'+id,'1');
+   localStorage.setItem(key,JSON.stringify({active:'fox',pages:[]}));
+  },wildlifeKey);
+  await page.goto(baseURL+'/');
+  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot?.metrics().ready)).toBe(true);
+  await page.locator('#journal').tap();
+  await page.getByRole('button',{name:'Inkwood · Trail map',exact:true}).tap();
+  const track=page.getByRole('button',{name:'Track the Inkbrush fox'});
+  await expect(track).toBeInViewport({ratio:1});
+  await page.screenshot({path:info.outputPath('guide.png')});
+  await track.tap();
+  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.snapshot().nearby),{timeout:12000}).toBe('trailhead');
+  expect(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)!),wildlifeKey)).toEqual({active:'fox',pages:[]});
+ }finally{await page.close();}
+});

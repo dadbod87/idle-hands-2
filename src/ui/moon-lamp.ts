@@ -1,4 +1,5 @@
 import {cuts,fitLamp,hasMica,lampKey,permitsLamp,readLamp,type Cut,type Lamp,type MicaSkills} from '../game/moon-mica.ts';
+import {pearlEarned} from '../game/counterclerk.ts';
 import {drawMoonLamp} from '../art/moon-lamp.ts';
 
 type Host={
@@ -41,8 +42,10 @@ export function lampLink(h:Host,journal:boolean){
    message.textContent='Preview · '+cuts[draft.cut].name+(draft.filigree?' with brass vines.':'.')+' One reusable flake. Refit it any time.';
   };
   const options=new Map<Cut,HTMLButtonElement>();
+  const pearl=pearlEarned(h.storage);
   for(const id of Object.keys(cuts) as Cut[]){
-   const available=permitsLamp({cut:id,filigree:false},h.skills());
+   if(id==='pearl'&&!pearl)continue;
+   const available=permitsLamp({cut:id,filigree:false},h.skills(),pearl);
    const option=button(cuts[id].name+(available?'':' · Gathering 2'),()=>{draft.cut=id;paint();},choices);
    option.disabled=!available;options.set(id,option);
   }

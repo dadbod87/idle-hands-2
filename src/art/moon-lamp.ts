@@ -53,6 +53,16 @@ export function drawMoonLamp(c:CanvasRenderingContext2D,lamp:Lamp){
  shape('M73 107L80 101L87 107L80 114Z',edge);
  shape('M77 107L80 104L83 107L80 110Z',light,ink,0);
  line('M53 104H107',gold,2.5);
+ if(lamp.cut==='pearl'){
+  for(const side of [-1,1]){
+   c.save();c.translate(80,38);c.scale(side,1);
+   shape('M3 -4Q18 -5 15 -20Q28 -14 24 -2Q33 -4 32 -14Q43 4 14 5L3 2Z','#da5749');
+   line('M17 -13Q19 -4 10 -1',gold,2);
+   c.restore();
+  }
+  shape('M70 34Q80 20 90 34Q93 44 80 47Q67 44 70 34Z','#ffe5d3');
+  line('M76 34L80 32','#ffffff',3);
+ }
  if(lamp.filigree){
   for(const flip of [false,true]){
    c.save();

@@ -193,12 +193,38 @@ test('craft and place a two-person bench with its own art at phone size',async({
     const source=new Image();
     source.src='data:image/png;base64,'+encoded;
     await source.decode();
-    const raster=document.createElement('canvas');raster.width=20;raster.height=14;
-    const renderer=raster.getContext('2d')!;renderer.drawImage(source,0,0,20,14);
-    const data=renderer.getImageData(0,0,20,14).data;
-    let painted=0;
-    for(let i=0;i<data.length;i+=4)if(data[i]>30&&data[i+1]>30)painted++;
-    return painted/(20*14);
+    // Night foliage can be darker than the former brightness cutoff.
+    // Sample local detail in each cell. Both black and the renderer’s
+    // light green clear color must fail when the room misses a resize.
+    const raster=document.createElement('canvas');
+    const side=10;
+    raster.width=20*side;raster.height=14*side;
+    const renderer=raster.getContext('2d',{willReadFrequently:true})!;
+    const coverage=()=>{
+     const {width,height}=raster;
+     const data=renderer.getImageData(0,0,width,height).data;
+     let painted=0;
+     for(let y=0;y<height;y+=side)for(let x=0;x<width;x+=side){
+      for(let channel=0;channel<3;channel++){
+       let lo=255,hi=0;
+       for(let v=y;v<y+side;v++)for(let u=x;u<x+side;u++){
+        const sample=data[(v*width+u)*4+channel];
+        lo=Math.min(lo,sample);hi=Math.max(hi,sample);
+       }
+       if(hi-lo>=9){painted++;break;}
+      }
+     }
+     return painted/(20*14);
+    };
+    renderer.fillStyle='#a3b090';
+    renderer.fillRect(0,0,raster.width,raster.height);
+    if(coverage()!==0)throw Error('Blank canvas passed the coverage check');
+    renderer.drawImage(source,0,0,raster.width,raster.height);
+    const result=coverage();
+    renderer.fillStyle='black';
+    renderer.fillRect(0,0,raster.width/4,raster.height);
+    if(coverage()>.75)throw Error('Clipped canvas passed the coverage check');
+    return result;
    },snapshot.toString('base64'));
   };
   const resizeStarted=Date.now(),samples:Array<{elapsedMs:number;visible:number}>=[];

@@ -1,7 +1,7 @@
 import {drawClerk,drawPincer} from '../art/counterclerk.ts';
 import type Phaser from 'phaser';
 import {bankLandings} from '../game/bank-footwork.ts';
-import {clearOfClaw,closeShave,closeShaveMs,duration,radius,stampFlightMs,type BankRun} from '../game/bank-run.ts';
+import {clearOfClaw,closeShave,closeShaveMs,gripTime,duration,radius,stampFlightMs,type BankRun} from '../game/bank-run.ts';
 import {TILE,type Point} from '../game/world.ts';
 
 const ink=0x152137,white=0xfff5c5,red=0xff664f,gold=0xffc44d,foam=0x9cfff8;
@@ -84,8 +84,17 @@ export class BankAction{
     // Closing arcs provide the countdown even with all extra motion disabled.
     g.lineStyle(5,white).beginPath().arc(x,y,reach+4,-Math.PI/2,2*Math.PI*t-Math.PI/2,false).strokePath();
     // The last part of the rim marks the optional close-shave interval.
-    const windowAngle=Math.PI*2*closeShaveMs/duration(r);
+    const windowAngle=Math.PI*2*(closeShaveMs+gripTime(r))/duration(r);
     g.lineStyle(3,foam).beginPath().arc(x,y,reach+9,-Math.PI/2-windowAngle,-Math.PI/2,false).strokePath();
+    // Brass boot tacks bracket the extra time at the end of the ring.
+    if(r.boots){
+     const arc=2*Math.PI*gripTime(r)/duration(r);
+     for(let i=0;i<4;i++){
+      const a=-Math.PI/2-arc*(i+.5)/4;
+      const u=x+Math.cos(a)*(reach+9),v=y+Math.sin(a)*(reach+9);
+      g.fillStyle(ink).fillCircle(u,v,3.7).fillStyle(gold).fillCircle(u,v,2.3);
+     }
+    }
     if(clearOfClaw(r,p)){
      // Both feet are currently outside. This is withdrawn immediately if the
      // resident steps back into reach, even after earning a close shave.

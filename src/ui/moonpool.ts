@@ -1,3 +1,4 @@
+import {gripLabel} from '../game/bank-run.ts';
 import {qualified} from '../game/counterclerk.ts';
 import type {EncounterActor} from '../phaser/EncounterActor.ts';
 import {crossing,hasMica,liftMica} from '../game/moon-mica.ts';
@@ -6,7 +7,7 @@ import type {Stop} from '../game/world.ts';
 import {clerkInvite} from './counterclerk.ts';
 import type {CaveCue} from '../audio/moonpool.ts';
 
-type Host={bank:()=>void;running:boolean;actor:()=>EncounterActor;
+type Host={boots:boolean;bank:()=>void;running:boolean;actor:()=>EncounterActor;
  storage:Pick<Storage,'getItem'|'setItem'>;body:HTMLElement;
  bench:()=>void;open:(title:string)=>void;walk:(stop:Stop)=>void;
  sound:(cue:CaveCue)=>void;refresh:()=>void;
@@ -36,6 +37,7 @@ export function visitMoonpool(h:Host,stop:Stop){
    clerkInvite(h);
    if(qualified(storage)){
     line('Bank run · Move sideways out of red, then run back onto gold. A last-moment dodge buys 0.4 seconds more on gold. Return three stamps in five strikes to earn a Tide pin. Leave the bank to quit.');
+    if(h.boots)line('Mosswalk Boots · '+gripLabel+'. The clerk has filed a complaint about traction.');
     button('Bank run · Dodge the stamp',h.bank);
    }
    button('Take the mica to the work bench',h.bench);

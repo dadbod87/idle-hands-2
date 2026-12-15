@@ -238,12 +238,9 @@ for(const reduced of [false,true])test('repair the illustrated arrow directly an
 
 test('solo certificate unlocks Mosswalk Boots on the paper doll and walking resident without editing old saves',async({browser},info)=>{
  const {bagPocket,inspectBagItem}=await import('./bag-ui.ts');
- const {createOuting}=await import('../src/game/outing.ts');
  const page=await browser.newPage({viewport:{width:320,height:700},hasTouch:true});
- const save=JSON.stringify({version:1,state:{...createOuting(40),runs:2,revision:12,journal:[
-  {id:'wind',variant:'wind',route:'detour',finishedAt:20},
-  {id:'soft',variant:'soft-bank',route:'main',finishedAt:40}
- ]},receipts:[]});
+ const {certifiedOuting}=await import('./helpers/woodland-boots.ts');
+ const save=certifiedOuting();
  const errors:string[]=[];
  page.on('pageerror',e=>errors.push(e.message));
  try{
@@ -273,6 +270,7 @@ test('solo certificate unlocks Mosswalk Boots on the paper doll and walking resi
   await page.getByRole('button',{name:'Equip Mosswalk Boots',exact:true}).tap();
   await expect(feet).toContainText('Mosswalk Boots');
   await expect(layer).toHaveCount(1);
+  await expect(page.locator('.bag-paper-stats')).toContainText('+0.25 s to dodge');
   await page.screenshot({path:info.outputPath('boots.png')});
   await page.locator('.bag-paper-doll').scrollIntoViewIfNeeded();
   await page.screenshot({path:info.outputPath('doll.png')});
@@ -285,6 +283,7 @@ test('solo certificate unlocks Mosswalk Boots on the paper doll and walking resi
   await open();
   await page.getByRole('button',{name:'Pack Mosswalk Boots',exact:true}).tap();
   await expect(layer).toHaveCount(0);
+  await expect(page.locator('.bag-paper-stats')).not.toContainText('+0.25 s to dodge');
   await page.keyboard.press('Escape');
   await expect.poll(worn).toBeNull();
   expect(await page.evaluate(()=>localStorage.getItem('ih2:woodland-outing:v1'))).toBe(save);

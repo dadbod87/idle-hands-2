@@ -6,7 +6,7 @@ export const requiredCounters=3,maxStrikes=5;
 export type BankPhase='aim'|'tell'|'impact'|'return'|'counter'|'recover'|'won'|'lost'|'left';
 export type BankRun={
  phase:BankPhase;age:number;target:Point;hearts:number;counters:number;strikes:number;
- dodged:boolean;pin:boolean;clearedAt?:number;
+ dodged:boolean;pin:boolean;boots:boolean;clearedAt?:number;
 };
 type Store=Pick<Storage,'getItem'|'setItem'>;
 export function sealState(store:Store):'stored'|'worn'|null{
@@ -35,13 +35,16 @@ export function awardSeal(store:Store,run:BankRun){
  }catch{return false;}
 }
 export const onBank=(p:Point)=>p.x>=7&&p.x<=18&&p.y>=1.75&&p.y<=4.2;
-export function startRun(p:Point,pin=false):BankRun{
- return {phase:'aim',age:0,target:{...p},hearts:2,counters:0,strikes:0,dodged:false,pin};
+export function startRun(p:Point,pin=false,boots=false):BankRun{
+ return {phase:'aim',age:0,target:{...p},hearts:2,counters:0,strikes:0,dodged:false,pin,boots};
 }
 export function radius(run:BankRun){return 1.16+run.counters*.16;}
 export const returnWindow=(counters:number,pin:boolean)=>1800-counters*130+(pin?350:0);
-// Clearing the warning for the first time in its final 400 ms breaks
-// the clerk's rhythm. A normal early sidestep always keeps its full window.
+// Extra grip extends the end of the warning. Keep the original opening
+// of the close-shave interval so equipping boots never costs a bonus.
+export const gripMs=250;
+export const gripLabel='+'+gripMs/1000+' s to dodge';
+export const gripTime=(run:BankRun)=>run.boots?gripMs:0;
 export const closeShaveMs=400;
 export const tellMs=(counters:number)=>1600-counters*190;
 export const closeShave=(run:BankRun)=>run.dodged&&run.clearedAt!==undefined&&
@@ -50,7 +53,7 @@ export const stampFlightMs=240;
 export function duration(run:BankRun){
  switch(run.phase){
   case 'aim':return run.strikes?700:1200;
-  case 'tell':return tellMs(run.counters);
+  case 'tell':return tellMs(run.counters)+gripTime(run);
   case 'impact':return 240;
   case 'return':return returnWindow(run.counters,run.pin)+(closeShave(run)?closeShaveMs:0);
   case 'counter':return 540;

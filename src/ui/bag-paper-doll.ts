@@ -1,3 +1,4 @@
+import {gripLabel} from '../game/bank-run.ts';
 import {TideCard,pinPortrait,type TidePin} from './tide-pin.ts';
 import type {FieldDeeds} from '../game/title-office.ts';
 import {FittingMirror,type Fitting} from './fitting.ts';
@@ -26,6 +27,7 @@ export type PaperDollView={
   coat?:WorkshopOuterwear;
   cape?:CapeColor;
   boots?:boolean;
+  bankGrip?:boolean;
   pin?:boolean;
   tidePin?:TidePin;
   vest:FieldArmor|null;
@@ -171,6 +173,7 @@ export class BagPaperDoll{
     }
 
     const list:Array<[string,string|number]>=[];
+    if(data.bankGrip)list.push(['Bank run',gripLabel]);
     if(data.tidePin?.state==='worn')list.push(['Bank run','+0.35 s per seal']);
     if(data.health!==undefined)list.push(['Health',data.health]);
     if(data.mana!==undefined)list.push(['Mana',data.mana]);

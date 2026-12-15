@@ -1713,7 +1713,7 @@ function readPaperDoll():PaperDollView{
   look:{rig:town?.snapshot?.playerId??scene.residentId,headwear:scene.headwear,marketShirt:scene.marketShirt,workTrousers:scene.workTrousers,copperworkGloves:scene.copperworkGloves},
   coat:scene.workshopCoat,
   cape:scene.rainCape,
-  boots:scene.mosswalkBoots,
+  boots:scene.mosswalkBoots,bankGrip:!townMode&&scene.mosswalkBoots,
   pin:scene.waterlinePin,
   tidePin:tide?{state:tide,change:changeTidePin}:undefined,
   vest,weapon,lantern:state?.lantern?.phase==='equipped',buckler:state?.buckler?.phase==='equipped',
@@ -3401,7 +3401,7 @@ function activate(stop: Stop) {
     openPanel(stop.name);body.append(paragraph(stop.text));return;
   }
   if(cleft&&session.room===MOONPOOL&&!stop.transition){
-   visitMoonpool({body,bank:beginBank,running:!!scene.bankRun,actor:()=>scene.encounterActor(),open:openPanel,bench:()=>goNamedDestination('workshop','bench'),storage:morningStorage,sound:cue=>music.cue(cue),
+   visitMoonpool({body,boots:scene.mosswalkBoots,bank:beginBank,running:!!scene.bankRun,actor:()=>scene.encounterActor(),open:openPanel,bench:()=>goNamedDestination('workshop','bench'),storage:morningStorage,sound:cue=>music.cue(cue),
     walk:target=>goNamedDestination(MOONPOOL,target.id),refresh:()=>{refreshMoonpool();wakeRender();}},stop);
    return;
   }
@@ -3520,7 +3520,7 @@ function beginBank(){
  if(townMode||session.room!==MOONPOOL||!qualified(morningStorage))return;
  if(!onBank(session.position)){goNamedDestination(MOONPOOL,MICA_SEAM.id);return;}
  closePanel();session.stop();focusWorld();wakeRender();
- scene.bankRun=startRun(session.position,sealState(morningStorage)==='worn');
+ scene.bankRun=startRun(session.position,sealState(morningStorage)==='worn',scene.mosswalkBoots);
  bankTime=performance.now();music.cue('tunnel-roll');
 }
 function finishBank(run:BankRun){

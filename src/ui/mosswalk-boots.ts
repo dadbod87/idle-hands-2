@@ -1,3 +1,4 @@
+import {gripLabel} from '../game/bank-run.ts';
 import {MOSSWALK_BOOTS,MOSSWALK_ICON} from '../game/mosswalk-boots.ts';
 import {showEquippedGear} from './bag-equipment-tray.ts';
 import type {TownClient} from './town-client.ts';
@@ -22,7 +23,7 @@ export function soloBootsCard(state:()=>{receipt:string|null;worn:boolean},chang
   card.hidden=!receipt||receipt!==initial;
   if(card.hidden)return;
   showEquippedGear(card,worn);
-  detail.textContent=(worn?'Equipped':'Packed')+' · Woodland certificate. Cosmetic footwear.';
+  detail.textContent=(worn?'Equipped':'Packed')+' · Woodland certificate · Moonpool Bank run. '+(worn?gripLabel+' per claw.':'Equip for '+gripLabel+' per claw.');
   toggle.textContent=(worn?'Pack ':'Equip ')+MOSSWALK_BOOTS;
  }
  toggle.onclick=()=>{

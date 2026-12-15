@@ -138,3 +138,24 @@ test('bank aim assists touch without replaying an action or moving feet outside 
  assert.equal(advanceRun(back,p,16).counters,3);
  assert.equal(bankTap({...r,phase:'impact'},p,tap),tap);
 });
+
+test('Mosswalk grip preserves every existing close shave and gives a late step time to land',()=>{
+ for(const counters of [0,1,2])for(const pin of [true,false]){
+  const lock=(boots:boolean)=>finish({...startRun(here,pin,boots),counters});
+  const plain=lock(false),grip=lock(true);
+  const deadline=duration(plain);
+  assert.equal(duration(grip),deadline+250);
+  assert.equal(radius(grip),radius(plain));
+  assert.equal(advanceRun({...plain,age:deadline-20},here,20).hearts,1);
+  const extra=advanceRun({...grip,age:deadline-20},here,20);
+  assert.equal(extra.phase,'tell');
+  assert.equal(finish(extra,here).hearts,1);
+  const resting=finish(finish(grip,safe),safe);
+  assert.equal(duration(resting),1800-counters*130+(pin?350:0));
+  for(const age of [deadline-450,deadline,deadline+200]){
+   const impact=finish({...grip,age},safe);
+   assert.equal(impact.hearts,2);
+   assert.equal(duration(finish(impact,safe)),duration(resting)+400);
+  }
+ }
+});

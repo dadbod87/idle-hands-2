@@ -30,7 +30,7 @@ function adapt(code,from,to){
 }
 function resolveSvg(code){
  const count=code.split('this.load.svg(').length-1;
- assert.equal(count,24);
+ assert.equal(count,23); // Glasshouse fronts now share the Inkwood queue.
  return code.replaceAll('this.load.svg(','portableSvg(this.load,');
 }
 const transform={

@@ -1,3 +1,4 @@
+import {streetDetail} from './StreetDetail.ts';
 import {postRoad} from './PostRoad.ts';
 import {picnicShelter} from './PondPavilion.ts';
 import {commonsGrass} from './CommonsGrass.ts';
@@ -25,9 +26,10 @@ export function drawTownCommons(scene:Phaser.Scene,signs:CommonsSign[]=[],pondWa
  // Broad tonal islands group the existing trees; no extra blocking trunks.
  for(const [i,p]of COMMONS_MEADOWS.entries()){base.fillStyle(p.color,.8);brush(base,p.x*TILE,p.y*TILE,p.rx*TILE,p.ry*TILE,i);}
  for(const p of COMMONS_UNDERSTORY){base.fillStyle(p.color,.72);brush(base,p.x*TILE,p.y*TILE,p.rx*TILE,p.ry*TILE,p.seed);for(let i=0;i<7;i++)base.lineStyle(1,0x84936e,.55).lineBetween((p.x-.8+(i*17%47)/29)*TILE,(p.y-.25+(i%3)*.17)*TILE,(p.x-.8+(i*17%47)/29)*TILE+4,(p.y-.25+(i%3)*.17)*TILE-2);}
+ const bed=scene.add.graphics().setDepth(-990);
+ for(const [i,p]of commonsEdgeMarks().entries()){bed.fillStyle(p.kind==='bank'?0x98a87f:i%3?0xb5bc8e:0xa4b48a,.8);brush(bed,p.x*TILE,p.y*TILE,p.rx*TILE,p.ry*TILE,i);}
+ drawTownRoads(bed,marketPaving(scene,plaza),streetDetail(scene,-990));
  const ground=scene.add.graphics().setDepth(-990);
- for(const [i,p]of commonsEdgeMarks().entries()){ground.fillStyle(p.kind==='bank'?0x98a87f:i%3?0xb5bc8e:0xa4b48a,.8);brush(ground,p.x*TILE,p.y*TILE,p.rx*TILE,p.ry*TILE,i);}
- drawTownRoads(ground,marketPaving(scene,plaza));
  drawTownWater(ground,width);
  postRoad(scene);
  // Flower verges and civic shelters break up long lanes.

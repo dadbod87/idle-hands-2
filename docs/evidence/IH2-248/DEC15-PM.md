@@ -144,3 +144,39 @@ On f5773a75 Sound stays in the solo header. The first 36-case layout and music r
 The Inkwood gate has a carved bear, paw prints and a pair of lamps. The victor’s garland reads the existing resident victory, independently of whether the player chose to take a print. It adds no reward record. The initial single canvas test and three browser checks passed (one two-resident isolated service fixture and two solo cases). The local and shared controls still enter via the normal stop. The shared duel remains private. The 1fbfb1cf full rerun finished its first group with 230 passes before the later gate changes.
 
 The gate caption at cf41a8f7 clears the birch. All three gate cases passed again in 59.3 seconds. The local service stopped cleanly. A human still needs to judge whether the carving and garland communicate a challenge and a completed visit without guidance.
+
+## Turning back toward the bear
+
+In a portrait touch replay at cf41a8f7 the runner stopped facing east after a sidestep and struck to the west. At 4492e3c9 the traveler faces the opening on stopping. A brass seal swings with the hand and glints on confirmed contact. The turn does not steer a walk. Reduced motion holds one pose, and the practice service retains authority. Keep the optional hearing and the rematch separate.
+
+The build and 113 focused tests passed. A local PostgreSQL service hosted the two-resident practice check. That check and both solo cases passed. A separate 540 × 840 offline recording started on the trail with a prepared pass, took a touch sidestep, countered twice, retained all six hearts and mounted the woodland print. The recording has 25.863 seconds of picture and 25.92 of captured game audio. The new 1120 × 720 recording from an earned workshop checkpoint follows the pearl to the beacon. It has 19.92 seconds of picture and 19.98 of captured game audio. Both decoded in local Chrome. Uncoached recognition and physical controllers remain open.
+
+## First long crossing check
+
+Thirty minutes in offline Chrome at 390 × 844 with synthetic touch, at the 6796ebe1 gameplay checkpoint before the guide wording edit. Start from an earned workshop checkpoint, walk to the square, reverse twice at the ford, walk home and repeat once a minute. Stay on the trail for 7.5 seconds on every third round. After each round, return to the workshop for at least 7.3 seconds and collect garbage before recording browser counters. Other regressions ran at the same time.
+
+| Trip | Samples | Total ms, median / p95 / max | Largest frame interval per crossing, median / p95 / max ms |
+| --- | ---: | --- | --- |
+| Square to trail | 60 | 10.5 / 18.1 / 35.4 | 8.0 / 20.8 / 33.4 |
+| Square to workshop | 30 | 11.8 / 33.6 / 50.4 | 9.9 / 22.6 / 50.9 |
+| Trail to square | 60 | 60.6 / 93.1 / 142.4 | 46.1 / 80.4 / 128.5 |
+| Workshop to square | 30 | 80.5 / 143.2 / 299.3 | 66.0 / 128.9 / 201.6 |
+
+All 180 transitions reported zero retries and no hidden transitions. The sash, rug, three fine samples and mounted print with postal trim remained intact. The bluff released and one canvas remained. From round two to round thirty the document count held at 117 including artwork, event listeners at 483 and nodes at 20,255–20,256. Reported JS heap use went from 24.07 to 25.67 MB, backing storage from 45.53 to 45.52 MB. These are individual browser counters, not total memory. The results leave a visible hitch risk on the first loaded return. Measure real phones and a longer session before growing the map.
+
+## Road detail by camera
+
+Compare 4492e3c9 to the street partition change. Keep the broad surface continuous. Group the small stones and gravel in 512-pixel sections with 18 pixels of overhang. Phaser checks the camera at draw time, including a camera jump. No extra canvases, event subscriptions, persistent textures or changes to the map, collisions, signs or footfall sampling.
+
+In Chrome with reduced motion, clear daylight and 667 × 375, the world canvas matched pixel for pixel in seven pairs. The checked positions were (24,25), (32,25), (48,25), (64,25), (80,25), (64,48) and (49,76). Each canvas had 166,413 pixels. Nine focused unit tests passed, including native visibility, camera jumps and the brush command comparison with and without the guild seal.
+
+Alternating local Chrome offline pages, keyboard right from spawn for three seconds after 450 ms settling, WebGL, six repetitions per build and viewport. The table reports medians. The frame count uses animation callbacks, so endpoints can add a frame. Script time is the change in Chrome DevTools Performance ScriptDuration divided by counted intervals. The browser suite ran concurrently.
+
+| View | Frames/s before → after | Intervals over 25 ms | Script ms per interval |
+| --- | --- | --- | --- |
+| 390 × 844 | 49.5 → 60.2 | 33 → 0 | 21.11 → 13.82 |
+| 1280 × 800 | 51.3 → 55.5 | 27 → 15 | 19.40 → 14.62 |
+
+Cold readiness over 12 alternating entries per build had median 650.3 → 645.0 ms and max 801.3 → 964.9 ms. The next frame median was 27.4 → 22.7 ms. Compare repeated crossings using before, after, after, before groups. Twenty workshop returns per build had total median 73.0 → 53.4 ms, recreate 32.2 → 23.9 ms, paint 25.6 → 14.7 ms and median largest frame 59.0 → 39.1 ms. The final baseline batch overlapped extra work. Its driver lingered after reporting all twenty legs passed and the browser exited. We stopped the driver and ran the remaining ford group separately. Across twenty crossings each way per build, median ford return was 56.2 → 44.5 ms, outbound 34.0 → 24.0 ms. Worst outbound rose 175.4 → 182.4 ms. Treat these as loaded observations. Recheck cold tails in isolation before claiming a general speedup.
+
+Build passed. All 20 retention, stable toolbar and town rhythm browser cases passed in four minutes.

@@ -58,7 +58,8 @@ function trackDistanceSquared(px:number,py:number,{points}:Track){
  return distance;
 }
 
-export function drawTownRoads(ground:Phaser.GameObjects.Graphics,hasSeal=false){
+export function drawTownRoads(ground:Phaser.GameObjects.Graphics,hasSeal=false,
+ detail:(x:number,y:number)=>Phaser.GameObjects.Graphics=()=>ground){
  // Paint the entire verge before any surface. Opaque interiors cover the verge
  // of adjoining lanes so the visible outline belongs only to the road network.
  for(const [inset,color] of [[0,0x918662],[2,0xb3a07b],[4,0xd2bf9a]]){
@@ -81,10 +82,11 @@ export function drawTownRoads(ground:Phaser.GameObjects.Graphics,hasSeal=false){
     const tone=[0xb6a281,0xd3c19e,0xe9d6ae,0xc3b08e,0xe1cfaa][seed%5]!;
     // A narrow lip on worn edges gives the sun a direction without
     // turning every paving stone into an outlined obstacle.
-    ground.fillStyle(tone,.79).fillRoundedRect(sx,sy,w,h,2);
+    const ink=detail(x,y);
+    ink.fillStyle(tone,.79).fillRoundedRect(sx,sy,w,h,2);
     if(seed%3!==0){
-     ground.fillStyle(0xffecc0,.56).fillRect(sx+2,sy,w-5,1.3);
-     ground.fillStyle(0x84694c,.32).fillRect(sx+3,sy+h-1,w-4,1.6);
+     ink.fillStyle(0xffecc0,.56).fillRect(sx+2,sy,w-5,1.3);
+     ink.fillStyle(0x84694c,.32).fillRect(sx+3,sy+h-1,w-4,1.6);
     }
    }
   }
@@ -92,12 +94,13 @@ export function drawTownRoads(ground:Phaser.GameObjects.Graphics,hasSeal=false){
  // Only the numeric pattern persists across room changes. Every scene draws
  // into its own graphics, including when the market seal is unavailable.
  for(const {x,y,seed,onTrack} of gravel??=roadGrain()){
+  const ink=detail(x,y);
   if(y<orchard[1]*TILE&&!onTrack){
-   ground.fillStyle(seed%2?0xa39474:0xe8d5b0,.65).fillEllipse(x,y,3+seed%5,2+seed%3);
+   ink.fillStyle(seed%2?0xa39474:0xe8d5b0,.65).fillEllipse(x,y,3+seed%5,2+seed%3);
   }else if(seed%3===0){
-   ground.fillStyle(onTrack?0xba9c73:0xc0a77f,.45).fillEllipse(x,y,5+seed%9,2+seed%4);
+   ink.fillStyle(onTrack?0xba9c73:0xc0a77f,.45).fillEllipse(x,y,5+seed%9,2+seed%4);
   }else{
-   ground.lineStyle(1,0xad936c,.55).lineBetween(x-1,y,x+2+seed%5,y+(seed%3-1));
+   ink.lineStyle(1,0xad936c,.55).lineBetween(x-1,y,x+2+seed%5,y+(seed%3-1));
   }
  }
 }

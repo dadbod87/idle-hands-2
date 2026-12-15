@@ -1,3 +1,4 @@
+import {picnicStop} from './pond-pavilion.ts';
 import {RUG_COUNTER} from './market-shelter.ts';
 import {CAVE,MOONPOOL} from './moonpool.ts';
 import {RIVER_GAUGES} from './river-crew.ts';
@@ -42,7 +43,7 @@ export const worlds: Record<Room, World> = {
     ...TOWN_SIZE,
     blocked: [...COMMONS_BLOCKED,[17, 16, 6, 6], [28, 16, 6, 6], [27, 30, 8, 5], [17, 26, 2, 2], [34, 26, 2, 2], [14, 17, 2, 2], [37, 19, 2, 2], [13, 30, 2, 2], [37, 33, 2, 2], [0, 10, TOWN_SIZE.width, 2]],
     stops: [
-      RUG_COUNTER,
+      RUG_COUNTER,picnicStop,
       ...COMMONS_STOPS.map(s=>({...s,point:{...s.point},doorArea:[...s.doorArea] as [number,number,number,number]})),
       ...Object.values(RIVER_GAUGES),
       {id:'residential-gate',name:'Homes & neighbors',point:{...RESIDENTIAL_GATE},doorArea:[40.5,29.5,3,3],text:'A street for every neighbor. Visit the residential neighborhood.'},

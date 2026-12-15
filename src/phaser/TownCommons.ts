@@ -1,3 +1,4 @@
+import {picnicShelter} from './PondPavilion.ts';
 import {commonsGrass} from './CommonsGrass.ts';
 import {wayplate} from './Wayplate.ts';
 import {meadowStones} from './StormScenery.ts';
@@ -40,14 +41,8 @@ export function drawTownCommons(scene:Phaser.Scene,signs:CommonsSign[]=[],pondWa
    occluders.push({image,stall:s,x:x-16,y:y+h,width:w+32,height:h+46});
    continue;
   }
-  const g=scene.add.graphics().setDepth(y+h);
-  occluders.push({image:g,x:x-15,y:y+h,width:w+30,height:h+44});
-  g.fillStyle(0x6e755b,.2).fillEllipse(x+w/2,y+h+10,w+22,35);
-  g.fillStyle(0xbaa47c).fillRoundedRect(x,y+h-22,w,30,6).lineStyle(2,0x343c36).strokeRoundedRect(x,y+h-22,w,30,6);
-  for(const px of [x+14,x+w-14])g.fillStyle(0x967b56).fillRect(px,y+18,8,h-30).lineStyle(2,0x343c36).strokeRect(px,y+18,8,h-30);
-  g.fillStyle(0x607c70).fillTriangle(x-15,y+30,x+w/2,y-44,x+w+15,y+30).lineStyle(3,0x343c36).strokeTriangle(x-15,y+30,x+w/2,y-44,x+w+15,y+30);
-  for(let i=0;i<3;i++){const bx=x+32+i*(w-60)/3,by=y+h-42;g.fillStyle(0xa78b62).fillRect(bx,by,45,18).lineStyle(2,0x343c36).strokeRect(bx,by,45,18);g.fillStyle(i%2?0xd7c6a3:0xa7b6a3).fillRect(bx+4,by+3,16,9);g.lineStyle(1,0x6c806a,.6).lineBetween(bx+9,by+3,bx+9,by+12).lineBetween(bx+4,by+7,bx+20,by+7);g.fillStyle(0xf3e6c5).fillCircle(bx+32,by+7,4).lineStyle(1,0x65705b).strokeCircle(bx+35,by+7,2);}
-  scene.add.text(x+w/2,y+17,'PICNIC PAVILION',{fontFamily:'Georgia',fontSize:11,color:'#343c36',backgroundColor:'#f3e6c5',padding:{x:5,y:3}}).setOrigin(.5).setDepth(y+h+1);
+  const image=picnicShelter(scene,x,y);
+  occluders.push({image,stall:s,x:x-16,y:y+h,width:w+32,height:h+65});
  }
  // Small picnic clearings: distinct activity spaces, not fake purchasable lots.
  for(const [x,y]of [[62,33],[99,49],[73,71],[97,84]]){

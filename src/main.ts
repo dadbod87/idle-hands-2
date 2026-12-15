@@ -1,3 +1,5 @@
+import {picnicStop,boardNames,knowsChorus,rememberChorus,chorusKey} from './game/pond-pavilion.ts';
+import {POND_NOTES} from './audio/pond-bells.ts';
 import {foundDace,glints} from './game/lantern-dace.ts';
 import {tidePresentation} from './ui/tide-pin.ts';
 import {readSash,wearSash,type Sash} from './game/rootglass-sash.ts';
@@ -491,6 +493,12 @@ const cameraKey='ih2:close-outdoors:v1';
 try{scene.closeOutdoors=localStorage.getItem(cameraKey)==='1';}catch{/* Storage may be disabled. */}
 scene.workshopPrintEnabled=!townMode;
 scene.pondWatchEnabled=!townMode;
+if(!townMode){
+ scene.picnicLearned=knowsChorus(morningStorage);
+ window.addEventListener('storage',event=>{
+  if(event.key===null||event.key===chorusKey){scene.picnicLearned=knowsChorus(morningStorage);wakeRender();}
+ });
+}
 scene.resting=resting();
 const residentBadge=document.querySelector('#local-resident-badge');
 let localResident:BrowserResident|null=null;
@@ -2410,6 +2418,7 @@ function placeArrival(stop:Stop){
  const depthsAction=lowerTransitionLabel(stop);
  if(stop.id===COLLECTOR_SALVAGE_TRAY.id){feedback.textContent=salvageTrayText();return;}
  if(stop.id===COLLECTOR_BELL.id||depthsAction){feedback.textContent=stop.text;return;}
+ if(stop.id===picnicStop.id){feedback.textContent='Picnic orchestra · Stand on the gold board to play.';return;}
  const next=stop.id==='trail-gate'&&!scene.bridgeRestored?'Inspect the bridge committee':stop.transition?'Enter':'Inspect';
  feedback.textContent='At '+stop.name+'. Choose '+next+'.';
 }
@@ -3058,6 +3067,50 @@ function openRiverGauge(side:CrewSide){
   walk:walkToRiverGauge,survey:()=>goNamedDestination('square','commons-riverwalk'),pending:showPendingRequest,
  },town,side);
 }
+function picnicLesson(){
+ openPanel(picnicStop.name);
+ const rehearsed=scene.picnicLearned;
+ body.append(paragraph(rehearsed?'“The chair recognizes your feet.” The chair is a moorhen.':
+  'A moorhen conducts the picnic orchestra. You have been cast as the floor.'));
+ const song=scene.picnicSong;
+ if(song.next!==undefined){
+  body.append(paragraph('Walk onto each lit board and pause. Follow the gold outline. No time limit. Leaving starts a new rehearsal.'));
+  stallButton('Play on the floor · '+boardNames[song.next]+' next',()=>{closePanel();focusWorld();});
+ }else body.append(paragraph('All five notes! The audience has requested crumbs.'));
+ const watch=townMode?readSharedPondWatch():readLocalPondWatch();
+ if(!townMode)body.append(paragraph('Learn the tune and display the Pond Watch print at home. The conductor will visit.'));
+ if(completePondWatch(watch)){
+  stallButton('Preview your pond print',previewPondPrint);
+  const chime=pondChimeRoute();
+  if(chime)stallButton(chime.label,chime.walk);
+ }else{
+  const next=POND_WATCH_IDS.find(id=>!watch?.recorded.includes(id));
+  if(next)stallButton('Walk to '+POND_WATCH[next].name,()=>goNamedDestination('square',next));
+ }
+}
+let lastPicnicTime=0;
+function tickPicnic(now:number){
+ const song=scene.picnicSong,p=session.position;
+ const dt=now-lastPicnicTime;lastPicnicTime=now;
+ if(session.room!=='square'||p.x<60||p.x>67||p.y<56||p.y>62){
+  if(song.active)song.leave();
+  return;
+ }
+ if(panel.open||session.locked||!scene.roomReady||document.hidden)return;
+ const prior=song.active;
+ const note=song.tick(p,dt);
+ if(!prior&&song.active)feedback.textContent='Picnic orchestra · Stand on the gold board to play.';
+ if(prior&&!song.active)feedback.textContent='The conductor bows. The benches remain seated.';
+ if(!note)return;
+ music.cue(POND_NOTES[note.pad]!);
+ if(note.finished){
+  if(!townMode)scene.picnicLearned=rememberChorus(morningStorage);
+  feedback.textContent=townMode?'Encore! Inspect the pavilion for Pond Watch.':
+   scene.picnicLearned?'Encore! Display the pond print for a workshop visitor.':'Tune played. Check storage and try again to save it.';
+ }else if(song.next!==undefined){
+  feedback.textContent=(note.hit?song.played+' / 5':'A bold solo!')+' · Stand on the '+boardNames[song.next]+' board.';
+ }
+}
 function activate(stop: Stop) {
  if(companyMode&&stop.id==='commons-meadow'){
   feedback.textContent='Spark strikes. Echo adds four to the next hit. Shelter counters lightning.';
@@ -3072,6 +3125,7 @@ function activate(stop: Stop) {
  if(stop.id===ALDER_RACK.id){openAlderRack();return;}
  const annexAction=ANNEX_ACTIONS.find(action=>ANNEX_STOPS[action].id===stop.id);
  if(annexAction){openAnnex(annexAction);return;}
+  if(stop.id===picnicStop.id){picnicLesson();return;}
   if(stop.id===RUG_COUNTER.id){rugCounter();return;}
   if(stop.id===MARKET_SHELTER.id){openMarket();return;}
   if(stop.id===BRIAR_PRACTICE_POST.id||stop.id===MOSSWARD_POST.id){void useBriarPracticePost(stop.id===MOSSWARD_POST.id);return;}
@@ -3270,6 +3324,7 @@ function activate(stop: Stop) {
      needsRetry:town?()=>town.pondRetryAvailable:undefined,
      retry:town?async active=>(await town.savePondWatch(null,active)).message:undefined,
     },pond);
+    stallButton('Walk inside the picnic pavilion',()=>goNamedDestination('square',picnicStop.id));
     if(companyMode&&stop.id==='commons-pond'&&(scene.wick?.memories??0)>=3){
      const dive=document.createElement('button');
      dive.type='button';
@@ -3804,6 +3859,7 @@ scene.onFrame = () => {
       if (guide && guide.textContent !== clockLabel) guide.textContent = clockLabel;
     }
   }
+  tickPicnic(now);
   tickDace(now);
   tickBank(now);
 };

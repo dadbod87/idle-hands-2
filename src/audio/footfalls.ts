@@ -5,7 +5,7 @@ import {townGround} from '../phaser/TownGround.ts';
 import {TILE,type Point,type Room} from '../game/world.ts';
 
 export const underCover=(room:Room,p?:Point)=>room==='square'&&!!p&&
- COMMONS_SHELTERS.some(s=>s.kind==='market'&&insideStall(s,p));
+ COMMONS_SHELTERS.some(s=>insideStall(s,p));
 
 const surfaces={trail:'leaf',moonpool:'pool',garden:'soil',lodging:'board'} as const;
 export const steps=['leaf-left','leaf-right','pool-left','pool-right','soil-left','soil-right','board-left','board-right','stone-left','stone-right','grass-left','grass-right','needles-left','needles-right'] as const;

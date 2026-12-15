@@ -1,3 +1,5 @@
+import {picnicStop,pavilion} from './pond-pavilion.ts';
+import {insideStall} from './walk-in.ts';
 import {MOONPOOL,CAVE_START} from './moonpool.ts';
 import {ECHO_CLEFT} from './unclaimed-parcel.ts';
 import {meadowArrival} from './meadow-arrival.ts';
@@ -179,6 +181,8 @@ export class Session {
     const accepted=this.walk(target.point);if(accepted)this.pendingStop=target.id;return accepted;
   }
   canInspect(stop:Stop):boolean {
+    // The conductor addresses the entire floor, including the far boards.
+    if(stop.id===picnicStop.id)return this.room==='square'&&insideStall(pavilion,this.position);
     if (Math.hypot(this.position.x-stop.point.x,this.position.y-stop.point.y)>1.25) return false;
     const needsClearSight=this.extraSquareStops?.includes(stop)||stop.id==='lodging-door';
     return !needsClearSight||clearSegment(this.room,this.position,stop.point,this.roomGeometry());

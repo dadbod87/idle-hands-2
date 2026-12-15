@@ -4,6 +4,12 @@ Follow the [permanent world direction](CONTINUOUS_WORLD.md) for crafting, explor
 
 The owner’s morning direction applies across IH2-248 and the remaining roadmap. Keep the active task open until its combat acceptance evidence is complete. Treat the following work as planned until a dated checkpoint identifies a playable build. Keep the solo save, practice town and stand-alone demonstrations distinct in every report.
 
+## December 15 · Moonpool to home · 7571ac96
+
+At Moon mica in solo play, earn the Tide pin in Bank run. Choose Double entry. Bait the clerk near the middle, dodge toward the open bank and step back onto gold. It remembers your last escape when the other side is reachable. Return three stamps including a double. Star enamel gives the worn pin another quarter second on the final return. Store it and visit Nell. Try Floor of appeals under Workshop rugs, fit it and reload. Check that the original rug can still be restored.
+
+Solo only. Keep a regular single-claw run available. Never grant a shared item from a browser flag. Check server ownership and replay protection before carrying rewards across modes.
+
 ## A playable link between two pillars
 
 Finish both woodland repairs and wear Mosswalk Boots. In solo play, cross the lit bridge and test the extra quarter-second against the Counterclerk on the Moonpool bank. Packing the boots removes the effect on the next attempt. The Tide pin extends the return instead. Keep the shared reward cosmetic until an authoritative shared encounter supports this equipment. Make the next profession upgrade equally visible at the bench, in Gear and out in the field. See [crossing measurements](../evidence/IH2-248/ROUTES.md).

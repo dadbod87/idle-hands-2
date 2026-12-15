@@ -53,3 +53,20 @@ test('Pip notices a resting moth, the tea round and a worn cap. Marlow verifies 
  store.setItem(capKey,'worn');assert.match(pip(),/deputy/);
  store.setItem(lightKey+'mica','0');assert.doesNotMatch(pip(),/deputy/);
 });
+
+test('Pip remembers the lamp, discovery and selected print without taking over a tea delivery',()=>{
+ const {store,values}=setup();
+ for(const [k,v] of [['mica','1'],['lamp','lagoon/plain'],['lens:lagoon','2']])store.setItem(lightKey+k,v);
+ const ask=()=>townNews('courier','Moss',store);
+ assert.equal(ask()?.visit,'bridge');
+ store.setItem(lightKey+'postmark','1');
+ assert.equal(ask()?.visit,'post-boat');
+ store.setItem('ih2:river-print:v1','post-boat');
+ const before=[...values];
+ assert.match(ask()!.line,/Moss.*Wick Inspector/);assert.deepEqual([...values],before);
+ store.setItem(lightKey+'letter','1');store.setItem(lightKey+'follow','1');
+ store.setItem(teaKey,JSON.stringify({active:'mint',carrying:false,served:[],bag:null}));
+ assert.equal(ask()?.visit,'cafe');
+ store.setItem(lightKey+'lamp','stored');values.delete(teaKey);
+ assert.equal(ask()?.picture,'stamp');
+});

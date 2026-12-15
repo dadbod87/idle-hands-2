@@ -116,7 +116,7 @@ export function dialogueFor(id: string, context: DialogueContext): TownDialogue 
       context.shared
         ? 'Weekly scores start fresh, but your inventory, queued job and decoration stay with you.'
         : 'Browser practice and the shared town have separate saves. Your workshop stays in this browser.',
-      context.shared?'Your earned home and workroom can be visited. Trail discoveries add a pennant. My optional addressed route and letterbox plan are available now; wider shops are not.':'Homes are in the shared town. The sample house is not ready to visit. I tried posting a letter through the painted door. Try my optional addressed route here. Shops are not open.'],
+      context.shared?'Your earned home and workroom can be visited. Trail discoveries add a pennant. My addressed route and letterbox plan are ready. The letters are still in training.':'Homes are in the shared town. The sample house is not ready to visit. I tried posting a letter through the painted door. Try my optional addressed route or walk under the striped awning at Market Shelter to see Nell.'],
     action: context.questStage === 'place' ? journal() : bench(context)
   };
   return undefined;

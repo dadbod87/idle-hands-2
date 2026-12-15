@@ -1,3 +1,6 @@
+import {postmarked} from './return-post.ts';
+import {travelLens,lampwright} from './lampwright.ts';
+import {WORKSHOP_PRINT_KEY} from './workshop-print.ts';
 import {capState,pearlEarned,qualified} from './counterclerk.ts';
 import {readSketches,type Animal} from './inkwood-wildlife.ts';
 import {postMoth} from './moonpool.ts';
@@ -5,8 +8,8 @@ import {readRound} from './tiny-tea.ts';
 import {readParcel} from './unclaimed-parcel.ts';
 
 type Store=Pick<Storage,'getItem'|'setItem'>;
-export type NewsStop='clerk'|'caretaker'|'lookout'|'cafe';
-type News={visit?:NewsStop;picture:Animal|'stamp'|'nest'|'pearl';line:string};
+export type NewsStop='clerk'|'caretaker'|'lookout'|'cafe'|'post-boat'|'bridge';
+type News={visit?:NewsStop;picture:Animal|'stamp'|'nest'|'pearl'|'postcard';line:string};
 
 // Read the same milestones as the Journal. Nobody needs a second save or
 // an interaction counter to remember a story the player already finished.
@@ -16,6 +19,17 @@ export function townNews(id:string,name:string|undefined,store:Store):News|null{
  const who=name??'Neighbor';
  if(id==='courier'){
   const moth=postMoth(store);
+  // A worn lens is a reason to take the scenic way home. Keep the
+  // active tea delivery and the deputy’s business ahead of a diversion.
+  if(travelLens(store)&&!readRound(store)?.active&&capState(store)!=='worn'){
+   if(!postmarked(store)){
+    return {visit:'bridge',picture:'postcard',line:who+', the captain saw your belt light. Stand by his boat west of the bridge. He’s been trying to reach you by semaphore. In cursive.'};
+   }
+   let displayed=false;
+   try{displayed=store.getItem(WORKSHOP_PRINT_KEY)==='post-boat';}catch{return null;}
+   if(!displayed)return {visit:'post-boat',picture:'postcard',line:who+', the captain sent you a sunset. Sorry about the crease. I had to get it through the letterbox.'};
+   return {picture:'postcard',line:who+', I saw the sunset on your stand. The captain wants it back by dawn. You’re the '+lampwright(store).title+'. Can you stall him?'};
+  }
   if(moth==='following'){
    if(capState(store)==='worn')return {picture:'stamp',line:who+', your deputy just fined the porch light for loitering. I paid it in crumbs.'};
    if(readRound(store)?.served.length===3)return {picture:'stamp',line:who+', all three teas arrived hot. Stamp has been promoted to kettle. Please break it to him gently.'};

@@ -1,3 +1,4 @@
+import {revealPlace} from './helpers/places.ts';
 import {test,expect} from '@playwright/test';
 import {lightKey} from '../src/game/moonpool.ts';
 import {postmarkKey} from '../src/game/return-post.ts';
@@ -48,5 +49,41 @@ for(const [width,height] of [[390,844],[667,375],[1280,800]])test('Return post �
   expect(await page.evaluate(()=>(window as any).__pilot.metrics().visual)).toMatchObject({workshopPrint:'post-boat',printTrim:'post'});
   await page.screenshot({path:info.outputPath('stand.png')});
   expect(errors).toEqual([]);
+ }finally{await page.close();}
+});
+
+for(const [width,height] of [[360,740],[1280,800]])test('Pip recognizes the light and remembers a framed sunset · '+width,async({browser,baseURL},info)=>{
+ const page=await browser.newPage({viewport:{width,height},hasTouch:true});
+ const ready=()=>page.waitForFunction(()=>(window as any).__pilot?.metrics().ready);
+ const talk=async()=>{
+  await page.locator('#places').tap();
+  await (await revealPlace(page,'[data-destination=courier]')).tap();
+  await page.waitForFunction(()=>(window as any).__pilot.snapshot().nearby==='courier');
+  await page.locator('#interact').tap();
+  await expect(page.locator('.inkwood-news')).toContainText('Ivy');
+ };
+ try{
+  await page.addInitScript(key=>{
+   if(sessionStorage.getItem('post'))return;
+   sessionStorage.setItem('post','1');
+   localStorage.setItem('ih2:browser-resident:v1',JSON.stringify({version:1,name:'Ivy',look:'bea'}));
+   for(const k of ['pass','trailhead','lookout','delivered','receipt'])localStorage.setItem('ih2:solo:unclaimed:v1:'+k,'1');
+   localStorage.setItem(key+'mica','1');localStorage.setItem(key+'lamp','lagoon/plain');
+   localStorage.setItem(key+'lens:lagoon','2');
+  },lightKey);
+  await page.goto(baseURL+'/');await ready();await talk();
+  await page.screenshot({path:info.outputPath('pip.png')});
+  await page.getByRole('button',{name:'Walk to the bridge with your belt light'}).tap();
+  await expect(page.locator('#feedback')).toContainText('Follow the bank',{timeout:18000});
+  const position=await page.evaluate(()=>(window as any).__pilot.screenPoint(21.45,12.6));
+  await page.locator('canvas').first().tap({position});
+  await expect(page.locator('#feedback')).toContainText('Postage paid',{timeout:9000});
+  await talk();
+  await page.getByRole('button',{name:'Preview the captain’s sunset'}).tap();
+  await expect(page.locator('#river-print-choice')).toHaveValue('post-boat');
+  expect(await page.evaluate(k=>localStorage.getItem(k),WORKSHOP_PRINT_KEY)).toBeNull();
+  await page.getByRole('button',{name:'Display print',exact:true}).tap();
+  await page.reload();await ready();await talk();
+  await expect(page.locator('.inkwood-news')).toContainText('back by dawn');
  }finally{await page.close();}
 });

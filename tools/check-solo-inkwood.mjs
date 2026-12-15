@@ -87,9 +87,23 @@ try{
    await page.locator('#journal').tap();
    await tap('Inkwood bestiary · 3 / 6');await tap('‹ Previous');
    await page.locator('.wild-book').getByText('The Counterclerk',{exact:true}).waitFor();
+   // Discover the second finish by following the stump clue from home.
+   await tap('Close panel');await page.locator('#journal').tap();
+   await tap('Follow the rumbling to the stump');await tap('Toll Mole · Dig for Rootglass');
+   const bank=page.locator('.mole-bank button');
+   const first=(await bank.first().getAttribute('aria-label')).includes('Crystal')?0:2;
+   for(const [i,to] of [first,4,8-first,4].entries()){
+    if(width===390)await bank.nth(to).tap();
+    else await page.keyboard.press(String(to+1));
+    await page.locator('.toll-mole [role=status]').getByText(i===3?'Rootglass earned':(6-i)+' moves').waitFor();
+   }
+   await tap('Take Rootglass to the bench');await tap('Refit the Moonpool lamp');
+   await tap('Rootglass');await tap('Fit beside the work bench');await tap('Close panel');
+   await page.reload();await ready();
+   await page.waitForFunction(()=>window.__pilot.metrics().visual?.moonLamp==='moon-lamp-rootglass');
    assert.deepEqual(await stock(),before);
    assert.deepEqual(errors,[]);
-   console.log(width,lead,'parcel, mirrors, pearl, lamp reload and bestiary passed offline');
+   console.log(width,lead,'parcel, mirrors, pearl, bestiary, Toll Mole and Rootglass reload passed offline');
   }finally{await page.close();}
  }
 }finally{await browser.close();}

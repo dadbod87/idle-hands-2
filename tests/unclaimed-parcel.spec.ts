@@ -258,6 +258,9 @@ for(const [width,height] of [[320,640],[568,320],[1280,800]])test('Toll Mole · 
   const before=await stock();
   await page.locator('#journal').tap();
   await tap('Follow the rumbling to the stump');
+  await page.getByRole('button',{name:'Toll Mole · Dig for Rootglass',exact:true}).waitFor({timeout:18000});
+  await tap('Close panel');await page.screenshot({path:info.outputPath('stump-'+width+'.png')});
+  await page.locator('#interact').tap();
   await tap('Toll Mole · Dig for Rootglass');
   const tiles=page.locator('.mole-bank button'),status=page.locator('.toll-mole [role=status]');
   await expect(tiles).toHaveCount(9);

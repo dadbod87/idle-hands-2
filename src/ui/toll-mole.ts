@@ -17,7 +17,10 @@ export function moleLink(h:Host,stump:boolean){
  b.textContent=stump?(owned?'Toll Mole · Dig again':'Toll Mole · Dig for Rootglass'):
   (owned?'Toll Mole · Return to the stump':'Follow the rumbling to the stump');
  b.onclick=()=>stump?dig(h,Math.floor(Math.random()*4)):h.walk('trail','trailhead');
- h.body.append(b);
+ if(stump){
+  b.classList.add('mole-invite');
+  h.body.prepend(b);
+ }else h.body.append(b);
 }
 
 function dig(h:Host,seed:number){
@@ -65,6 +68,7 @@ function dig(h:Host,seed:number){
    return;
   }
   area.onkeydown=null;
+  for(const tile of buttons)tile.remove();
   const won=result==='won';
   const filed=won&&fileRootglass(h.storage,seed,moves);
   score.textContent=filed?'Rootglass earned':won?'Could not save':'Dig adjourned';

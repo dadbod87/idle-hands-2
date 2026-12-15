@@ -17,3 +17,4 @@
  #panel:has(.toll-mole) #panel-body {padding:6px 10px}
  #panel-body .toll-mole {grid-template-columns:clamp(214px,calc(85dvh - 60px),300px) 1fr;font-size:15px;align-items:start}
 }
+#panel-body .mole-invite {background:#214f3e;color:#fff6ce;border-color:#173730;box-shadow:inset 4px 0 #c5eb70,0 3px #ad8851}

@@ -359,6 +359,7 @@ sky.setAttribute('aria-label', 'Town time and weather');
 const scene = new WorldScene(session);
 const localHollow=townMode?null:new SoloHollow(morningStorage);
 function refreshTracks(){
+ scene.moleAtStump=!!readParcel(morningStorage)?.has('receipt');
  scene.setInkwoodClock(readClock(morningStorage));
  scene.trackedAnimal=readSketches(morningStorage)?.active??null;
 }
@@ -435,7 +436,7 @@ function offerTrailMap(back?:()=>void){
 const parcel=townMode?null:new UnclaimedParcel({
  receipt:back=>{cleft?.receipt();offerTrailMap(back);},
  storage:morningStorage,body,open:openPanel,walk:goNamedDestination,chime:()=>music.cue('gather'),
- update:(pass,seals)=>{scene.bridgeRestored=pass;scene.setTrailStamps(seals);},
+ update:(pass,seals)=>{scene.bridgeRestored=pass;scene.setTrailStamps(seals);refreshTracks();},
 });
 if(!townMode&&document.querySelector('meta[name="ih2-coast"]')){
  refreshCompanion();scene.coastalFriend=currentCompanion;

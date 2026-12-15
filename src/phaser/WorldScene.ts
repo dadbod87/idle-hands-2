@@ -1,3 +1,4 @@
+import {StumpMole} from './StumpMole.ts';
 import {TrailWildlife} from './TrailWildlife.ts';
 import {sightings,type Animal} from '../game/inkwood-wildlife.ts';
 import type {Lamp} from '../game/moon-mica.ts';
@@ -246,6 +247,8 @@ export class WorldScene extends Phaser.Scene {
   }
   private caveArt?:MoonpoolArt;
   private stamp?:PostMoth;
+  moleAtStump=false;
+  private stumpMole?:StumpMole;
   trackedAnimal:Animal|null=null;
   private visitorAnimal?:TrailWildlife;
   private nightCourier?:Phaser.GameObjects.Image;
@@ -2009,7 +2012,7 @@ export class WorldScene extends Phaser.Scene {
     if(this.room.startsWith('home'))finishIllustration(this,homeGround,paintRoom);
     if(this.room==='lodging')finishIllustration(this,'lodging-rented-room',paintRoom);
     this.briarArt=undefined;
-    this.scouting=false;this.teaCase=undefined;this.visitorAnimal=undefined;this.trailSeals.clear();this.parcelNest=undefined;this.nightCourier=undefined;this.caveArt=undefined;this.stamp=undefined;
+    this.scouting=false;this.teaCase=undefined;this.visitorAnimal=undefined;this.stumpMole=undefined;this.trailSeals.clear();this.parcelNest=undefined;this.nightCourier=undefined;this.caveArt=undefined;this.stamp=undefined;
     if(this.room!==MOONPOOL&&!isLowerRoom(this.room)&&this.room!==BRIAR_HOLLOW)image(this.room==='neighborhood'?'connected-streets':this.room==='square'?'variety-town-terrain':this.room==='garden'?'garden-ground':this.room==='lodging'?'lodging-rented-room':this.room==='trail'?TRAIL_ART.ground:this.room==='glasshouse'?'glasshouse-interior':this.room==='pumpworks'?'pumpworks-floor':this.room==='mossbank'?'mossbank-ground':this.room==='hidden-valley'?'valley-ground':this.room.startsWith('home')?homeGround:'ground-workshop',0,0,-1000);
     const label=(x:number,y:number,value:string)=>this.add.text(x*TILE,y*TILE,value,{fontFamily:'Georgia,serif',fontSize:13,color:'#343c36',backgroundColor:'#f3e6c5',padding:{x:9,y:5}}).setOrigin(.5).setDepth(y*TILE);
     if(this.room==='square') {
@@ -2917,6 +2920,10 @@ export class WorldScene extends Phaser.Scene {
     const minute=this.sky?.minuteOfDay()??720;
     this.paintPaperDuck();
     if(this.room==='trail'){
+      if(this.moleAtStump){
+        this.stumpMole??=new StumpMole(this,TRAIL_ART.landmarks.trailhead.point);
+        this.stumpMole.update(this.ambientMs,this.ambientEnabled);
+      }else if(this.stumpMole){this.stumpMole.destroy();this.stumpMole=undefined;}
       const id=this.trackedAnimal;
       if(this.visitorAnimal&&this.visitorAnimal.id!==id){
         this.visitorAnimal.destroy();this.visitorAnimal=undefined;

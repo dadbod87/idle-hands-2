@@ -1239,3 +1239,25 @@ Local Chrome at 540 × 840, dusk, clear skies, audio on, portable file offline. 
 | Largest frame gap per return | 32.3 | 40.8 | 42.1 |
 
 Timing now includes frame copy, at most 0.3 ms here. Percentiles use nearest rank. First entry included 41 ms loading and 57.8 ms building the room. Street returns used a median 0.1 ms loading, 15.7 ms restarting, 15.9 ms building and 15.1 ms through first paint. Prioritize town reconstruction and cold room setup. This measures scene work through the render callback, excluding input, travel and monitor presentation. Repeat on hardware before deciding memory budgets.
+
+#### Cold workshop and street orders · December 15
+
+The first workshop entry rebuilt the painted mill garden in one pass. In 57154d35, walking north near the workshop starts drawing it on a private canvas. Each update requests 1.5 ms of work and yields between groups of brush strokes. An abandoned draft expires after 12 seconds. Only a finished garden enters the game texture cache. A direct entry or restored workshop finishes the remaining work synchronously. Individual draws and the final upload may exceed the requested time slice.
+
+Local comparison used the same offline Chrome route at 540 × 840 with clear skies at dusk. Each run opened six fresh pages with separate browser contexts. Start at (19.5, 25.5), walk north past y=22.55, release movement, tap Enter workshop and record the five crossing phases. Walk south and return to the street. The second sample used the private canvas before the abandonment timer was added. Other checks were running on the machine.
+
+| Milliseconds | Before | Private canvas |
+| --- | ---: | ---: |
+| Median entry | 102.1 | 58.6 |
+| Median room assembly | 55.7 | 5.5 |
+| Median of largest entry frame gaps | 66.1 | 27.5 |
+| Approach frame gap p95 | 46.5 | 43.0 |
+| Worst approach gap | 65.5 | 68.9 |
+
+The first prototype registered a blank texture early and had a 93.4 ms worst approach gap. Discarded that implementation. In a final 1664 × 1088 garden comparison, 2,380 pixels differed across 1,810,432. One differed by more than 12 levels of alpha-weighted channel intensity. The approach still misses the frame budget. Repeat under controlled load on physical hardware and measure final upload cost. Seven browser cases and 37 focused checks passed on the revised garden.
+
+The f753306f browser group two finished 123/125. Both failures now have focused follow-ups. The Briar case above passed. In 58dfc6d0 the trail test starts playback explicitly after a reload straight into Sound settings. After returning on foot the movement has already restored playback. The four linked local Chrome cases passed with a disposable database, including earning the bridge, historical home fixture, personal pennant and matching town, trail and home scores.
+
+At 3e5da3f5 the workshop owl turns the confirmed ordinary bench order into a street dial. Only an observed finish with a nearby, unobstructed player session can ring. Entering the square after completion gives a quiet ready marker. The owl cannot settle work or claim anything. The first design was above the doorway and went out of view at short heights. The final version sits on the MAKE sign. The fixed-clock solo check examined the dial halfway through, advanced past completion, counted one gear cue and reloaded under reduced motion. Job and stock remained unchanged. Checked screens at 320 × 640, 540 × 840, 844 × 390 and 1440 × 900 in desktop Chrome. During development a real-time offline capture started with a staged planter order, collected exactly one planter and returned to the street. The 19.6-second local clip decoded with game audio. The final version also guards against repeated alerts after a backward clock correction. 38 focused checks passed. Multiplayer visibility and real phone performance remain separate checks.
+
+The isolated 3e5da3f5 unit run finished with 1,085 passed, 86 skipped and zero failures. Four separate Chrome cases passed on that revision, covering desktop, narrow touch and short-screen gathering, crafting, furniture placement, reload and queueing plus a staged elapsed-time kit claim. Database and full browser results from earlier commits remain separate.

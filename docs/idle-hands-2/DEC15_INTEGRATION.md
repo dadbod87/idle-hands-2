@@ -12,6 +12,8 @@ The owner’s morning direction applies across IH2-248 and the remaining roadmap
 4. Make the item worth equipping. Show its source, rarity in words, changed stats and tradeoffs next to the worn piece on the paper doll. Match the appearance on the moving character, through doors and under a hat. Give coordinated armor a recognizable silhouette. Verify the effect in an actual encounter. Keep cosmetic try-ons distinct from owned gear.
 5. Let the owner use or display the result at home. A visitor should see the public result and its story. Only the practice server can validate shared achievements. Never convert browser-local progress into shared stock. Test two residents, a spectator, reconnection, restart and stale requests. Let townsfolk respond to what happened, with humor that leaves the useful action clear.
 
+During the first bench order, check the brass owl on the workshop sign. It tracks the confirmed job and rings nearby at completion. Verify collection still requires the bench and that the dial clears on return. In shared practice, compare two residents with different jobs before claiming multiplayer coverage.
+
 ## Art and review
 
 Use the owner’s coastal study for light direction, painted edges, contact shadows, warm windows, water depth, atmospheric color and clear movement. Review the ground, buildings, vegetation, interiors, residents, equipment and creatures together at play size. Keep animation legible in reduced motion and pair sounds with visible cues.

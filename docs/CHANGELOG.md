@@ -1,3 +1,7 @@
+## December 15 · The owl is on break
+
+Watch the little brass dial beside the workshop door. When your order is ready, the owl opens its wings. Listen for the chime if you’re nearby. Collect your work at the bench. The workshop and boarding house now open as you approach, and the mill garden starts drawing while you walk.
+
 ## December 14 · The fish voted against a plaque
 
 Pin a fence from an owned furnishing at the Housing Registry. Open gates, weathered posts, orchard corners and eight approaches now distinguish Clover Court frontages. Leave the setting on Automatic to keep the street and display rules. In the solo coastal trip, return to the Old mooring through the Logbook after marking it. Release three fish for a sign and a star. Follow the evening reflections below the beacon and the sails.

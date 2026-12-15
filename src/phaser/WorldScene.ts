@@ -1160,6 +1160,7 @@ export class WorldScene extends Phaser.Scene {
   // The scene loader resets on a crossing. Keep speculative requests separate
   // so a late SVG decode cannot compete with the destination's required art.
   private readonly warming=new Map<string,HTMLImageElement>();
+  private readonly bluffRetention=new SceneryRetention({x:25.5,y:12.25},12);
   private readonly forestRetention=new SceneryRetention(worlds.square.stops.find(s=>s.id==='trail-gate')!.point,9);
   private readonly gardenRetention=new SceneryRetention(WORKSHOP_FRONT,8);
   private readonly caveRetention=new SceneryRetention(ECHO_CLEFT.point,8);
@@ -1167,6 +1168,11 @@ export class WorldScene extends Phaser.Scene {
   private trimScenery(now:number){
     if(this.roomFrame||document.hidden||this.room!==this.session.room)return;
     const feet=this.room==='square'?this.session.position:undefined;
+    // The square owns a live image. While away, retain its panorama only
+    // through the return window. Never discard a texture still on display.
+    if(this.bluffRetention.due(now,this.room==='square',undefined,this.textures.exists('post-bluff'))){
+      this.releasePaint('post-bluff');
+    }
     const forest=!!this.trailQueue||this.textures.exists('inkwood-ridge')||this.textures.exists('inkwood-verge');
     if(this.forestRetention.due(now,this.room==='trail',feet,forest)){
       this.cancelInkwoodPreview?.();this.cancelInkwoodPreview=undefined;
@@ -2269,7 +2275,7 @@ export class WorldScene extends Phaser.Scene {
       }
       this.occluders.push(...drawTownCommons(this,this.commonsSigns,this.pondWatchEnabled));
       this.shelters=this.occluders.filter(o=>o.stall);
-      this.commonsLife=new TownCommonsLife(this);this.recital=new PicnicPerformance(this);this.footfalls=new Footfalls(this);
+      this.commonsLife=new TownCommonsLife(this,this.session.position);this.recital=new PicnicPerformance(this);this.footfalls=new Footfalls(this);
       this.riverCrewArt=new RiverCrewArt(this);
       this.marketBunting=drawMarketBunting(this).setVisible(this.marketBuntingOpen);
       for(const [key,x,y,labelText]of [['garden-gate',17.5,36.5,'Allotment'],['garden-registry',20.5,36.5,'Displays'],['garden-field',12.5,37.5,'Field clippings'],['garden-stake-forked',11.5,26.5,'Forked stake'],['garden-stake-striped',18.5,39.5,'Marked stake'],['garden-stake-notched',35.5,39.5,'Notched stake']] as const){const meta=gardenArt(key),foot=meta.foot!;
@@ -3185,6 +3191,7 @@ export class WorldScene extends Phaser.Scene {
       peers:[...this.residentViews].filter(([,view])=>view.kerchief?.ink.visible).map(([id,view])=>({id,appearance:view.kerchief!.key}))},
     nearbySpeech:[...this.speechLabels].map(([id,{label}])=>({id,bounds:label.getBounds()})),
     workDial:this.workOwl?.progress??-1,
+    bluffReady:this.textures.exists('post-bluff'),
     gardenReady:this.textures.exists('joinery-garden'),releasedPaint:this.releasedPaint,
     ford:this.ford?.activity,
     beltLens:this.travelLens,postmark:this.postmark,

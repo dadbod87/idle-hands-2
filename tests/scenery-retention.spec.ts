@@ -113,3 +113,39 @@ test('a northward turn prepares the far bank before the approach zone without en
  expect(state.walking).toBe(false);
  await expect(page.locator('#panel')).not.toBeVisible();
 });
+
+test('beacon prepares on approach, survives a short ford visit and rebuilds after release',async({page},info)=>{
+ const errors:string[]=[];
+ page.on('pageerror',err=>errors.push(err.message));
+ await page.setViewportSize({width:390,height:844});
+ await page.addInitScript(()=>{
+  localStorage.setItem('ih2:solo:unclaimed:v1:pass','1');
+  localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'square',position:{x:25.5,y:24}}));
+ });
+ await page.goto('/');
+ const ready=()=>page.evaluate(()=>(window as any).__pilot?.metrics().visual?.bluffReady);
+ await page.waitForFunction(()=>(window as any).__pilot?.metrics().ready);
+ expect(await ready()).toBe(false);
+ const walk=async(key:string,stop:string)=>{
+  await page.locator('canvas').first().focus();
+  await page.keyboard.down(key);
+  try{await page.waitForFunction(id=>(window as any).__pilot.snapshot().nearby===id,stop,{timeout:7000});}
+  finally{await page.keyboard.up(key);}
+ };
+ const cross=async(room:string)=>{
+  await page.locator('#interact').click();
+  await page.waitForFunction(room=>{
+   const p=(window as any).__pilot;
+   const view=p.metrics().visual;
+   return p.snapshot().room===room&&view?.crossing?.to===room&&!view.landingOffset&&
+    !document.querySelector('[data-room-frame]');
+  },room);
+ };
+ await walk('ArrowUp','trail-gate');expect(await ready()).toBe(true);
+ await cross('trail');expect(await ready()).toBe(true);
+ await expect.poll(ready,{timeout:11000}).toBe(false);
+ await walk('ArrowDown','trail-exit');await cross('square');
+ expect(await ready()).toBe(true);
+ await page.screenshot({path:info.outputPath('beacon-return.png')});
+ expect(errors).toEqual([]);
+});

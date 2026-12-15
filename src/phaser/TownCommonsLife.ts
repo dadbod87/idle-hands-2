@@ -1,3 +1,4 @@
+import {approachBluff} from './FerryBluff.ts';
 import {moorSkiff} from './FerrySkiff.ts';
 import {PondSchool} from '../art/pond-shoal.ts';
 import {drawFish} from './PondFish.ts';
@@ -55,10 +56,12 @@ export class TownCommonsLife{
  reserveCaptions(bounds:ViewBounds[]){this.exchange?.reserveCaptions(bounds);}
  private hart?:Phaser.GameObjects.Graphics;
  private cue:ReturnType<typeof meadowCue>='none';
+ private readonly bluff:ReturnType<typeof approachBluff>;
  private readonly skiff:ReturnType<typeof moorSkiff>;
  private readonly surface:Phaser.Scene;
- constructor(scene:Phaser.Scene){
+ constructor(scene:Phaser.Scene,feet:Point){
   this.surface=scene;
+  this.bluff=approachBluff(scene,feet);
   this.skiff=moorSkiff(scene);
   this.view=scene.add.graphics().setDepth(-980);
   this.workers=new CommonsWorkers(scene);
@@ -87,6 +90,7 @@ export class TownCommonsLife{
   this.riverFloat={spot:cast.spot,...point,ready,motion,offset};
  }
  update(ms:number,enabled:boolean,camera:Phaser.Geom.Rectangle,player?:Point,lens?:import('../game/lampwright.ts').Lens|null,postmark=false){
+  if(player)this.bluff(player);
   this.skiff?.(ms,enabled,camera,lens,postmark);
   this.workers.update(ms,enabled,camera,player);
   const visiblePondLife=document.hidden?0:visibleMask(camera,pondLifeAreas);

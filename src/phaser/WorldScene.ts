@@ -1,3 +1,4 @@
+import {SceneryRetention} from '../game/scenery-retention.ts';
 import {inkwoodPreview} from './InkwoodPreview.ts';
 import {prepareCrowns} from './HollowCanopy.ts';
 import {woodlandDesk,woodlandFloor,woodlandMarker,woodlandPost} from './WoodlandVerge.ts';
@@ -158,7 +159,7 @@ import {TOWN_PEOPLE} from '../game/town-people.ts';
 import { Session, WALK_SPEED } from '../game/session.ts';
 import {movementFrameSteps} from '../game/movement-frame.ts';
 import {ResidentMotion} from '../game/resident-motion.ts';
-import { INKWOOD_GLASSHOUSE, TILE, worlds, clearSegment, type Point, type Room } from '../game/world.ts';
+import { INKWOOD_GLASSHOUSE, WORKSHOP_FRONT, TILE, worlds, clearSegment, type Point, type Room } from '../game/world.ts';
 import { PLACEMENT_SLOTS, type WorkshopState,type PropId,type ResourceId } from '../game/live-workshop.ts';
 import { ART, FACINGS, facingFor, walkFrame, type Facing } from '../art/kit.ts';
 import catalog from '../../public/art/variety/catalog.json';
@@ -1129,6 +1130,28 @@ export class WorldScene extends Phaser.Scene {
   // The scene loader resets on a crossing. Keep speculative requests separate
   // so a late SVG decode cannot compete with the destination's required art.
   private readonly warming=new Map<string,HTMLImageElement>();
+  private readonly forestRetention=new SceneryRetention(worlds.square.stops.find(s=>s.id==='trail-gate')!.point,9);
+  private readonly gardenRetention=new SceneryRetention(WORKSHOP_FRONT,8);
+  private releasedPaint=0;
+  private trimScenery(now:number){
+    if(this.roomFrame||document.hidden||this.room!==this.session.room)return;
+    const feet=this.room==='square'?this.session.position:undefined;
+    const forest=!!this.trailQueue||this.textures.exists('inkwood-ridge')||this.textures.exists('inkwood-verge');
+    if(this.forestRetention.due(now,this.room==='trail',feet,forest)){
+      this.cancelInkwoodPreview?.();this.cancelInkwoodPreview=undefined;
+      this.trailQueue=undefined;this.trailReady=false;
+      this.releasePaint('inkwood-ridge');
+      this.releasePaint('inkwood-verge');
+    }
+    if(this.gardenRetention.due(now,this.room==='workshop',feet,this.textures.exists('joinery-garden'))){
+      this.releasePaint('joinery-garden');
+    }
+  }
+  private releasePaint(key:string){
+    if(!this.textures.exists(key))return;
+    this.textures.remove(key);
+    this.releasedPaint++;
+  }
   private trailReady=false;
   private cancelInkwoodPreview?:()=>void;
   private trailQueue?:ReturnType<typeof approachArt>;
@@ -3109,7 +3132,7 @@ export class WorldScene extends Phaser.Scene {
       peers:[...this.residentViews].filter(([,view])=>view.kerchief?.ink.visible).map(([id,view])=>({id,appearance:view.kerchief!.key}))},
     nearbySpeech:[...this.speechLabels].map(([id,{label}])=>({id,bounds:label.getBounds()})),
     workDial:this.workOwl?.progress??-1,
-    gardenReady:this.textures.exists('joinery-garden'),
+    gardenReady:this.textures.exists('joinery-garden'),releasedPaint:this.releasedPaint,
     trailPaint:['inkwood-ridge','inkwood-verge'].filter(key=>this.textures.exists(key)).length,
     benchMark:this.benchTray?.visibleMark??0,landingOffset:this.landingOffset,crossing:this.lastCrossing??null,doorOpening:this.thresholds.reduce((v,d)=>Math.max(v,d.opening),0),
     gardenFlowers:this.borderFlowers.length,wrenBed:this.gardenWren?.bed??null,bankRun:this.bankRun??null,tidePin:!!this.tideBrooch?.visible,sash:this.sashView?.visible?this.sash:0,
@@ -3286,6 +3309,7 @@ export class WorldScene extends Phaser.Scene {
       const ring=this.workOwl.update(this.ordinaryJob?.()??null,this.gardenNow(),delta,audible&&!reduced,this.workshopFront.alpha);
       if(ring)this.workshopFinished?.(audible&&Math.hypot(this.session.position.x-19.5,this.session.position.y-22)<7);
     }
+    this.trimScenery(time);
     if(this.room==='square'&&this.bridgeRestored&&!this.trailReady&&!document.hidden&&
        nearBridge(this.session.position)){
       if(!this.trailQueue)this.cancelInkwoodPreview=inkwoodPreview(this);

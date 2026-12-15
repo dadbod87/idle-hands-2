@@ -1,0 +1,48 @@
+import {test,expect} from '@playwright/test';
+
+for(const forest of [true,false])test('distant paintings release and rebuild · '+(forest?'bridge':'workshop'),async({page},info)=>{
+ const errors:string[]=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ page.on('console',m=>{if(/texture.*(?:not found|missing|does not exist|already in use)/i.test(m.text()))errors.push(m.text());});
+ await page.setViewportSize({width:390,height:760});
+ await page.addInitScript(forest=>{
+  localStorage.setItem('ih2:solo:unclaimed:v1:pass','1');
+  const position=forest?{x:25.5,y:14}:{x:19.5,y:25.3};
+  localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'square',position}));
+ },forest);
+ await page.goto('/?sky-study=1&phase=dusk&weather=clear');
+ await page.waitForFunction(()=>(window as any).__pilot?.metrics().ready);
+ const pilot=()=>page.evaluate(()=>(window as any).__pilot.snapshot());
+ const visual=()=>page.evaluate(()=>(window as any).__pilot.metrics().visual);
+ const loaded=async()=>forest?(await visual()).trailPaint===2:(await visual()).gardenReady;
+ const walk=async(key:string,limit:number)=>{
+  await page.locator('canvas').focus();
+  await page.keyboard.down('Arrow'+key);
+  try{
+   await page.waitForFunction(({key,limit})=>{
+    const {x,y}=(window as any).__pilot.snapshot().position;
+    return key==='Up'?y<limit:key==='Down'?y>limit:key==='Right'?x>limit:x<limit;
+   },{key,limit},{timeout:5000});
+  }finally{await page.keyboard.up('Arrow'+key);}
+ };
+ const receipt=()=>page.evaluate(()=>localStorage.getItem('ih2:solo:unclaimed:v1:pass'));
+ if(!forest)await walk('Up',22.7);
+ await expect.poll(loaded).toBe(true);
+ const before=await receipt();
+ if(forest)await walk('Down',23);
+ else{await walk('Down',25);await walk('Right',29);}
+ expect(await loaded()).toBe(true);
+ await expect.poll(async()=>(await visual()).releasedPaint,{timeout:10000}).toBe(forest?2:1);
+ expect(await loaded()).toBe(false);
+ if(!forest)await walk('Left',20);
+ await walk('Up',forest?13.2:22.7);
+ await expect.poll(loaded).toBe(true);
+ expect((await pilot()).room).toBe('square');
+ await expect(page.locator('#interact')).toBeEnabled();
+ await page.locator('#interact').click();
+ await expect.poll(async()=>(await visual()).crossing?.to).toBe(forest?'trail':'workshop');
+ await page.screenshot({path:info.outputPath('revisited.png')});
+ expect(await receipt()).toBe(before);
+ expect(await loaded()).toBe(true);
+ expect(errors).toEqual([]);
+});

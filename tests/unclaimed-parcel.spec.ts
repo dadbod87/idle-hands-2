@@ -347,6 +347,22 @@ for(const reduced of [false,true])test('Inkwood bridge prepares the far bank and
   writeFileSync(info.outputPath('bridge.json'),JSON.stringify({out,back,steps,requests}));
   if(reduced)expect(steps).toEqual({out:0,back:0});
   else{expect(steps.out).toBeGreaterThan(0);expect(steps.back).toBeLessThan(0);}
+  if(reduced){
+   // Tapping the boards themselves should work twice without a menu or
+   // another round of requests, including a short landscape return.
+   for(const [width,height,x,y,room] of [[320,690,25.5,11,'trail'],[844,390,9,24,'square']] as const){
+    await page.setViewportSize({width,height});
+    await expect.poll(()=>page.locator('canvas').evaluate(c=>c.getBoundingClientRect().width)).toBeGreaterThan(width*.9);
+    const tap=await page.evaluate(([x,y])=>{
+     const p=(window as any).__pilot.screenPoint(x,y);
+     const rect=document.querySelector('canvas')!.getBoundingClientRect();
+     return {x:rect.x+p.x,y:rect.y+p.y};
+    },[x,y]);
+    await page.touchscreen.tap(tap.x,tap.y);
+    await expect.poll(async()=>(await visual())?.crossing?.to).toBe(room);
+   }
+   expect((await state()).position).toEqual({x:25.5,y:12.6});
+  }
   expect(requests).toHaveLength(4);
   expect(errors).toEqual([]);
  }finally{await page.close();}

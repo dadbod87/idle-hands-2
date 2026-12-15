@@ -1383,3 +1383,17 @@ Local results include 40 focused Node checks and seven served Chromium checks. T
 A local 16.04-second clip at 90259d2c captures the playable offline rematch and game audio before the rug addition. The workshop still at 7571ac96 shows the selected rug after reload. No physical device, multiplayer or full branch acceptance is implied.
 
 4d7b6af3 adds white inward arrows while aiming near an edge with no double yet. The 13 bank rules checks passed, including directional cue coverage. Both touch rematches and both portable widths passed again. The local checkpoint archive passed a ZIP integrity check. Its SHA-256 is 1cabcd8ade0cae2c40f3a0229a948a98adef0e7b002e1ef6ba23fdd8c837d234.
+
+## December 15 · A fish in the workshop
+
+At 757958c2 collecting a planter replaces Collect with Open bag in the same slot. The brass mark used to push the replacement under the player’s finger. The banner now follows the action. Both failures from the frozen browser run were reproduced locally and the same assertions passed on desktop and phone after the change. Four companion checks covered the visual bench and mastery at three widths. Separately, 7571ac96 finished 1,339 local isolated database checks plus restart exercises.
+
+3904cdb6 adds an optional solo trail at the south rim of Moonpool after the first mica flake. Walk to each glint and stand still for about 0.8 seconds. The sound changes with each spot. There is no time limit between them. The fish licenses its likeness for the Sunscale lamp. Open Journal, walk back to the bench, try the cut and fit it. 08ec4212 projects the fish and colors the floor with the fitted shade. Reduced motion freezes the decorative movement. Storage records the discovery separately from the fitted finish. The lamp uses the same mica flake. No extra materials are charged.
+
+At 78ec320c the cave has reflected crystal light, a deeper basin and separate swimming space around the clerk. The local 9.73 second clip shows the three glints in the actual offline game at 540 × 840 with game sound. The dusk study uses a prepared solo character with mica. The home and fitting stills continue the same playthrough. Served Chromium checks passed at 320 × 568, 360 × 760 with reduced motion, 667 × 375 and 960 × 760, including a reload after fitting and a bag comparison. Six companion checks covered the pin and both physical rematches.
+
+Playtest follow-up. The small landscape view shows the first glint while the fish itself initially sits above the viewport. Watch an uncoached player find it. Check whether people stopping on the third glint understand how to get to the bench. Shared-world discoveries still need server authorization and duplicate claim protection.
+
+5bc90b6d passed 40 focused Node checks and three scene retention checks, including rapid return, both paintings released on the way home and a fitted lamp after reload. Both portable Chrome widths passed. The checkpoint ZIP passed its integrity test.
+
+Compare [earlier samples](moonpool-78ec320c.json) with [retention samples](moonpool-5bc90b6d.json). Twelve offline 360 × 740 emulated trips at 5bc90b6d gave 87.15 ms median entry and 53.8 ms median return. Browser frame intervals had a 16.8 ms p95, four gaps over 50 ms and a 216.7 ms worst interval. Documents, nodes and listeners stayed level. Heap after forced collection rose from 20.18 to 21.06 MB over cycles 2 to 12. Parallel local checks varied, so these runs establish a baseline only. See the continuous world direction for reproduction.

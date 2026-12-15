@@ -4,7 +4,9 @@ Follow the [permanent world direction](CONTINUOUS_WORLD.md) for crafting, explor
 
 The owner’s morning direction applies across IH2-248 and the remaining roadmap. Keep the active task open until its combat acceptance evidence is complete. Treat the following work as planned until a dated checkpoint identifies a playable build. Keep the solo save, practice town and stand-alone demonstrations distinct in every report.
 
-## December 15 · Moonpool to home · 7571ac96
+## December 15 · Moonpool to home · 5bc90b6d
+
+Once you have mica, descend at Echo Cleft and follow the lantern dace along Moonpool’s south shore. Pause on each gold spark, then open Journal and walk to the work bench. Fit Sunscale, reload and check the fish on the floor. Compare another cut. This solo route leaves bag materials intact. On the first planter, check that Open bag replaces Collect under your finger before the brass mark announcement.
 
 At Moon mica in solo play, earn the Tide pin in Bank run. Choose Double entry. Follow white arrows inward before the lock if you are near an edge and still need a double. Bait the clerk near the middle, dodge toward the open bank and step back onto gold. It remembers your last escape when the other side is reachable. Return three stamps including a double. Star enamel gives the worn pin another quarter second on the final return. Store it and visit Nell. Try Floor of appeals under Workshop rugs, fit it and reload. Check that the original rug can still be restored.
 

@@ -58,3 +58,9 @@ Predict upcoming scenery from real displacement. The first implementation estima
 Group disposable paintings by the scene that displays them. In the current one-scene client the Inkwood ridge and verge stay pinned on the trail, the garden painting inside the workshop. Allow a wider return radius than the preload radius and keep paintings for six seconds after leaving it. Release only when the destination is inactive, the current view is stable and the worker can no longer install a late result. Never apply this shortcut to shared textures. Simultaneously rendered regions will need explicit ownership counts. Measure actual memory after repeated reversals before choosing final budgets.
 
 Use the same shoreline for painted banks, terrain sounds and reactions underfoot. Keep moving light out of the footpath, soften obstructions, stop drawing distant effects and leave a complete still scene under reduced motion. Preserve collision, player coordinates and saved discoveries across visual improvements.
+
+### Moonpool crossing baseline
+
+Build with `node tools/portable-solo.mjs` then run `node tools/measure-moonpool.mjs`. This uses an offline disposable save and 12 round trips. Measure click to matching room state and label plus two animation frames. Check frame gaps and post-collection heap separately. This is a browser timing proxy, not direct GPU timing or a physical phone result.
+
+At 5bc90b6d the cave retains its two paintings while the player stays within eight tiles of Echo Cleft. After six seconds away the scene drops both textures. Leave the discovery record and fitted lamp alone. Keep testing reversals and perform a longer real-device soak before expanding the retention radius. Investigate cold frame outliers before adding speculative rendering.

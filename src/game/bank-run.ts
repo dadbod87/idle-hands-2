@@ -85,10 +85,21 @@ export function clearOfClaw(r:BankRun,p:Point){
   (!r.second||Math.hypot(p.x-r.second.x,p.y-r.second.y)>radius(r));
 }
 
+// A single-claw clear cannot earn enamel. Guide feet inward before
+// the lock while leaving the edges available for defensive play.
+export function baitDirection(r:BankRun,p:Point){
+ if(!r.double||r.answered||r.phase!=='aim')return 0;
+ return p.x<10?1:p.x>15?-1:0;
+}
 export function bankHint(r:BankRun,feet?:Point){
  const tally=r.counters+'/3 · '+r.hearts+'♥ · ';
  switch(r.phase){
-  case 'aim':return tally+(r.guard==='ready'?'Sash ready. Bait the claw.':'Bait the claw on the bank.');
+  case 'aim':{
+   const inward=feet?baitDirection(r,feet):0;
+   if(inward)return tally+(inward>0?'Move right':'Move left')+' to bait both claws.';
+   if(r.double&&!r.answered&&r.lastSide)return tally+'Watch for two rings.';
+   return tally+(r.guard==='ready'?'Sash ready. Bait the claw.':'Bait the claw on the bank.');
+  }
   case 'tell':return tally+(feet&&clearOfClaw(r,feet)?'Clear. Wait for gold.':r.second?(r.second.x>r.target.x?'Two claws! Dodge left.':'Two claws! Dodge right.'):'Dodge out of the red ring!');
   case 'impact':return tally+(r.guard==='caught'?'Sash caught the claw!':r.dodged?'Clear! Turn back.':'Pinched!');
   case 'return':return tally+(closeShave(r)?'Close shave! Gold +0.4s':'Step on the gold seal!');

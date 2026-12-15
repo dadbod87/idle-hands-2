@@ -1,7 +1,7 @@
 import {drawClerk,drawPincer} from '../art/counterclerk.ts';
 import type Phaser from 'phaser';
 import {bankLandings} from '../game/bank-footwork.ts';
-import {clearOfClaw,closeShave,closeShaveMs,gripTime,duration,radius,stampFlightMs,type BankRun} from '../game/bank-run.ts';
+import {baitDirection,clearOfClaw,closeShave,closeShaveMs,gripTime,duration,radius,stampFlightMs,type BankRun} from '../game/bank-run.ts';
 import {TILE,type Point} from '../game/world.ts';
 
 const ink=0x152137,white=0xfff5c5,red=0xff664f,gold=0xffc44d,foam=0x9cfff8;
@@ -91,6 +91,15 @@ export class BankAction{
    const color=aim?white:red;
    g.fillStyle(color,aim?.09:.28).fillCircle(x,y,reach);
    g.lineStyle(5,ink).strokeCircle(x,y,reach).lineStyle(2.5,color).strokeCircle(x,y,reach);
+   const inward=baitDirection(r,p);
+   if(inward){
+    for(const offset of [10,20]){
+     const u=x+inward*(reach+offset);
+     for(const [width,color] of [[6,ink],[3,white]]){
+      g.lineStyle(width,color).beginPath().moveTo(u,y-7).lineTo(u+inward*6,y).lineTo(u,y+7).strokePath();
+     }
+    }
+   }
    if(tell){
     // Closing arcs provide the countdown even with all extra motion disabled.
     g.lineStyle(5,white).beginPath().arc(x,y,reach+4,-Math.PI/2,2*Math.PI*t-Math.PI/2,false).strokePath();

@@ -254,3 +254,16 @@ test('the star requires a prior pin and a returned double, upgrades in place and
  assert.ok(!awardStar(s,win));
  assert.equal(s.getItem(starKey),'future');
 });
+
+test('a double still owed points inward before lock and releases control once paid',async()=>{
+ const {baitDirection,bankHint}=await import('../src/game/bank-run.ts');
+ const r={...startRun(here),double:true};
+ const edge={x:8,y:3};
+ assert.equal(baitDirection(r,edge),1);
+ assert.match(bankHint(r,edge),/Move right/);
+ assert.equal(baitDirection(r,{x:17,y:3}),-1);
+ assert.equal(baitDirection(r,here),0);
+ assert.equal(baitDirection({...r,answered:1},edge),0);
+ assert.equal(baitDirection({...r,phase:'tell'},edge),0);
+ assert.equal(baitDirection(startRun(here),edge),0);
+});

@@ -53,3 +53,57 @@ test('Inkwood tracking · all three sketches survive detours, a reload and a mis
   expect(errors).toEqual([]);
  }finally{await page.close();}
 });
+
+test('a signed sketch becomes a working clock at the bench and survives a reload',async({browser,baseURL},info)=>{
+ const page=await browser.newPage({viewport:{width:320,height:660},hasTouch:true,reducedMotion:'reduce'});
+ const errors:string[]=[];
+ page.on('pageerror',error=>errors.push(error.message));
+ page.on('request',r=>{if(r.url().includes('/api/'))errors.push(r.url());});
+ const button=(name:string)=>page.getByRole('button',{name,exact:true});
+ const tap=(name:string)=>button(name).tap({timeout:16000});
+ const snap=(name:string)=>page.screenshot({path:info.outputPath(name+'.png')});
+ const read=()=>page.evaluate(()=>localStorage.getItem('ih2:solo:inkwood-clock:v1'));
+ const shown=()=>page.evaluate(()=>(window as any).__pilot?.metrics()?.visual?.inkwoodClock);
+ try{
+  await page.addInitScript(key=>{
+   if(sessionStorage.getItem('clock-fixture'))return;
+   localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'workshop',position:{x:9,y:10}}));
+   for(const id of ['pass','trailhead','lookout','delivered','receipt'])localStorage.setItem('ih2:solo:unclaimed:v1:'+id,'1');
+   localStorage.setItem(key,JSON.stringify({active:null,pages:['fox','owl','snail']}));
+   sessionStorage.setItem('clock-fixture','1');
+  },wildlifeKey);
+  await page.goto(baseURL+'/');
+  await page.locator('#journal').tap();
+  await tap('Walk to the bench for the Inkwood clock');
+  await tap('Make an Inkwood clock');
+  await expect(button('Fit beside the finishing rack')).toBeDisabled();
+  await tap('Lamplighter owl');await tap('Jade inlay');
+  await tap('First gear ×2');
+  await expect(page.getByText(/12 \/ 12 turns/)).toBeVisible();
+  await expect(page.getByRole('img',{name:'Lamplighter owl clock in jade and pine'})).toBeVisible();
+  expect(await page.locator('#panel').evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
+  await snap('clock-phone');
+  await tap('Fit beside the finishing rack');
+  expect(await read()).toBe('owl/inlay');
+  await tap('Close panel');
+  await page.setViewportSize({width:1120,height:800});
+  await page.reload();
+  await expect(page.locator('#location')).toHaveAttribute('data-room','workshop');
+  await expect.poll(shown).toEqual({carving:'owl',inlaid:true});
+  await snap('clock-room');
+  await page.locator('#journal').click();await button('Refit the Inkwood clock').click();
+  await expect(button('Lamplighter owl')).toHaveAttribute('aria-pressed','true');
+  await snap('clock-preview');
+  await button('Put the clock away').click();expect(await read()).toBe('stored');
+  await tap('Close panel');await expect.poll(shown).toBeNull();await snap('clock-stored');
+  await page.setViewportSize({width:844,height:390});
+  await page.evaluate(()=>document.documentElement.style.fontSize='200%');
+  await page.locator('#journal').click();await button('Make an Inkwood clock').click();
+  await button('Raincoat snail').focus();await page.keyboard.press('Enter');
+  await expect(button('Raincoat snail')).toHaveAttribute('aria-pressed','true');
+  expect(await page.locator('#panel').evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
+  await button('Fit beside the finishing rack').focus();await page.keyboard.press('Enter');
+  await expect.poll(read).toBe('snail/pine');
+  expect(errors).toEqual([]);
+ }finally{await page.close();}
+});

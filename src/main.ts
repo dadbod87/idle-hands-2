@@ -1,3 +1,5 @@
+import {clockLink} from './ui/inkwood-clock.ts';
+import {readClock,clockKey} from './game/inkwood-clock.ts';
 import {sketchLink} from './ui/inkwood-wildlife.ts';
 import {readSketches,wildlifeKey,type Site} from './game/inkwood-wildlife.ts';
 import {lampLink} from './ui/moon-lamp.ts';
@@ -348,6 +350,7 @@ sky.setAttribute('aria-label', 'Town time and weather');
 const scene = new WorldScene(session);
 const localHollow=townMode?null:new SoloHollow(morningStorage);
 function refreshTracks(){
+ scene.setInkwoodClock(readClock(morningStorage));
  scene.trackedAnimal=readSketches(morningStorage)?.active??null;
 }
 function showSketchLink(place:Site|'journal'){
@@ -370,7 +373,7 @@ function refreshMoonpool(){
 if(!townMode){
  refreshMoonpool();refreshTracks();
  window.addEventListener('storage',event=>{
-  if(!event.key||event.key===wildlifeKey||event.key.startsWith('ih2:solo:unclaimed:')){refreshTracks();wakeRender();}
+  if(!event.key||event.key===clockKey||event.key===wildlifeKey||event.key.startsWith('ih2:solo:unclaimed:')){refreshTracks();wakeRender();}
  });
  window.addEventListener('storage',event=>{if(!event.key||event.key.startsWith(lightKey)){refreshMoonpool();wakeRender();}});
 }
@@ -1613,8 +1616,11 @@ const rugs={
   return true;
  },
 };
-function showLampLink(journal:boolean){
+function showWorkshopDecor(journal:boolean){
  if(townMode)return;
+ clockLink({body,storage:morningStorage,open:openPanel,atBench:atWorkshopBench,
+  walk:()=>goNamedDestination('workshop','bench'),making:()=>workshop.state.skills.making,
+  sound:cue=>music.cue(cue),minute:()=>scene.climateState()?.minute??0,changed:()=>{refreshTracks();wakeRender();music.cue('craft');}});
  lampLink({body,storage:morningStorage,open:openPanel,atBench:atWorkshopBench,
   walk:()=>goNamedDestination('workshop','bench'),skills:()=>workshop.state.skills,
   changed:()=>{refreshMoonpool();wakeRender();music.cue('craft');}},journal);
@@ -1638,7 +1644,7 @@ const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,rugs:townMode?undefined
 },parcelJournal:()=>{
  parcel?.link('journal');
  showSketchLink('journal');
- showLampLink(true);
+ showWorkshopDecor(true);
  if(!localHollow)return;
  if(postMoth(morningStorage)!=='waiting'){
   const toggle=document.createElement('button');
@@ -1666,7 +1672,7 @@ const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,rugs:townMode?undefined
   paragraph(localHollow.mossward?'Mossward drill passed. The hedge has applied for desk duty.':'Optional drill · visit the wide-sweep post and dodge the Mossward’s fan.'),next);
  body.append(entry);
 },
- parcelBench:()=>{cleft?.bench(atWorkshopBench());showLampLink(false);},fieldJournal:body=>{
+ parcelBench:()=>{cleft?.bench(atWorkshopBench());showWorkshopDecor(false);},fieldJournal:body=>{
  mountHousingJournal(body);
  if(!townMode)coastalJournal(body);
  const briarAwards=town?.snapshot?.quest.awarded;

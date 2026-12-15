@@ -73,7 +73,9 @@ assert(script.includes('portableSvg(')&&script.includes('portableShore'));
 const startup='const sheets='+JSON.stringify(data)+';function portableSvg(loader,id,key,...args){return loader.svg(id,sheets[key]??key,...args)};const portableShore='+JSON.stringify(coast)+';';
 let html=readFileSync('index.html','utf8').replace('href="/art/','href="./art/')
  .replace('<head>',()=>'<head><meta name="ih2-coast" content="1"><meta name="ih2-briar-practice" content="1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data: blob: file:; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; worker-src blob:; frame-src \'self\' about:; media-src blob: data:"><style>'+css+'</style>');
-html=adapt(html,'<script type="module" src="/src/main.ts"></script>','<script>'+(startup+script).replace(/<\/script/gi,'<\\/script')+'</script>');
+// Preserve module scoping in the classic file:// script. In sloppy mode
+// block functions can overwrite unrelated minified bindings (including Zod).
+html=adapt(html,'<script type="module" src="/src/main.ts"></script>','<script>"use strict";'+(startup+script).replace(/<\/script/gi,'<\\/script')+'</script>');
 assert(!/(?<!\.)\/art\//.test(html),'An absolute artwork URL survived the offline build');
 assert(html.includes('Briar-Hollow.html')&&html.includes('ih2-briar-practice'));
 writeFileSync(output+'/Play.html',html);

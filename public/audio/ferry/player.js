@@ -61,6 +61,48 @@ function finish(message=''){
  for(const [p,original] of c.restore)p.replaceChildren(...original);
  c.skip.hidden=true;c.play.textContent='↻ Replay';c.status.textContent=message;
 }
+// A single feathered reveal follows the recording through spaces and line breaks.
+function prepareSweep(clip){
+ const letters=[],starts=[];
+ clip.nodes.forEach((node,i)=>{
+  const glyphs=Array.from(node.textContent);
+  const start=clip.times[i],span=Math.min(680,(clip.times[i+1]??start+510)-start);
+  node.style.opacity='1';
+  node.replaceChildren(...glyphs.map((ch,j)=>{
+   const el=document.createElement('span');el.textContent=ch;el.style.opacity='0';
+   letters.push(el);starts.push(start+span*(j+.5)/glyphs.length);
+   return el;
+  }));
+ });
+ // Smooth the pace across adjacent syllables while preserving deliberate pauses.
+ return letters.map((el,i)=>{
+  let sum=0,weight=0;
+  for(let j=Math.max(0,i-9);j<=Math.min(i+9,letters.length-1);j++){
+   const w=Math.exp(-((j-i)**2)/25);
+   sum+=w*starts[j];weight+=w;
+  }
+  return {el,center:sum/weight-215};
+ });
+}
+function fadeOpening(c,clip,time){
+ if(reduced.matches&&!c.readable){
+  c.readable=true;
+  for(const take of [clip,...c.clips])for(const node of take.nodes){
+   node.style.visibility='visible';node.style.opacity='1';
+   for(const ch of node.children??[])ch.style.opacity='1';
+  }
+ }
+ if(c.readable)return;
+ clip.sweep??=prepareSweep(clip);
+ for(let i=c.settled;i<clip.sweep.length;i++){
+  const {el,center}=clip.sweep[i];
+  const t=Math.min(1,(time-center+490)/980);
+  if(t<=0)break;
+  el.parentElement?.style.setProperty('visibility','visible');
+  el.style.opacity=String(t*t*(3-2*t));
+  if(t===1)c.settled=i+1;
+ }
+}
 // Let neighboring words overlap. The recording clock controls both opacity
 // and the spoken marker, so pausing mid-word freezes the fade as well.
 function fadeWords(c,clip,time){
@@ -91,7 +133,8 @@ function reveal(c,clip){
   c.frame=requestAnimationFrame(()=>reveal(c,clip));return;
  }
  c.previousTime=time;
- fadeWords(c,clip,time);
+ if(c.opening)fadeOpening(c,clip,time);
+ else fadeWords(c,clip,time);
  while(c.at<clip.times.length&&time>=clip.times[c.at]){
   const token=clip.nodes[c.at++];
   c.last?.classList.remove('voice-now');
@@ -112,6 +155,7 @@ function playClip(c){
  sound.onended=()=>{
   if(current!==c||c.clip!==clip)return;
   cancelAnimationFrame(c.frame);
+  for(const ch of clip.sweep??[])ch.el.style.opacity='1';
   for(const node of clip.nodes){
    node.style.visibility='visible';
    node.style.opacity='1';
@@ -133,6 +177,7 @@ function start(c){
   for(const take of score[p.dataset.spoken]){
    const nodes=words(take.line).map(word=>{
     const token=document.createElement('span');token.textContent=word;
+    if(take.name==='wax-1')token.style.fontStyle='italic';
     if(!c.readable){
      token.style.visibility='hidden';
      token.style.opacity='0';

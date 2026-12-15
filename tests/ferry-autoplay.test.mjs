@@ -68,21 +68,21 @@ test('the opening blends adjacent words on media time and a paused frame cannot 
  const {listeners,nodes,tick,sound}=visit(false);
  listeners['ferry-begin']();
  const words=nodes[0].childNodes[1].childNodes.filter(n=>typeof n!=='string');
- const opacity=()=>words.map(token=>Number(token.style.opacity));
+ const opacity=()=>words.flatMap(token=>token.childNodes.map(ch=>Number(ch.style.opacity)));
  tick(120);
- const [first,second,third]=opacity();
- assert.ok(first<1&&first>second&&second>0);
- assert.equal(third,0);
+ const first=opacity();
+ assert.equal(first.length,words.slice(0,score.bell[0].times.length).map(w=>w.textContent).join('').length);
+ assert.ok(first[0]>first[1]&&first[1]>first[2]&&first[3]>0);
+ assert.equal(first.at(-1),0);
  tick(240);
- assert.equal(opacity()[0],1);
- assert.ok(opacity()[1]>.5&&opacity()[1]<.65);
  const still=opacity();
+ assert.ok(still[3]>first[3]);
  tick(240);assert.deepEqual(opacity(),still);
  tick(1200);
- assert.equal(opacity()[2],1);
- assert.ok(opacity()[3]>opacity()[4]&&opacity()[4]>opacity()[5]&&opacity()[5]>0);
+ assert.equal(opacity()[0],1);
+ assert.ok(opacity().filter(v=>v>0&&v<1).length>5);
  sound.onended();
- assert.ok(opacity().slice(0,10).every(a=>a===1));
+ assert.ok(words.slice(0,10).every(w=>w.childNodes.every(ch=>ch.style.opacity==='1')));
 });
 
 test('chapter narration fades on the same clock across clip boundaries and replay',()=>{

@@ -64,3 +64,7 @@ Use the same shoreline for painted banks, terrain sounds and reactions underfoot
 Build with `node tools/portable-solo.mjs` then run `node tools/measure-moonpool.mjs`. This uses an offline disposable save and 12 round trips. Measure click to matching room state and label plus two animation frames. Check frame gaps and post-collection heap separately. This is a browser timing proxy, not direct GPU timing or a physical phone result.
 
 At 5bc90b6d the cave retains its two paintings while the player stays within eight tiles of Echo Cleft. After six seconds away the scene drops both textures. Leave the discovery record and fitted lamp alone. Keep testing reversals and perform a longer real-device soak before expanding the retention radius. Investigate cold frame outliers before adding speculative rendering.
+
+### Second walk-in building · Picnic pavilion
+
+At bd13bb73 the existing picnic pavilion keeps its original outer footprint. It shares the market’s rear counter, two walls, wing colliders, per-viewer cutaway and shelter acoustics. Crossing the sill keeps the same room and camera. Indoor taps on the three boards walk to them. The south step wins over the nearby Water lookout label until the player is outside. Keep a separate Inspect path for directions and Pond Watch links. Test steering from behind both wings, repeated entry, a second player outside and reload from inside. Avoid inferring shared ownership from the local tune.

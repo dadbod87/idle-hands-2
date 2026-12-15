@@ -373,3 +373,10 @@ INKWOOD VISITOR
   Get Pip’s signed receipt and return to the allotment. Inspect soil
   with the wren and look for her beside a ripe crop. Each Gardening
   level after the first adds flowers. Compare a Tide pin in Bag → Gear.
+
+PICNIC ORCHESTRA
+  Walk inside the picnic pavilion just north of Water lookout.
+  Stand on each board outlined in gold. Take your time. The conductor
+  accepts mistakes, but draws the line at migrating halfway through.
+  Complete Pond Watch and display The pond is in session in your
+  workshop. Inspect the print and ask the moorhen for an encore.

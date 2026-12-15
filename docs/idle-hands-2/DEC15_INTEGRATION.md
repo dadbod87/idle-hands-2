@@ -4,7 +4,9 @@ Follow the [permanent world direction](CONTINUOUS_WORLD.md) for crafting, explor
 
 The owner’s morning direction applies across IH2-248 and the remaining roadmap. Keep the active task open until its combat acceptance evidence is complete. Treat the following work as planned until a dated checkpoint identifies a playable build. Keep the solo save, practice town and stand-alone demonstrations distinct in every report.
 
-## December 15 · Moonpool to home · 5bc90b6d
+## December 15 · Pond and Moonpool to home · 0efd653e
+
+At Founders’ pond, enter the picnic pavilion north of Water lookout. Pause on each lit board. Wrong notes are free. Walk back out, reverse and check the opening on touch. In solo play complete Pond Watch, display The pond is in session in the workshop and inspect the print for an encore. The practice town uses the same floor geometry. The saved visit is solo only.
 
 Once you have mica, descend at Echo Cleft and follow the lantern dace along Moonpool’s south shore. Pause on each gold spark, then open Journal and walk to the work bench. Fit Sunscale, reload and check the fish on the floor. Compare another cut. This solo route leaves bag materials intact. On the first planter, check that Open bag replaces Collect under your finger before the brass mark announcement.
 

@@ -48,3 +48,22 @@ On the first two earlier checks entry took 149 and 189 ms. A subsequent six-run 
 Entry shortened but the largest frame still misses budget and got worse in this sample. Profile canopy baking and scene creation separately next. The loader value rounds to zero after preparation. Cold starts, rushed entries, memory pressure and physical phones need separate samples.
 
 At f9408aa9 the standalone file included 444 embedded scene sources. Local Chromium offline, fresh profiles, dusk, same approach, 360 and 1180 CSS pixels wide. Out and back took 99.8 / 50.7 and 100.1 / 57.7 ms respectively. Both landed at (9, 22) then (25.5, 12.6) with no HTTP requests or page exceptions. In a separate served trial the first ground request failed, a reversal left the quest untouched, then entry retried the artwork once and succeeded. See tests/unclaimed-parcel.spec.ts. This is desktop emulation.
+
+### Preparing the hillside before entry · December 15
+
+Three instrumented entries attributed about 47–64 ms to the ridge and 37–48 ms to the verge including texture refresh under concurrent work. In 1e21cac5 a short-lived worker paints both using the same layout, seed, tree shapes, path edges and dimensions as the direct renderer. It runs near the open bridge when supported. The scene installs one completed image per animation frame and closes the transferred bitmaps. Shutdown or a four-second preview deadline retires outstanding work. There is no wait for a preview. On direct entry or a missed deadline the ordinary scene creates only the missing textures. The bridge pass, position and rewards never enter the worker.
+
+Repeated the 390 × 760 ABBA method above with 53ba873b and the 1e21cac5 implementation. The updated build includes the separate bridge artwork path in a7c71307. Eight independent contexts per version in each set. Medians in milliseconds.
+
+| Sample | Entry | Scene creation | Worst crossing frame | Approach p95 |
+| --- | ---: | ---: | ---: | ---: |
+| Regular baseline | 99.2 | 83.6 | 97.2 | 16.8 |
+| Regular preview | 24.5 | 10.9 | 20.7 | 16.8 |
+| Contended baseline | 447.5 | 150.7 | 159.6 | 175.0 |
+| Contended preview | 266.8 | 22.0 | 123.6 | 225.0 |
+
+The first comparison coincided with heavy host activity. Approach p95 worsened under contention. The regular comparison also misses the desktop budget during the crossing. Keep testing under contention and on real phones. Check texture upload, frame capture, battery, lightweight fallbacks and cancellation before extending this to another route. No blanket performance claim.
+
+In 55b7f116 hold north through the centre of the unlocked solo bridge and continue walking into Inkwood. Hold south through the matching lamps to return. A lateral pass, a stop at the sign or a closed bridge cannot trigger this path. Tap and explicit entry still work. Key releases during the loading gap stop the walker at the safe landing. Shared travel still uses its existing confirmed path. This remains a scene crossing, separate from the continuous terrain study.
+
+In c3ca25fc offline Chromium confirmed both prepared layers, crossed and returned at 360 and 1180 × 760. Entry took 40.0 and 39.9 ms, return 61.2 and 60.9 ms. The local 540 × 840 capture shows held steering in both directions from a saved solo pass. The recording and in-game audio both decoded to 8.7 seconds.

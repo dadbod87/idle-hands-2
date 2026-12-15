@@ -1349,3 +1349,11 @@ At 9cbb2704 three focused Chromium checks passed for motion, reduced motion and 
 - Seven workshop and Market Shelter checks passed after the crossing change. The six repeated Inkwood crossings and dropped preview passed on the later staged loader. Ten focused canopy, trail, doorway and walk-in checks passed. See [timings and limitations](ROUTES.md).
 - On 5bc02a8d the shared phone test required 1× zoom despite a 207 px playfield. e893bf9d checks that the scaled camera keeps 260 world pixels visible and preserves the attack controls at 200% text. Fresh disposable shared Milo run passed through training and the encounter. The pinned suite remains a separate earlier result.
 - The older solo letter route stopped at “Walking to Bridge committee”. The complete parcel, return, reload and unchanged supplies test passed separately on f9408aa9 in 33 s.
+
+### Preservation and steering follow-up · December 15
+
+- Frozen 5bc02a8d browser groups ended at 216/221, 130/132 and 174/176. All nine misses have subsequent focused checks. Keep exact-candidate regression open.
+- On 53ba873b five of 1,323 checks caught four changed bridge files in earlier accepted catalogs. a7c71307 restores the previous generator and original bytes. The new live files under public/art/footbridge are byte-identical to the finishes from 0cc16749 and have separate source and SHA-256 records. No previous digest was changed. The focused asset tests passed.
+- The isolated 55b7f116 server suite passed all 1,325 checks. PostgreSQL restart checks passed for housing accounts, deadlines, quotes, receipts, active outing, journal, signed session, property, job and service reconnection. Browser coverage on the older 53ba873b remains distinct.
+- On a heavily loaded host one prepared preview missed the test deadline. Repeated with the same worker successfully. Eight crossing checks passed at 55b7f116 including interrupted and unavailable painter, missing ground, motion settings, held steering, closed bridge and released key during a delayed swap. Six passed after 84f81921 added bank plantings and cleared the Echo Cleft caption. The road and ground sound checks passed in the 16-test focused set at c3ca25fc. See [timings](ROUTES.md).
+- At c3ca25fc five focused browser checks passed for desktop, narrow and short town views, held crossing and release during a delayed load.

@@ -8,6 +8,8 @@ The owner’s morning direction applies across IH2-248 and the remaining roadmap
 
 Finish both woodland repairs and wear Mosswalk Boots. In solo play, cross the lit bridge and test the extra quarter-second against the Counterclerk on the Moonpool bank. Packing the boots removes the effect on the next attempt. The Tide pin extends the return instead. Keep the shared reward cosmetic until an authoritative shared encounter supports this equipment. Make the next profession upgrade equally visible at the bench, in Gear and out in the field. See [crossing measurements](../evidence/IH2-248/ROUTES.md).
 
+At c3ca25fc follow the curved street north from the workshop. Hold a direction across the unlocked solo bridge or tap the boards. Check a key release during a slow crossing. The first departure uses a short-lived scenery worker where supported. Original bridge catalogs stay intact. Keep shared authority and memory pressure tests on the consolidation checklist.
+
 ## Test a complete journey
 
 1. Record thirty real minutes on a fresh profile. Time the first meaningful choice, first movement, first material, first crafted object, first safe combat recovery, first persistent reward and first reason to return. Count detours and menu changes. Fix an observed obstacle and repeat the affected stretch. A scripted path cannot settle whether a new player understands it.

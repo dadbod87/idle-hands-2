@@ -1,3 +1,7 @@
+## December 15 · Pip’s shortcut
+
+The street now curves onto the boards. Once Pip gives you passage in solo play, keep walking north to cross. Turn south between the lamps to come back. The committee is still considering whether the river needed to be there.
+
 ## December 15 · The clerk objects to traction
 
 Earn Mosswalk Boots on the woodland rounds and wear them to Moonpool. Each claw gives you another quarter-second to get clear in solo Bank run. Look for brass tacks on the ring. Follow the lanterns across Pip’s bridge and listen for the boards underfoot.

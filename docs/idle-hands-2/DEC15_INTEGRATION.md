@@ -22,7 +22,9 @@ Refresh Athena’s handoff from the strongest real game captures. Include Moonpo
 
 ## Consolidation before any merge recommendation
 
-At c19c11ea the fetched origin/main was the merge base ffd41f50. The development branch was 636 commits ahead with 1,006 changed files. This count will drift. It includes generated art, tests and evidence. Preserve the remote branch and local changes. Do not rewrite history or merge during this session.
+At 0be58163 a fresh fetch put origin/main at ffd41f50b4, the merge base. The development branch was 706 commits ahead with 1,080 changed files, including 331 in src, 195 tests, 224 documentation files and 13 server files. Recount at freeze. Preserve the remote branch and local changes. Do not rewrite history or merge during this session.
+
+Review the shared protocol change from 87 to 88 with the nullable fence_finish addition in 20261214203500_garden_finish.sql. Test existing plots with no explicit finish and a saved new finish, reject stale clients and compare restored snapshots before any cutover. Include the old solo woodland journal and separate footwear preference in the upgrade matrix. Athena’s 23fa30fc and the applied dba69e2a have the same stable patch ID. Preserve subsequent audio work when consolidating.
 
 - Fetch again, record both tips, inspect existing review branches and overlapping changes, inventory generated sources, license records, migrations, save readers and protocol boundaries. Review linked changes in dependency order. Keep each generator with its outputs, provenance and checks.
 - Freeze the proposed candidate by SHA. Run tracker and pinned skill checks, design and art validation, build, full domain and disposable PostgreSQL restart suite and every browser group on that same SHA. Record failures before reruns. A green earlier group does not certify later edits.

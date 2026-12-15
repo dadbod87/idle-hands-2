@@ -1328,3 +1328,15 @@ This is an integrated Ledgerwick outing. The separate 900-tile route remains a s
 Build, 75 focused Node checks and the roadmap checks passed. Ten focused browser cases passed at the counter art checkpoint. The two-tab recovery, pack and label tests passed after the loan change. The earlier full run at 5bc02a8d also exposed stale boarding house text. Both lodging cases passed on the current line in focused retesting. Keep the older full run separate from these checks.
 
 At 97dae7cc all seven focused browser cases passed, including the return walk, three layouts of the repair and detour, equipment exchange, label navigation, and a 320-pixel journey that completed both distinct repairs and inspected the workshop certificate. The local offline review recording used a staged starting position, actual movement and borrowing, and the game’s own sound. No public upload.
+
+### The arrow has supplied its own signature
+
+At 8b3803f9 the panel and the field share a drawing for each recorded repair stage. The player can touch the arrow, pin or binding directly, or use the labeled controls. A confirmed change animates for 520 ms. Opening a saved job, retrying or opting out of motion paints its recorded pose immediately. Finished journals store conditions and routes, so the permanent town sign has neutral bands after the borrowed tool is returned. At dff2db6c one northwestern return walk is offered at the post. Walking back does not sign the journal.
+
+At 0be58163 two different conditions unlock the existing cosmetic Mosswalk Boots in solo play as well. The local choice is keyed to the first qualifying pair of outing IDs. It cannot grant ownership by itself. An older eligible journal starts with the boots packed. Gear opens on inspection and equips only by choice. The old workshop and outing saves were compared verbatim before and after wearing and packing. No combat or economic advantage is implied.
+
+- 112 focused Node checks passed, plus nine additional controller and outfit checks. Both offline sound-default checks passed.
+- The 320-pixel certificate journey, direct repair in both motion settings and solo equipment across reload passed in Chromium. Two disposable PostgreSQL browser checks covered a lost sign-off reply and another client seeing only equipped boots. Both test servers stopped. The first footwear fixture attempt refused the missing isolated café database. The new disposable fixture created the separate database and passed without any change to the database guard.
+- Local captures use staged starting progress and actual play. The last frame of the first full equipment take still showed a walking note. Check field feedback after sign-off and after changing footwear.
+- The earlier full 5bc02a8d run ended its second browser group at 130/132. Journal and boarding house arrivals passed focused checks after the solo fix. Full regression on the eventual candidate, device checks and owner review remain open.
+At 9cbb2704 three focused Chromium checks passed for motion, reduced motion and solo footwear with the updated field notes.

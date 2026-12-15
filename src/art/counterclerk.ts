@@ -17,7 +17,8 @@ export function drawDocket(c:Brush,d:Duel,progress=0,destination?:Stone){
  }
  for(let i=0;i<48;i++)dot((i*111)%540,145+(i*47)%129,5+i%23,1.5,'#8efcfa47');
  const w=warning(d);
- const slam=Math.sin(Math.PI*progress);
+ const hop=Math.min(1,progress/.55);
+ const slam=Math.sin(Math.PI*Math.min(1,progress*.89+progress*progress*.11));
  const x=(i:number)=>90+i*180;
  const target=destination??d.stone;
  for(const i of [0,1,2] as const){
@@ -42,7 +43,25 @@ export function drawDocket(c:Brush,d:Duel,progress=0,destination?:Stone){
  }
  drawClerk(c,270,103,slam,target,d.shells,w?.claws??[]);
  // A little brass hand mirror hops with the selected stone.
- c.translate(x(d.stone)+(x(target)-x(d.stone))*progress,215-slam*38);
+ const u=x(d.stone)+(x(target)-x(d.stone))*hop;
+ if(w&&progress>.46){
+  const a=(progress-.46)/.54;
+  const hit=w.claws.includes(target),flash=w.moon===target&&!hit;
+  c.save();c.globalAlpha=1-a;
+  if(flash){
+   const end=215-Math.min(1,a*3)*90;
+   path('M'+u+' 209L'+(u+(270-u)*Math.min(1,a*3))+' '+end,'','#ffffb2',9);
+   shine(270,127,83,'#fff2aaee');
+  }
+  c.strokeStyle=hit?'#ff9267':flash?'#ffe377':'#aff8eb';c.lineWidth=4;
+  c.beginPath();c.ellipse(u,219,22+50*a,7+18*a,0,0,Math.PI*2);c.stroke();
+  for(let i=0;i<7;i++){
+   const dx=(i-3)*17*a;
+   dot(u+dx,212-(36+21*(i%3))*Math.sin(a*2.8),3,5,c.strokeStyle);
+  }
+  c.restore();
+ }
+ c.translate(u,215-Math.sin(hop*Math.PI)*38);
  dot(0,13,17,5,'#12243785');
  path('M0 -7V12','',ink,12);path('M0 -7V12','','#ffc763',6);
  dot(0,-11,18,18,ink);dot(0,-11,14,14,'#ffcf73');dot(0,-11,11,11,'#54bada');

@@ -49,3 +49,14 @@ test('winning earns a reusable optional pearl setting without touching a display
  assert.deepEqual(readLamp(s),pearl);
  assert.equal(fitLamp(s,skill,{...pearl,filigree:true},'pearl/plain'),false);
 });
+
+test('the tide forecast is honest through both routes, including false moonlight',()=>{
+ for(const reverse of [false,true]){
+  const d=startDuel(reverse);
+  for(let turn=0;turn<9;turn++){
+   assert.deepEqual(warning({...d,turn},1),warning({...d,turn:turn+1}));
+  }
+  assert.equal(warning({...d,turn:8},1),null);
+  assert.equal(warning({...d,hearts:0},1),null);
+ }
+});

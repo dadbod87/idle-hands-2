@@ -19,8 +19,9 @@ function contest(h:Court,reverse:boolean){
  const c=canvas.getContext('2d')!;
  const score=document.createElement('strong'),hint=document.createElement('p'),feedback=document.createElement('p');
  const choices=document.createElement('div');choices.className='clerk-choices';
+ const forecast=document.createElement('div');forecast.className='clerk-forecast';
  const report=document.createElement('div');report.setAttribute('role','status');report.append(score,feedback);
- box.append(canvas,report,choices,hint);h.body.append(box);
+ box.append(canvas,report,choices,forecast,hint);h.body.append(box);
  const action=(title:string,act:()=>void,parent:HTMLElement)=>{
   const b=document.createElement('button');b.type='button';b.className='destination moonpool-action';
   b.textContent=title;b.onclick=act;parent.append(b);return b;
@@ -34,7 +35,7 @@ function contest(h:Court,reverse:boolean){
   const wave=warning(duel);
   feedback.textContent=text;
   if(!wave){
-   choices.remove();
+   choices.remove();forecast.remove();
    const won=outcome(duel)==='won';
    const earned=won&&awardPearl(h.storage,reverse,route);
    score.textContent=won?'Appeal upheld!':'Office closed';
@@ -51,6 +52,10 @@ function contest(h:Court,reverse:boolean){
    box.querySelector('button')?.focus({preventScroll:true});return;
   }
   score.textContent='Seals '+duel.shells+' · Hearts '+duel.hearts+' · Tide '+(duel.turn+1)+'/'+turnLimit;
+  const next=warning(duel,1);
+  forecast.textContent=next?
+   'Next tide · '+(next.claws.includes(next.moon)?'Moon trapped':stones[next.moon]+' moon')+' · '+next.claws.map(s=>stones[s]).join(' + ')+' claw'+(next.claws.length===1?'':'s'):
+   'Final tide · The office closes after this move.';
   buttons.forEach((b,i)=>{
    const side=i as Stone,leap=Math.abs(i-duel.stone)>1;
    const danger=wave.claws.includes(side),shine=wave.moon===side;
@@ -59,7 +64,7 @@ function contest(h:Court,reverse:boolean){
    b.disabled=leap&&!duel.dash;
   });
   hint.textContent='Mirror on '+stones[duel.stone]+'. '+(duel.dash?'Leap ready.':'Leap spent.')+
-   ' Choose a stone. Moon breaks a seal. Claws beat moonlight. Rest without leaping to restore a leap. Break four seals before closing.';
+   ' Moon breaks a seal. Avoid claws. A safe rest without a leap restores it.';
  };
  function step(dest:Stone){
   if(busy||!box.isConnected||!box.closest('dialog[open]'))return;
@@ -68,7 +73,7 @@ function contest(h:Court,reverse:boolean){
   const start=performance.now();
   function frame(){
    if(!box.isConnected||!box.closest('dialog[open]')||!move)return;
-   const t=reduced.matches?1:Math.min(1,(performance.now()-start)/410);
+   const t=reduced.matches?1:Math.min(1,(performance.now()-start)/440);
    if(t<1){drawDocket(c,duel,t,dest);requestAnimationFrame(frame);return;}
    const leap=Math.abs(dest-duel.stone)>1;
    duel=move.next;route.push(dest);busy=false;

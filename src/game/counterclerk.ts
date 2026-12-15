@@ -33,9 +33,9 @@ export const turnLimit=docket.length;
 export function outcome(d:Duel){
  return d.shells===0?'won':d.hearts===0||d.turn>=turnLimit?'lost':'playing';
 }
-export function warning(d:Duel):Wave|null{
- if(outcome(d)!=='playing')return null;
- const wave=docket[d.turn];
+export function warning(d:Duel,ahead:0|1=0):Wave|null{
+ if(outcome(d)!=='playing'||d.turn+ahead>=turnLimit)return null;
+ const wave=docket[d.turn+ahead];
  const flip=(s:Stone):Stone=>s===0?2:s===2?0:1;
  return d.reverse?{moon:flip(wave.moon),claws:wave.claws.map(flip)}:wave;
 }

@@ -18,6 +18,7 @@ run_suite return tools/return-portable.mjs &
 garden=$!
 failed=0
 run_suite portable tools/check-portable.mjs || failed=1
+run_suite inkwood tools/check-solo-inkwood.mjs || failed=1
 run_suite trades tools/check-solo-trades.mjs || failed=1
 run_suite hollow tools/briar/browser.mjs || failed=1
 run_suite court tools/briar/court-browser.mjs || failed=1

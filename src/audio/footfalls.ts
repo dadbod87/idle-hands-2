@@ -1,3 +1,4 @@
+import {fordSurface} from '../game/inkwood-ford.ts';
 import {COMMONS_SHELTERS} from '../game/town-expansion.ts';
 import {insideStall} from '../game/walk-in.ts';
 import {townGround} from '../phaser/TownGround.ts';
@@ -35,7 +36,8 @@ export class Footfalls{
   if(this.distance<1.18)return;
   this.distance%=1.18;
   if(now-this.last<205)return;
-  const ground=room==='square'?townGround((point.x+.5)*TILE,(point.y+.5)*TILE):indoor;
+  const ground=room==='trail'?fordSurface((point.x+.5)*TILE,(point.y+.5)*TILE):
+   room==='square'?townGround((point.x+.5)*TILE,(point.y+.5)*TILE):indoor;
   const floor=underCover(room,point)?'board':ground==='earth'?'soil':ground;
   this.last=now;this.right=!this.right;
   return `${floor}-${this.right?'right':'left'}`;

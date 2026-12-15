@@ -56,3 +56,15 @@ test('walking through the square changes the sound without resetting stride or r
  assert.equal(walk(69,30),undefined);
  assert.equal(walk(69,31.3),'soil-left');
 });
+
+test('Inkwood footfalls meet the boards and the shallows at the painted edge',()=>{
+ const deck=new Footfalls(),ford=new Footfalls();
+ assert.equal(deck.advance('trail',{x:9,y:21.5},0),undefined);
+ assert.equal(deck.advance('trail',{x:9,y:22.8},240),'board-right');
+ assert.equal(deck.advance('trail',{x:9,y:24.1},480),'board-left');
+ assert.equal(deck.advance('trail',{x:9,y:22.8},730),'board-right');
+ assert.equal(deck.advance('trail',{x:9,y:21.5},960),'leaf-left');
+ assert.equal(ford.advance('trail',{x:7,y:22},0),undefined);
+ assert.equal(ford.advance('trail',{x:7,y:23.2},220),'leaf-right');
+ assert.equal(ford.advance('trail',{x:7,y:24.5},450),'pool-left');
+});

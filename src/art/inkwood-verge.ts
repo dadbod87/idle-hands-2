@@ -1,3 +1,4 @@
+import {paintFord} from './inkwood-ford.ts';
 import {fern,type Brush} from './woodland.ts';
 import {TRAIL_ART} from './trail.ts';
 
@@ -79,6 +80,7 @@ export function verge(c:Brush,rand:()=>number,w:number,h:number,tile:number){
   }
   fern(c,x-21,y+4,.85,true);fern(c,x+14,y+6,.63,false);
  }
+ paintFord(c,rand);
  const shadows=[
   ...TRAIL_ART.treePlacements.map(t=>[(t.tileX+1)*tile,(t.tileY+2)*tile]),
   ...Object.values(TRAIL_ART.landmarks).map(({point})=>[(point.x+.5)*tile,point.y*tile])

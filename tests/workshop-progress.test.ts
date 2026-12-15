@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {orientationMaterials,skillMilestone,tradeProgress,tradePromotion,promotionReceipt} from '../src/ui/workshop-progress.ts';
-import {createWorkshop,RECIPES} from '../src/game/live-workshop.ts';
+import {createWorkshop,RECIPES,STORAGE_LIMIT} from '../src/game/live-workshop.ts';
 
 test('the first planter route skips empty bins and never sends a working crafter back for materials',()=>{
  const state=createWorkshop(100);
@@ -163,4 +163,26 @@ test('a ready bed previews the next rank with the current rested bank and stops 
  assert.equal(harvestPracticeHint(5,1),'+2 Gardening XP (rested) → Bed Fellow');
  assert.equal(harvestPracticeHint(25,1),'+2 Gardening XP (rested) → Root of All Evil');
  assert.equal(harvestPracticeHint(27,0),'+1 Gardening XP · Root of All Evil');
+});
+
+test('a full bag never sends the apprentice to an unusable depot',()=>{
+ const state=createWorkshop(100);
+ state.inventory.scrap=STORAGE_LIMIT;
+ assert.equal(orientationMaterials(state)?.target,undefined);
+ state.inventory={scrap:STORAGE_LIMIT-3,timber:2,supplies:1};
+ assert.equal(orientationMaterials(state)?.target,'bench');
+});
+
+test('only the first confirmed planter collection earns the brass bench cue',()=>{
+ const before=createWorkshop(100);
+ before.job={recipe:'planter',startedAt:100,readyAt:5100};
+ const after=structuredClone(before);
+ after.revision++;after.job=null;after.stats.plantersCrafted++;after.skills.making++;
+ const first=promotionReceipt(before,after,'claim');
+ assert.equal(first?.cue,'trade-rank');
+ assert.match(first!.message,/Bag to place/);
+ assert.equal(promotionReceipt(before,after,'gather'),undefined);
+ assert.equal(promotionReceipt(after,after,'claim'),undefined);
+ after.revision++;
+ assert.equal(promotionReceipt(before,after,'claim'),undefined);
 });

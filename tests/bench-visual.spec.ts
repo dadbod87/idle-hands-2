@@ -67,6 +67,7 @@ test('bench shows confirmed work and the finished piece before explicit collecti
    await closeCurrent();
    await expect.poll(()=>scan(p)).toEqual({caption:'Work bench',phase:'idle',recipe:null,piece:null});
    expect((await state(p)).owned.planter).toBe(1);
+   await expect(p.locator('#feedback')).toContainText('Brass mark earned!');
    await expect.poll(()=>p.evaluate(()=>(window as any).__pilot.metrics().visual.benchMark)).toBe(1);
    await p.screenshot({path:destination+'/'+view.name+'-mark.png'});
    expect(api).toEqual([]);expect(errors).toEqual([]);

@@ -12,8 +12,9 @@ export function orientationMaterials(state:LessonState){
   return {id,required,held,missing:Math.max(0,required-held)};
  });
  const missing=needs.filter(row=>row.missing);
- const target=missing.length?missing.find(row=>state.nodes[row.id].stock>0)?.id:'bench' as const;
- return {needs,target};
+ const full=needs.reduce((n,row)=>n+row.held,0)>=STORAGE_LIMIT;
+ const target=missing.length?(full?undefined:missing.find(row=>state.nodes[row.id].stock>0)?.id):'bench' as const;
+ return {needs,target,full};
 }
 
 export {skillMilestone,tradeProgress} from '../game/workshop-trades.ts';
@@ -27,7 +28,14 @@ export function promotionReceipt(before:WorkshopState,after:WorkshopState,kind:u
  if(!trade&&!id)return;
  const read=(state:WorkshopState)=>trade?workshopTradesAt(state).find(row=>row.id===trade)!:tradeProgress(id!,state.skills[id!]);
  const {name,level,title,bar}=read(after);
- if(level<=read(before).level)return;
+ if(level<=read(before).level){
+  if(kind==='claim'&&before.job?.recipe==='planter'&&!after.job&&
+    before.stats.plantersCrafted===0&&after.stats.plantersCrafted===1&&
+    after.skills.making===before.skills.making+1){
+   return {message:' Brass mark earned! Open Bag to place your planter.',cue:'trade-rank'};
+  }
+  return;
+ }
  return {message:' '+name+' level '+level+' · '+title+'!'+(bar?'':' Wear your title in the Journal.'),
   cue:bar?'trade-rank':'trade-mastery'};
 }

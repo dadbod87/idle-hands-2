@@ -2474,7 +2474,9 @@ function workshopArrivalNote(state=workshop.state):string {
    const rank=tradeProgress('making',state.skills.making);
    return rank.title+' · Making '+rank.level+'. Open the bench for recipes.';
   }
-  const missing=orientationMaterials(state)?.needs.filter(n=>n.missing).map(n=>n.missing+' '+n.id);
+  const lesson=orientationMaterials(state);
+  if(lesson?.full&&!lesson.target)return 'Material bag full. Check Bag before gathering.';
+  const missing=lesson?.needs.filter(n=>n.missing).map(n=>n.missing+' '+n.id);
   if(missing?.length)return 'Planter needs '+missing.join(', ')+'. Check the square.';
   return 'All five pieces ready. Tap the bench for your first planter.';
 }

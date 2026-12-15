@@ -34,6 +34,8 @@
  font-size: .9rem;
 }
 @media (max-height: 450px) {
+ /* Keep both signatures below the sticky header at double text size. */
+ #panel.outing-dialog:has(.outing-signoff) {width:min(720px,calc(100vw - 32px))}
  .outing-signoff { padding: .4rem; column-gap: .5rem; }
  .outing-signoff img { width: 60px; }
  .outing-signoff > div { flex-basis: 8rem; }

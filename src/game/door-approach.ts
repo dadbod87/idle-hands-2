@@ -8,6 +8,16 @@ export const joineryArt=[
  ['crates','/art/interiors/joinery-crates.svg'],
 ] as const;
 
+const gate=worlds.square.stops.find(s=>s.id==='trail-gate')!;
+const end=worlds.trail.stops.find(s=>s.id==='trail-exit')!;
+export function nearBridge(at:Point){
+ const {x,y}=gate.point;
+ return Math.abs(at.x-x)<=3&&at.y>=y-.6&&at.y<=y+5;
+}
+export function bridgeCrossing(from:string,to:string){
+ return from==='square'&&to==='trail'||from==='trail'&&to==='square';
+}
+
 export type Approach={warm:boolean;opening:number};
 export function approach(at:Point,door:Point,previous:number,dt:number,reduced:boolean):Approach{
  const dx=Math.abs(at.x-door.x),dy=at.y-door.y;
@@ -28,6 +38,11 @@ export function arrivalStep(from:string,to:string,at:Point):ArrivalStep|undefine
  const inside=from==='square';
  const room=inside?to:from;
  if(!inside&&to!=='square')return;
+ if(bridgeCrossing(from,to)){
+  const dest=(inside?gate:end).arrival!;
+  if(dest.x!==at.x||dest.y!==at.y)return;
+  return {...dest,dy:inside?1.5:-1.15,duration:inside?360:305};
+ }
  if(room!=='workshop'&&room!=='lodging')return;
  const inn=room==='lodging';
  const destination=inn?(inside?LODGING_BEDSIDE:LODGING_FRONT):

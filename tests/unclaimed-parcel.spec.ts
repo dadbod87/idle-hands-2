@@ -297,3 +297,56 @@ for(const [width,height] of [[320,640],[568,320],[1280,800]])test('Toll Mole · 
   expect(await stock()).toEqual(before);expect(errors).toEqual([]);
  }finally{await page.close();}
 });
+
+for(const reduced of [false,true])test('Inkwood bridge prepares the far bank and returns to the same town feet · '+(reduced?'still':'stride'),async({browser},info)=>{
+ const page=await browser.newPage({viewport:{width:reduced?360:1100,height:760},hasTouch:true,reducedMotion:reduced?'reduce':'no-preference'});
+ const requests:string[]=[],errors:string[]=[];
+ page.on('pageerror',error=>errors.push(error.message));
+ page.on('request',request=>{
+  const path=new URL(request.url()).pathname;
+  if(/\/trail-(ground|landmark-.+)\.svg$/.test(path))requests.push(path);
+ });
+ try{
+  await page.addInitScript(()=>{
+   localStorage.setItem('ih2:solo:unclaimed:v1:pass','1');
+   localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'square',position:{x:25.5,y:12.6}}));
+  });
+  await page.goto('/?sky-study=1&phase=dusk&weather=clear');
+  await page.waitForFunction(()=>(window as any).__pilot?.metrics().ready);
+  const state=()=>page.evaluate(()=>(window as any).__pilot.snapshot());
+  const visual=()=>page.evaluate(()=>(window as any).__pilot.metrics().visual);
+  expect((await state()).nearby).toBe('trail-gate');
+  await expect.poll(()=>new Set(requests).size).toBe(4);
+  await page.evaluate(()=>{
+   const stride=(window as any).bridgeSteps={out:0,back:0};
+   const sample=()=>{
+    const v=(window as any).__pilot.metrics().visual;
+    if(v?.crossing?.to==='trail')stride.out=Math.max(stride.out,v.landingOffset);
+    if(v?.crossing?.to==='square')stride.back=Math.min(stride.back,v.landingOffset);
+    if(v?.crossing?.to!=='square'||v.landingOffset)requestAnimationFrame(sample);
+   };
+   requestAnimationFrame(sample);
+  });
+  const cross=async(to:string)=>{
+   await page.locator('#interact').tap();
+   await expect.poll(async()=>(await visual())?.crossing?.to).toBe(to);
+   await expect.poll(async()=>(await visual()).landingOffset).toBe(0);
+   await page.screenshot({path:info.outputPath(to+'.png')});
+   return (await visual()).crossing;
+  };
+  const out=await cross('trail');
+  expect((await state()).position).toEqual({x:9,y:22});
+  await page.keyboard.down('ArrowDown');
+  await page.waitForFunction(()=>(window as any).__pilot.snapshot().nearby==='trail-exit',null,{timeout:3000});
+  await page.keyboard.up('ArrowDown');
+  const back=await cross('square');
+  expect((await state()).position).toEqual({x:25.5,y:12.6});
+  const steps=await page.evaluate(()=>(window as any).bridgeSteps);
+  const {writeFileSync}=await import('node:fs');
+  writeFileSync(info.outputPath('bridge.json'),JSON.stringify({out,back,steps,requests}));
+  if(reduced)expect(steps).toEqual({out:0,back:0});
+  else{expect(steps.out).toBeGreaterThan(0);expect(steps.back).toBeLessThan(0);}
+  expect(requests).toHaveLength(4);
+  expect(errors).toEqual([]);
+ }finally{await page.close();}
+});

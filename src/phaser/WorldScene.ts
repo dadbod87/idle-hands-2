@@ -1,7 +1,7 @@
 import {woodlandDesk,woodlandFloor,woodlandMarker,woodlandPost} from './WoodlandVerge.ts';
 import {bankTap} from '../game/bank-footwork.ts';
 import {BenchTray} from './BenchTray.ts';
-import {arrivalStep,arrivalPose,type ArrivalStep} from '../game/door-approach.ts';
+import {nearBridge,arrivalStep,arrivalPose,type ArrivalStep} from '../game/door-approach.ts';
 import {WorkshopOwl} from './WorkshopOwl.ts';
 import {prepareGarden} from './WorkshopLight.ts';
 import {ThresholdDoor} from './ThresholdDoor.ts';
@@ -149,6 +149,7 @@ import {footShade} from './FootShade.ts';
 import {CiderTrayArt,type CiderTrayState} from './CiderTrayArt.ts';
 import {inkwoodArt} from './InkwoodArt.ts';
 import {TRAIL_ART} from '../art/trail.ts';
+
 import {HOME_ART,HOME_CATALOG} from '../art/home.ts';
 import {TownSky} from './TownSky.ts';
 import {type TownClimate} from '../game/town-climate.ts';
@@ -164,6 +165,9 @@ import {RESIDENT_IDS,TREE_KINDS,BUILDING_KINDS,residentArt,residentFrame,ambient
 import type {Frame} from '../game/print-frame.ts';
 import {printEasel,exitRunner,finishEasel} from './WorkshopJoinery.ts';
 import { WORKSHOP_PRINTS, WORKSHOP_PRINT_STAND, type WorkshopPrint } from '../game/workshop-print.ts';
+
+const trailArt=[TRAIL_ART.ground,...Object.values(TRAIL_ART.landmarks).map(l=>l.key)]
+ .map(key=>[key,'/art/trail/'+key+'.svg'] as const);
 
 const glasshouseTextures={overgrown:'glasshouse-overgrown','under-repair':'glasshouse-under-repair',open:'glasshouse-restored'} as const;
 type GlasshousePhase = GlasshouseSnapshot['project']['phase'];
@@ -1100,10 +1104,14 @@ export class WorldScene extends Phaser.Scene {
   // The scene loader resets on a crossing. Keep speculative requests separate
   // so a late SVG decode cannot compete with the destination's required art.
   private readonly warming=new Map<string,HTMLImageElement>();
+  private trailRequested=false;
   private warmInterior(door:ThresholdDoor){
     if(door.warmed)return;
     door.warmed=true;
-    for(const [key,url] of door.art){
+    this.warmApproach(door.art);
+  }
+  private warmApproach(art:readonly (readonly [string,string])[]){
+    for(const [key,url] of art){
       if(this.textures.exists(key)||this.warming.has(key))continue;
       const preview=new Image();
       this.warming.set(key,preview);
@@ -1963,8 +1971,7 @@ export class WorldScene extends Phaser.Scene {
     }
     if(room==='trail'){
       if(this.session.hasLodging)for(const key of ['echo-cleft','night-courier'])loadRoomArt(key,'/art/inkwood/'+key+'.svg');
-      const keys=[TRAIL_ART.ground,...Object.values(TRAIL_ART.landmarks).map(landmark=>landmark.key)];
-      for(const key of keys)loadRoomArt(key,'/art/trail/'+key+'.svg');
+      for(const [key,url] of trailArt)loadRoomArt(key,url);
     }
     if(room==='workshop'||room==='neighborhood'){
       for(const motif of ['leaf','sun','moth'])loadRoomArt('letterbox-'+motif+'-closed','/art/commission/letterbox-'+motif+'-closed.svg');
@@ -2119,6 +2126,7 @@ export class WorldScene extends Phaser.Scene {
         preview.removeAttribute('src');
       }
       this.warming.clear();
+      this.trailRequested=false;
       this.load.off('filecomplete',activityLoaded);
       this.load.off('filecomplete',homeArtLoaded);
       this.activityLoading.clear();
@@ -3237,6 +3245,11 @@ export class WorldScene extends Phaser.Scene {
       const audible=!document.hidden&&!this.session.locked;
       const ring=this.workOwl.update(this.ordinaryJob?.()??null,this.gardenNow(),delta,audible&&!reduced,this.workshopFront.alpha);
       if(ring)this.workshopFinished?.(audible&&Math.hypot(this.session.position.x-19.5,this.session.position.y-22)<7);
+    }
+    if(this.room==='square'&&this.bridgeRestored&&!this.trailRequested&&!document.hidden&&
+       nearBridge(this.session.position)){
+      this.trailRequested=true;
+      this.warmApproach(trailArt);
     }
     for(const door of this.thresholds){
       if(this.arrival&&this.arrival.start===undefined&&this.arrival.step.dy<0){

@@ -1,3 +1,4 @@
+import {bridgeCrossing} from './game/door-approach.ts';
 import {gardenNote,inkwoodNote} from './game/return-notes.ts';
 import {advanceRun,awardSeal,bankHint,closeShave,stampFlightMs,onBank,sealState,startRun,wearSeal,type BankRun} from './game/bank-run.ts';
 import {weavingDesk} from './ui/loom.ts';
@@ -324,7 +325,11 @@ const music = mountPlaceMusic({
 });
 
 const doorLight = mountDoorLight(document.querySelector<HTMLElement>('#door-light')!);
-function confirmedDoor() {
+function confirmedDoor(from='',to='') {
+  if(bridgeCrossing(from,to)){
+    music.cue(to==='trail'?'board-left':'board-right');
+    return;
+  }
   music.cue('door');
   doorLight();
 }
@@ -870,6 +875,7 @@ function adoptTownPosition(snapshot:TownSnapshot, throughDoor=false){
   interrupted.owner===snapshot.playerId&&serverInstance===snapshot.serverInstance&&
   !document.hidden&&!panel.open&&!transitionBusy&&!throughDoor;
  const choosingResident=residentId!==snapshot.playerId;
+ const fromRoom=confirmedContext.split(':')[0];
  const entered=throughDoor&&contextKey(snapshot.position.room,snapshot.position.homePlotId,snapshot.position.districtId)!==confirmedContext;
  if (residentId !== snapshot.playerId) music.pause();
  music.setLocation(snapshot.position.room,snapshot.position.position);
@@ -889,7 +895,7 @@ function adoptTownPosition(snapshot:TownSnapshot, throughDoor=false){
   if(stop)offerInterruptedWalk(stop);
  }
  if(choosingResident)feedback.textContent=openingFieldNote(snapshot.workshop,snapshot.serverTime);
- if(entered)confirmedDoor();
+ if(entered)confirmedDoor(fromRoom,snapshot.position.room);
 }
 let fieldRecoveryHandled='';
 let depthsRecoveryHandled='';
@@ -1205,7 +1211,7 @@ async function flushMovement(force=false):Promise<void>{
  const sentWalk=placeWalk;
  const sentDistance=walkedDistance,epoch=movementEpoch,sentPlayerId=town.snapshot.playerId;
  lastMove=Date.now();
- const action=town.movement(value).then(()=>{if(epoch!==movementEpoch||town.snapshot?.playerId!==sentPlayerId)return;lastSent=hash;confirmedDistance=Math.max(confirmedDistance,sentDistance);const nextContext=contextKey(value.room,value.homePlotId,value.districtId);if(nextContext!==confirmedContext)confirmedDoor();confirmedContext=nextContext;music.setLocation(value.room,value.position);moveBackoff=0;confirmSurvey(value.room,value.position);}).catch(async error=>{if(epoch!==movementEpoch||town.snapshot?.playerId!==sentPlayerId)return;
+ const action=town.movement(value).then(()=>{if(epoch!==movementEpoch||town.snapshot?.playerId!==sentPlayerId)return;lastSent=hash;confirmedDistance=Math.max(confirmedDistance,sentDistance);const nextContext=contextKey(value.room,value.homePlotId,value.districtId);if(nextContext!==confirmedContext)confirmedDoor(confirmedContext.split(':')[0],value.room);confirmedContext=nextContext;music.setLocation(value.room,value.position);moveBackoff=0;confirmSurvey(value.room,value.position);}).catch(async error=>{if(epoch!==movementEpoch||town.snapshot?.playerId!==sentPlayerId)return;
   if(!force&&error?.movementCorrection&&placeWalk&&placeWalk===sentWalk&&!placeWalk.retried&&
      placeWalk.room==='square'&&session.snapshot().walking&&!session.locked&&!document.hidden){
    placeWalk.retryUntil=performance.now()+1500;
@@ -3467,7 +3473,8 @@ function activate(stop: Stop) {
     if(town){void enterRemotePortal(stop);return;}
     if(stop.id===MOSSBANK_VALLEY_ROAD.id&&!mossbankSurvey?.finished)return;
     if(session.room===BRIAR_HOLLOW)localHollow?.leave();
-    session.enter(stop.transition, stop.arrival); music.setLocation(stop.transition,stop.arrival); confirmedDoor(); save(); focusWorld(); feedback.textContent = stop.id===CAVE_EXIT.id?
+    const from=session.room;
+    session.enter(stop.transition, stop.arrival); music.setLocation(stop.transition,stop.arrival); confirmedDoor(from,stop.transition); save(); focusWorld(); feedback.textContent = stop.id===CAVE_EXIT.id?
      (scene.stampFollows?'Stamp is on duty. The post may now arrive slightly nibbled.':'Back at Echo Cleft. The night post is open.'):
      stop.transition==='trail'&&readParcel(morningStorage)?.has('receipt')?'The parcel is delivered. Check the Journal for the next stop.':
      stop.transition==='trail'?'Inkwood trail. Check the stump for tracks or head uphill to the bird sign. Your Journal keeps the clues.':stop.id===MOSSBANK_VALLEY_ROAD.id?'Hidden Valley. Follow the road up to the orchard or down to the cider court.':stop.id==='valley-mossbank-road'?'Back above the Mossbank sawmill.':stop.id==='pumpworks-door'?'Gear up at the locker. The hopper guards the far bank.':stop.id==='mossbank-road'?'Mossbank outskirts. See Wren at the sawmill.':stop.id==='mossbank-return'?'Back by the Ledgerwick orchard.':stop.id==='pumpworks-exit'?'Back in Willow meadow.':stop.id==='lodging-exit'?'Follow the path east to Marlow.':stop.transition==='lodging'?'One room, two adequate blankets. Look for the note by the bed.':stop.transition==='garden'?'Your allotment. Inspect the beds or visit the attendant.':stop.transition === 'workshop' ? workshopArrivalNote() : (scene.bridgeRestored?'Back in the square. The bridge is repaired; the committee has finally earned its name.':'Back in the square. The committee has made no measurable progress.');

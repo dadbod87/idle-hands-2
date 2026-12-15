@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {approach,arrivalStep,arrivalPose} from '../src/game/door-approach.ts';
+import {nearBridge,bridgeCrossing,approach,arrivalStep,arrivalPose} from '../src/game/door-approach.ts';
 import {hingedDoor} from '../src/audio/door.ts';
 import {AUDIO_RATE,renderAccent} from '../src/design/audio-sketch.ts';
 
@@ -35,6 +35,8 @@ test('a latch and hinge add distinct accents to the door within the original voi
 
 test('only a supported crossing adds a last step, independent of progress or movement',()=>{
  for(const [from,to,at,sign] of [
+  ['square','trail',{x:9,y:22},1],
+  ['trail','square',{x:25.5,y:12.6},-1],
   ['square','workshop',{x:9,y:11},1],
   ['workshop','square',{x:19.5,y:22.3},-1],
   ['square','lodging',{x:6.4,y:6.3},1],
@@ -56,4 +58,15 @@ test('only a supported crossing adds a last step, independent of progress or mov
  }
  assert.equal(arrivalStep('pumpworks','lodging',{x:6.4,y:6.3}),undefined);
  assert.equal(arrivalStep('lodging','lodging',{x:6.4,y:6.3}),undefined);
+});
+
+test('only the walkable bridge approach prepares Inkwood and only its crossing sounds the boards',()=>{
+ assert(nearBridge({x:24,y:13}));
+ assert(nearBridge({x:25.5,y:16.5}));
+ for(const [x,y] of [[25.5,10],[25.5,18],[21,13],[29,13]])assert(!nearBridge({x,y}));
+ assert(bridgeCrossing('square','trail'));
+ assert(bridgeCrossing('trail','square'));
+ assert(!bridgeCrossing('trail','moonpool'));
+ assert(!bridgeCrossing('trail','trail'));
+ assert(!bridgeCrossing('workshop','square'));
 });

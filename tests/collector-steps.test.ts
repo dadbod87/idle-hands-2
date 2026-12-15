@@ -1,5 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {boilerPose} from '../src/phaser/Collector.ts';
 import {collectorSteps} from '../src/art/collector-steps.ts';
 import {insideTerritory,warningHits,LOWER_ENEMIES,type LowerWarning} from '../src/game/lower-pumpworks.ts';
 import {LOWER_WORLDS} from '../src/game/lower-pumpworks-room.ts';
@@ -21,4 +22,13 @@ test('floor arrows pick walkable safe points even beside the four walls',()=>{
    }
   }
  }
+});
+
+test('the Collector alternates feet by distance and winds the dial up to impact',()=>{
+ const duration=LOWER_ENEMIES.collector.windup;
+ assert.deepEqual(boilerPose(0,duration+200,duration,false),{swing:0,load:0});
+ assert.deepEqual(boilerPose(1.15/4,duration/2,duration,false),{swing:1,load:.5});
+ assert.deepEqual(boilerPose(1.15*3/4,-50,duration,false),{swing:-1,load:1});
+ assert.deepEqual(boilerPose(0,0,0,false),{swing:0,load:1});
+ assert.deepEqual(boilerPose(.34,duration,duration,true),{swing:0,load:1});
 });

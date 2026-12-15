@@ -2,13 +2,22 @@ import type Phaser from 'phaser';
 
 export type CollectorPose='still'|'lunge'|'pressure'|'open';
 
+// Walk phase follows distance, so a slow server update cannot keep the feet
+// marching in place. The warning dial follows the same clock as the impact.
+export function boilerPose(stride:number,remaining:number,duration:number,reduced:boolean){
+ const swing=reduced?0:Math.sin(stride*Math.PI*2/1.15);
+ const load=reduced||duration<=0?1:Math.max(0,Math.min(1,1-remaining/duration));
+ return {swing,load};
+}
+
 // A municipal boiler with a brass pressure dial and an improbable receipt printer.
 // Keep the silhouette under the HP strip (y -94) and its feet on the server anchor.
-export function paintCollector(g:Phaser.GameObjects.Graphics,pose:CollectorPose,side:number){
+export function paintCollector(g:Phaser.GameObjects.Graphics,pose:CollectorPose,side:number,swing=0,load=1){
  const ink=0x202f2e,rim=0x59382f,brass=0xe1a459,shine=0xffda85,cream=0xffedbb;
  const iron=0x475b55,edge=0x74877a,copper=0xb8623f,shadow=0x843e33,green=0x86e2b1;
  const pressure=pose==='pressure',open=pose==='open',charge=pose==='lunge';
- const x=charge?side*8:0,y=pressure?-42:open?-30:charge?-33:-40;
+ const x=charge?side*(3+5*load):-swing*2.4;
+ const y=pressure?-39-3*load:open?-30:charge?-37+4*load:-40+2*Math.abs(swing);
  const oval=(c:number,a:number,b:number,w:number,h:number)=>g.fillStyle(c,1).fillEllipse(a,b,w,h);
  const path=(c:number,...p:number[])=>{
   g.fillStyle(c,1).beginPath().moveTo(p[0],p[1]);
@@ -22,13 +31,16 @@ export function paintCollector(g:Phaser.GameObjects.Graphics,pose:CollectorPose,
  };
  for(const s of [-1,1]){
   const leg=s*(pressure?25:18),foot=leg+(charge?side*(s===side?10:-3):0);
-  line(ink,18,leg,-23,foot,-6);line(iron,12,leg,-23,foot,-6);
-  plate(ink,foot,-5,24,15);plate(iron,foot,-5,19,10);
-  path(edge,foot-9,-6,foot-6,-10,foot+6,-10,foot+8,-7,foot-5,-7,foot-9,-4);
-  line(0xb8c6aa,1.5,foot-6,-9,foot+1,-9);
-  for(const i of [-5,0,5])line(ink,2,foot+i,-3,foot+i,0);
-  const elbow=x+s*(pressure?46:open?31:35);
-  const top=pressure?-53:charge&&s===side?-31:-22;
+  const rise=Math.max(0,s*swing)*7;
+  line(ink,18,leg+x,-23,foot,-6-rise);line(iron,12,leg+x,-23,foot,-6-rise);
+  if(rise>0)g.fillStyle(ink,.28).fillEllipse(foot,0,21,6);
+  const heel=foot+rise*.32*s;
+  plate(ink,heel,-5-rise,24,15);plate(iron,heel,-5-rise,19,10);
+  path(edge,heel-9,-6-rise,heel-6,-10-rise,heel+6,-10-rise,heel+8,-7-rise,heel-5,-7-rise,heel-9,-4-rise);
+  line(0xb8c6aa,1.5,heel-6,-9-rise,heel+1,-9-rise);
+  for(const i of [-5,0,5])line(ink,2,heel+i,-3-rise,heel+i,-rise);
+  const elbow=x+s*(pressure?40+6*load:open?31:35)-swing*2;
+  const top=pressure?-38-15*load:charge&&s===side?-31:-22+s*swing*5;
   line(ink,16,x+s*17,y,elbow,top);line(brass,10,x+s*17,y,elbow,top);
   plate(ink,elbow,top,21,29);plate(iron,elbow,top,16,25);
   line(edge,2,elbow-6,top-9,elbow-6,top+8);
@@ -38,7 +50,7 @@ export function paintCollector(g:Phaser.GameObjects.Graphics,pose:CollectorPose,
    line(pressure?shine:edge,3,elbow-5,top+dy,elbow+5,top+dy);
    line(pressure?cream:0xb8c6aa,1,elbow-5,top+dy-1,elbow,top+dy-1);
   }
-  if(pressure){
+  if(pressure&&load>.45){
    for(const dy of [-8,0,8]){
     line(ink,5,elbow+s*13,top+dy,elbow+s*21,top+dy*1.6);
     line(cream,2.5,elbow+s*13,top+dy,elbow+s*21,top+dy*1.6);
@@ -76,7 +88,8 @@ export function paintCollector(g:Phaser.GameObjects.Graphics,pose:CollectorPose,
  oval(0xffffff,gx-4,gy-5,4,3);
  line(rim,1.5,gx,gy-7,gx,gy-5);
  line(0xc14426,3,gx+3,gy-5,gx+6,gy-2);
- line(ink,2,gx,gy,gx+(pressure?5:charge?1:-5),gy-(pressure?3:charge?6:2));
+ const dial=-2.8+(pressure?2.35:charge?1.5:0)*load;
+ line(ink,2,gx,gy,gx+6*Math.cos(dial),gy+6*Math.sin(dial));
  oval(ink,gx,gy,4,4);
  plate(brass,x,y-5,44,19);
  plate(ink,x,y-6,43,18);

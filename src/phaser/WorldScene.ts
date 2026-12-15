@@ -1,3 +1,4 @@
+import {FordCurrent} from './FordCurrent.ts';
 import {SceneryRetention} from '../game/scenery-retention.ts';
 import {inkwoodPreview} from './InkwoodPreview.ts';
 import {prepareCrowns} from './HollowCanopy.ts';
@@ -293,6 +294,7 @@ export class WorldScene extends Phaser.Scene {
   moleAtStump=false;
   private stumpMole?:StumpMole;
   trackedAnimal:Animal|null=null;
+  private ford?:FordCurrent;
   private visitorAnimal?:TrailWildlife;
   private nightCourier?:Phaser.GameObjects.Image;
   private parcelNest?:Phaser.GameObjects.Image;
@@ -2209,7 +2211,7 @@ export class WorldScene extends Phaser.Scene {
     if(this.room.startsWith('home'))finishIllustration(this,homeGround,paintRoom);
     if(this.room==='lodging')finishIllustration(this,'lodging-rented-room',paintRoom);
     this.briarArt=undefined;
-    this.scouting=false;this.teaCase=undefined;this.visitorAnimal=undefined;this.stumpMole=undefined;this.trailSeals.clear();this.parcelNest=undefined;this.nightCourier=undefined;this.caveArt=undefined;this.bankRun=undefined;this.tideBrooch=undefined;this.sashView=undefined;this.sashDesign='';this.stamp=undefined;
+    this.ford=undefined;this.scouting=false;this.teaCase=undefined;this.visitorAnimal=undefined;this.stumpMole=undefined;this.trailSeals.clear();this.parcelNest=undefined;this.nightCourier=undefined;this.caveArt=undefined;this.bankRun=undefined;this.tideBrooch=undefined;this.sashView=undefined;this.sashDesign='';this.stamp=undefined;
     if(this.room!==MOONPOOL&&!isLowerRoom(this.room)&&this.room!==BRIAR_HOLLOW)image(this.room==='neighborhood'?'connected-streets':this.room==='square'?'variety-town-terrain':this.room==='garden'?'garden-ground':this.room==='lodging'?'lodging-rented-room':this.room==='trail'?TRAIL_ART.ground:this.room==='glasshouse'?'glasshouse-interior':this.room==='pumpworks'?'pumpworks-floor':this.room==='mossbank'?'mossbank-ground':this.room==='hidden-valley'?'valley-ground':this.room.startsWith('home')?homeGround:'ground-workshop',0,0,-1000);
     const label=(x:number,y:number,value:string)=>this.add.text(x*TILE,y*TILE,value,{fontFamily:'Georgia,serif',fontSize:13,color:'#343c36',backgroundColor:'#f3e6c5',padding:{x:9,y:5}}).setOrigin(.5).setDepth(y*TILE);
     if(this.room==='square') {
@@ -2307,7 +2309,7 @@ export class WorldScene extends Phaser.Scene {
       this.occluders.push({image:this.houseView,x:30.5*TILE-HOME_ART.exteriorFoot.x,y:36*TILE,width:208,height:240});
       const registry=neighborhoodArt('housing-registry');for(const box of registry.lightingWindows??[])litWindows.push({...box,x:30.5*TILE-104+box.x,y:36*TILE-240+box.y});
       inkwoodShore(this,26*TILE,10*TILE);
-      ferryLights(this,26*TILE,9.95*TILE);
+      this.occluders.push(...ferryLights(this,26*TILE,9.95*TILE));
       this.bridgeView=image(this.bridgeTexture(),26*TILE-TRAIL_ART.bridge.foot.x,12.75*TILE-TRAIL_ART.bridge.foot.y,12.7*TILE);
       waySign(24.5,13.7,'!  Bridge committee');
       this.bridgeRibbon=this.add.graphics().setPosition(26*TILE,11.2*TILE).setDepth(13*TILE).setVisible(false);
@@ -2418,7 +2420,8 @@ export class WorldScene extends Phaser.Scene {
       const texture=glasshouseTextures[this.glasshousePhase];
       if(this.textures.exists(texture))this.glasshouseView=this.add.image((glasshouse.x+.5)*TILE,threshold,texture).setOrigin(.5,1).setDepth(threshold);
       trailSign(glasshouse.x+.5,glasshouse.y+1.2,'Glasshouse');
-      ferryLights(this,9.5*TILE,24.95*TILE);
+      this.ford=new FordCurrent(this);
+      this.occluders.push(...ferryLights(this,9.5*TILE,24.95*TILE));
       wayplate(this,7.8*TILE,24.4*TILE,'Town square ↓',true);
     } else if(this.room==='mossbank') {
       const point=(id:string)=>MOSSBANK_STOPS.find(stop=>stop.id===id)!.point;
@@ -3133,6 +3136,7 @@ export class WorldScene extends Phaser.Scene {
     nearbySpeech:[...this.speechLabels].map(([id,{label}])=>({id,bounds:label.getBounds()})),
     workDial:this.workOwl?.progress??-1,
     gardenReady:this.textures.exists('joinery-garden'),releasedPaint:this.releasedPaint,
+    ford:this.ford?.activity,
     trailPaint:['inkwood-ridge','inkwood-verge'].filter(key=>this.textures.exists(key)).length,
     benchMark:this.benchTray?.visibleMark??0,landingOffset:this.landingOffset,crossing:this.lastCrossing??null,doorOpening:this.thresholds.reduce((v,d)=>Math.max(v,d.opening),0),
     gardenFlowers:this.borderFlowers.length,wrenBed:this.gardenWren?.bed??null,bankRun:this.bankRun??null,tidePin:!!this.tideBrooch?.visible,sash:this.sashView?.visible?this.sash:0,
@@ -3164,6 +3168,7 @@ export class WorldScene extends Phaser.Scene {
     const minute=this.sky?.minuteOfDay()??720;
     this.paintPaperDuck();
     if(this.room==='trail'){
+      this.ford?.update(this.ambientMs,this.ambientEnabled,this.cameras.main.worldView.bottom,this.actor.x,this.actor.y);
       if(this.moleAtStump){
         this.stumpMole??=new StumpMole(this,TRAIL_ART.landmarks.trailhead.point);
         this.stumpMole.update(this.ambientMs,this.ambientEnabled);

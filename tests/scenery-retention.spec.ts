@@ -46,3 +46,36 @@ for(const forest of [true,false])test('distant paintings release and rebuild · 
  expect(await loaded()).toBe(true);
  expect(errors).toEqual([]);
 });
+
+test('Inkwood shallows follow walking feet, clear offscreen and respect reduced motion',async({page},info)=>{
+ const errors:string[]=[];
+ page.on('pageerror',error=>errors.push(error.message));
+ await page.setViewportSize({width:390,height:724});
+ await page.addInitScript(()=>{
+  localStorage.setItem('ih2:solo:unclaimed:v1:pass','1');
+  localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'trail',position:{x:7,y:22}}));
+ });
+ await page.goto('/?sky-study=1&phase=dusk&weather=clear');
+ await page.waitForFunction(()=>(window as any).__pilot?.metrics().ready);
+ const activity=()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.ford);
+ await expect.poll(async()=>(await activity())?.frame).toBeGreaterThan(-1);
+ await page.locator('canvas').focus();
+ await page.keyboard.down('ArrowDown');
+ try{
+  await page.waitForFunction(()=>(window as any).__pilot.metrics().visual.ford.rings>0,null,{timeout:3200});
+ }finally{await page.keyboard.up('ArrowDown');}
+ await page.waitForTimeout(180);
+ await page.screenshot({path:info.outputPath('splash.png')});
+ await expect.poll(async()=>(await activity()).rings).toBe(0);
+ expect((await activity()).wet).toBe(true);
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await expect.poll(activity).toEqual({frame:-1,rings:0,wet:false});
+ await page.emulateMedia({reducedMotion:'no-preference'});
+ await expect.poll(async()=>(await activity()).frame).toBeGreaterThan(-1);
+ await page.keyboard.down('ArrowUp');
+ try{
+  await page.waitForFunction(()=>(window as any).__pilot.snapshot().position.y<14,null,{timeout:5400});
+ }finally{await page.keyboard.up('ArrowUp');}
+ await expect.poll(activity).toEqual({frame:-1,rings:0,wet:false});
+ expect(errors).toEqual([]);
+});

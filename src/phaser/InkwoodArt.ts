@@ -125,7 +125,7 @@ export function ferryLights(scene:Phaser.Scene,x:number,y:number){
  const key='inkwood-bank-light';
  if(!scene.textures.exists(key)){
   const lamp=scene.textures.createCanvas(key,136,132);
-  if(!lamp)return;
+  if(!lamp)return [];
   const c=lamp.context;
   c.translate(64,106);
   const line=(d:string,color:string,w:number)=>{
@@ -149,7 +149,11 @@ export function ferryLights(scene:Phaser.Scene,x:number,y:number){
   wash(c,0,-38,60,'#ffb33585');wash(c,0,-38,23,'#ffe37c99');
   lamp.refresh();
  }
- for(const side of [-1,1])scene.add.image(x+side*62,y,key).setOrigin(64/136,106/132).setDepth(y);
+ return [-1,1].map(side=>{
+  const px=x+side*62;
+  const image=scene.add.image(px,y,key).setOrigin(64/136,106/132).setDepth(y);
+  return {image,x:px-24,y,width:48,height:62};
+ });
 }
 
 // A worn strip of grass and water plants trace the other end of the

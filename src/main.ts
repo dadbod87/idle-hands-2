@@ -2377,7 +2377,7 @@ document.addEventListener('keydown', event => {
  if (event.key === 'Escape' && !event.repeat && !event.defaultPrevented && stopAssistedWalk()) event.preventDefault();
 });
 function paintPlaceArrival(){
- if(!placeWalk||needResync)return;
+ if(!placeWalk||(townMode&&needResync))return;
  if(placeWalk.room!==session.room||placeWalk.owner!==(town?.snapshot?.playerId??'local')){placeWalk=null;return;}
  if(session.snapshot().walking)return;
  const stop=session.stops.find(s=>s.id===placeWalk!.stopId);placeWalk=null;

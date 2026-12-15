@@ -39,7 +39,7 @@ Target 60 FPS on desktop and capable phones (16.67 ms per frame), stable 30 FPS 
 
 See [route measurements](../evidence/IH2-248/ROUTES.md) and [gameplay checks](../evidence/IH2-248/README.md). Planned features above remain requirements until accompanied by playable evidence. Keep isolated studies separately labelled.
 
-Use the workshop and boarding house as the first separate-room examples. Reuse the approach and room art queue, keep action acceptance independent from visual retry and record the departing and arriving frames. Check both directions and interrupt a load. See [the measured doorway checks](../evidence/IH2-248/README.md#ledgerwick-doors--1e5e4277-and-701e7d68). Before adding more rooms, measure how much time is spent capturing the departing frame, restarting the scene and drawing the first arrival.
+Use the workshop and boarding house as the first separate-room examples. Reuse the approach and room art queue, keep action acceptance independent from visual retry and record the departing and arriving frames. Check both directions and interrupt a load. See [the measured doorway checks](../evidence/IH2-248/README.md#ledgerwick-doors--1e5e4277-and-701e7d68). Track capture, restart, preload, create and first paint separately. Keep the short arrival stride in presentation only. Cancel on movement, position correction, rest, hiding and reduced motion. Never delay controls or move the saved position for an animation. See [the first crossing checks](../evidence/IH2-248/README.md#arriving-at-the-bench).
 
 ### Continuity checks for future changes
 

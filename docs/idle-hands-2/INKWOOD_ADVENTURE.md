@@ -61,3 +61,9 @@ The latest touch checks passed, including a second visit without combat. The ful
 The original solo route now has two reasons to revisit the trail. Sketch the three visitors after the signed receipt and build the clock at the work bench. Find Stamp in Moonpool for a delivery job with the café. Each of its three tins has a map and a customer clue. Scout is optional. A wrong address offers help and keeps the tin. These are browser-local cosmetics and stories. The shared town has no tea orders, shared Stamp outfits or economy rewards from them.
 
 For the next art review, compare the path edges, tree roots, ground depth and sign silhouettes at midday, dusk and wet night. Keep tea lids, doorway lights, bird and fox tracks and the player legible. In a later social pass, consider a visitor's guest book or showing the clock at home after an authoritative unlock. Keep those ideas separate from working features.
+
+## December 14 · The Counterclerk
+
+After both mirror discoveries the clerk accepts an appeal. The encounter is a turn-based illustrated panel in the solo cave. The raised claws and marked stones show danger. A safe moon reflects a beam and removes one of four seals. Moving one stone or staying on a safe unlit stone recovers a leap. The third pinch or the end of the ninth tide ends the hearing. Players can retry the opposite tide. Closing the panel abandons the current round without changing the letter, mica, lamp or inventory. Victory unlocks a reusable pearl setting with a pair of little claws at the work bench.
+
+Check whether new players discover the invitation when returning from home. Try teaching leap recovery through the first two moves. The office and seam are the only entrances to the duel. A future visit could show the clerk waiting in the pool after both discoveries. An in-world fight, a guest viewing the lamp and an authoritative shared unlock are still open.

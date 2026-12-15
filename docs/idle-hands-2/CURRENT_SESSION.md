@@ -1,3 +1,9 @@
+## December 14 · Moonpool and the woodland edge
+
+Resume IH2-248 at 2c091222 or later on feat/stormhart-footwork. Solo play has a new optional mirror duel. Meet Stamp and gather moon mica in either order, then inspect Moon mica or the Dead letter office and challenge the Counterclerk. Pick a resting stone when moonlight lands under a claw. Leaping two stones spends the leap. An adjacent safe rest restores it. Reflect four beams within nine tides and take the pearl design to the work bench. The original finish stays fitted until you choose another.
+
+The 32601f33 browser run predates tea deliveries, the forest and the duel. Inspect its three group logs before restarting anything. The second group began after all 214 cases in the first passed. Keep human and physical device checks open. Preserve the local saves and the separate server economy. No hosted release.
+
 ## December 14 · Tiny tea round
 
 Resume IH2-248 on feat/stormhart-footwork at 25bffed4 or later. In solo play, meet Stamp at the dead letter office in Moonpool. Open Journal → Café rumor · A table for three or visit the Almost Open Café. Choose a drink, follow the map from a trail landmark and lift the hidden tin. Read the order to identify the customer. A wrong stop adds a hint. Each delivery earns one mailbag for Stamp. Select it to change the portrait and the flying sprite. Returning to the envelope is free. Stamp can scout ahead or stay at the office.

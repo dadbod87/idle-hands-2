@@ -129,6 +129,7 @@ import {gardenStage,type GardenState} from '../game/live-garden.ts';
 import {gardenWorldAssets} from '../art/garden-world-assets.ts';
 import {gardenArt,gardenActionFrame,type GardenAnimation} from '../art/garden.ts';
 import Phaser from 'phaser';
+import {footShade} from './FootShade.ts';
 import {CiderTrayArt,type CiderTrayState} from './CiderTrayArt.ts';
 import {inkwoodArt} from './InkwoodArt.ts';
 import {TRAIL_ART} from '../art/trail.ts';
@@ -293,6 +294,14 @@ export class WorldScene extends Phaser.Scene {
     return true;
   }
   actor!: Phaser.GameObjects.Image;
+  private actorShade?:Phaser.GameObjects.Image;
+  private residentShade(){
+    // Keep combat warnings, water and riding scenes free of new overlays.
+    switch(this.room){
+      case 'square':case 'trail':case 'garden':case 'neighborhood':return footShade(this,false);
+      case 'home':case 'home-expanded':case 'workshop':case 'lodging':return footShade(this,true);
+    }
+  }
   coastalFriend?:()=>number|null;
   private follower?:CoastalFriend;
   bridgeRestored=false;bridgePhase?:'collecting'|'building'|'open';bridgeReadyAt:number|null=null;homePennantOwned=false;
@@ -548,7 +557,7 @@ export class WorldScene extends Phaser.Scene {
   }
   private pack?:TravelPack;
   private footfalls?:Footfalls;
-  private residentViews=new Map<string,{style?:Outfit;light?:TravelerLight;pack?:TravelPack;image:Phaser.GameObjects.Image;label:Phaser.GameObjects.Text;motion:ResidentMotion;headwear?:Phaser.GameObjects.Image;armor?:Phaser.GameObjects.Image;kerchief?:ClothLayer;coat?:ClothLayer;cape?:CapeLayers;buckler?:Phaser.GameObjects.Image;maul?:Phaser.GameObjects.Image;pike?:Phaser.GameObjects.Image;repeater?:Phaser.GameObjects.Image;stormglass?:Phaser.GameObjects.Image;pin?:Phaser.GameObjects.Image;boots?:Phaser.GameObjects.Image;shirt?:Phaser.GameObjects.Image;trousers?:Phaser.GameObjects.Image;gloves?:Phaser.GameObjects.Image}>();
+  private residentViews=new Map<string,{shade?:Phaser.GameObjects.Image;style?:Outfit;light?:TravelerLight;pack?:TravelPack;image:Phaser.GameObjects.Image;label:Phaser.GameObjects.Text;motion:ResidentMotion;headwear?:Phaser.GameObjects.Image;armor?:Phaser.GameObjects.Image;kerchief?:ClothLayer;coat?:ClothLayer;cape?:CapeLayers;buckler?:Phaser.GameObjects.Image;maul?:Phaser.GameObjects.Image;pike?:Phaser.GameObjects.Image;repeater?:Phaser.GameObjects.Image;stormglass?:Phaser.GameObjects.Image;pin?:Phaser.GameObjects.Image;boots?:Phaser.GameObjects.Image;shirt?:Phaser.GameObjects.Image;trousers?:Phaser.GameObjects.Image;gloves?:Phaser.GameObjects.Image}>();
   private visiblePeerWalking=false;
   localGesture:Gesture='wave';
   localWaveUntil=0;
@@ -2093,7 +2102,7 @@ export class WorldScene extends Phaser.Scene {
         const {x,y}=SURVEYS[id].point;
         this.surveyLabels.push({label:label(x+.5,y+.8,'Sketch study').setVisible(false),x:(x+.5)*TILE,y:(y+.5)*TILE});
       }
-      if(this.showTownfolk)for(const person of TOWN_PEOPLE){const py=(person.point.y+.5)*TILE,px=(person.point.x+.5)*TILE;const view=this.add.image(px,py,'variety-resident-'+person.rig,0).setOrigin(ART.actorAnchor.x,ART.actorAnchor.y).setScale(ART.actorScale/this.travelerDensity).setDepth(py);const tag=this.add.text(px,py-62,person.name+' · '+person.role.split(' · ')[0],{fontFamily:'Georgia',fontSize:11,color:'#fff4d7',backgroundColor:'#1b4138',padding:{x:3,y:2}}).setOrigin(.5,1).setDepth(py+1);this.townfolk.push({id:person.id,image:view,label:tag});}
+      if(this.showTownfolk)for(const person of TOWN_PEOPLE){const py=(person.point.y+.5)*TILE,px=(person.point.x+.5)*TILE;this.residentShade()?.setPosition(px,py).setDepth(py-1);const view=this.add.image(px,py,'variety-resident-'+person.rig,0).setOrigin(ART.actorAnchor.x,ART.actorAnchor.y).setScale(ART.actorScale/this.travelerDensity).setDepth(py);const tag=this.add.text(px,py-62,person.name+' · '+person.role.split(' · ')[0],{fontFamily:'Georgia',fontSize:11,color:'#fff4d7',backgroundColor:'#1b4138',padding:{x:3,y:2}}).setOrigin(.5,1).setDepth(py+1);this.townfolk.push({id:person.id,image:view,label:tag});}
     } else if(this.room==='neighborhood') {
       this.add.graphics().fillStyle(0xa6b48e).fillRect(-8192,-8192,18432,18432).setDepth(-2000);
       this.residentialLife=new ResidentialLife(this);
@@ -2550,6 +2559,7 @@ export class WorldScene extends Phaser.Scene {
     this.walkMark.fillEllipse(0, 0, 21, 14).strokeEllipse(0, 0, 21, 14);
     this.walkMark.lineStyle(2, 0x50694d).lineBetween(-4, 0, 4, 0).lineBetween(0, -3, 0, 3);
     this.events.once('shutdown',()=>{this.follower=undefined});
+    this.actorShade=this.residentShade();
     this.actor=this.add.image(0,0,this.travelerKey('variety-resident-'+residentArt(this.residentId)),0).setOrigin(ART.actorAnchor.x,ART.actorAnchor.y).setScale(ART.actorScale/this.travelerDensity);
     this.cameras.main.setBackgroundColor(this.room === 'square' ? '#aebc92' : this.room==='trail'||this.room==='garden'?'#87966f':this.room===BRIAR_HOLLOW?'#a6b58a':'#c5b28d');
     this.cameras.main.setBounds(0, 0, w.width * TILE, w.height * TILE);
@@ -3141,6 +3151,12 @@ export class WorldScene extends Phaser.Scene {
       }
       if(this.actor.visible===this.resting)this.actor.setVisible(!this.resting);
     }
+    if(this.actorShade){
+      const shade=this.actorShade;
+      if(shade.x!==x||shade.y!==y)shade.setPosition(x,y);
+      if(shade.depth!==y-1)shade.setDepth(y-1);
+      if(shade.visible!==this.actor.visible)shade.setVisible(this.actor.visible);
+    }
     this.peerLocalKerchief=this.drawKerchief(this.peerLocalKerchief,this.resting?'none':this.sharedKerchief,
       actionFacing??this.facing,x,y,rig,actionFacing?0:this.frame,this.sharedKerchiefTie,this.sharedKerchiefGoldEdge);
     const outfitFrame=residentFrame(actionFacing??this.facing,actionFacing?0:this.frame);
@@ -3189,7 +3205,7 @@ export class WorldScene extends Phaser.Scene {
     });
     const nearPeers=new Set(peers.map(peer=>peer.id));
     for(const [id,view] of this.residentViews)if(!nearPeers.has(id)){
-      view.style?.destroy();view.light?.destroy();view.pack?.destroy();view.image.destroy();view.label.destroy();view.headwear?.destroy();view.armor?.destroy();view.kerchief?.ink.destroy();view.coat?.ink.destroy();view.cape?.back.destroy();view.cape?.shoulder.destroy();view.buckler?.destroy();view.maul?.destroy();view.pike?.destroy();view.repeater?.destroy();view.stormglass?.destroy();view.pin?.destroy();view.boots?.destroy();view.shirt?.destroy();view.trousers?.destroy();view.gloves?.destroy();this.residentViews.delete(id);
+      view.shade?.destroy();view.style?.destroy();view.light?.destroy();view.pack?.destroy();view.image.destroy();view.label.destroy();view.headwear?.destroy();view.armor?.destroy();view.kerchief?.ink.destroy();view.coat?.ink.destroy();view.cape?.back.destroy();view.cape?.shoulder.destroy();view.buckler?.destroy();view.maul?.destroy();view.pike?.destroy();view.repeater?.destroy();view.stormglass?.destroy();view.pin?.destroy();view.boots?.destroy();view.shirt?.destroy();view.trousers?.destroy();view.gloves?.destroy();this.residentViews.delete(id);
     }
     const names=[];
     if(waveRoom(this.room)&&activeWave(this.localWaveUntil,waveNow)){
@@ -3205,7 +3221,7 @@ export class WorldScene extends Phaser.Scene {
     for(const peer of peers){
       let view=this.residentViews.get(peer.id);
       if(!view){
-        view={image:this.add.image(0,0,'variety-resident-'+residentArt(peer.id),0).setOrigin(ART.actorAnchor.x,ART.actorAnchor.y).setScale(ART.actorScale/this.travelerDensity),
+        view={shade:this.residentShade(),image:this.add.image(0,0,'variety-resident-'+residentArt(peer.id),0).setOrigin(ART.actorAnchor.x,ART.actorAnchor.y).setScale(ART.actorScale/this.travelerDensity),
           label:this.add.text(0,0,peer.name,{fontFamily:'Georgia',fontSize:12,color:'#253c34',backgroundColor:'#f8f1df',padding:{x:4,y:3}}).setOrigin(.5,1),
           motion:new ResidentMotion(peer.position)};
         this.residentViews.set(peer.id,view);
@@ -3220,8 +3236,9 @@ export class WorldScene extends Phaser.Scene {
       if(String(view.image.frame.name)!==String(frame))view.image.setFrame(frame);
       if(view.image.x!==px||view.image.y!==py){
         view.image.setPosition(px,py);
+        view.shade?.setPosition(px,py);
       }
-      if(view.image.depth!==py)view.image.setDepth(py);
+      if(view.image.depth!==py){view.image.setDepth(py);view.shade?.setDepth(py-1);}
 
       const action=greeting(peer.gesture);
       const label=waving?gestureLabels[action].peer+'\n'+peer.name:peer.name;

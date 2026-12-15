@@ -1,3 +1,4 @@
+import {oakPalette} from './helpers/oak-palette.ts';
 import {test,expect,type Page} from '@playwright/test';
 import fs from 'node:fs';
 
@@ -56,10 +57,10 @@ async function canopyCoverage(page:Page,shape:string){
   const climate=await page.evaluate(()=>(window as any).__pilot.metrics().climate);
   expect(typeof climate.effectiveAlpha).toBe('number');
   const png=await page.screenshot({clip,path:`${evidence}/variety-${shape}-canopy-pixels-${sample}.png`});
-  const counts=await page.evaluate(async({data,tint,alpha})=>{
+  const counts=await page.evaluate(async({data,tint,alpha,oakPalette})=>{
    const overlay=[(tint>>16)&255,(tint>>8)&255,tint&255];
    const composite=(base:number[])=>base.map((channel,index)=>Math.round(channel*(1-alpha)+overlay[index]*alpha));
-   const leafColors=[[33,62,64],[48,89,77],[73,116,90],[120,150,80],[179,201,107]].map(composite);
+   const leafColors=oakPalette.map(composite);
    const backgroundColors=[[174,188,146],[222,208,172]].map(composite);
    const distance=(pixel:number[],color:number[])=>pixel.reduce((sum,channel,index)=>sum+(channel-color[index])**2,0);
    const image=new Image();image.src='data:image/png;base64,'+data;await image.decode();
@@ -77,7 +78,7 @@ async function canopyCoverage(page:Page,shape:string){
     if(leafDistance<15**2*3&&leafDistance<backgroundDistance)leafPixels++;
    }
    const totalPixels=pixels.length/4;return{leafPixels,totalPixels,coverage:leafPixels/totalPixels};
-  },{data:png.toString('base64'),tint:climate.tint.color,alpha:climate.effectiveAlpha});
+  },{oakPalette,data:png.toString('base64'),tint:climate.tint.color,alpha:climate.effectiveAlpha});
   measurements.push({sample,...counts,clip});
  }
  fs.writeFileSync(`${evidence}/variety-${shape}-canopy-coverage.json`,JSON.stringify({method:'Three compositor PNG crops, 200ms apart, decoded using a detached browser 2D canvas. Opaque oak interior at the isolated local door-position fixture. Offline pixel calibration: healthy authored interior above98%, known broken CI crops below65% with clear or synthetic20% night wash; expected leaf/background palettes follow the read-only runtime climate tint. Threshold85% tolerates minor motion/antialiasing but detects the missing triangular canopy regions.',measurements},null,2));

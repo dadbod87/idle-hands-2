@@ -30,6 +30,11 @@ test('a passing worker turns once, resumes without a jump and ignores boundary j
 
 test('market paving, lawn, connecting lanes and curved orchard track follow the artwork',()=>{
  assert.equal(roadSurface(90*32,27*32),'stone');
+ // Follow the bend from the foot of the bridge to the workshop street.
+ for(const [x,y] of [[26,13],[25.7,15],[25,16],[24.5,18],[24.5,20]]){
+  assert.equal(roadSurface(x*32,y*32),'earth');
+ }
+ assert.equal(roadSurface(23.5*32,13*32),'grass');
  assert.equal(roadSurface(87*32,31*32),'grass');
  assert.equal(roadSurface(69*32,31*32),'earth');
  assert.equal(roadSurface(89*32,45.62*32),'earth');

@@ -17,12 +17,14 @@ function track(width:number,steps:readonly (readonly [number,number])[]):Track {
 
 const [west,south,main,spine,orchard,orchardLink,,east,riverwalk]=COMMONS_PATHS;
 export const plaza=[448,704,736,224] as const;
-const bridge=[736,384,96,704] as const;
+// The street follows the square's grid, but the bridge is 48 px east.
+const bridge=[736,544,96,544] as const;
 const street=box(main);
 const paved=[plaza,street];
 const broad=[...paved,bridge,...[south,spine,orchardLink,east,riverwalk].map(box)];
 const clerk=TOWN_PEOPLE[0].point;
 const tracks=[
+ track(96,[[24.5,18.5],[24.6,17.2],[25.05,16.05],[25.65,15],[25.95,14.2],[26,13.5]]),
  track(53,[[LODGING_FRONT.x+.5,LODGING_FRONT.y+.5],[11.8,23.65],[14.7,24.5],[clerk.x+.5,clerk.y+.5]]),
  track(30,[[25.4,31.4],[26.4,32.4],[26.4,35.4],[27.4,36.5],[30.5,36.5],[30.5,35.8]]),
  track(55,[[24.5,32.5],[22.6,35.05],[22.4,39],[west[0]+1.5,west[1]+2.8],[25.9,61],[25.3,70],[25.5,80.5]]),

@@ -235,3 +235,41 @@ for(const width of [390,1120])test('Moonpool bank run · dodge and return on foo
   expect(errors).toEqual([]);
  }finally{await page.close();}
 });
+
+for(const width of [320,1120])test('Tide pin · compare a bank prize on the paper doll · '+width,async({browser,baseURL},info)=>{
+ const page=await browser.newPage({viewport:{width,height:720},hasTouch:true});
+ const errors:string[]=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ try{
+  await page.addInitScript(()=>{
+   if(sessionStorage.getItem('tide-doll'))return;
+   sessionStorage.setItem('tide-doll','1');
+   for(const id of ['letter','mica'])localStorage.setItem('ih2:solo:moonpool:v1:'+id,'1');
+   localStorage.setItem('ih2:solo:moonpool:v1:bank-seal','stored');
+  });
+  await page.goto(baseURL+'/');
+  const ready=()=>page.waitForFunction(()=>(window as any).__pilot?.metrics()?.ready);
+  const gear=async()=>{
+   await page.locator('#bag').tap();
+   await page.locator('[data-bag-pocket=equipment]').tap();
+  };
+  await ready();await gear();
+  const card=page.locator('.tide-card');
+  const art=page.locator('.bag-paper-portrait [data-outfit-layer=tide-pin]');
+  await expect(card).toContainText('1.80 s → 2.15 s if worn');
+  await expect(art).toHaveCount(0);
+  await card.getByRole('button',{name:'Wear the Tide pin'}).tap();
+  await expect(card).toContainText('2.15 s → 1.80 s if stored');
+  await expect(art).toBeVisible();
+  await page.screenshot({path:info.outputPath('tide-doll.png')});
+  expect(await card.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
+  await page.reload();await ready();
+  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.tidePin)).toBe(true);
+  await gear();
+  await card.getByRole('button',{name:'Store the Tide pin'}).tap();
+  await expect(art).toHaveCount(0);
+  await page.getByRole('button',{name:'Close panel',exact:true}).tap();
+  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.tidePin)).toBe(false);
+  expect(errors).toEqual([]);
+ }finally{await page.close();}
+});

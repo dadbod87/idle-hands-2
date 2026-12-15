@@ -20,3 +20,8 @@ test('the fitting mirror distinguishes faster recovery, lost counters and mixed 
  assert.equal(fittingChange('Attack recovery','—','0.46 s'),undefined);
  assert.equal(fittingChange('Field gear','Field bow','Sounding rod'),undefined);
 });
+
+test('more time on an exposed seal is beneficial, unlike longer attack recovery',()=>{
+ assert.deepEqual(fittingChange('First gold seal','1.80 s','2.15 s'),{tone:'gain',text:'0.35 s longer'});
+ assert.deepEqual(fittingChange('First gold seal','2.15 s','1.80 s'),{tone:'cost',text:'0.35 s shorter'});
+});

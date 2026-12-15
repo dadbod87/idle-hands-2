@@ -1,3 +1,4 @@
+import {sealSeconds} from './tide-pin.ts';
 import type {PaperDollView} from './bag-paper-doll.ts';
 import {FIELD_WEAPONS} from '../game/field-weapons.ts';
 import {fieldComparison} from './field-comparison.ts';
@@ -5,6 +6,7 @@ import {fieldComparison} from './field-comparison.ts';
 export function outfitFacts(data:PaperDollView){
  const facts=new Map<string,string>();
  const {weapon,armor,damage,marks,training}=data;
+ if(data.tidePin)facts.set('First gold seal',sealSeconds(data.tidePin.state==='worn'));
  facts.set('Field gear',weapon?FIELD_WEAPONS[weapon].name:'None');
  if(armor!==undefined)facts.set('Armor',String(armor));
  if(damage!==undefined)facts.set('Base damage',String(damage));
@@ -38,9 +40,10 @@ export function fittingChange(label:string,prior:string,current:string){
   return {tone:outer*inner<0?'mixed':(outer||inner)>0?'gain':'cost',text:parts.join(' · ')};
  }
  const recovery=label==='Attack recovery';
- if(!recovery&&!['Base damage','Counter damage','Armor'].includes(label))return;
+ if(!recovery&&!['First gold seal','Base damage','Counter damage','Armor'].includes(label))return;
  const delta=Number(current.replace(/ s$/,''))-Number(prior.replace(/ s$/,''));
  if(!Number.isFinite(delta)||!delta)return;
+ if(label==='First gold seal')return {tone:delta>0?'gain':'cost',text:amount(delta)+' s '+(delta>0?'longer':'shorter')};
  return {tone:(recovery?delta<0:delta>0)?'gain':'cost',
   text:recovery?amount(delta)+' s '+(delta<0?'faster':'slower'):(delta>0?'+':'−')+amount(delta)};
 }

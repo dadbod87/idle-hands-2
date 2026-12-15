@@ -39,12 +39,13 @@ export function startRun(p:Point,pin=false):BankRun{
  return {phase:'aim',age:0,target:{...p},hearts:2,counters:0,strikes:0,dodged:false,pin};
 }
 export function radius(run:BankRun){return 1.16+run.counters*.16;}
+export const returnWindow=(counters:number,pin:boolean)=>1800-counters*130+(pin?350:0);
 export function duration(run:BankRun){
  switch(run.phase){
   case 'aim':return run.strikes?700:1200;
   case 'tell':return 1600-run.counters*190;
   case 'impact':return 240;
-  case 'return':return 1800-run.counters*130+(run.pin?350:0);
+  case 'return':return returnWindow(run.counters,run.pin);
   case 'counter':return 540;
   case 'recover':return 720;
   default:return 0;

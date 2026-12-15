@@ -1615,6 +1615,7 @@ function mountHousingJournal(container:HTMLElement){
 function readPaperDoll():PaperDollView{
  const state=town?town.fieldView?.state:pumpworks.current();
  const depths=town?.depthsView?.room===session.room?town.depthsView:undefined;
+ const tide=!townMode?sealState(morningStorage):null;
  const vest=state?equippedArmor(state):null;
  const weapon=depths?depths.weapon:state?equippedFieldWeapon(state):null;
  const maxHealth=depths?.maxHealth??trainingHealth(state?.training);
@@ -1631,6 +1632,7 @@ function readPaperDoll():PaperDollView{
   cape:scene.rainCape,
   boots:scene.mosswalkBoots,
   pin:scene.waterlinePin,
+  tidePin:tide?{state:tide,change:changeTidePin}:undefined,
   vest,weapon,lantern:state?.lantern?.phase==='equipped',buckler:state?.buckler?.phase==='equipped',
   nightLantern:state?.lantern?.finish==='night-shift',
   finish:vest?fieldArmorFinish(state,vest):undefined,
@@ -3344,17 +3346,21 @@ const paintMeadow=companyMode?meadowHud(document.querySelector<HTMLElement>('.wo
  await flushMovement(true);if(needResync||!nearStorm(session))throw Error('Position changed');
 },cue=>music.cue(cue)):null;
 let bankTime=0;
+function changeTidePin(expected:'stored'|'worn'){
+ if(townMode||!wearSeal(morningStorage,expected))return false;
+ refreshMoonpool();wakeRender();music.cue('glass-west');
+ return true;
+}
 function tidePinControl(){
  let state=sealState(morningStorage);
  if(!state)return;
  body.append(paragraph('Tide pin · Wear it for 0.35 seconds longer on each gold seal in Bank run.'));
  const label=()=>state==='stored'?'Wear the Tide pin':'Store the Tide pin';
  const toggle=stallButton(label(),()=>{
-  if(!state||!wearSeal(morningStorage,state)){
+  if(!state||!changeTidePin(state)){
    toggle.disabled=true;toggle.textContent='Reopen the Journal to check the pin.';return;
   }
   state=sealState(morningStorage);toggle.textContent=label();
-  refreshMoonpool();wakeRender();music.cue('glass-west');
  });
 }
 function beginBank(){

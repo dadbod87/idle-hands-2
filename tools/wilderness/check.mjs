@@ -14,6 +14,7 @@ for(const speed of [5,15]){
  assert.equal(failed.length,0);assert(w.peak<12);assert(w.releases>45);
  console.log({speed,peak:w.peak,released:w.releases});
 }
+const walking=process.argv.includes('--walk');
 const root=new URL('./',import.meta.url);
 const html=readFileSync(new URL('index.html',root),'utf8').replace(/^import .*window.mjs';/m,readFileSync(new URL('window.mjs',root),'utf8'));
 const browser=await chromium.launch();
@@ -21,10 +22,33 @@ try{
  const p=await browser.newPage({offline:true,viewport:{width:390,height:740}});
  const errors=[];p.on('pageerror',e=>errors.push(e.message));
  await p.setContent(html);
- const at=async zone=>{await p.waitForFunction(zone=>document.querySelector('#place').textContent===zone,zone,{timeout:85000});console.log(zone,await p.locator('#metrics').innerText())};
- await p.locator('#speed').click();
+ await p.evaluate(()=>{
+  window.samples=[];let previous=0;
+  const sample=t=>{
+   if(previous)window.samples.push(t-previous);
+   previous=t;requestAnimationFrame(sample);
+  };
+  requestAnimationFrame(sample);
+ });
+ const at=async zone=>{await p.waitForFunction(zone=>document.querySelector('#place').textContent===zone,zone,{timeout:walking?240000:85000});console.log(zone,await p.locator('#metrics').innerText())};
+ if(!walking)await p.locator('#speed').click();
  await p.keyboard.down('ArrowRight');await at(region(40));await p.keyboard.up('ArrowRight');
  await p.keyboard.down('ArrowLeft');await at(region(0));await p.keyboard.up('ArrowLeft');
- await p.keyboard.down('ArrowRight');await at(region(end));await p.keyboard.up('ArrowRight');
+ await p.keyboard.down('ArrowLeft');
+ await p.waitForFunction(()=>document.querySelector('#metrics').innerText.startsWith('0 /'));
+ await p.keyboard.up('ArrowLeft');
+ const started=Date.now();
+ await p.evaluate(()=>window.samples.length=0);
+ await p.keyboard.down('ArrowRight');await at(region(end));
+ await p.waitForFunction(()=>document.querySelector('#metrics').innerText.startsWith('900 /'));
+ await p.keyboard.up('ArrowRight');
+ const elapsed=(Date.now()-started)/1000;
+ const result=await p.evaluate(()=>{
+  const a=window.samples.sort((a,b)=>a-b);
+  return {frames:a.length,p50:a[Math.floor(a.length*.5)],p95:a[Math.floor(a.length*.95)],worst:a.at(-1),over50:a.filter(v=>v>50).length,...window.routeStats};
+ });
+ console.log({walking,elapsed,...result});
+ assert.equal(result.waits,0);
+ assert(result.released>=24&&result.peak<10&&result.regions===6);
  assert.deepEqual(errors,[]);
 }finally{await browser.close()}

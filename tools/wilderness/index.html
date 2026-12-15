@@ -13,6 +13,7 @@ import {side,end,region,TerrainWindow} from './window.mjs';
 const field=document.querySelector('canvas'),c=field.getContext('2d'),cache=new TerrainWindow(),seen=new Set();
 const label=document.querySelector('#place'),stats=document.querySelector('#metrics'),story=document.querySelector('#story');
 const step=22;
+window.routeStats={waits:0,peak:0,released:0,regions:0};
 let x=0,dir=0,rate=5,last=0,paused=false;
 function paint(key){
  const tile=document.createElement('canvas');tile.width=side*step;tile.height=360;
@@ -46,10 +47,12 @@ function frame(now){
  const v=dir*rate,to=Math.max(0,Math.min(end,x+dt*v));
  const ready=cache.update(to,v,width/(2*step),now,paint,t=>{t.width=t.height=0});
  if(ready)x=to;
+ else if(seen.size)window.routeStats.waits++;
+ window.routeStats.peak=cache.peak;window.routeStats.released=cache.releases;
  const zone=region(x);
  if(!ready){story.textContent='Surveying the road… You can turn back.';paused=true}
  else if(paused||label.textContent!==zone||!seen.size){
-  label.textContent=zone;seen.add(zone);paused=false;
+  label.textContent=zone;seen.add(zone);window.routeStats.regions=seen.size;paused=false;
   story.textContent=zone==='Toll fort'?'The toll collector has gone underground. Literally.':zone==='Brackenford'?'Brackenford discovered. The return road is open.':'Hold ← or → to travel. East leads to Brackenford.';
  }
  for(const [k,cell] of cache.cells){

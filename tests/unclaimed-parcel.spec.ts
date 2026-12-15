@@ -351,3 +351,34 @@ for(const reduced of [false,true])test('Inkwood bridge prepares the far bank and
   expect(errors).toEqual([]);
  }finally{await page.close();}
 });
+
+test('a dropped Inkwood preview retries on entry without changing the parcel or buying a second crossing',async({page},info)=>{
+ let tries=0;
+ const errors:string[]=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ await page.route('**/art/trail/trail-ground.svg',route=>++tries===1?route.abort():route.continue());
+ await page.addInitScript(()=>{
+  localStorage.setItem('ih2:solo:unclaimed:v1:pass','1');
+  localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'square',position:{x:25.5,y:12.6}}));
+ });
+ await page.goto('/?sky-study=1&phase=day&weather=clear');
+ await page.waitForFunction(()=>(window as any).__pilot?.metrics().ready);
+ await expect.poll(()=>tries).toBe(1);
+ const parcel=()=>page.evaluate(()=>Object.entries(localStorage).filter(([key])=>key.startsWith('ih2:solo:unclaimed:')).sort());
+ const before=await parcel();
+ await page.keyboard.down('ArrowDown');
+ await page.waitForFunction(()=>(window as any).__pilot.snapshot().position.y>=17.7);
+ await page.keyboard.up('ArrowDown');
+ await page.keyboard.down('ArrowUp');
+ await page.waitForFunction(()=>(window as any).__pilot.snapshot().nearby==='trail-gate');
+ await page.keyboard.up('ArrowUp');
+ expect(tries).toBe(1);
+ await page.locator('#interact').click();
+ await page.waitForFunction(()=>(window as any).__pilot.metrics().visual?.crossing?.to==='trail');
+ const state=await page.evaluate(()=>(window as any).__pilot.snapshot());
+ expect(state).toMatchObject({room:'trail',position:{x:9,y:22}});
+ expect(tries).toBe(2);
+ expect(await parcel()).toEqual(before);
+ await page.screenshot({path:info.outputPath('recovered.png')});
+ expect(errors).toEqual([]);
+});

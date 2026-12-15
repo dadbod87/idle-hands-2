@@ -1,3 +1,4 @@
+import {prepareCrowns} from './HollowCanopy.ts';
 import {woodlandDesk,woodlandFloor,woodlandMarker,woodlandPost} from './WoodlandVerge.ts';
 import {bankTap} from '../game/bank-footwork.ts';
 import {BenchTray} from './BenchTray.ts';
@@ -169,6 +170,11 @@ const trailArt=[TRAIL_ART.ground,...Object.values(TRAIL_ART.landmarks).map(l=>l.
  .map(key=>[key,'/art/trail/'+key+'.svg'] as const);
 
 const glasshouseTextures={overgrown:'glasshouse-overgrown','under-repair':'glasshouse-under-repair',open:'glasshouse-restored'} as const;
+const nurseryArt=Object.values(glasshouseTextures)
+ .map(key=>[key,'/art/glasshouse/'+key.slice('glasshouse-'.length)+'.svg'] as const);
+const soloTrailArt=['echo-cleft','night-courier'].map(key=>[key,'/art/inkwood/'+key+'.svg'] as const);
+const approachArt=(solo:boolean)=>[...trailArt,...nurseryArt,...(solo?soloTrailArt:
+ [['mossbank-road-sign','/art/mossbank/road-sign.svg'] as const])];
 type GlasshousePhase = GlasshouseSnapshot['project']['phase'];
 type ArtAsset={id:string;width:number;height:number;foot?:{x:number;y:number};occlusion?:{x:number;y:number;width:number;height:number};lightingWindows?:Array<{x:number;y:number;width:number;height:number}>};
 const assets=catalog.assets as ArtAsset[];
@@ -1103,7 +1109,8 @@ export class WorldScene extends Phaser.Scene {
   // The scene loader resets on a crossing. Keep speculative requests separate
   // so a late SVG decode cannot compete with the destination's required art.
   private readonly warming=new Map<string,HTMLImageElement>();
-  private trailRequested=false;
+  private trailReady=false;
+  private trailQueue?:ReturnType<typeof approachArt>;
   private warmInterior(door:ThresholdDoor){
     if(door.warmed)return;
     door.warmed=true;
@@ -1917,7 +1924,7 @@ export class WorldScene extends Phaser.Scene {
     if(companionRoom(room)&&this.coastalFriend)loadFriends(loadRoomArt);
     const regionalArt=this.loadingRoom==='mossbank'?['ground','sawmill','alder','fir','wren','ripple',this.session.hasLodging?'road-west':'road-inkwood']
             :this.loadingRoom==='hidden-valley'?['fir','ripple']
-      :this.loadingRoom==='square'&&this.session.hasLodging||this.loadingRoom==='trail'&&!this.session.hasLodging?['road-sign']:[];
+      :this.loadingRoom==='square'&&this.session.hasLodging?['road-sign']:[];
     for(const id of regionalArt){
       if(!this.textures.exists('mossbank-'+id))this.load.svg('mossbank-'+id,id==='ground'?regionalGroundArt('mossbank'):'/art/mossbank/'+id+'.svg');
     }
@@ -1969,8 +1976,7 @@ export class WorldScene extends Phaser.Scene {
       for(const key of [bridge.collecting,bridge.building,bridge.ready,bridge.open])loadRoomArt(key,'/art/trail/'+key+'.svg');
     }
     if(room==='trail'){
-      if(this.session.hasLodging)for(const key of ['echo-cleft','night-courier'])loadRoomArt(key,'/art/inkwood/'+key+'.svg');
-      for(const [key,url] of trailArt)loadRoomArt(key,url);
+      for(const [key,url] of approachArt(this.session.hasLodging))loadRoomArt(key,url);
     }
     if(room==='workshop'||room==='neighborhood'){
       for(const motif of ['leaf','sun','moth'])loadRoomArt('letterbox-'+motif+'-closed','/art/commission/letterbox-'+motif+'-closed.svg');
@@ -2021,11 +2027,6 @@ export class WorldScene extends Phaser.Scene {
       }
     }
     if(this.loadingRoom==='glasshouse'&&!this.textures.exists('glasshouse-interior'))this.load.svg('glasshouse-interior','/art/glasshouse/interior.svg');
-    if(this.loadingRoom==='trail'){
-      for(const texture of Object.values(glasshouseTextures)){
-        if(!this.textures.exists(texture))this.load.svg(texture,'/art/glasshouse/'+texture.slice('glasshouse-'.length)+'.svg');
-      }
-    }
     if(room==='neighborhood'){
       loadRoomArt('yard-alder-bird-box',BIRD_BOX.art);
       loadRoomArt(YARD_BIRD_TEXTURE,YARD_BIRD_ART);
@@ -2125,7 +2126,8 @@ export class WorldScene extends Phaser.Scene {
         preview.removeAttribute('src');
       }
       this.warming.clear();
-      this.trailRequested=false;
+      this.trailReady=false;
+      this.trailQueue=undefined;
       this.load.off('filecomplete',activityLoaded);
       this.load.off('filecomplete',homeArtLoaded);
       this.activityLoading.clear();
@@ -3247,10 +3249,14 @@ export class WorldScene extends Phaser.Scene {
       const ring=this.workOwl.update(this.ordinaryJob?.()??null,this.gardenNow(),delta,audible&&!reduced,this.workshopFront.alpha);
       if(ring)this.workshopFinished?.(audible&&Math.hypot(this.session.position.x-19.5,this.session.position.y-22)<7);
     }
-    if(this.room==='square'&&this.bridgeRestored&&!this.trailRequested&&!document.hidden&&
+    if(this.room==='square'&&this.bridgeRestored&&!this.trailReady&&!document.hidden&&
        nearBridge(this.session.position)){
-      this.trailRequested=true;
-      this.warmApproach(trailArt);
+      const queue=this.trailQueue??=approachArt(this.session.hasLodging);
+      // Prioritize the ground, then landmarks and buildings. Limit the
+      // speculative queue, even if a poor connection stalls every request.
+      if(queue.length){
+        if(this.warming.size<3)this.warmApproach(queue.splice(0,1));
+      }else this.trailReady=prepareCrowns(this);
     }
     for(const door of this.thresholds){
       if(this.arrival&&this.arrival.start===undefined&&this.arrival.step.dy<0){

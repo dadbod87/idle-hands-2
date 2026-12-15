@@ -6,7 +6,7 @@ import {TILE} from '../src/game/world.ts';
 import {inkwoodArt} from '../src/phaser/InkwoodArt.ts';
 import {TRAIL_ART} from '../src/art/trail.ts';
 import {crownCount} from '../src/art/woodland.ts';
-import {hollowCanopy} from '../src/phaser/HollowCanopy.ts';
+import {hollowCanopy,prepareCrowns} from '../src/phaser/HollowCanopy.ts';
 
 test('each woodland caches its own ridge and shares crowns without blocking the path',t=>{
  const old=Object.getOwnPropertyDescriptor(globalThis,'Path2D');
@@ -36,7 +36,13 @@ test('each woodland caches its own ridge and shares crowns without blocking the 
    return sprite;
   }},
  } as unknown as Phaser.Scene;
+ for(let i=1;i<=4;i++){
+  assert.equal(prepareCrowns(scene),false);
+  assert.equal(keys.size,i);
+  assert.equal(sprites.length,0);
+ }
  hollowCanopy(scene,[]);
+ assert.equal(prepareCrowns(scene),true);
  const first=sprites.splice(0),ridge=painted;
  assert.ok(ridge>500&&first.length<200);
  assert.equal(keys.size,crownCount+2);

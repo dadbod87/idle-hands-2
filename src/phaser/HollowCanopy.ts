@@ -18,15 +18,25 @@ function shape(c:Brush,path:string,fill:string,edge?:string){
  if(edge){c.strokeStyle=edge;c.stroke(p);}
 }
 
-export function woodlandRidge(scene:Phaser.Scene,w:number,h:number,ridge:string){
- let seed=14637;
- const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+// Paint one missing silhouette per approach frame. A direct room load
+// fills whatever remains using exactly the same keys and deterministic art.
+export function prepareCrowns(scene:Phaser.Scene,limit=1){
+ let painted=0;
  for(let i=0;i<crownCount;i++){
   const key='hollow-tree-'+i;
   if(scene.textures.exists(key))continue;
+  if(painted>=limit)return false;
   const t=scene.textures.createCanvas(key,128,148);
-  if(t){paintWoodlandTree(t.context,i);t.refresh();}
+  if(!t)return false;
+  paintWoodlandTree(t.context,i);t.refresh();painted++;
  }
+ return true;
+}
+
+export function woodlandRidge(scene:Phaser.Scene,w:number,h:number,ridge:string){
+ let seed=14637;
+ const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+ prepareCrowns(scene,crownCount);
  const trees:{x:number;y:number;scale:number;kind:number;fade:number}[]=[];
  for(let row=-11;row<=18;row++)for(let col=-18;col<=26;col++){
   const x=col*94+rand()*65,y=row*85+rand()*48;

@@ -74,5 +74,14 @@ export function drawMoonLamp(c:CanvasRenderingContext2D,lamp:Lamp){
    c.restore();
   }
  }
+ if(lamp.cut==='rootglass'){
+  for(const x of [38,122]){
+   c.save();c.translate(x,95);if(x>80)c.scale(-1,1);
+   shape('M0 11L-13-10L-7-28L5-14L8 6Z',color,edge,2);
+   shape('M-7-26L-6-7L2 7L-10-10Z',light,edge,1);
+   line('M-1 8Q0 28 20 29',ink,6);line('M-1 8Q0 28 20 29',gold,3);
+   c.restore();
+  }
+ }
  c.restore();
 }

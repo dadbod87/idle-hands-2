@@ -1,3 +1,4 @@
+import {hasRootglass} from './toll-mole.ts';
 import {lightKey,readMirrors,type Mirrors} from './moonpool.ts';
 import {pearlEarned} from './counterclerk.ts';
 import {skillLevel} from './workshop.ts';
@@ -10,6 +11,7 @@ export const cuts={
  lagoon:{name:'Lagoon',color:'#40cfbf',edge:'#155368',light:'#cffff2'},
  amber:{name:'Honey',color:'#ffad47',edge:'#963e22',light:'#fff0a4'},
  pearl:{name:'Clerk’s pearl',color:'#ff86a5',edge:'#813654',light:'#fff4da'},
+ rootglass:{name:'Rootglass',color:'#9be75e',edge:'#22584a',light:'#f4ffad'},
  opal:{name:'Violet opal',color:'#b495f6',edge:'#4a317e',light:'#fce2ff'},
 };
 export type Cut=keyof typeof cuts;
@@ -36,18 +38,20 @@ function decode(raw:string|null):Lamp|null{
 export function readLamp(store:Store){
  try{
   const lamp=hasMica(store)?decode(store.getItem(lampKey)):null;
+  if(lamp?.cut==='rootglass'&&!hasRootglass(store))return null;
   return lamp?.cut==='pearl'&&!pearlEarned(store)?null:lamp;
  }catch{return null;}
 }
-export function permitsLamp(lamp:Lamp,skills:MicaSkills,pearl=false){
- return Object.hasOwn(cuts,lamp.cut)&&(lamp.cut!=='pearl'||pearl)&&(lamp.cut!=='opal'||skillLevel(skills.gathering)>=2)
+export function permitsLamp(lamp:Lamp,skills:MicaSkills,pearl=false,rootglass=false){
+ return Object.hasOwn(cuts,lamp.cut)&&(lamp.cut!=='rootglass'||rootglass)&&(lamp.cut!=='pearl'||pearl)&&(lamp.cut!=='opal'||skillLevel(skills.gathering)>=2)
   &&(!lamp.filigree||skillLevel(skills.making)>=2);
 }
 export function fitLamp(store:Store,skills:MicaSkills,lamp:Lamp|null,prior:string|null){
  try{
   if(!hasMica(store)||store.getItem(lampKey)!==prior||prior!==null&&prior!=='stored'&&!decode(prior))return false;
+  if(decode(prior)?.cut==='rootglass'&&!hasRootglass(store))return false;
   if(decode(prior)?.cut==='pearl'&&!pearlEarned(store))return false;
-  if(lamp&&!permitsLamp(lamp,skills,pearlEarned(store)))return false;
+  if(lamp&&!permitsLamp(lamp,skills,pearlEarned(store),hasRootglass(store)))return false;
   const value=lamp?lamp.cut+'/'+(lamp.filigree?'vine':'plain'):'stored';
   store.setItem(lampKey,value);
   return store.getItem(lampKey)===value;

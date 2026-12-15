@@ -1,3 +1,4 @@
+import {moleLink} from './ui/toll-mole.ts';
 import {bestiaryLink} from './ui/inkwood-bestiary.ts';
 import {sketchLink} from './ui/inkwood-wildlife.ts';
 import {readSketches,wildlifeKey,type Site} from './game/inkwood-wildlife.ts';
@@ -1684,6 +1685,7 @@ const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,rugs:townMode?undefined
  parcel?.link('journal');
  tea?.link('journal');
  showSketchLink('journal');
+ if(!townMode)moleLink({body,storage:morningStorage,open:openPanel,walk:goNamedDestination,sound:cue=>music.cue(cue)},false);
  if(!townMode)bestiaryLink(body,morningStorage,openPanel);
  showWorkshopDecor(true);
  if(!localHollow)return;
@@ -3197,7 +3199,9 @@ function activate(stop: Stop) {
   if(tea&&session.room==='trail'&&stop.id===tinId){tea.show();return;}
   if(cleft&&session.room==='trail'&&stop.id===ECHO_CLEFT.id){cleft.cave();return;}
   if(parcel&&session.room==='trail'&&(stop.id==='trailhead'||stop.id==='lookout'||stop.id==='old-sign')){
-    parcel.show(stop.id);tea?.link(stop.id);showSketchLink(stop.id);return;
+    parcel.show(stop.id);tea?.link(stop.id);showSketchLink(stop.id);
+    if(stop.id==='trailhead')moleLink({body,storage:morningStorage,open:openPanel,walk:goNamedDestination,sound:cue=>music.cue(cue)},true);
+    return;
   }
   if(town&&session.room==='trail'&&(TRAIL_LANDMARK_IDS as readonly string[]).includes(stop.id)){townUI!.showTrail(stop.id);return;}
   if(!town&&(stop.id==='plot'||stop.id==='home-front')){openSharedTownChoice(stop.id==='plot'?'Housing Registry':'Home visits',stop.id==='plot'?stop.text:'Earned homes and their front doors are in shared practice. Your browser-only workshop stays saved separately.');return;}

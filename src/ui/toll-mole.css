@@ -1,0 +1,19 @@
+#panel-body .toll-mole {display:grid;gap:10px;color:#203e36;font-size:16px}
+.mole-bank {position:relative;width:min(100%,300px);margin:auto}
+.mole-bank canvas {display:block;width:100%;height:auto;border-radius:10px}
+#panel-body .mole-bank button {
+ position:absolute;width:29.33%;height:20.45%;min-height:0;min-width:0;margin:0;
+ background:transparent;border:0;box-shadow:none;color:white;display:flex;
+ align-items:end;justify-content:center;padding:0 0 2px;opacity:1;
+ font:bold 14px/1.1 system-ui;text-shadow:1px 1px 2px #201921,-1px -1px 2px #201921;
+}
+#panel-body .mole-bank button:disabled {background:#17233429;cursor:default}
+#panel-body .mole-bank button:focus-visible,#panel-body .mole-bank button:enabled:hover {outline:3px solid #fff7ae;outline-offset:-3px}
+#panel-body .toll-mole p {margin:4px 0;line-height:1.26}
+#panel-body .toll-mole [role=status] {background:#193f39;color:#fff4cb;padding:8px;border-radius:6px}
+@media(min-width:560px) and (max-height:540px){
+ #panel:has(.toll-mole){width:min(760px,calc(100vw - 18px));max-height:calc(100dvh - 12px)}
+ #panel:has(.toll-mole) .dialog-head {padding:3px 10px;align-items:center}
+ #panel:has(.toll-mole) #panel-body {padding:6px 10px}
+ #panel-body .toll-mole {grid-template-columns:clamp(214px,calc(85dvh - 60px),300px) 1fr;font-size:15px;align-items:start}
+}

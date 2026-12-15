@@ -1,9 +1,9 @@
 // Short, pitched mechanical accents. The repeated partials trail off like
 // reflections from the far bank. They use the existing activity voice.
 export const CAVE_CUES=['glass-west','glass-east','letter-lock','paper-wings'] as const;
-export const HEARING_CUES=['claw-snap','wax-crack','stone-step','appeal-upheld'] as const;
+export const HEARING_CUES=['tunnel-roll','root-chord','claw-snap','wax-crack','stone-step','appeal-upheld'] as const;
 export type CaveCue=typeof CAVE_CUES[number]|typeof HEARING_CUES[number];
-const durations={'glass-west':.51,'glass-east':.56,'letter-lock':1.08,'paper-wings':.68,'claw-snap':.29,'wax-crack':.61,'stone-step':.37,'appeal-upheld':1.32};
+const durations={'tunnel-roll':.48,'root-chord':.86,'glass-west':.51,'glass-east':.56,'letter-lock':1.08,'paper-wings':.68,'claw-snap':.29,'wax-crack':.61,'stone-step':.37,'appeal-upheld':1.32};
 export function caveSound(id:CaveCue,rate:number){
  const out=new Float32Array(Math.round(rate*durations[id]));
  function tone(start:number,hz:number,gain:number,decay:number,bend=0){
@@ -16,7 +16,11 @@ export function caveSound(id:CaveCue,rate:number){
  }
  // Paired shell clicks, a falling drop and a bright wax fracture use
  // distinct rhythms, even when the high partials disappear on small speakers.
- if(id==='claw-snap'){
+ if(id==='tunnel-roll'){
+  for(const at of [0,.09,.15,.2]){tone(at,118+at*240,.083,22,-155);tone(at,402,.035,53,-340);}
+ }else if(id==='root-chord'){
+  tone(0,196,.062,14);tone(.041,392,.056,8);tone(.113,587.33,.054,7);tone(.185,987.77,.045,6);
+ }else if(id==='claw-snap'){
   for(const at of [0,.068]){
    tone(at,228,.092,38,-470);tone(at,1180,.065,94,-710);
    tone(at+.011,466,.04,50,-315);

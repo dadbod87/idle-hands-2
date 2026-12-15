@@ -239,3 +239,53 @@ test('a signed parcel starts a personal trail of town gossip that leads back to 
   expect(errors).toEqual([]);
  }finally{await page.close();}
 });
+
+for(const [width,height] of [[320,640],[568,320],[1280,800]])test('Toll Mole · dodge, cut Rootglass and return to the lit workshop at '+width,async({browser,baseURL},info)=>{
+ const page=await browser.newPage({viewport:{width,height},hasTouch:true,reducedMotion:width===320?'reduce':'no-preference'});
+ const errors:string[]=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ const tap=(name:string)=>page.getByRole('button',{name,exact:true}).tap({timeout:18000});
+ const ready=()=>page.waitForFunction(()=>(window as any).__pilot?.metrics()?.ready);
+ try{
+  await page.addInitScript(()=>{
+   if(sessionStorage.getItem('dig'))return;
+   sessionStorage.setItem('dig','1');
+   for(const key of ['pass','trailhead','lookout','delivered','receipt','plate'])localStorage.setItem('ih2:solo:unclaimed:v1:'+key,'1');
+   localStorage.setItem('ih2:solo:moonpool:v1:mica','1');
+  });
+  await page.goto(baseURL+'/?sky-study=1&phase=dusk&weather=clear');await ready();
+  const stock=()=>page.evaluate(()=>(window as any).__pilot.workshop().inventory);
+  const before=await stock();
+  await page.locator('#journal').tap();
+  await tap('Follow the rumbling to the stump');
+  await tap('Toll Mole · Dig for Rootglass');
+  const tiles=page.locator('.mole-bank button'),status=page.locator('.toll-mole [role=status]');
+  await expect(tiles).toHaveCount(9);
+  await expect(status).toBeInViewport({ratio:.99});
+  for(const tile of await tiles.all()){
+   await expect(tile).toBeInViewport({ratio:.99});
+   expect((await tile.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  }
+  await page.screenshot({path:info.outputPath('mole-'+width+'.png')});
+  if(width===320){
+   for(let i=0;i<2;i++)await page.locator('.mole-bank button:enabled[aria-label*="Tunnel"]').first().tap();
+   await expect(status).toContainText('Dig adjourned');
+   expect(await page.evaluate(()=>localStorage.getItem('ih2:solo:rootglass:v1'))).toBeNull();
+   await tap('Dig again');
+  }
+  const first=(await tiles.first().getAttribute('aria-label'))!.includes('Crystal')?0:2;
+  for(const [i,step] of [first,4,8-first,4].entries()){
+   if(width===1280)await page.keyboard.press(String(step+1));
+   else await tiles.nth(step).tap();
+   await expect(status).toContainText(i===3?'Rootglass earned':(6-i)+' moves');
+  }
+  await page.screenshot({path:info.outputPath('won-'+width+'.png')});
+  await tap('Take Rootglass to the bench');await tap('Make a Moonpool lamp');
+  await tap('Rootglass');await page.screenshot({path:info.outputPath('cut-'+width+'.png')});
+  await tap('Fit beside the work bench');await tap('Close panel');
+  await page.reload();await ready();
+  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.metrics().visual?.moonLamp)).toBe('moon-lamp-rootglass');
+  await page.screenshot({path:info.outputPath('home-'+width+'.png')});
+  expect(await stock()).toEqual(before);expect(errors).toEqual([]);
+ }finally{await page.close();}
+});

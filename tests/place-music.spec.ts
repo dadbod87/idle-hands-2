@@ -1,3 +1,5 @@
+import {renderStep,steps} from '../src/audio/footfalls.ts';
+import {AUDIO_RATE} from '../src/design/audio-sketch.ts';
 import {SCORE_FRAMES,SCORE_NAMES,scoreForRoom} from '../src/audio/score.ts';
 import {MOSSBANK_FRONT} from '../src/game/mossbank-room.ts';
 import {MOSSBANK_VALLEY_FRONT} from '../src/game/hidden-valley-room.ts';
@@ -260,18 +262,23 @@ test('optional effects play once for saved gathering and door entry, with indepe
   await openPlace('scrap', 'Inspect');
   await page.getByRole('button', { name: 'Collect available scrap' }).click();
   await expect(page.locator('.collection-receipt')).toHaveAttribute('data-collection-saved', 'true');
-  expect(await evidence(page)).toMatchObject({ contexts: 1, effects: [13451] });
+  const footfalls=new Set(steps.map(step=>renderStep(step,AUDIO_RATE).length));
+  const gathering=await evidence(page);
+  expect(gathering.contexts).toBe(1);
+  expect(gathering.effects.some((n:number)=>footfalls.has(n))).toBe(true);
+  expect(gathering.effects.filter((n:number)=>!footfalls.has(n))).toEqual([13451]);
   await close.click();
 
   await openPlace('workshop', 'Enter workshop');
   await expect.poll(() => page.evaluate(() => (window as any).__pilot.snapshot().room)).toBe('workshop');
-  expect(await evidence(page)).toMatchObject({ effects: [13451, 9041] });
+  const audible=(await evidence(page)).effects;
+  expect(audible.filter((n:number)=>!footfalls.has(n))).toEqual([13451,9041]);
 
   await sound.click();
   await page.getByRole('button', { name: 'Turn off effects' }).click();
   await close.click();
   await openPlace('door', 'Enter square');
-  expect(await evidence(page)).toMatchObject({ effects: [13451, 9041] });
+  expect((await evidence(page)).effects).toEqual(audible);
   await page.reload();
   await sound.click();
   await expect(page.getByRole('button', { name: 'Turn on effects' })).toBeVisible();

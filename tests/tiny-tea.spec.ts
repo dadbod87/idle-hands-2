@@ -50,7 +50,9 @@ test('Stamp finds the café caches, carries a label through a reload and earns t
    }
    await tap('Bring the tin to '+teaStops[order.to]);await tap('Serve '+order.name);
    expect((await read()).served).toEqual(blends.slice(0,i+1));
-   await tap(order.bag+' mailbag');await snap(id+'-served');
+   await tap(order.bag+' mailbag');
+   await expect(p.getByRole('img',{name:'Stamp with '+order.bag+' mailbag'})).toBeVisible();
+   await snap(id+'-served');
    await tap('Close panel');await expect.poll(async()=>(await visual())[1]).toBe(id);
    await snap(id+'-worn');
    if(!i)await p.setViewportSize({width:1120,height:800});

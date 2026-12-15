@@ -105,3 +105,61 @@ export function teaMap(c:CanvasRenderingContext2D,id:Blend){
  }
  c.restore();
 }
+
+// A larger view of the selected mailbag. Keep the amber wings, eyespots and
+// brass clasp legible at the size of a narrow Journal page.
+export function stampPortrait(c:CanvasRenderingContext2D,bag:Blend|null){
+ const ink='#272338',gold='#ffce69',cream='#fff4c8';
+ const leather=bag?teaMenu[bag].color:'#c99050',flap=bag?teaMenu[bag].trim:'#fff0ce';
+ c.save();c.scale(c.canvas.width/300,c.canvas.height/154);
+ c.lineCap='round';c.lineJoin='round';
+ function paint(p:Path2D,fill:string|CanvasGradient,stroke=ink,width=2.5){
+  if(fill){c.fillStyle=fill;c.fill(p);}
+  if(width){c.strokeStyle=stroke;c.lineWidth=width;c.stroke(p);}
+ }
+ function oval(x:number,y:number,w:number,h:number,fill:string|CanvasGradient,stroke=ink,width=2.5){
+  const p=new Path2D();p.ellipse(x,y,w,h,0,0,Math.PI*2);paint(p,fill,stroke,width);
+ }
+ const shape=(d:string,fill:string|CanvasGradient,stroke=ink,width=2.5)=>paint(new Path2D(d),fill,stroke,width);
+ const sky=c.createRadialGradient(150,69,4,150,69,150);
+ sky.addColorStop(0,'#69976b');sky.addColorStop(.54,'#255453');sky.addColorStop(1,'#1a283b');
+ const panel=new Path2D();panel.roundRect(2,2,296,150,18);paint(panel,sky);
+ const border=new Path2D();border.roundRect(8,8,284,138,13);paint(border,'','#dfb972',1.5);
+ c.translate(150,74);
+ for(const side of [-1,1]){
+  c.save();c.scale(side,1);
+  for(const [x,y,r] of [[114,-20,5],[119,13,3],[82,35,5],[96,-41,3],[40,57,2],[48,-49,3]]){
+   shape('M'+x+' '+(y-r)+'l'+r*.5+' '+r*.65+'L'+(x+r)+' '+y+'L'+(x+r*.36)+' '+(y+r*.26)+'L'+x+' '+(y+r)+'L'+(x-r*.35)+' '+(y+r*.26)+'L'+(x-r)+' '+y+'L'+(x-r*.35)+' '+(y-r*.25)+'Z',cream,gold,.8);
+  }
+  const wing=c.createLinearGradient(50,-36,27,40);
+  wing.addColorStop(0,'#ffec9a');wing.addColorStop(.42,'#ffb434');wing.addColorStop(1,'#a5412c');
+  shape('M6 4C19 -38 86 -68 92 -38C99 -8 78 12 58 14C78 38 47 57 12 28Z','#99432d');
+  shape('M10 2C23 -34 80 -56 85 -35Q94 -4 53 10Q70 36 43 39Q20 38 10 22Z',wing);
+  shape('M10 13Q36 -1 55 11M15 19Q35 17 43 38M17 0Q46 -23 82 -25','','#a7512b',1.8);
+  shape('M63 -32Q83 -46 78 -24L69 -19Z',cream,'#d27b34',1.5);
+  oval(53,-13,12,12,ink,gold,2);oval(53,-13,7,7,'#3b6660',cream,2);
+  oval(50,-16,2.7,3,cream,ink,0);
+  oval(42,24,5,6,cream,'#c5712c',1.5);
+  shape('M4 -15Q4 -39 21 -46','',ink,4);oval(22,-46,4,5,gold);
+  c.restore();
+ }
+ oval(0,5,19,32,'#634132');oval(0,-7,22,19,'#553231');
+ oval(0,-4,17,13,'#ffcc73');
+ for(const s of [-1,1]){
+  oval(8*s,-6,3.8,5,ink,ink,0);oval(8*s-1,-8,1.4,1.8,cream,ink,0);
+  oval(12*s,2,3,1.5,'#eb8843',ink,0);
+ }
+ shape('M-3 0Q0 4 3 0','',ink,1.4);
+ if(bag){
+  shape('M-23 15Q-19 7 -12 15H22L29 22V50L23 55H-23L-29 50V21Z','#693928');
+  shape('M-26 18H26V48L20 52H-21L-26 48Z',leather);
+  shape('M-27 18H27L23 31L0 40L-23 31Z',flap);
+  shape('M-20 39V46H20V39','',flap,1.4);
+  oval(0,36,6,6,gold);oval(-1,34,2,2,cream,ink,0);
+ }else{
+  shape('M-26 16H26V49H-26Z',cream);
+  shape('M-26 48L0 25L26 48M-26 16L0 36L26 16',flap,'#88593e',2);
+  oval(0,34,5,5,'#c95740');
+ }
+ c.restore();
+}

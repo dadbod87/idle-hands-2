@@ -166,6 +166,7 @@ import { WorldScene } from './phaser/WorldScene.ts';
 import './ui/style.css';
 import {framePicker} from './ui/print-frame.ts';
 import {FRAME_KEY,currentFrame,fitFrame} from './game/print-frame.ts';
+import {orientationMaterials,tradeProgress} from './ui/workshop-progress.ts';
 import {skillLevel,questStep,RECIPES,type PropId,type WorkshopState} from './game/live-workshop.ts';
 import {sharedObjective} from './game/shared-guidance.ts';
 import {PLOT_CLAIM_KITS,PLOT_UPGRADE_KITS} from './game/town-rules.ts';
@@ -2161,6 +2162,7 @@ gardenUI=new GardenUI({open:openPanel,body,
    if(scene.gardenVisitor)music.cue('garden-wren');
   }}},workshop);
 scene.ordinaryJob=()=>workshop.confirmedBenchJob();
+scene.benchState=()=>workshop.confirmedBenchState();
 const BENCH_WAITING='Your bench is working. Check Journal.';
 scene.workshopFinished=nearby=>{
  if(nearby)music.cue('gear-mesh');
@@ -2467,8 +2469,35 @@ function currentObjective(){return town?.snapshot?sharedObjective(town.snapshot,
 function workshopArrivalNote(state=workshop.state):string {
   const {job,stats}=state;
   if(job)return 'Your workshop. Open the bench to check your work.';
-  if(stats.plantersCrafted>0)return 'Your workshop. Open the bench to see what you can make.';
-  return 'Your workshop. Tap the bench to make your first planter.';
+  if(stats.plantersCrafted){
+   if(!stats.planterPlacedAfterCraft&&state.owned.planter)return 'First planter collected. Open Bag to give it a home.';
+   const rank=tradeProgress('making',state.skills.making);
+   return rank.title+' · Making '+rank.level+'. Open the bench for recipes.';
+  }
+  const missing=orientationMaterials(state)?.needs.filter(n=>n.missing).map(n=>n.missing+' '+n.id);
+  if(missing?.length)return 'Planter needs '+missing.join(', ')+'. Check the square.';
+  return 'All five pieces ready. Tap the bench for your first planter.';
+}
+function offerPlanterWalk(){
+ if(namedWalk||placeWalk||panel.open||feedback.textContent!==workshopArrivalNote())return;
+ const state=workshop.confirmedBenchState();
+ const guide=state&&orientationMaterials(state);
+ if(!guide?.target||guide.target==='bench')return;
+ const stop=guide.target,owner=town?.snapshot?.playerId??'local';
+ const need=guide.needs.find(row=>row.id===stop)!;
+ const button=document.createElement('button');
+ button.type='button';button.className='resume-thread';button.dataset.planterWalk=stop;
+ button.textContent='Planter · Walk to '+stop+' (need '+need.missing+')';
+ button.onclick=()=>{
+  if(!button.isConnected||session.room!=='workshop'||panel.open||townMode&&needResync||transitionBusy||
+     owner!==(town?.snapshot?.playerId??'local'))return;
+  const current=workshop.confirmedBenchState();
+  if(!current||orientationMaterials(current)?.target!==stop){
+   feedback.textContent=workshopArrivalNote();return;
+  }
+  goNamedDestination('square',stop);
+ };
+ feedback.replaceChildren(button);
 }
 function openingFieldNote(state:WorkshopState,now:number):string{
   const {room,position}=session;
@@ -2701,6 +2730,7 @@ async function enterRemotePortal(stop:Stop){
   }
   session.enter(targetRoom,stop.arrival);districtId=targetRoom==='neighborhood'?districtId:undefined;scene.districtId=districtId;if(!targetRoom.startsWith('home')){homePlotId=undefined;scene.homePlotId=undefined;}save();focusWorld();
   feedback.textContent=targetRoom==='neighborhood'?'Back in neighborhood '+districtId+'. Each door leads to its own home.':targetRoom==='glasshouse'?'The nursery is open. Walk up to a bench or meet the keeper.':sourceRoom==='glasshouse'?'Back on the Glasshouse front step.':targetRoom==='trail'?'Inkwood trail. Three landmarks, one extremely official field notebook.':targetRoom==='garden'?'Your allotment. Inspect the three beds or visit the attendant.':targetRoom==='workshop'?workshopArrivalNote():(scene.bridgeRestored?'Back in the square. The bridge is repaired; the committee has finally earned its name.':'Back in the square. The committee has made no measurable progress.');
+  if(session.room==='workshop')offerPlanterWalk();
  }catch{
   if(intent===portalIntent&&epoch===movementEpoch&&town.snapshot?.playerId===playerId&&!needResync){
    if(isFieldRoute(targetRoom)||isFieldRoute(sourceRoom)||sourceRoom==='lodging'||targetRoom==='mossbank'||sourceRoom==='mossbank'||targetRoom===BRIAR_HOLLOW||sourceRoom===BRIAR_HOLLOW){
@@ -3390,6 +3420,7 @@ function activate(stop: Stop) {
      (scene.stampFollows?'Stamp is on duty. The post may now arrive slightly nibbled.':'Back at Echo Cleft. The night post is open.'):
      stop.transition==='trail'&&readParcel(morningStorage)?.has('receipt')?'The parcel is delivered. Check the Journal for the next stop.':
      stop.transition==='trail'?'Inkwood trail. Check the stump for tracks or head uphill to the bird sign. Your Journal keeps the clues.':stop.id===MOSSBANK_VALLEY_ROAD.id?'Hidden Valley. Follow the road up to the orchard or down to the cider court.':stop.id==='valley-mossbank-road'?'Back above the Mossbank sawmill.':stop.id==='pumpworks-door'?'Gear up at the locker. The hopper guards the far bank.':stop.id==='mossbank-road'?'Mossbank outskirts. See Wren at the sawmill.':stop.id==='mossbank-return'?'Back by the Ledgerwick orchard.':stop.id==='pumpworks-exit'?'Back in Willow meadow.':stop.id==='lodging-exit'?'Follow the path east to Marlow.':stop.transition==='lodging'?'One room, two adequate blankets. Look for the note by the bed.':stop.transition==='garden'?'Your allotment. Inspect the beds or visit the attendant.':stop.transition === 'workshop' ? workshopArrivalNote() : (scene.bridgeRestored?'Back in the square. The bridge is repaired; the committee has finally earned its name.':'Back in the square. The committee has made no measurable progress.');
+  if(session.room==='workshop')offerPlanterWalk();
   } else {
     openPanel(stop.name); body.append(paragraph(stop.text));
     const note = paragraph(townMode?'Shared practice keeps your town projects and home progress.':'This workshop is saved in this browser. Shared bridge donations and plot ownership use the separate shared-practice town.'); note.className = 'disclosure'; body.append(note);

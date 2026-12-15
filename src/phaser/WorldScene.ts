@@ -1,3 +1,4 @@
+import {BenchTray} from './BenchTray.ts';
 import {arrivalStep,arrivalPose,type ArrivalStep} from '../game/door-approach.ts';
 import {WorkshopOwl} from './WorkshopOwl.ts';
 import {prepareGarden} from './WorkshopLight.ts';
@@ -919,6 +920,8 @@ export class WorldScene extends Phaser.Scene {
   private workOwl?:WorkshopOwl;
   private workshopFront?:Phaser.GameObjects.Image;
   workshopFinished?:(nearby:boolean)=>void;
+  benchState?:()=>WorkshopState|undefined;
+  private benchTray?:BenchTray;
   ordinaryJob?:()=>WorkshopState['job'];
   private benchPiece?:Phaser.GameObjects.Image;
   private benchCard?:Phaser.GameObjects.Text;
@@ -927,6 +930,7 @@ export class WorldScene extends Phaser.Scene {
 
   private paintOrdinaryBench() {
     if (!this.benchPiece || !this.benchCard) return;
+    this.benchTray?.show(this.benchState?.());
     const job=this.ordinaryJob?.();
     const recipe=job?.recipe??null;
     const phase=!job?'idle':job.readyAt<=this.gardenNow()?'finished':'working';
@@ -1936,8 +1940,7 @@ export class WorldScene extends Phaser.Scene {
       }
     }
     if(room==='workshop'){
-      const timber=HOME_ART.materials.timber;
-      loadRoomArt(timber,homeItemArt(timber));
+      for(const icon of Object.values(HOME_ART.materials))loadRoomArt(icon,homeItemArt(icon));
     }
     if(this.loadingRoom==='workshop'){
       if(this.workshopPrintEnabled)for(const [id,print] of Object.entries(WORKSHOP_PRINTS)){
@@ -2043,7 +2046,7 @@ export class WorldScene extends Phaser.Scene {
     this.workOwl=undefined;this.workshopFront=undefined;
     this.gardenWren=undefined;this.borderFlowers=[];this.borderLevel=0;
     this.harvestLamps=[];this.gardenViews=[];this.gardenLabels=[];this.gardenKey='';this.gardenNextDraw=0;this.gardenMotion=null;this.lastGardenAction=null;this.gardenWelcomeView=undefined;
-    this.benchPiece=undefined;this.benchCard=undefined;this.benchPhase='idle';this.benchRecipe=null;
+    this.benchTray=undefined;this.benchPiece=undefined;this.benchCard=undefined;this.benchPhase='idle';this.benchRecipe=null;
     this.sewingTableTag=undefined;this.sewingPhase='idle';
     this.movementReset=true;
     this.room = this.session.room;this.loadedHomePlotId=this.homePlotId;this.loadedDistrictId=this.districtId;this.streetViews=[];this.streetDirty=true;this.residentialLife=undefined;this.houseView=undefined;this.pennantView=undefined;
@@ -2615,6 +2618,7 @@ export class WorldScene extends Phaser.Scene {
         this.paintRug();
       }
       image('bench',3*TILE,3*TILE,5*TILE).setDisplaySize(5*TILE,3*TILE);
+      this.benchTray=new BenchTray(this,5.5*TILE,4.96*TILE,5*TILE+2);
       this.benchPiece=this.add.image(4.75*TILE,3.48*TILE,HOME_ART.materials.timber).setDepth(5*TILE+1).setVisible(false);
       this.benchCard=wayplate(this,6.4*TILE,3.1*TILE,'Work bench',false,{},6*TILE+2);
       const rack=carpentryArt('finishing-rack-empty');this.rackView=this.add.image(12.5*TILE,6*TILE,rack.id).setOrigin(rack.foot!.x/rack.width,rack.foot!.y/rack.height).setDepth(6*TILE);wayplate(this,12.5*TILE,3.1*TILE,'Pine finishing rack',false,{},6*TILE+2);
@@ -2998,7 +3002,7 @@ export class WorldScene extends Phaser.Scene {
     nearbySpeech:[...this.speechLabels].map(([id,{label}])=>({id,bounds:label.getBounds()})),
     workDial:this.workOwl?.progress??-1,
     gardenReady:this.textures.exists('joinery-garden'),
-    landingOffset:this.landingOffset,crossing:this.lastCrossing??null,doorOpening:this.thresholds.reduce((v,d)=>Math.max(v,d.opening),0),
+    benchMark:this.benchTray?.visibleMark??0,landingOffset:this.landingOffset,crossing:this.lastCrossing??null,doorOpening:this.thresholds.reduce((v,d)=>Math.max(v,d.opening),0),
     gardenFlowers:this.borderFlowers.length,wrenBed:this.gardenWren?.bed??null,bankRun:this.bankRun??null,tidePin:!!this.tideBrooch?.visible,
     fineRug:!!this.rugTrim?.visible,steering:!!this.fieldSteering,waveFrame:gestureFrame(this.actor),
     peerWaveFrames:[...this.residentViews.values()].map(view=>gestureFrame(view.image)).filter(frame=>frame>=0),

@@ -1,0 +1,49 @@
+import {test,expect} from '@playwright/test';
+import {revealPlace} from './helpers/places.ts';
+
+for(const width of [320,390,1120])test('Counterclerk · earn and fit a pearl without spending the lamp · '+width,async({browser,baseURL},info)=>{
+ const page=await browser.newPage({viewport:{width,height:width===320?660:820},hasTouch:true,reducedMotion:width===320?'reduce':'no-preference'});
+ const errors:string[]=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ page.on('request',r=>{if(r.url().includes('/api/'))errors.push(r.url());});
+ const tap=(name:string)=>page.getByRole('button',{name,exact:true}).tap({timeout:18000});
+ try{
+  await page.addInitScript(()=>{
+   if(sessionStorage.getItem('tide'))return;
+   sessionStorage.setItem('tide','1');
+   localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'trail',position:{x:4,y:14}}));
+   for(const id of ['pass','trailhead','lookout','delivered','receipt','plate'])localStorage.setItem('ih2:solo:unclaimed:v1:'+id,'1');
+   for(const id of ['mica','letter'])localStorage.setItem('ih2:solo:moonpool:v1:'+id,'1');
+   localStorage.setItem('ih2:solo:moonpool:v1:lamp','amber/plain');
+  });
+  await page.goto(baseURL+'/?sky-study=1&phase=night');
+  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot?.metrics().ready)).toBe(true);
+  await page.locator('#interact').tap();await tap('Descend to Moonpool');
+  await expect(page.locator('#interact')).toHaveAccessibleName('Return to Inkwood');
+  await page.locator('#places').tap();
+  await (await revealPlace(page,'[data-destination=mica-seam]')).tap();
+  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.snapshot().nearby),{timeout:16000}).toBe('mica-seam');
+  await page.locator('#interact').tap();await tap('Challenge the Counterclerk');
+  const duel=page.locator('.counterclerk');
+  await expect(duel).toBeVisible();
+  await page.screenshot({path:info.outputPath('start.png')});
+  const choices=duel.locator('.clerk-choices button');
+  const reverse=await choices.nth(2).getAttribute('data-intent')==='moon';
+  expect(await duel.evaluate(b=>b.scrollWidth<=b.clientWidth+1)).toBe(true);
+  for(const [i,n] of [0,1,1,0,2,2,1].entries()){
+   const button=choices.nth(reverse?2-n:n);
+   if(width===1120)await button.press('Enter');else await button.tap();
+   if(i<6)await expect(duel.locator('strong')).toContainText('Tide '+(i+2)+'/');
+   if(i===3)await page.screenshot({path:info.outputPath('split.png')});
+  }
+  await expect(duel).toContainText('Appeal upheld!');
+  await page.screenshot({path:info.outputPath('win.png')});
+  expect(await page.evaluate(()=>localStorage.getItem('ih2:solo:moonpool:v1:lamp'))).toBe('amber/plain');
+  await tap('Fit the pearl at the work bench');await tap('Refit the Moonpool lamp');
+  await tap('Clerk’s pearl');await page.screenshot({path:info.outputPath('pearl.png')});
+  await tap('Fit beside the work bench');await tap('Close panel');
+  await page.reload();
+  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot?.metrics().visual?.moonLamp)).toBe('moon-lamp-pearl');
+  await page.screenshot({path:info.outputPath('home.png')});expect(errors).toEqual([]);
+ }finally{await page.close();}
+});

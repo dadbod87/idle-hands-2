@@ -109,6 +109,7 @@
     "stream-reconnect.spec.ts",
     "solo-hollow.spec.ts",
     "unclaimed-parcel.spec.ts",
+    "counterclerk.spec.ts",
     "visual-kit.spec.ts",
     "walk-cue.spec.ts"
   ]

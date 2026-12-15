@@ -1,6 +1,7 @@
 import {crossing,hasMica,liftMica} from '../game/moon-mica.ts';
 import {MICA_SEAM,CAVE_EXIT,EAST_MIRROR,LOST_POST,POST_MAP,WEST_MIRROR,lit,postMoth,readMirrors,setPostMoth,turnMirror} from '../game/moonpool.ts';
 import type {Stop} from '../game/world.ts';
+import {clerkInvite} from './counterclerk.ts';
 import type {CaveCue} from '../audio/moonpool.ts';
 
 type Host={
@@ -26,6 +27,7 @@ export function visitMoonpool(h:Host,stop:Stop){
  if(stop.id===MICA_SEAM.id){
   if(hasMica(storage)){
    line('A single flake is enough for a lamp. The rest belongs to the cave.');
+   clerkInvite(h);
    button('Take the mica to the work bench',h.bench);
   }else if(!crossing(readMirrors(storage))){
    line('A loose flake sits in the dark. Two scratched arrows point at each other across the pool.');
@@ -60,6 +62,7 @@ export function visitMoonpool(h:Host,stop:Stop){
    const follow=postMoth(storage)!=='following';
    if(!setPostMoth(storage,follow)){status.textContent=lost;return;}
    h.refresh();h.sound(follow?'paper-wings':'glass-west');paint();
+   if(!body.querySelector('[data-clerk-invite]'))clerkInvite(h);
   });
   function paint(){
    const state=postMoth(storage);
@@ -72,7 +75,7 @@ export function visitMoonpool(h:Host,stop:Stop){
    line('Stamp has underlined a note. Face the mirrors toward each other to reveal moon mica on the north bank.');
    walk(EAST_MIRROR);
   }
-  walk(CAVE_EXIT);return;
+  clerkInvite(h);walk(CAVE_EXIT);return;
  }
  const side=stop.id===WEST_MIRROR.id?'west':'east';
  line(side==='west'?'The other mirror glints across the water to the east.':'The brass letter slot is north of this mirror.');

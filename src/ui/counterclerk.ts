@@ -1,0 +1,82 @@
+import {drawDocket} from '../art/counterclerk.ts';
+import {awardPearl,land,outcome,pearlEarned,qualified,startDuel,stones,turnLimit,warning,type Stone} from '../game/counterclerk.ts';
+import type {CaveCue} from '../audio/moonpool.ts';
+import {gameMotion} from './motion-preference.ts';
+
+type Court={storage:Pick<Storage,'getItem'|'setItem'>;body:HTMLElement;open:(title:string)=>void;
+ sound:(cue:CaveCue)=>void;bench:()=>void;refresh:()=>void};
+export function clerkInvite(h:Court){
+ if(!qualified(h.storage))return;
+ const b=document.createElement('button');b.type='button';b.className='destination moonpool-action';
+ b.dataset.clerkInvite='';b.textContent=pearlEarned(h.storage)?'Rematch the Counterclerk':'Challenge the Counterclerk';
+ b.onclick=()=>contest(h,Math.random()<.5);h.body.append(b);
+}
+function contest(h:Court,reverse:boolean){
+ h.open('The Counterclerk');
+ const box=document.createElement('section');box.className='counterclerk';
+ const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=552;
+ canvas.setAttribute('role','img');canvas.setAttribute('aria-label','A crowned crab watches three stepping stones in the moon pool.');
+ const c=canvas.getContext('2d')!;
+ const score=document.createElement('strong'),hint=document.createElement('p'),feedback=document.createElement('p');
+ const choices=document.createElement('div');choices.className='clerk-choices';
+ const report=document.createElement('div');report.setAttribute('role','status');report.append(score,feedback);
+ box.append(canvas,report,choices,hint);h.body.append(box);
+ const action=(title:string,act:()=>void,parent:HTMLElement)=>{
+  const b=document.createElement('button');b.type='button';b.className='destination moonpool-action';
+  b.textContent=title;b.onclick=act;parent.append(b);return b;
+ };
+ let duel=startDuel(reverse),busy=false;
+ const route:Stone[]=[];
+ const buttons=stones.map((name,i)=>action(name,()=>step(i as Stone),choices));
+ const reduced=gameMotion();
+ const paint=(text:string)=>{
+  drawDocket(c,duel);
+  const wave=warning(duel);
+  feedback.textContent=text;
+  if(!wave){
+   choices.remove();
+   const won=outcome(duel)==='won';
+   const earned=won&&awardPearl(h.storage,reverse,route);
+   score.textContent=won?'Appeal upheld!':'Office closed';
+   feedback.textContent=won?'He places a pearl on the counter. “Keep the receipt. It’s my lunch.”':
+    duel.hearts?'The tide took your paperwork. The clerk seems relieved.':'Three pinches. He files you under “squeaky.”';
+   hint.textContent=earned?'Clerk’s pearl unlocked. Fit it to the Moonpool lamp at your bench. Your current lamp stays as it was.':
+    won?'The finish could not be saved. Check storage and try the filing again.':'Your mica and your letter are safe. Try a different route.';
+   if(earned){
+    h.refresh();action('Fit the pearl at the work bench',h.bench,box);
+   }else if(won){
+    action('Retry filing',()=>{if(awardPearl(h.storage,reverse,route))h.bench();},box);
+   }
+   action('Try the other tide',()=>contest(h,!reverse),box);
+   box.querySelector('button')?.focus({preventScroll:true});return;
+  }
+  score.textContent='Seals '+duel.shells+' · Hearts '+duel.hearts+' · Tide '+(duel.turn+1)+'/'+turnLimit;
+  buttons.forEach((b,i)=>{
+   const side=i as Stone,leap=Math.abs(i-duel.stone)>1;
+   const danger=wave.claws.includes(side),shine=wave.moon===side;
+   b.dataset.intent=danger?'claw':shine?'moon':'rest';
+   b.textContent=stones[i]+'\n'+(danger?'Claw':shine?'Moon':'Rest')+(leap?(duel.dash?'\nLeap':'\nToo far'):'');
+   b.disabled=leap&&!duel.dash;
+  });
+  hint.textContent='Mirror on '+stones[duel.stone]+'. '+(duel.dash?'Leap ready.':'Leap spent.')+
+   ' Choose a stone. Moon breaks a seal. Claws beat moonlight. Rest without leaping to restore a leap. Break four seals before closing.';
+ };
+ function step(dest:Stone){
+  if(busy||!box.isConnected||!box.closest('dialog[open]'))return;
+  const move=land(duel,dest);if(!move)return;
+  busy=true;
+  const start=performance.now();
+  function frame(){
+   if(!box.isConnected||!box.closest('dialog[open]')||!move)return;
+   const t=reduced.matches?1:Math.min(1,(performance.now()-start)/410);
+   if(t<1){drawDocket(c,duel,t,dest);requestAnimationFrame(frame);return;}
+   const leap=Math.abs(dest-duel.stone)>1;
+   duel=move.next;route.push(dest);busy=false;
+   h.sound(outcome(duel)==='won'?'letter-lock':move.result==='reflected'?'glass-east':move.result==='pinched'?'glass-west':'paper-wings');
+   paint(move.result==='reflected'?'A wax seal cracks.':move.result==='pinched'?'Pinched! One heart lost.':leap?'Clear across. Leap spent.':'Safe footing. Leap ready.');
+  }
+  frame();
+ }
+ paint('“Appeals in triplicate. You appear to be alone.”');
+ buttons[0].focus({preventScroll:true});
+}

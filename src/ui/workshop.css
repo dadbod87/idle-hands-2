@@ -763,3 +763,11 @@
  .clock-wheel {animation:mesh-turn 200ms ease-out;}
  @keyframes mesh-turn {from{rotate:-36deg;}to{rotate:0deg;}}
 }
+
+#panel-body .counterclerk {display:grid;gap:10px;min-width:0;color:#233d35}
+#panel-body .counterclerk canvas {display:block;width:100%;max-width:540px;margin:auto;border-radius:12px;box-shadow:0 3px 0 #af874a}
+#panel-body .counterclerk p {margin:4px 0;line-height:1.36}
+#panel-body .clerk-choices {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#panel-body .clerk-choices button {display:block;white-space:pre-line;margin:0;padding:6px 2px;line-height:1.23;text-align:center;min-width:0;min-height:64px;font-size:15px;background:#20534b;color:#fff7d4}
+#panel-body .clerk-choices [data-intent=claw] {background:#813931;color:white}
+#panel-body .clerk-choices [data-intent=moon] {background:#ffdc86;color:#412e21}

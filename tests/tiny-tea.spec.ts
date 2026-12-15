@@ -65,3 +65,48 @@ test('Stamp finds the café caches, carries a label through a reload and earns t
   expect(errors).toEqual([]);
  }finally{await p.close();}
 });
+
+test('the café offers a keyboard route while Stamp rests and refuses a stale tea order',async({browser,baseURL},info)=>{
+ const context=await browser.newContext({viewport:{width:844,height:390}});
+ const [a,b]=await Promise.all([context.newPage(),context.newPage()]);
+ const errors:string[]=[];
+ const order=(page:typeof a,name:string)=>page.getByRole('button',{name,exact:true});
+ const press=async(page:typeof a,name:string)=>{
+  const button=order(page,name);
+  await button.focus();
+  await button.press('Enter');
+ };
+ try{
+  await context.addInitScript(key=>{
+   if(localStorage.getItem(key+'letter'))return;
+   localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'square',position:{x:30,y:22}}));
+   for(const id of ['pass','trailhead','lookout','delivered','receipt','plate'])localStorage.setItem('ih2:solo:unclaimed:v1:'+id,'1');
+   localStorage.setItem(key+'letter','1');localStorage.setItem(key+'follow','0');
+  },lightKey);
+  for(const page of [a,b]){
+   page.on('pageerror',e=>errors.push(e.message));
+   await page.goto(baseURL+'/');
+   await expect(order(page,'Inspect Café tasting counter')).toBeEnabled();
+   await page.evaluate(()=>document.documentElement.style.fontSize='200%');
+   await press(page,'Inspect Café tasting counter');await press(page,'Tiny tea round · 0 / 3');
+  }
+  await press(a,'Find Moss mint');
+  await press(b,'Find Quince cordial');
+  await expect(b.getByText(/order changed or could not be saved/)).toBeVisible();
+  expect(await b.evaluate(key=>JSON.parse(localStorage.getItem(key)!).active,teaKey)).toBe('mint');
+  await b.close();await a.bringToFront();
+  const help=a.locator('#panel summary').filter({hasText:'Need help finding the tin?'});
+  await help.press('Enter');
+  await press(a,'Follow the scent to the tin');
+  await expect(order(a,'Lift the tea tin')).toBeVisible({timeout:21000});
+  expect(await a.locator('#panel').evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
+  await a.screenshot({path:info.outputPath('tea-short.png')});
+  await press(a,'Lift the tea tin');await press(a,'Bring the tin to Inspection stump');
+  await expect(order(a,'Serve Moss mint')).toBeVisible({timeout:14000});
+  await press(a,'Serve Moss mint');
+  expect(await a.evaluate(key=>localStorage.getItem(key+'follow'),lightKey)).toBe('0');
+  await press(a,'Call Stamp');
+  await expect.poll(()=>a.evaluate(()=>(window as any).__pilot?.metrics()?.visual?.postMoth)).toBe(true);
+  expect(errors).toEqual([]);
+ }finally{await context.close();}
+});

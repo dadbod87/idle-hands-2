@@ -8,6 +8,12 @@ export const joineryArt=[
  ['crates','/art/interiors/joinery-crates.svg'],
 ] as const;
 
+const door=worlds.workshop.stops.find(s=>s.id==='door')!.point;
+export function headingOutside(feet:Point,dy:number){
+ const distance=door.y-feet.y;
+ return dy>0&&distance>=-.25&&distance<=6&&Math.abs(feet.x-door.x)<=3;
+}
+
 const gate=worlds.square.stops.find(s=>s.id==='trail-gate')!;
 const end=worlds.trail.stops.find(s=>s.id==='trail-exit')!;
 export function nearBridge(at:Point){

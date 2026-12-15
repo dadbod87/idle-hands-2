@@ -119,3 +119,18 @@ At 344a4e66 Pip can spot a travel lens, suggest the west bank, show a pending pr
 At 6e28df2f Nell's stall has lit windows, a striped loom, dye shelves and a bespectacled vendor. The roof still belongs to the local camera. Tap the loom from inside to walk up and start the next eligible solo pattern, then refine a rough weave if one remains. The stall stays a public makers’ counter in shared play. The road behind the counter retains normal movement. Thirteen unit and five browser checks passed with touch emulation at 360 and mouse at 1160, including rain reversal, re-entry, reload, mastery and returning to Nell. Offline smoke passed at 320 and 1440.
 
 A broader 34-case browser run with disposable services passed, including the bridge, mole and walk-in routes. The new Moonpool input was verified separately in 14 bank unit tests and 17 browser cases. After a successful dodge the gold action starts a normal walk on a clear segment. A miss, expired counter, blocked bank or opening the menu cannot buy a stamp. The counter still requires actual proximity. The 390-pixel tap, 1120-pixel E and virtual RB checks each exercised a direct return among normal steps. The live-audio portrait recording (24.538 s picture, 24.6 s decoded audio) uses three taps. Its fixture starts with cave access and a lamp. This is a solo encounter. The hearing and movement-only return remain available.
+
+## A saved character stepping out for the first time
+
+The eight-minute offline run at 6e28df2f began without a save or network and finished with one planter and one harvested radish. In addition to the lamp, bear and post route, Pip remembered the framed sunset, the player dug Rootglass, walked to Nell and completed all three fine weaves directly on the loom. After reload the three quality marks, fitted Buried light rug and worn sash were present with the framed sunset and pearl lamp. Chrome used a 360 × 740 touch viewport and keyboard. A script that knows the solutions cannot measure a new player's enjoyment or time to understand a puzzle.
+
+Opening that save afresh in the workshop exposed a slower **first** exit than ordinary reversals. Southbound movement in the exit corridor now prepares the terrain and two ordinary building images once per workshop visit. Trees and depots keep the double-resolution loader. Seven door unit cases and seven scenery browser cases passed, including an intentionally failed first request followed by recovery at the door.
+
+Paired Chrome offline trials used the same earned save in new contexts, alternating order between the two builds, immediate and two-second pauses, six 390 × 800 and six 1280 × 800 runs per build. Milliseconds below are medians. Both tested gameplay builds include the gold return. The baseline predates its field guide copy edit. Background browser checks were active.
+
+| First exit | Load | Create | Paint | Total | Worst frame per crossing | Longest total |
+|---|---|---|---|---|---|---|
+| Before | 87.5 | 83.2 | 43.0 | 227.1 | 154.6 | 332.9 |
+| Warm on approach | 41.1 | 88.4 | 44.8 | 191.3 | 127.4 | 349.8 |
+
+The largest observed gap on the walk before transition had the same 33.4 ms median in both groups. Phone-sized median exit fell from 235.5 to 206.4 ms, desktop-sized from 225.0 to 190.8. An earlier eight-pair pass found a slower desktop median for the preliminary implementation. The longest exit remains worse in the final sample. This reduces typical loading cost but does not settle first-frame performance. Profile one-time texture creation before adding territory.

@@ -149,3 +149,32 @@ test('beacon prepares on approach, survives a short ford visit and rebuilds afte
  await page.screenshot({path:info.outputPath('beacon-return.png')});
  expect(errors).toEqual([]);
 });
+
+for(const miss of [false,true])test('cold workshop exit · '+(miss?'retry one failed preview at the door':'warm ground while walking'),async({page},info)=>{
+ let requests=0;
+ const errors:string[]=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ page.on('console',m=>{if(/texture.*(?:not found|missing|does not exist|already in use)/i.test(m.text()))errors.push(m.text());});
+ await page.setViewportSize({width:390,height:800});
+ await page.addInitScript(()=>{
+  localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'workshop',position:{x:9,y:8}}));
+ });
+ await page.route('**/art/variety/town-terrain.svg',route=>{
+  requests++;
+  return miss&&requests===1?route.abort():route.continue();
+ });
+ await page.goto('/');
+ await page.waitForFunction(()=>(window as any).__pilot?.metrics().ready);
+ const painted=()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.squareGroundReady);
+ expect(await painted()).toBe(false);expect(requests).toBe(0);
+ await page.keyboard.down('ArrowDown');
+ try{await page.waitForFunction(()=>(window as any).__pilot.snapshot().nearby==='door');}
+ finally{await page.keyboard.up('ArrowDown');}
+ await expect.poll(()=>requests).toBe(1);
+ await expect.poll(painted).toBe(!miss);
+ await page.locator('#interact').click();
+ await page.waitForFunction(()=>(window as any).__pilot.metrics().visual.crossing?.to==='square');
+ expect(await painted()).toBe(true);expect(requests).toBe(miss?2:1);
+ await page.screenshot({path:info.outputPath('square.png')});
+ expect(errors).toEqual([]);
+});

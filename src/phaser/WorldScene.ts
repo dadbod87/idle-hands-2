@@ -18,7 +18,7 @@ import {bridgeStride,headingToBridge,arrivalStep,arrivalPose,type ArrivalStep} f
 import {WorkshopOwl} from './WorkshopOwl.ts';
 import {prepareGarden} from './WorkshopLight.ts';
 import {ThresholdDoor} from './ThresholdDoor.ts';
-import {boardingArt,joineryArt} from '../game/door-approach.ts';
+import {boardingArt,joineryArt,headingOutside} from '../game/door-approach.ts';
 import {watchCrossing,type CrossingSample} from '../ui/room-crossing.ts';
 import {workshopRank} from '../game/workshop-trades.ts';
 import {GardenWren} from './GardenWren.ts';
@@ -198,6 +198,11 @@ const standardLanternArt=['pumpworks-inspection-lantern',LANTERN_ICON] as const;
 const nightLanternArt=['pumpworks-night-shift-lantern',NIGHT_LANTERN_ART] as const;
 const standardGlowArt=['pumpworks-inspection-lantern-glow',LANTERN_GLOW] as const;
 const nightGlowArt=['pumpworks-night-shift-lantern-glow',NIGHT_LANTERN_GLOW] as const;
+
+// The same full-size sources in both directions. Grove art needs a
+// doubled raster size and stays with the ordinary scene loader.
+const squareApproach=['town-terrain',...BUILDING_KINDS.map(id=>'building-'+id)]
+  .map(id=>['variety-'+id,'/art/variety/'+id+'.svg'] as const);
 
 export class WorldScene extends Phaser.Scene {
   private refreshView?:()=>void;
@@ -1161,6 +1166,7 @@ export class WorldScene extends Phaser.Scene {
   }
   // The scene loader resets on a crossing. Keep speculative requests separate
   // so a late SVG decode cannot compete with the destination's required art.
+  private squareExitPrepared=false;
   private readonly warming=new Map<string,HTMLImageElement>();
   private readonly bluffRetention=new SceneryRetention({x:25.5,y:12.25},12);
   private readonly forestRetention=new SceneryRetention(worlds.square.stops.find(s=>s.id==='trail-gate')!.point,9);
@@ -2139,7 +2145,7 @@ export class WorldScene extends Phaser.Scene {
       for(const [key,url] of joineryArt)loadRoomArt(key,url);
     }
     const varietyArt=RESIDENT_IDS.map(id=>'resident-'+id);
-    if(room==='square')varietyArt.push('town-terrain',...BUILDING_KINDS.map(id=>'building-'+id));
+    if(room==='square')for(const [key,url] of squareApproach)loadRoomArt(key,url);
     if(room==='square'||room==='neighborhood'||room==='trail'||room==='mossbank'||room==='hidden-valley'||room===BRIAR_HOLLOW){
       for(const kind of TREE_KINDS)varietyArt.push('tree-'+kind+'-trunk','tree-'+kind+'-canopy');
     }
@@ -2178,7 +2184,7 @@ export class WorldScene extends Phaser.Scene {
     this.bridgeRibbon=undefined;this.bridgeRibbonLabel=undefined;this.bridgeRevealAt=null;
     this.woodlandSigns=[];
     this.pineViews=[];this.rackView=undefined;this.noticeboardView=undefined;this.carpentryMotion=null;this.lastCarpentryAction=null;this.carpentryKey='';this.carpentryNextDraw=0;this.noticeReveal=0;
-    this.thresholds=[];
+    this.thresholds=[];this.squareExitPrepared=false;
     this.workOwl=undefined;this.workshopFront=undefined;
     this.gardenWren=undefined;this.borderFlowers=[];this.borderLevel=0;
     this.harvestLamps=[];this.gardenViews=[];this.gardenLabels=[];this.gardenKey='';this.gardenNextDraw=0;this.gardenMotion=null;this.lastGardenAction=null;this.gardenWelcomeView=undefined;
@@ -3198,6 +3204,7 @@ export class WorldScene extends Phaser.Scene {
       peers:[...this.residentViews].filter(([,view])=>view.kerchief?.ink.visible).map(([id,view])=>({id,appearance:view.kerchief!.key}))},
     nearbySpeech:[...this.speechLabels].map(([id,{label}])=>({id,bounds:label.getBounds()})),
     workDial:this.workOwl?.progress??-1,
+    squareGroundReady:this.textures.exists('variety-town-terrain'),
     bluffReady:this.textures.exists('post-bluff'),
     gardenReady:this.textures.exists('joinery-garden'),releasedPaint:this.releasedPaint,
     ford:this.ford?.activity,
@@ -3397,6 +3404,11 @@ export class WorldScene extends Phaser.Scene {
       if(ring)this.workshopFinished?.(audible&&Math.hypot(this.session.position.x-19.5,this.session.position.y-22)<7);
     }
     this.trimScenery(time);
+    if(this.room==='workshop'&&!this.squareExitPrepared&&moving&&!document.hidden&&headingOutside(this.session.position,dy)){
+      // One attempt per visit. Ordinary preload owns retries after failure.
+      this.squareExitPrepared=true;
+      this.warmApproach(squareApproach);
+    }
     if(this.room==='square'&&this.bridgeRestored&&!this.trailReady&&!document.hidden&&
        headingToBridge(this.session.position,dx,dy,WALK_SPEED)){
       if(!this.trailQueue)this.cancelInkwoodPreview=inkwoodPreview(this);

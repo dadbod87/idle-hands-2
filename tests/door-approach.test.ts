@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {nearBridge,bridgeCrossing,approach,arrivalStep,arrivalPose} from '../src/game/door-approach.ts';
+import {headingOutside,nearBridge,bridgeCrossing,approach,arrivalStep,arrivalPose} from '../src/game/door-approach.ts';
 import {hingedDoor} from '../src/audio/door.ts';
 import {AUDIO_RATE,renderAccent} from '../src/design/audio-sketch.ts';
 
@@ -98,4 +98,12 @@ test('look ahead along walking and faster trajectories without triggering a door
  assert.ok(headingToBridge(rider,.01,-.1,10));
  assert.ok(!northbound(lane,0,-.1,Infinity,{x:25.5,y:12}));
  assert.equal(approach(lane,{x:25.5,y:12},0,100,true).opening,0);
+});
+
+test('only a southbound step near the workshop exit prepares the square',()=>{
+ assert(headingOutside({x:7,y:8},.01));
+ assert(!headingOutside({x:7,y:8},0));
+ assert(!headingOutside({x:9,y:12},-.1));
+ assert(!headingOutside({x:9,y:4},.5));
+ assert(!headingOutside({x:14,y:10},.5));
 });

@@ -438,3 +438,11 @@
   clip-path:inset(50%);pointer-events:none;
  }
 }
+
+/* Keep a reconnect action inside the short field notes row on narrow screens. */
+.shell > footer #feedback:has([data-resume-place]) {
+  min-height:44px;
+}
+#feedback [data-resume-place].resume-thread {
+  min-height:44px;
+}

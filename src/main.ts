@@ -833,7 +833,8 @@ let walkedDistance=0,confirmedDistance=0,movementEpoch=0,confirmedContext=contex
 // Predict a short visible walk, then wait for confirmation without cancelling the route.
 // Keep the existing server's two-tile burst limit and movement rate checks authoritative.
 scene.movementBudget=()=>!townMode?Infinity:!town?.snapshot||town.retryAvailable||contextKey(session.room,homePlotId)!==confirmedContext?0:Math.max(0,1.5-(walkedDistance-confirmedDistance));
-scene.showGuidedTrail=()=>companyMode&&!!namedWalk;
+scene.showGuidedTrail=()=>(companyMode&&!!namedWalk)||
+ (isLowerRoom(session.room)&&!!placeWalk&&!scene.depthsView?.()?.enemy);
 scene.onSteer=()=>{
  if(feedback.querySelector('[data-resume-place]'))feedback.textContent='Walking freely.';
  const interrupted=namedWalk;

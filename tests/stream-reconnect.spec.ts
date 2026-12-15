@@ -85,7 +85,8 @@ test('a suspended walk waits for the resident to resume and never opens the dest
  };
  const resume=page.getByRole('button',{name:'Resume · Housing Registry'});
  await walk();
- await expect(resume).toBeVisible();
+ await expect(resume).toBeInViewport({ratio:1});
+ expect((await resume.boundingBox())!.height).toBeGreaterThanOrEqual(44);
  expect((await feet()).walking).toBe(false);
  await page.keyboard.press('ArrowLeft');
  await expect(resume).toHaveCount(0);

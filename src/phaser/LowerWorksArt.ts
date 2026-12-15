@@ -1,3 +1,4 @@
+import {pathLight,worksPortal} from './WorksLights.ts';
 import {collectorSteps} from '../art/collector-steps.ts';
 import {collectorFloor} from './CollectorFloor.ts';
 import {LowerFall} from './LowerFall.ts';
@@ -74,6 +75,7 @@ export class LowerWorksArt {
   private readonly chestGlint:Phaser.GameObjects.Graphics;
   private chestReveal:{kind:LowerClaim;point:Point;startedAt:number}|null=null;
   private lastRevealedChest:LowerClaim|null=null;
+  private readonly landmarks:Array<{label:Phaser.GameObjects.Text;point:Point;offset:number}>=[];
   private readonly labels:Phaser.GameObjects.Text[]=[];
   private readonly foes=new Map<LowerEnemyId,FoeArt>();
   private readonly chests:Array<{kind:LowerClaim;ink:Phaser.GameObjects.Graphics;label:Phaser.GameObjects.Text;point:Point;appearance:ChestAppearance|null}>=[];
@@ -147,9 +149,9 @@ export class LowerWorksArt {
     for(const marker of markers){
       const x=pixel(marker.point.x),y=pixel(marker.point.y);
       if(marker.kind==='door'){
-        this.drawDoor(x,y,marker.id.startsWith('lift'));
+        worksPortal(this.floor,x,y,marker.id.startsWith('lift'));
         const name=marker.id==='exit'?'Upper Pumpworks':marker.name;
-        this.label(x,y+19,name);
+        this.landmark(marker.point,name,19);
       }
       const claim=marker.id==='store-chest'?'tool-chest':marker.id==='mite-cache'?'mite-cache':marker.id==='collector-chest'?'collector-reward':
         marker.id==='kiln-chest'||marker.id==='archive-chest'?marker.id:null;
@@ -160,16 +162,21 @@ export class LowerWorksArt {
     }
     if(room===LOWER_ROOMS[0]){
       const x=pixel(LANDING_BENCH.point.x),y=pixel(LANDING_BENCH.point.y);
-      hardware(this.floor,x-26,y-23,52,19,0xa99771);
+      this.floor.fillStyle(outline,.3).fillEllipse(x+4,y+4,72,16);
+      hardware(this.floor,x-26,y-23,52,19,0xae7750);
+      this.floor.lineStyle(2,0x654531,1).lineBetween(x-24,y-14,x+24,y-14);
+      pathLight(this.floor,x-27,y-14);
+      hardware(this.floor,x+5,y-27,16,13,0x76503a);
+      this.floor.fillStyle(0xfce2ad).fillRect(x+7,y-25,12,8);
       this.floor.fillStyle(outline,1).fillRect(x-19,y-5,5,8).fillRect(x+14,y-5,5,8);
-      this.label(x,y+8,LANDING_BENCH.name);
+      this.landmark(LANDING_BENCH.point,LANDING_BENCH.name,8);
       this.drawSign({x:15.1,y:25.4},'Stores / stairs →');
       this.drawSign({x:11.4,y:20.2},'Gallery ↑');
       this.drawSign({x:43.2,y:23.9},'Stairs ↗');
       this.drawSign({x:28.6,y:22},'Survey Annex ↑');
       this.annex=scene.add.graphics().setDepth(-998);
       this.drawAnnex(emptyAnnex);
-      for(const stop of Object.values(ANNEX_STOPS))this.label(pixel(stop.point.x),pixel(stop.point.y)+13,stop.name);
+      for(const stop of Object.values(ANNEX_STOPS))this.landmark(stop.point,stop.name,20);
 
     }else{
       this.drawSign({x:23.8,y:28.2},'Kiln →');
@@ -230,6 +237,24 @@ export class LowerWorksArt {
         .fillRect(x,y+edge,edge,h-edge).fillRect(x+w-edge,y+edge,edge,h-edge);
     }
     ink.fillStyle(0xf3cc95,.25).fillRect(x+1,y+h-3,w-2,2);
+    if(kind==='safe'&&!wood){
+      // Stagger the flagstones. Pairs of lit and dark edges pick up the low lamps.
+      for(let row=0;row<height;row++){
+        const ty=y+row*TILE;
+        for(let col=-(row%2);col<width;col+=2){
+          const tx=x+Math.max(0,col)*TILE;
+          const span=(Math.min(width,col+2)-Math.max(0,col))*TILE;
+          const seed=(row*13+col*7+11)%9;
+          ink.fillStyle(outline,.22).fillRoundedRect(tx,ty,span,TILE,3);
+          ink.fillStyle(seed<3?0x947f62:seed<6?0x9d896c:0xa68f6f,1)
+            .fillRoundedRect(tx+1,ty+1,span-2,TILE-3,3);
+          ink.fillStyle(0xffedbb,.25).fillRect(tx+4,ty+1,span-8,1);
+          ink.fillStyle(0x45362c,.23).fillRect(tx+3,ty+TILE-3,span-6,2);
+          if(seed<4)ink.fillStyle(outline,.23).fillEllipse(tx+9,ty+11,5,2).fillCircle(tx+15,ty+8,1);
+        }
+      }
+      return;
+    }
     if(wood||brick){
       const course=wood?16:12,length=wood?113:46;
       for(let row=0;row*course<h;row++){
@@ -337,7 +362,7 @@ export class LowerWorksArt {
   }
   private label(x:number,y:number,text:string){
     const label=this.scene.add.text(x,y,text,{
-      fontFamily:'Georgia,serif',fontSize:13,color:'#27382e',backgroundColor:'#f0e0b7',
+      fontFamily:'Georgia,serif',fontSize:13,color:'#fff2ca',backgroundColor:'#193c38',fontStyle:'bold',
       padding:{x:6,y:3},
     }).setOrigin(.5,0).setDepth(y+3);
     this.labels.push(label);
@@ -352,11 +377,6 @@ export class LowerWorksArt {
     this.floor.fillStyle(0x594d36,1).fillRect(x-4,y-22,7,27);
     this.label(x,y-27,text);
   }
-  private drawDoor(x:number,y:number,lift:boolean){
-    hardware(this.floor,x-18,y-40,36,40,lift?0x838878:0x9b7855);
-    for(let step=0;step<4;step++)this.floor.lineStyle(2,outline,.8).lineBetween(x-14,y-33+step*9,x+14,y-33+step*9);
-    this.floor.fillStyle(0xe7cb89,1).fillCircle(x+9,y-10,3);
-  }
   private paintStripes(){
     const route:Array<[number,number]>=this.room===LOWER_ROOMS[0]?
       SLUICE_WAYMARKS.map(({x,y})=>[x+.5,y+.5]):
@@ -365,10 +385,7 @@ export class LowerWorksArt {
     const lamps=this.room===LOWER_ROOMS[0]?[[8,26],[12,19],[12,11],[24,9],[39,9],[49,10]]:[[18,33],[19,27],[18,21],[18,14],[30,13]];
     for(const [x,y] of lamps){
       const cx=pixel(x!),cy=pixel(y!);
-      this.floor.fillStyle(0xffc47a,.055).fillCircle(cx,cy,51).fillCircle(cx,cy,38).fillCircle(cx,cy,28);
-      this.floor.fillStyle(0xffdd97,.13).fillCircle(cx,cy,19).fillCircle(cx,cy,11);
-      this.floor.fillStyle(outline,1).fillCircle(cx,cy,5);
-      this.floor.fillStyle(0xf8d683,1).fillCircle(cx,cy,3);
+      pathLight(this.floor,cx,cy);
     }
   }
   private paintRoute(route:readonly (readonly [number,number])[],ink:number){
@@ -443,16 +460,20 @@ export class LowerWorksArt {
   chestLabels(){
     return this.chests.flatMap(({label,appearance})=>label.visible?[{text:label.text,appearance,bounds:label.getBounds()}]:[]);
   }
+  private landmark(point:Point,name:string,offset:number){
+    const label=this.label(pixel(point.x),pixel(point.y)+offset,name);
+    this.landmarks.push({point,label,offset});
+  }
   private positionLandmarkLabel(label:Phaser.GameObjects.Text,point:Point,feet:Point,belowOffset:number){
     const camera=this.scene.cameras.main,frame=camera.worldView,margin=6/camera.zoom;
-    const x=pixel(point.x),y=pixel(point.y),widthNeeded=label.width+margin*2;
+    const x=pixel(point.x),y=pixel(point.y),widthNeeded=label.displayWidth+margin*2;
     const visible=distance(feet,point)<6&&frame.contains(x,y-12)&&widthNeeded<=frame.width;
     if(label.visible!==visible)label.setVisible(visible);
     if(!visible)return;
     const inset=widthNeeded/2;
     const textX=Math.min(frame.right-inset,Math.max(x,frame.left+inset));
-    const below=y+belowOffset,above=y-30-label.height;
-    const bottom=frame.bottom-margin-label.height;
+    const below=y+belowOffset,above=y-54-label.displayHeight;
+    const bottom=frame.bottom-margin-label.displayHeight;
     const textY=Math.max(frame.top+margin,below<=bottom?below:above);
     if(label.x!==textX||label.y!==textY)label.setPosition(textX,textY);
   }
@@ -577,6 +598,7 @@ export class LowerWorksArt {
     const braced=current?.braced===true;
     if(this.brace.visible!==braced)this.brace.setVisible(braced);
     if(braced)this.brace.setPosition(pixel(feet.x),pixel(feet.y)).setDepth(pixel(feet.y)+2);
+    for(const {label,point,offset} of this.landmarks)this.positionLandmarkLabel(label,point,feet,offset);
     this.drawChests(current,feet);
     if(this.bellLabel)this.positionLandmarkLabel(this.bellLabel,COLLECTOR_BELL.point,feet,12);
     if(this.tray){

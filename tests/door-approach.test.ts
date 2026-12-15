@@ -1,0 +1,33 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {approach} from '../src/game/door-approach.ts';
+import {hingedDoor} from '../src/audio/door.ts';
+import {AUDIO_RATE,renderAccent} from '../src/design/audio-sketch.ts';
+
+test('a door prepares ahead, responds to the doorstep and reverses without a timer',()=>{
+ const front={x:19.5,y:21.5};
+ const pose=(x:number,y:number,t=0,reduced=false)=>approach({x,y},front,t,60,reduced);
+ assert.deepEqual(pose(19,25),{warm:true,opening:0});
+ assert.deepEqual(pose(19,20),{warm:false,opening:0});
+ assert.equal(pose(22,22).opening,0);
+ let open=0;
+ for(let i=0;i<7;i++)open=pose(20,22,open).opening;
+ assert.equal(open,1);
+ const backing=pose(20,24,open).opening;
+ assert(backing>0&&backing<1);
+ assert(pose(20,22,backing).opening>backing);
+ assert.equal(pose(20,22,0,true).opening,1);
+ assert.equal(pose(20,24,1,true).opening,0);
+ assert.equal(approach(front,front,.4,NaN,false).opening,.4);
+});
+
+test('a latch and hinge add distinct accents to the door within the original voice',()=>{
+ const knock=renderAccent('door'),mix=hingedDoor(knock,AUDIO_RATE);
+ assert.equal(mix.length,knock.length);
+ assert(mix.every(n=>Math.abs(n)<.281));
+ assert(Math.abs(mix[0])+Math.abs(mix.at(-1)!)<.00001);
+ for(const [from,to] of [[.012,.04],[.058,.08],[.18,.32]]){
+  const heard=mix.some((n,i)=>i/AUDIO_RATE>=from&&i/AUDIO_RATE<to&&Math.abs(n-.73*knock[i])>.025);
+  assert(heard);
+ }
+});

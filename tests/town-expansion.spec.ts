@@ -132,3 +132,76 @@ test('deferred workshop art loads on entry while a resized playfield keeps its p
   await context.close();
  }
 });
+
+for(const reduced of [true,false])test('workshop approach warms the doorway, backs out and recovers a stuck arrival · '+reduced,async({browser,baseURL},info)=>{
+ const page=await browser.newPage({viewport:{width:reduced?360:840,height:740},hasTouch:true,reducedMotion:reduced?'reduce':'no-preference'});
+ const faults:string[]=[],warm:string[]=[];
+ page.on('pageerror',e=>faults.push(e.message));
+ page.on('request',req=>{
+  const path=new URL(req.url()).pathname;
+  if(path.startsWith('/art/interiors/joinery-'))warm.push(path);
+ });
+ const blocked=Promise.withResolvers<void>();
+ let attempts=0;
+ try{
+  await page.addInitScript(()=>{
+   localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'square',position:{x:19.5,y:25.3}}));
+  });
+  await page.route('**/art/joinery/home-stool-world.svg',async route=>{
+   attempts++;
+   if(!reduced&&attempts===1)await blocked.promise;
+   await route.continue().catch(()=>{});
+  });
+  await page.goto(baseURL+'/?sky-study=1&phase=dusk&weather=clear');
+  await ready(page);
+  const before=await page.evaluate(()=>localStorage.getItem('ih2:workshop:v2'));
+  const visual=()=>page.evaluate(()=>(window as any).__pilot.metrics().visual);
+  const walk=async(near:boolean)=>{
+   const key=near?'ArrowUp':'ArrowDown';
+   await page.locator('canvas').focus();
+   await page.keyboard.down(key);
+   await page.waitForFunction(near=>{
+    const p=(window as any).__pilot.snapshot().position;
+    return near?p.y<22.6:p.y>24.9;
+   },near,{timeout:3500});
+   await page.keyboard.up(key);
+   await expect.poll(async()=>(await visual()).doorOpening).toBe(near?1:0);
+  };
+  await page.screenshot({path:info.outputPath('street.png')});
+  await walk(true);
+  await expect.poll(()=>new Set(warm).size).toBe(3);
+  await page.screenshot({path:info.outputPath('open.png')});
+  await walk(false);
+  expect((await state(page)).room).toBe('square');
+  expect((await visual()).crossing).toBeNull();
+  await walk(true);
+  expect(warm).toHaveLength(3);
+  await page.getByRole('button',{name:'Enter workshop',exact:true}).tap();
+  if(!reduced){
+   await expect(page.locator('.room-wait')).toContainText('Opening the workshop');
+   const retry=page.getByRole('button',{name:'Retry artwork'});
+   await expect(retry).toBeVisible({timeout:6000});
+   await page.screenshot({path:info.outputPath('late.png')});
+   await retry.tap();
+   await expect.poll(()=>attempts,{timeout:6000}).toBe(2);
+   blocked.resolve();
+  }
+  await expect(page.locator('#location')).toHaveAttribute('data-room','workshop');
+  await expect(page.locator('[data-room-frame],.room-wait')).toHaveCount(0);
+  const crossing=(await visual()).crossing;
+  expect(crossing).toMatchObject({from:'square',to:'workshop',retries:reduced?0:1});
+  expect((await state(page)).position).toEqual({x:9,y:11});
+  expect(warm).toHaveLength(3);
+  await page.locator('#places').tap();
+  await(await revealPlace(page,'[data-destination=door]')).tap();
+  await page.getByRole('button',{name:'Enter town square',exact:true}).tap();
+  await expect(page.locator('#location')).toHaveAttribute('data-room','square');
+  await expect(page.locator('[data-room-frame],.room-wait')).toHaveCount(0);
+  expect((await state(page)).position).toEqual({x:19.5,y:22.3});
+  const back=(await visual()).crossing;
+  expect(back.to).toBe('square');
+  writeFileSync(info.outputPath('timings.json'),JSON.stringify({crossing,back},null,2));
+  expect(await page.evaluate(()=>localStorage.getItem('ih2:workshop:v2'))).toBe(before);
+  expect(faults).toEqual([]);
+ }finally{blocked.resolve();await page.close();}
+});

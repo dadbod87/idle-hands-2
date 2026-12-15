@@ -1,3 +1,4 @@
+import {hingedDoor} from './door.ts';
 import {shuttleCues,shuttleSound,type ShuttleCue} from './shuttle.ts';
 import {renderStep,steps,type Step} from './footfalls.ts';
 import {gearCues,gearSound,type GearCue} from './clock-gears.ts';
@@ -148,7 +149,8 @@ export class WorldSounds {
         buffer.copyToChannel(samples, 0);
         this.clips.set(cue, buffer);
       };
-      for(const cue of ['door','gather','craft'] as const)add(cue,renderAccent(cue));
+      add('door',hingedDoor(renderAccent('door'),AUDIO_RATE));
+      for(const cue of ['gather','craft'] as const)add(cue,renderAccent(cue));
       for(const cue of ['trade-rank','trade-mastery'] as const)add(cue,renderTradeChime(cue,AUDIO_RATE));
       for(const cue of FIELD_CUES)add(cue,renderFieldCue(cue,AUDIO_RATE));
       for(const cue of shuttleCues)add(cue,shuttleSound(cue,AUDIO_RATE));

@@ -393,3 +393,29 @@ dialog:has(.atlas-index){scrollbar-gutter:stable;overflow-y:scroll}
 .outfit-tools .dye-tub:not([open]){padding:0 5px;color:#fdf2d6;background:#325a50}
 .outfit-tools .dye-tub:not([open]) summary{font-size:.87rem;text-align:center;overflow-wrap:anywhere}
 .traveler-style .compare-look canvas{object-position:50% 89%;background:#264542 url('./fitting-room.svg?inline') center/100% 100% no-repeat}
+
+#world > .room-wait {
+  position:absolute;
+  z-index:6;
+  left:50%;
+  bottom:14px;
+  transform:translateX(-50%);
+  width:max-content;
+  max-width:calc(100% - 26px);
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:10px 12px;
+  border:2px solid #c3a368;
+  border-radius:8px;
+  background:#193a35;
+  box-shadow:0 3px 7px #101b21a3;
+  color:#fff2ce;
+  font-size:.93rem;
+  overflow-wrap:anywhere;
+}
+#world > .room-wait button {min-height:44px;padding:5px 12px}
+#world > .room-wait button[hidden] {display:none}

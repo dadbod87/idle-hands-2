@@ -4,6 +4,7 @@ import {foundDace,glints} from './game/lantern-dace.ts';
 import {tidePresentation} from './ui/tide-pin.ts';
 import {readSash,wearSash,type Sash} from './game/rootglass-sash.ts';
 import {bridgeCrossing} from './game/door-approach.ts';
+import {travelLens} from './game/lampwright.ts';
 import {mothStop} from './game/lamp-trail.ts';
 import {gardenNote,inkwoodNote} from './game/return-notes.ts';
 import {advanceRun,awardSeal,awardStar,starEarned,bankHint,closeShave,stampFlightMs,onBank,sealState,startRun,wearSeal,type BankRun} from './game/bank-run.ts';
@@ -447,6 +448,7 @@ function refreshMoonpool(){
  scene.starPin=scene.tidePin&&starEarned(morningStorage);
  scene.clerkStatus=!qualified(morningStorage)?'away':pearlEarned(morningStorage)?'approved':'waiting';
  scene.setMoonLamp(readLamp(morningStorage));
+ scene.travelLens=travelLens(morningStorage);
  scene.stampFollows=postMoth(morningStorage)==='following';
 }
 if(!townMode){
@@ -1775,6 +1777,7 @@ function readPaperDoll():PaperDollView{
   boots:scene.mosswalkBoots,bankGrip:!townMode&&scene.mosswalkBoots,
   pin:scene.waterlinePin,
   sash:sash?{...sash,change:()=>changeSash(sash)}:undefined,
+  lens:scene.travelLens??undefined,
   tidePin:tide?{state:tide,star:starEarned(morningStorage),change:changeTidePin}:undefined,
   vest,weapon,lantern:state?.lantern?.phase==='equipped',buckler:state?.buckler?.phase==='equipped',
   nightLantern:state?.lantern?.finish==='night-shift',
@@ -1817,7 +1820,7 @@ function showWorkshopDecor(journal:boolean){
  clockLink({body,storage:morningStorage,open:openPanel,atBench:atWorkshopBench,
   walk:()=>goNamedDestination('workshop','bench'),making:()=>workshop.state.skills.making,
   sound:cue=>music.cue(cue),minute:()=>scene.climateState()?.minute??0,changed:()=>{refreshTracks();wakeRender();music.cue('craft');}});
- lampLink({body,storage:morningStorage,open:openPanel,atBench:atWorkshopBench,
+ lampLink({body,tick:()=>music.cue('glass-west'),storage:morningStorage,open:openPanel,atBench:atWorkshopBench,
   walk:()=>goNamedDestination('workshop','bench'),skills:()=>workshop.state.skills,
   changed:()=>{refreshMoonpool();wakeRender();music.cue('craft');}},journal);
 }

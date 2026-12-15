@@ -1,3 +1,5 @@
+import type {Lens} from '../game/lampwright.ts';
+import {cuts} from '../game/moon-mica.ts';
 import {sashCard,sashPortrait,type SashChoice} from './rootglass-sash.ts';
 import {gripLabel} from '../game/bank-run.ts';
 import {tideCard,pinPortrait,type TidePin} from './tide-pin.ts';
@@ -30,6 +32,7 @@ export type PaperDollView={
   boots?:boolean;
   bankGrip?:boolean;
   pin?:boolean;
+  lens?:Lens;
   tidePin?:TidePin;
   sash?:SashChoice;
   vest:FieldArmor|null;
@@ -154,7 +157,7 @@ export class BagPaperDoll{
     this.training.hidden=!data.fieldTraining;
     this.training.onclick=data.fieldTraining?()=>data.fieldTraining?.():null;
     const {look,vest,finish,kerchief,tie,goldEdge,coat,cape,boots,pin,weapon,lantern,nightLantern,buckler}=data;
-    const appearance=JSON.stringify([data.sash?.state,data.sash?.quality,data.tidePin?.state,data.tidePin?.star,data.outfit,data.fieldOutfit,pocket,look,vest,finish,kerchief,tie,goldEdge,coat,cape,boots,pin,weapon,lantern,nightLantern,buckler]);
+    const appearance=JSON.stringify([data.lens,data.sash?.state,data.sash?.quality,data.tidePin?.state,data.tidePin?.star,data.outfit,data.fieldOutfit,pocket,look,vest,finish,kerchief,tie,goldEdge,coat,cape,boots,pin,weapon,lantern,nightLantern,buckler]);
     const changed=appearance!==this.appearance;
     if(changed){
       this.appearance=appearance;
@@ -167,6 +170,12 @@ export class BagPaperDoll{
       if(!cape)portraitStraps(avatar.element,look.rig);
       drawPocket(avatar.element,pocket);
       if(data.sash?.state==='worn')sashPortrait(avatar.element,data.sash);
+      if(data.lens){
+        const gem=document.createElementNS('http://www.w3.org/2000/svg','g');
+        gem.dataset.outfitLayer='travel-lens';
+        gem.innerHTML='<path d="M44 45v7" stroke="#66432a" stroke-width="2"/><circle cx="44" cy="54" r="6" stroke="#392f32" stroke-width="1.4" fill="#f8bc5a"/><circle cx="44" cy="54" r="4" fill="'+cuts[data.lens.cut].color+'"/><path d="M44 51v6M41 54h6" stroke="#fffbe0" stroke-width="1.5"/>';
+        avatar.element.append(gem);
+      }
       if(data.tidePin?.state==='worn')pinPortrait(avatar.element,data.tidePin.star);
       this.display.replaceChildren(avatar.element);
       // Reuse the confirmed outfit, never the selected item's proposed gear.
@@ -180,6 +189,7 @@ export class BagPaperDoll{
     if(data.sash?.state==='worn'&&data.sash.quality===2)list.push(['Bank run','1 claw guard']);
     if(data.bankGrip)list.push(['Bank run',gripLabel]);
     if(data.tidePin?.state==='worn')list.push(['Bank run',data.tidePin.star?'+0.35 s per seal, +0.60 s on third':'+0.35 s per seal']);
+    if(data.lens)list.push(['Belt light',cuts[data.lens.cut].name+(data.lens.quality===2?' · Precision':' · Travel')]);
     if(data.health!==undefined)list.push(['Health',data.health]);
     if(data.mana!==undefined)list.push(['Mana',data.mana]);
     if(data.armor!==undefined)list.push(['Armor',data.armor]);

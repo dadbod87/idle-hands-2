@@ -1,3 +1,5 @@
+import {hangLens} from './TravelLens.ts';
+import type {Lens} from '../game/lampwright.ts';
 import {lampMoths} from './LampMoths.ts';
 import {courtPearl} from './CourtPearl.ts';
 import {PicnicPerformance,pondGuest} from './PondPavilion.ts';
@@ -286,6 +288,8 @@ export class WorldScene extends Phaser.Scene {
   private lamp?:Phaser.GameObjects.Image;
   private lampLight?:LampLight;
   private moths?:ReturnType<typeof lampMoths>;
+  travelLens:Lens|null=null;
+  private lensView?:ReturnType<typeof hangLens>;
   private fittedLamp:Lamp|null=null;
   setMoonLamp(value:Lamp|null){
     this.fittedLamp=value;
@@ -2243,6 +2247,7 @@ export class WorldScene extends Phaser.Scene {
     if(this.room.startsWith('home'))finishIllustration(this,homeGround,paintRoom);
     if(this.room==='lodging')finishIllustration(this,'lodging-rented-room',paintRoom);
     this.briarArt=undefined;
+    this.lensView=undefined;
     this.moths=undefined;
     this.ford=undefined;this.scouting=false;this.teaCase=undefined;this.visitorAnimal=undefined;this.stumpMole=undefined;this.trailSeals.clear();this.parcelNest=undefined;this.nightCourier=undefined;this.caveArt=undefined;this.bankRun=undefined;this.tideBrooch=undefined;this.sashView=undefined;this.sashDesign='';this.stamp=undefined;
     if(this.room!==MOONPOOL&&!isLowerRoom(this.room)&&this.room!==BRIAR_HOLLOW)image(this.room==='neighborhood'?'connected-streets':this.room==='square'?'variety-town-terrain':this.room==='garden'?'garden-ground':this.room==='lodging'?'lodging-rented-room':this.room==='trail'?TRAIL_ART.ground:this.room==='glasshouse'?'glasshouse-interior':this.room==='pumpworks'?'pumpworks-floor':this.room==='mossbank'?'mossbank-ground':this.room==='hidden-valley'?'valley-ground':this.room.startsWith('home')?homeGround:'ground-workshop',0,0,-1000);
@@ -3181,6 +3186,7 @@ export class WorldScene extends Phaser.Scene {
     workDial:this.workOwl?.progress??-1,
     gardenReady:this.textures.exists('joinery-garden'),releasedPaint:this.releasedPaint,
     ford:this.ford?.activity,
+    beltLens:this.travelLens,
     lampTrail:this.moths?.cut??null,
     cavePaint:['moonpool-basalt','moonpool-basin'].filter(key=>this.textures.exists(key)).length,
     trailPaint:['inkwood-ridge','inkwood-verge'].filter(key=>this.textures.exists(key)).length,
@@ -3474,6 +3480,8 @@ export class WorldScene extends Phaser.Scene {
       }
       this.tideBrooch.setVisible(true).setPosition(x+(this.facing==='west'?-8:8),y-21).setDepth(y+1.7);
     }else this.tideBrooch?.setVisible(false);
+    if(this.travelLens&&!this.lensView)this.lensView=hangLens(this);
+    this.lensView?.(this.resting?null:this.travelLens,x,y,this.facing,reduced?0:this.frame);
     if(this.caveArt&&this.moonpool)this.caveArt.paint(this.moonpool,delta,reduced||!this.ambientEnabled,this.micaTaken,this.clerkStatus,this.bankRun,this.session.position,this.micaTaken?this.dace:undefined);
     if(this.stampFollows&&!isFieldRoute(this.room)&&this.room!==BRIAR_HOLLOW){
       this.stamp??=new PostMoth(this,x,y);

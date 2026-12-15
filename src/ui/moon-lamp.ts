@@ -1,3 +1,5 @@
+import {cutLens} from './lampwright.ts';
+import {lampwright,lensQuality} from '../game/lampwright.ts';
 import {mothHint} from '../game/lamp-trail.ts';
 import {foundDace} from '../game/lantern-dace.ts';
 import {hasRootglass} from '../game/toll-mole.ts';
@@ -5,12 +7,13 @@ import {cuts,fitLamp,hasMica,lampKey,permitsLamp,readLamp,type Cut,type Lamp,typ
 import {pearlEarned} from '../game/counterclerk.ts';
 import {drawMoonLamp} from '../art/moon-lamp.ts';
 
-type Host={
+export type LampHost={
+ tick:()=>void;
  storage:Pick<Storage,'getItem'|'setItem'>;body:HTMLElement;
  open:(title:string)=>void;atBench:()=>boolean;walk:()=>void;
  skills:()=>MicaSkills;changed:()=>void;
 };
-export function lampLink(h:Host,journal:boolean){
+export function lampLink(h:LampHost,journal:boolean){
  if(!hasMica(h.storage))return;
  const button=(title:string,action:()=>void,parent=h.body)=>{
   const b=document.createElement('button');b.type='button';b.textContent=title;b.className='destination moonpool-action';
@@ -59,16 +62,32 @@ export function lampLink(h:Host,journal:boolean){
   if(!permitsLamp({cut:'lagoon',filigree:true},h.skills())){
    vine.disabled=true;vine.textContent='Brass vines · Making 2';
   }
+  const practice=document.createElement('p');
+  const updatePractice=()=>{
+   const on=readLamp(h.storage);
+   const rank=lampwright(h.storage);
+   const quality=on?lensQuality(h.storage,on.cut):0;
+   work.hidden=!on;
+   work.textContent=(quality?'Recut':'Make')+' a travel lens'+(on?' · '+cuts[on.cut].name:'');
+   practice.textContent='Lampworking · '+rank.title+' · '+rank.rank+' / 6 cuts · '+rank.perfect+' precise. '+
+    (on?quality?'Wear the matching light while this lamp is fitted.':'Cut a matching belt light from the offcut.':'Fit a lamp to cut a belt light.')+(rank.perfect>=3?'':' Master three precise cuts for Keeper of the Small Hours.');
+  };
   const save=(lamp:Lamp|null)=>{
    if(!h.atBench()||!fitLamp(h.storage,h.skills(),lamp,prior)){
     message.textContent='Could not save. Reopen the bench to check the latest finish.';return;
    }
    prior=lamp?lamp.cut+'/'+(lamp.filigree?'vine':'plain'):'stored';
-   h.changed();putAway.hidden=!lamp;
+   h.changed();putAway.hidden=!lamp;updatePractice();
    message.textContent=lamp?'Installed to the left of the bench. '+mothHint(lamp.cut):'Lamp packed away. The mica is still yours.';
   };
   button('Fit beside the work bench',()=>save(draft));
+  const work=button('Make a travel lens',()=>{
+   const on=readLamp(h.storage);
+   if(on&&on.cut===prior?.split('/')[0])cutLens(h,on.cut);
+   else message.textContent='The lamp changed. Reopen the bench.';
+  });
+  h.body.append(practice);
   const putAway=button('Put the lamp away',()=>save(null));putAway.hidden=!readLamp(h.storage);
-  paint();
+  updatePractice();paint();
  });
 }

@@ -108,3 +108,21 @@ test('a rebuilt road edge shares tree roots and grades into each adjacent landsc
   }
  }
 });
+
+test('a shrinking surface budget preserves the old view until the destination is ready',()=>{
+ const cache=new TerrainWindow(),disposed=[];
+ const travel=(x,t)=>cache.update(x,15,10,t,key=>key===10&&t<6000?null:key,k=>disposed.push(k));
+ for(let i=0;i<6;i++)travel(32,i*20);
+ assert(cache.cells.size>3);
+ cache.budget=2;
+ assert.equal(travel(326,4000),false);
+ assert(cache.cells.has(0)&&cache.cells.has(1));
+ assert(!disposed.includes(0)&&!disposed.includes(1));
+ assert.equal(travel(326,6100),false); // One decoded cell per frame.
+ assert(cache.cells.has(0)&&cache.cells.has(1));
+ assert(travel(326,6110));
+ assert(travel(326,6120));
+ assert.equal(cache.cells.size,2);
+ assert(cache.cells.has(9)&&cache.cells.has(10));
+ assert.equal(disposed.length,new Set(disposed).size);
+});

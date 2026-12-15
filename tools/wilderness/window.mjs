@@ -18,6 +18,11 @@ export function windowFor(x,velocity,radius){
 }
 const visible=(k,x,radius)=>k*side<=x+radius&&(k+1)*side>=x-radius;
 export class TerrainWindow{
+ // A soft cap includes pending decodes. Never discard the last good view
+ // just to fit a smaller budget while its replacement is still loading.
+ budget=Infinity;
+ displayed=[];
+ peakReserved=0;
  cells=new Map();
  builds=0;
  releases=0;
@@ -36,15 +41,21 @@ export class TerrainWindow{
  clear(release){
   for(const [key,request] of this.pending)this.cancel(key,request);
   for(const cell of this.cells.values()){release(cell.value);this.releases++;}
-  this.cells.clear();this.retryAt.clear();
+  this.cells.clear();this.retryAt.clear();this.displayed=[];
  }
  update(x,v,radius,now,build,release){
-  const need=windowFor(x,v,radius);
+  const wanted=windowFor(x,v,radius);
+  const viewport=wanted.filter(k=>visible(k,x,radius));
+  const protectedKeys=new Set([...viewport,...this.displayed]);
+  const limit=Math.max(protectedKeys.size,this.budget);
+  const priority=new Set(protectedKeys);
+  for(const k of wanted)if(priority.size<limit)priority.add(k);
+  const need=wanted.filter(k=>priority.has(k));
   for(const k of need){
    const cell=this.cells.get(k);
    if(cell)cell.until=now+2400;
   }
-  for(const [key,cell] of this.cells)if(now>cell.until){
+  for(const [key,cell] of this.cells)if(now>cell.until&&!protectedKeys.has(key)){
    this.cells.delete(key);release(cell.value);this.releases++;
   }
   // Only one new terrain surface per frame. Active cells remain pinned.
@@ -56,6 +67,16 @@ export class TerrainWindow{
    if(request.failed||(!request.done&&now>=request.deadline)){
     this.cancel(key,request);
     this.retryAt.set(key,now+1000);this.failures++;
+   }
+  }
+  // Evict oldest off-screen surfaces before reserving more decoded memory.
+  // Keep the return path warm whenever there is space.
+  if(Number.isFinite(limit)){
+   const cold=[...this.cells].filter(([key])=>!priority.has(key))
+    .sort((a,b)=>a[1].until-b[1].until);
+   const excess=Math.max(0,priority.size+cold.length-limit);
+   for(const [key,cell] of cold.slice(0,excess)){
+    this.cells.delete(key);release(cell.value);this.releases++;
    }
   }
   const install=(key,value)=>{
@@ -90,7 +111,17 @@ export class TerrainWindow{
    }
   }
   this.peak=Math.max(this.peak,this.cells.size);
-  return need.every(k=>this.cells.has(k)||!visible(k,x,radius));
+  this.peakReserved=Math.max(this.peakReserved,this.cells.size+this.pending.size);
+  if(viewport.some(k=>!this.cells.has(k)))return false;
+  // The replacement is complete. An expired former viewport can now retire.
+  for(const key of this.displayed){
+   const old=this.cells.get(key);
+   if(old&&now>old.until&&!viewport.includes(key)){
+    this.cells.delete(key);release(old.value);this.releases++;
+   }
+  }
+  this.displayed=viewport;
+  return true;
  }
 }
 

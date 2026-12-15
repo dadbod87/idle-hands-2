@@ -15,15 +15,16 @@ for(const speed of [5,15]){
  console.log({speed,peak:w.peak,released:w.releases});
 }
 const walking=process.argv.includes('--walk'),slow=process.argv.includes('--slow');
+const tight=process.argv.includes('--tight');
 const root=new URL('./',import.meta.url);
 const html=readFileSync(new URL('index.html',root),'utf8').replace(/^import .*window.mjs';/m,readFileSync(new URL('window.mjs',root),'utf8'));
 const browser=await chromium.launch();
 try{
  const p=await browser.newPage({offline:true,viewport:{width:390,height:740}});
  const errors=[];p.on('pageerror',e=>errors.push(e.message));
- if(slow){
+ if(slow||tight){
   await p.route('https://study.invalid/**',route=>route.fulfill({body:html,contentType:'text/html'}));
-  await p.goto('https://study.invalid/?slow');
+  await p.goto('https://study.invalid/?'+[slow?'slow':'',tight?'tight':''].join('&'));
  }else await p.setContent(html);
  await p.evaluate(()=>{
   window.samples=[];let previous=0;
@@ -62,7 +63,8 @@ try{
   const a=window.samples.sort((a,b)=>a-b);
   return {frames:a.length,p50:a[Math.floor(a.length*.5)],p95:a[Math.floor(a.length*.95)],worst:a.at(-1),over50:a.filter(v=>v>50).length,...window.routeStats};
  });
- console.log({walking,elapsed,...result});
+ console.log({walking,tight,elapsed,...result});
+ if(tight)assert(result.reserved<=4);
  if(slow){
   assert.equal(result.failures,1);
   if(!walking)assert(result.waits>0);

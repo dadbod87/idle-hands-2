@@ -18,7 +18,9 @@ let x=0,dir=0,rate=5,last=0,paused=false;
 const release=t=>{t.width=t.height=0};
 addEventListener('pagehide',()=>{cache.clear(release);dir=0;last=0;});
 // Optional latency and one interrupted orchard request for offline testing.
-const slow=new URLSearchParams(location.search).has('slow');
+const options=new URLSearchParams(location.search);
+const slow=options.has('slow');
+if(options.has('tight'))cache.budget=4;
 let interrupted=false;
 function load(key,signal){
  if(!slow||key<=0)return paint(key);
@@ -91,7 +93,7 @@ function frame(now){
  Object.assign(window.routeStats,{pending:cache.pending.size,failures:cache.failures,canceled:cache.canceled});
  if(ready)x=to;
  else if(seen.size)window.routeStats.waits++;
- window.routeStats.peak=cache.peak;window.routeStats.released=cache.releases;
+ window.routeStats.reserved=cache.peakReserved;window.routeStats.peak=cache.peak;window.routeStats.released=cache.releases;
  const zone=region(x);
  if(!ready){story.textContent=cache.retryAt.size?'The road crew misplaced a hill. Retrying… You can turn back.':'Surveying the road… You can turn back.';paused=true}
  else if(paused||label.textContent!==zone||!seen.size){

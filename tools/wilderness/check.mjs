@@ -1,0 +1,30 @@
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {TerrainWindow,end,region} from './window.mjs';
+
+for(const speed of [5,15]){
+ const w=new TerrainWindow();
+ const failed=[];
+ for(let i=0;i<2*end*60/speed;i++){
+  const x=end-Math.abs(end-i*speed/60);
+  const loaded=w.update(x,x>=end||i*speed/60>end?-speed:speed,23,i*1000/60,k=>k,()=>{});
+  if(i>4&&!loaded)failed.push(i);
+ }
+ assert.equal(failed.length,0);assert(w.peak<12);assert(w.releases>45);
+ console.log({speed,peak:w.peak,released:w.releases});
+}
+const root=new URL('./',import.meta.url);
+const html=readFileSync(new URL('index.html',root),'utf8').replace(/^import .*window.mjs';/m,readFileSync(new URL('window.mjs',root),'utf8'));
+const browser=await chromium.launch();
+try{
+ const p=await browser.newPage({offline:true,viewport:{width:390,height:740}});
+ const errors=[];p.on('pageerror',e=>errors.push(e.message));
+ await p.setContent(html);
+ const at=async zone=>{await p.waitForFunction(zone=>document.querySelector('#place').textContent===zone,zone,{timeout:85000});console.log(zone,await p.locator('#metrics').innerText())};
+ await p.locator('#speed').click();
+ await p.keyboard.down('ArrowRight');await at(region(40));await p.keyboard.up('ArrowRight');
+ await p.keyboard.down('ArrowLeft');await at(region(0));await p.keyboard.up('ArrowLeft');
+ await p.keyboard.down('ArrowRight');await at(region(end));await p.keyboard.up('ArrowRight');
+ assert.deepEqual(errors,[]);
+}finally{await browser.close()}

@@ -1,3 +1,4 @@
+import {brookLevel} from '../audio/brook.ts';
 import {Footfalls,underCover} from '../audio/footfalls.ts';
 import {combatEar} from './combat-ear.ts';
 import {gameMotion,saveMotion} from './motion-preference.ts';
@@ -163,7 +164,7 @@ export function mountPlaceMusic({ autoMusic=false, room, position, settings, com
     const summary=document.createElement('summary');
     summary.textContent='Fine-tune sound effects';
     mix.append(summary);
-    const labels={combat:'Combat and warnings',activity:'Doors, crafting and equipment',weather:'Rain volume'};
+    const labels={combat:'Combat and warnings',activity:'Doors, crafting and equipment',weather:'Rain and running water'};
     for(const channel of EFFECT_CHANNELS){
       const label=document.createElement('label');
       const slider=document.createElement('input');
@@ -216,6 +217,7 @@ export function mountPlaceMusic({ autoMusic=false, room, position, settings, com
         visibleRoom = nextRoom;
         moveSoundControl();
       }
+      effects.setBrook(brookLevel(nextRoom,nextPosition));
       effects.setSheltered(underCover(nextRoom,nextPosition));
       const step=footsteps.advance(nextRoom,nextPosition,performance.now());
       if(step)effects.play(step);

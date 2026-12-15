@@ -37,6 +37,14 @@ test('combat warnings survive a swing, contact and an unrelated pickup',async t=
  sounds.setRainPreference(true);
  sounds.setOutdoorDrizzle(true);
  assert.equal(active.size,5);
+ sounds.setBrook(.25);
+ const current=[...active].at(-1);
+ sounds.setBrook(1);
+ assert.equal(active.size,6);
+ assert.ok(active.has(current!));
+ sounds.setRainPreference(false);
+ assert.equal(active.size,5);
+ assert.ok(active.has(current!));
  sounds.setLevel('weather',0);
  assert.equal(active.size,4);
  assert.ok(sounds.play('opening'));

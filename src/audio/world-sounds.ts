@@ -1,3 +1,4 @@
+import {ProximityLoop,streamSamples} from './brook.ts';
 import {hingedDoor} from './door.ts';
 import {shuttleCues,shuttleSound,type ShuttleCue} from './shuttle.ts';
 import {renderStep,steps,type Step} from './footfalls.ts';
@@ -94,7 +95,7 @@ export class WorldSounds {
     this.levels[channel]=value;
     const bus=this.channels.get(channel);
     if(bus&&this.context)bus.gain.setTargetAtTime(value,this.context.currentTime,.015);
-    if(channel==='weather')this.syncRain();
+    if(channel==='weather')this.syncEnvironment();
   }
   private rainVoice?: {source: AudioBufferSourceNode; gain: GainNode};
   private rainBuffer?: AudioBuffer;
@@ -111,7 +112,7 @@ export class WorldSounds {
     if (!Number.isFinite(value) || value < 0 || value > 1) return;
     this.volume = value;
     if (this.gain) this.gain.gain.value = value;
-    this.syncRain();
+    this.syncEnvironment();
     this.changed();
   }
 
@@ -172,7 +173,7 @@ export class WorldSounds {
         if (this.context === context && context?.state !== 'running') this.disable();
       };
       this.enabled = true;
-      this.syncRain();
+      this.syncEnvironment();
       this.changed();
     } catch {
       if (!context || this.context === context) {
@@ -210,7 +211,7 @@ export class WorldSounds {
 
   setRainPreference(enabled: boolean) {
     this.rainPreferred = enabled;
-    this.syncRain();
+    this.syncEnvironment();
   }
 
   // Cross a walk-in threshold without restarting the rain loop or changing
@@ -230,7 +231,7 @@ export class WorldSounds {
   setOutdoorDrizzle(active: boolean) {
     if (this.rainHere === active) return;
     this.rainHere = active;
-    this.syncRain();
+    this.syncEnvironment();
   }
 
   private makeRain(context: AudioContext) {
@@ -252,14 +253,25 @@ export class WorldSounds {
     return buffer;
   }
 
-  private syncRain() {
+  private brook=new ProximityLoop(streamSamples);
+  private water=0;
+  setBrook(level:number){
+    if(!Number.isFinite(level)||level<0||level>1||level===this.water)return;
+    this.water=level;
+    this.syncEnvironment();
+  }
+
+  private syncEnvironment() {
     const context = this.context;
     const weather=this.channels.get('weather');
-    if (!weather || !this.levels.weather || !this.rainHere || !this.rainPreferred || !this.volume || document.hidden ||
+    if (!weather || !this.levels.weather || !this.volume || document.hidden ||
         !this.enabled || context?.state !== 'running' || !this.gain) {
+      if(context)this.brook.stop(context);
       this.stopRain();
       return;
     }
+    this.brook.mix(context,weather,.105*this.water);
+    if(!this.rainHere||!this.rainPreferred){this.stopRain();return;}
     if (this.rainVoice) return;
     const source = context.createBufferSource();
     this.rainBuffer ??= this.makeRain(context);
@@ -307,6 +319,7 @@ export class WorldSounds {
   disable() {
     this.enabled = false;
     for(const lane of this.voices.keys())this.stopVoice(lane);
+    if(this.context)this.brook.stop(this.context,true);
     this.stopRain(true);
     for(const bus of this.channels.values())bus.disconnect();
     this.channels.clear();

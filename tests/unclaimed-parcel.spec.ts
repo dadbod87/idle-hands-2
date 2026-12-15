@@ -447,12 +447,27 @@ test('holding a direction walks across the solo bridge and back without opening 
  page.on('pageerror',error=>errors.push(error.message));
  await page.setViewportSize({width:390,height:760});
  await page.addInitScript(()=>{
+  const streams={starts:0,ends:0};
+  (window as any).__streams=streams;
+  const start=AudioBufferSourceNode.prototype.start;
+  AudioBufferSourceNode.prototype.start=function(...args){
+   if(this.loop&&this.buffer?.sampleRate===12000&&this.buffer.duration===6){
+    streams.starts++;
+    this.addEventListener('ended',()=>streams.ends++);
+   }
+   return start.apply(this,args);
+  };
   localStorage.setItem('ih2:solo:unclaimed:v1:pass','1');
   localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'square',position:{x:25.5,y:16}}));
  });
  await page.goto('/?sky-study=1&phase=dusk&weather=clear');
  await page.waitForFunction(()=>(window as any).__pilot?.metrics().ready);
  const state=()=>page.evaluate(()=>(window as any).__pilot.snapshot());
+ const streams=()=>page.evaluate(()=>(window as any).__streams);
+ await page.getByRole('button',{name:'Sound settings',exact:true}).click();
+ await page.getByRole('button',{name:'Close panel',exact:true}).click();
+ await expect.poll(streams).toEqual({starts:1,ends:0});
+ await page.locator('canvas').focus();
  await page.keyboard.down('ArrowUp');
  await page.waitForFunction(()=>{
   const s=(window as any).__pilot.snapshot();
@@ -472,6 +487,10 @@ test('holding a direction walks across the solo bridge and back without opening 
  await page.screenshot({path:info.outputPath('south.png')});
  await expect(page.locator('#panel')).not.toBeVisible();
  expect((await state()).position).toEqual(returned.position);
+ expect(await streams()).toEqual({starts:1,ends:0});
+ await page.keyboard.down('s');
+ try{await expect.poll(streams,{timeout:6500}).toEqual({starts:1,ends:1});}
+ finally{await page.keyboard.up('s');}
  expect(errors).toEqual([]);
 });
 

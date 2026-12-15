@@ -76,3 +76,13 @@ test('Ada recognizes a first harvest, a full basket and an assembled marker with
  assert.match(adaAdvice({...copy,errand},300000).line,/Assemble/);
  assert.match(adaAdvice({...fresh,errand:{...errand,assembled:true}},0).line,/inspector/);
 });
+test('a cut marigold points to a usable reward according to town rights',()=>{
+ const state=createGarden(0);
+ state.produce.marigold=1;
+ for(const use of ['print','locked','trellis'] as const){
+  const advice=adaAdvice(state,0,use);
+  assert.equal(advice.route,use==='locked'?undefined:use);
+  assert.match(gardenNote(state,0,false,use).text,use==='print'?/print/:use==='locked'?/First Pressing/:/trellis/);
+ }
+ assert.equal(state.produce.marigold,1);
+});

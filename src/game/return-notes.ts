@@ -1,15 +1,17 @@
+import type {FlowerUse} from './ada.ts';
 import type {Sash} from './rootglass-sash.ts';
 import {GARDEN_RULES,type GardenLike} from './garden.ts';
 import type {ParcelMark} from './unclaimed-parcel.ts';
 
-export function gardenNote(g:GardenLike,now:number,letterboxMade:boolean){
+export function gardenNote(g:GardenLike,now:number,letterboxMade:boolean,flowers:FlowerUse='print'){
  const time=Math.max(now,g.observedAt);
  const growing=g.beds.flatMap((bed,i)=>bed?[{...bed,bed:i}]:[]);
  growing.sort((a,b)=>a.readyAt-b.readyAt);
  const ripe=growing.find(b=>b.readyAt<=time&&g.produce[b.crop]<GARDEN_RULES.stack);
  if(ripe)return {text:'Bed '+(ripe.bed+1)+' · '+(ripe.crop==='radish'?'Radish':'Marigold')+' ready. Inspect the beds to harvest.'};
  if(g.produce.radish)return {text:letterboxMade?'Take a radish to the café for a tasting.':'Save a radish for Pip’s letterbox or visit the café.'};
- if(g.produce.marigold)return {text:'Take a cut marigold to the bench for a trellis.'};
+ if(g.produce.marigold)return {text:flowers==='print'?'Show Ada your marigold to preview its workshop print.':
+  flowers==='trellis'?'Ask Ada for the route to Mabel’s trellis.':'Save your marigold. First Pressing unlocks Mabel’s trellis.'};
  const first=growing[0];
  if(first){
   const name=first.crop==='radish'?'Radish':'Marigold';

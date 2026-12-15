@@ -6,7 +6,7 @@ import{gardenBedView,gardenGrowthLabel,plantingConfirmation,gardenSideActivity,n
 import {WorkshopUI,duration,type WorkshopCommandResult} from './workshop.ts';
 import './garden.css';
 type PublicGarden={credits:number;target:6;markers:Array<{ownerId:string;ownerName:string;marker:MarkerId}>};
-type GardenHost={wren:()=>boolean;replacePlantReceipt:(previous:string,next:string)=>void;open:(title:string)=>void;body:HTMLElement;feedback:(text:string)=>void;changed:()=>void;owner:()=>string;shared:boolean;publicState:()=>PublicGarden|undefined;canUse:(action:GardenAction)=>boolean;go:(room:'square'|'garden',stopId:string)=>void;accepted:(action:GardenAction)=>void;showFlowerPrint?:()=>void};
+type GardenHost={canMakeTrellis:()=>boolean;visitTrellis:()=>void;wren:()=>boolean;replacePlantReceipt:(previous:string,next:string)=>void;open:(title:string)=>void;body:HTMLElement;feedback:(text:string)=>void;changed:()=>void;owner:()=>string;shared:boolean;publicState:()=>PublicGarden|undefined;canUse:(action:GardenAction)=>boolean;go:(room:'square'|'garden',stopId:string)=>void;accepted:(action:GardenAction)=>void;showFlowerPrint?:()=>void};
 const choiceNames={'sound-end':'The firm, unbroken end','paint-mark':'The painted stripe','square-notch':'The square notch'};
 function writeText(element:HTMLElement,text:string){if(element.textContent!==text)element.textContent=text;}
 function setDisabled(element:HTMLButtonElement|HTMLInputElement|HTMLSelectElement,disabled:boolean){if(element.disabled!==disabled)element.disabled=disabled;}
@@ -272,8 +272,11 @@ export class GardenUI{
   lead.append(adaPortrait(),words);
   const ripe=this.navigation('garden','garden-beds','Walk to the ripe crop');
   const tasting=this.navigation('square','cafe','Walk to the café · keep my radish');
-  ripe.hidden=tasting.hidden=true;
-  b.append(lead,ripe,tasting);
+  const print=this.button('Preview the marigold portrait',()=>this.host.showFlowerPrint?.());
+  const bench=this.button('Walk to the trellis recipe',()=>{if(this.host.canMakeTrellis())this.host.visitTrellis();});
+  const routes={beds:ripe,cafe:tasting,print,trellis:bench};
+  for(const button of Object.values(routes)){button.dataset.gardenNav='true';button.hidden=true;}
+  b.append(lead,...Object.values(routes));
   this.notes?.append(this.el('p','“The committee has approved having roots. It would now like the roots in triplicate.”'),this.el('p','Find three usable pieces, compare their marks, then assemble a distinctive marker by hand. No workshop materials, XP, money or countdown.'));
   const seeds=this.el('p'),recover=this.button('Replace missing starter seeds · free',()=>void this.perform({action:'recover-seeds'}),'recover-seeds');
   const help=this.el('details','','garden-options');help.append(this.el('summary','Starter seed help'),seeds,recover);
@@ -286,11 +289,13 @@ export class GardenUI{
   this.requestSection(b);b.append(this.navigation('garden','garden-desk','Walk to the attendant'),this.navigation('garden','garden-beds','Return to your beds'),this.button('Preview owned markers',()=>this.showMarkers()));const retry=this.retryRow();
   const update=this.active;this.active=()=>{
    update?.();const {state:s,now}=this.view();if(!s)return;
-   const advice=adaAdvice(s,now);
+   const flowers=this.host.shared?(this.host.canMakeTrellis()?'trellis':'locked'):'print';
+   const advice=adaAdvice(s,now,flowers);
    writeText(speech,'“'+advice.line.charAt(0).toUpperCase()+advice.line.slice(1)+'”');
-   const hideBeds=advice.route!=='beds',hideCafe=advice.route!=='cafe';
-   if(ripe.hidden!==hideBeds)ripe.hidden=hideBeds;
-   if(tasting.hidden!==hideCafe)tasting.hidden=hideCafe;
+   for(const [id,button] of Object.entries(routes)){
+    const hide=advice.route!==id;
+    if(button.hidden!==hide)button.hidden=hide;
+   }
    seeds.textContent=`Starter seeds in hand: radish ${s.seeds.radish}, marigold ${s.seeds.marigold}. Growing and ready plants count toward your two-radish/one-marigold supply.`;
    recover.disabled=this.blocked({action:'recover-seeds'})||CROP_IDS.every(c=>s.seeds[c]+s.beds.filter(v=>v?.crop===c).length===CROP_DEFS[c].seedQuota);
    accept.disabled=this.blocked({action:'accept-errand'})||s.errand.accepted;accept.textContent=s.errand.accepted?'Stake errand accepted':'Accept the stake errand · free';

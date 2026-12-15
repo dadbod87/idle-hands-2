@@ -64,7 +64,7 @@ import {weaponRankNotes} from './game/weapon-practice.ts';
 import {BriarControls} from './ui/briar-controls.ts';
 import './ui/briar-controls.css';
 import {wornTrousers} from './game/work-trousers.ts';
-import {POND_CHIME_ID} from './game/bench-furnishings.ts';
+import {POND_CHIME_ID,TRELLIS_ID} from './game/bench-furnishings.ts';
 import {wornMarketShirt} from './game/market-shirt.ts';
 import {waterlinePin} from './game/waterline-pin.ts';
 import {waterlinePinCard} from './ui/waterline-pin.ts';
@@ -2245,7 +2245,9 @@ function openSupplyFavorPanel(){
 }
 if(town)snackShelfUI=new SnackShelfUI({open:openPanel,body,canUse:atCafe,counter:()=>cafeUI?.show(),materials:openSupplyFavorPanel},town);
 cafeUI=new CafeUI({open:openPanel,body,owner:()=>town?.snapshot?.playerId??'local',rig:()=>scene.residentId,headwear:()=>scene.headwear,canUse:atCafe,parcelShelf:snackShelfUI?()=>snackShelfUI?.show():undefined,project:()=>town?.snapshot?.cafe,shared:townMode,bag:received=>workshop.showInventory(false,received?'teapot':undefined),garden:()=>goNamedDestination('square','allotment'),feedback:message=>feedback.textContent=message},workshop);
-gardenUI=new GardenUI({open:openPanel,body,
+const canMakeTrellis=()=>!!town&&ownsFirstPressing(town.snapshot?.quest.awarded);
+gardenUI=new GardenUI({open:openPanel,body,canMakeTrellis,
+ visitTrellis:()=>goNamedDestination('workshop','bench',()=>workshop.showBench(TRELLIS_ID)),
  wren:()=>scene.gardenVisitor,
  replacePlantReceipt:(previous,next)=>{
   if(session.room==='garden'&&!panel.open&&feedback.textContent===previous)feedback.textContent=next;
@@ -2598,7 +2600,7 @@ function offerPlanterWalk(){
 function openingFieldNote(state:WorkshopState,now:number):string{
   const {room,position}=session;
   if(room==='garden'&&state.garden){
-    const note=gardenNote(state.garden,now,state.commission.madeCount>0);
+    const note=gardenNote(state.garden,now,state.commission.madeCount>0,!townMode?'print':canMakeTrellis()?'trellis':'locked');
     if(note.watch&&!townMode)gardenUI?.watchBed(note.watch.bed,note.watch.crop,note.watch.readyAt,note.text);
     return note.text;
   }

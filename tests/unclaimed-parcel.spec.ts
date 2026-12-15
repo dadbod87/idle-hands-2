@@ -195,6 +195,7 @@ test('Moon mica crosses the trail into a reversible workshop lamp without spendi
   await expect(page.getByRole('button',{name:/Brass vines/})).toBeDisabled();
   await expect(page.getByText('Put the lamp away',{exact:true})).toBeHidden();
   await tap('Honey');
+  await expect(page.locator('#panel')).toContainText('follow the moths to Inkwood Glasshouse');
   await page.screenshot({path:info.outputPath('cut.png')});
   await tap('Fit beside the work bench');
   await tap('Close panel');

@@ -1,0 +1,35 @@
+import {test,expect} from '@playwright/test';
+test('Inkwood responds to the fitted cut across tabs without a duplicate flake',async({context,page,baseURL},info)=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.emulateMedia({reducedMotion:'reduce'});
+ const errors:string[]=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ await page.addInitScript(()=>{
+  if(sessionStorage.getItem('loaded'))return;
+  sessionStorage.setItem('loaded','yes');
+  localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'trail',position:{x:9,y:22}}));
+  for(const id of ['pass','trailhead','lookout','delivered','receipt','plate'])localStorage.setItem('ih2:solo:unclaimed:v1:'+id,'1');
+  localStorage.setItem('ih2:solo:moonpool:v1:mica','1');
+  localStorage.setItem('ih2:solo:moonpool:v1:lamp','amber/plain');
+ });
+ await page.goto(baseURL+'/');
+ const trail=()=>page.evaluate(()=>(window as any).__pilot?.metrics()?.visual?.lampTrail);
+ await expect.poll(trail).toBe('amber');
+ await page.screenshot({path:info.outputPath('amber.png')});
+ const bench=await context.newPage();
+ await bench.goto(baseURL+'/');
+ const fit=(value:string)=>bench.evaluate(v=>localStorage.setItem('ih2:solo:moonpool:v1:lamp',v),value);
+ await fit('lagoon/plain');
+ await expect.poll(trail).toBe('lagoon');
+ await page.reload();
+ await expect.poll(trail).toBe('lagoon');
+ await page.screenshot({path:info.outputPath('lagoon.png')});
+ await fit('pearl/plain');
+ await expect.poll(trail).toBe(null);
+ await fit('amber/plain');
+ await expect.poll(trail).toBe('amber');
+ await fit('stored');
+ await expect.poll(trail).toBe(null);
+ expect(await page.evaluate(()=>localStorage.getItem('ih2:solo:moonpool:v1:mica'))).toBe('1');
+ expect(errors).toEqual([]);
+});

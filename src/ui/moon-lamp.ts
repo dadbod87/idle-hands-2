@@ -1,3 +1,4 @@
+import {mothHint} from '../game/lamp-trail.ts';
 import {foundDace} from '../game/lantern-dace.ts';
 import {hasRootglass} from '../game/toll-mole.ts';
 import {cuts,fitLamp,hasMica,lampKey,permitsLamp,readLamp,type Cut,type Lamp,type MicaSkills} from '../game/moon-mica.ts';
@@ -42,7 +43,7 @@ export function lampLink(h:Host,journal:boolean){
    preview.setAttribute('aria-label',cuts[draft.cut].name+' lamp with '+(draft.filigree?'brass vines':'a plain brass stand'));
    for(const [id,b] of options)b.setAttribute('aria-pressed',String(id===draft.cut));
    vine.setAttribute('aria-pressed',String(draft.filigree));
-   message.textContent='Preview · '+cuts[draft.cut].name+(draft.filigree?' with brass vines.':'.')+' One reusable flake. Refit it any time.';
+   message.textContent='Preview · '+cuts[draft.cut].name+(draft.filigree?' with brass vines.':'.')+' Refit any time. '+mothHint(draft.cut);
   };
   const options=new Map<Cut,HTMLButtonElement>();
   const dace=foundDace(h.storage),pearl=pearlEarned(h.storage),rootglass=hasRootglass(h.storage);
@@ -64,7 +65,7 @@ export function lampLink(h:Host,journal:boolean){
    }
    prior=lamp?lamp.cut+'/'+(lamp.filigree?'vine':'plain'):'stored';
    h.changed();putAway.hidden=!lamp;
-   message.textContent=lamp?'Installed to the left of the bench. Stamp denies having a favourite bulb.':'Lamp packed away. The mica is still yours.';
+   message.textContent=lamp?'Installed to the left of the bench. '+mothHint(lamp.cut):'Lamp packed away. The mica is still yours.';
   };
   button('Fit beside the work bench',()=>save(draft));
   const putAway=button('Put the lamp away',()=>save(null));putAway.hidden=!readLamp(h.storage);

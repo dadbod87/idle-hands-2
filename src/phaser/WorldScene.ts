@@ -1,3 +1,4 @@
+import {lampMoths} from './LampMoths.ts';
 import {courtPearl} from './CourtPearl.ts';
 import {PicnicPerformance,pondGuest} from './PondPavilion.ts';
 import {pavilionStep,PavilionSong,PavilionHarmony} from '../game/pond-pavilion.ts';
@@ -284,9 +285,14 @@ export class WorldScene extends Phaser.Scene {
   }
   private lamp?:Phaser.GameObjects.Image;
   private lampLight?:LampLight;
+  private moths?:ReturnType<typeof lampMoths>;
   private fittedLamp:Lamp|null=null;
   setMoonLamp(value:Lamp|null){
     this.fittedLamp=value;
+    if(this.room==='trail'&&this.session.hasLodging&&this.moths?.cut!==value?.cut){
+      this.moths?.destroy();
+      this.moths=value?lampMoths(this,value.cut):undefined;
+    }
     if(!this.lamp)return;
     this.lamp.setVisible(!!value);
     this.lampLight?.fit(value,this.lamp.x,this.lamp.y);
@@ -2237,6 +2243,7 @@ export class WorldScene extends Phaser.Scene {
     if(this.room.startsWith('home'))finishIllustration(this,homeGround,paintRoom);
     if(this.room==='lodging')finishIllustration(this,'lodging-rented-room',paintRoom);
     this.briarArt=undefined;
+    this.moths=undefined;
     this.ford=undefined;this.scouting=false;this.teaCase=undefined;this.visitorAnimal=undefined;this.stumpMole=undefined;this.trailSeals.clear();this.parcelNest=undefined;this.nightCourier=undefined;this.caveArt=undefined;this.bankRun=undefined;this.tideBrooch=undefined;this.sashView=undefined;this.sashDesign='';this.stamp=undefined;
     if(this.room!==MOONPOOL&&!isLowerRoom(this.room)&&this.room!==BRIAR_HOLLOW)image(this.room==='neighborhood'?'connected-streets':this.room==='square'?'variety-town-terrain':this.room==='garden'?'garden-ground':this.room==='lodging'?'lodging-rented-room':this.room==='trail'?TRAIL_ART.ground:this.room==='glasshouse'?'glasshouse-interior':this.room==='pumpworks'?'pumpworks-floor':this.room==='mossbank'?'mossbank-ground':this.room==='hidden-valley'?'valley-ground':this.room.startsWith('home')?homeGround:'ground-workshop',0,0,-1000);
     const label=(x:number,y:number,value:string)=>this.add.text(x*TILE,y*TILE,value,{fontFamily:'Georgia,serif',fontSize:13,color:'#343c36',backgroundColor:'#f3e6c5',padding:{x:9,y:5}}).setOrigin(.5).setDepth(y*TILE);
@@ -2389,6 +2396,7 @@ export class WorldScene extends Phaser.Scene {
       ];
       this.add.rectangle(242,185,21,15,0xf1e1b6).setStrokeStyle(1,0x927e5b).setRotation(-.16).setDepth(183);
     } else if(this.room==='trail') {
+      if(this.session.hasLodging&&this.fittedLamp)this.moths=lampMoths(this,this.fittedLamp.cut);
       const hollow=INKWOOD_BRIAR_PATH.point;
       inkwoodArt(this,(hollow.x+.5)*TILE,hollow.y*TILE,Object.values(glasshouseTextures));
       const trailSign=(x:number,y:number,title:string,seal?:Phaser.GameObjects.Graphics)=>wayplate(this,x*TILE,y*TILE,title,false,{seal});
@@ -3173,6 +3181,7 @@ export class WorldScene extends Phaser.Scene {
     workDial:this.workOwl?.progress??-1,
     gardenReady:this.textures.exists('joinery-garden'),releasedPaint:this.releasedPaint,
     ford:this.ford?.activity,
+    lampTrail:this.moths?.cut??null,
     cavePaint:['moonpool-basalt','moonpool-basin'].filter(key=>this.textures.exists(key)).length,
     trailPaint:['inkwood-ridge','inkwood-verge'].filter(key=>this.textures.exists(key)).length,
     benchMark:this.benchTray?.visibleMark??0,landingOffset:this.landingOffset,crossing:this.lastCrossing??null,doorOpening:this.thresholds.reduce((v,d)=>Math.max(v,d.opening),0),
@@ -3239,6 +3248,7 @@ export class WorldScene extends Phaser.Scene {
     }
     this.residentialLife?.update(this.ambientMs,this.ambientEnabled&&this.room==='neighborhood',
       this.room==='neighborhood'&&!document.hidden&&minute>=360&&minute<1140,this.session.position,this.sky?.gardenLights()??0);
+    this.moths?.update(this.ambientMs,this.ambientEnabled);
     this.commonsLife?.update(this.ambientMs,this.ambientEnabled,this.cameras.main.worldView,this.session.locked?undefined:this.session.position);
     this.commonsLife?.showRiverFloat(this.riverCast,this.cameras.main.worldView,this.ambientMs,this.ambientEnabled,this.riverCast?this.riverNow():0);
     if(this.room==='square'||this.room==='hidden-valley'){

@@ -1,4 +1,4 @@
-import {woodlandDesk,woodlandFloor} from './WoodlandVerge.ts';
+import {woodlandDesk,woodlandFloor,woodlandMarker} from './WoodlandVerge.ts';
 import {bankTap} from '../game/bank-footwork.ts';
 import {BenchTray} from './BenchTray.ts';
 import {arrivalStep,arrivalPose,type ArrivalStep} from '../game/door-approach.ts';
@@ -188,7 +188,7 @@ export class WorldScene extends Phaser.Scene {
   }
   outingState?:()=>OutingState;private outingPost?:Phaser.GameObjects.Image;private outingCrossing?:Phaser.GameObjects.Image;private outingKey='';
   refreshOuting(){this.outingKey='';}
-  private drawOuting(){const s=this.outingState?.();if(!s||!this.outingPost)return;const key=JSON.stringify([s.revision]);if(key===this.outingKey)return;this.outingKey=key;const stage=s.active?.stage??(s.journal.length?4:0);this.outingPost.setTexture('outing-post-'+(stage>=4?'repaired':stage===3?'pinned':stage>=2?'aligned':'broken'));this.outingCrossing?.setTexture('outing-'+(s.active?.variant??'wind'));}
+  private drawOuting(){const s=this.outingState?.();if(!s||!this.outingPost)return;const key=JSON.stringify([s.revision]);if(key===this.outingKey)return;this.outingKey=key;const stage=s.active?.stage??(s.journal.length?4:0);this.outingPost.setTexture('outing-post-'+(stage>=4?'repaired':stage===3?'pinned':stage>=2?'aligned':'broken'));this.outingCrossing?.setTexture(woodlandMarker(this,s.active?.variant??'wind',s.active?.route==='main'));}
   private trailStamps:readonly string[]=[];
   moonpool?:Mirrors;
   stampFollows=false;
@@ -2182,7 +2182,7 @@ export class WorldScene extends Phaser.Scene {
       for(const stop of OUTING_STOPS){
         const desk=stop.id==='outing-desk';
         const px=(stop.point.x+.5)*TILE,py=(stop.point.y+.5)*TILE;
-        const texture=desk?woodlandDesk(this):stop.id==='outing-crossing'?'outing-wind':stop.id==='outing-detour'?'outing-detour':'outing-post-broken';
+        const texture=desk?woodlandDesk(this):stop.id==='outing-crossing'?woodlandMarker(this,'wind'):stop.id==='outing-detour'?woodlandMarker(this,'detour'):'outing-post-broken';
         if(desk)woodlandFloor(this,px,py,false);
         const image=this.add.image(px,py,texture).setOrigin(.5,.92).setScale(texture==='wayfinders-counter'?.4:.8).setDepth(py);
         if(desk)this.occluders.push({image,x:px-64,y:py,width:128,height:104});

@@ -153,3 +153,50 @@ export function woodlandDesk(scene:Phaser.Scene){
  tex.refresh();
  return key;
 }
+
+export function woodlandMarker(scene:Phaser.Scene,kind:'wind'|'soft-bank'|'detour',crossed=false){
+ const key='woodland-'+kind+(crossed?'-supported':'');
+ if(scene.textures.exists(key))return key;
+ const tex=scene.textures.createCanvas(key,200,180);
+ if(!tex)return 'outing-'+kind;
+ const c=tex.context;
+ const {oval,path}=brushes(c);
+ const timber=(d:string,w:number)=>{
+  path(d,'',edge,w+4);path(d,'','#834c32',w);
+  c.save();c.translate(-1,-2);
+  path(d,'','#bc7d44',w*.62);path(d,'','#f3c176',1.6);c.restore();
+ };
+ oval(105,149,70,12,'#41382b38');oval(91,147,56,7,'#393d2f47');
+ if(kind==='wind'){
+  if(crossed)timber('M112 149L122 91M118 111L108 98',9);
+  timber('M49 142L82 116L146 81M83 117L91 79M113 102L150 114',13);
+  for(const [x,y] of [[49,142],[91,79],[150,114]]){
+   oval(x,y,8,7,edge);oval(x,y,6,5,'#fbca84');oval(x,y,3,2,'#aa643a');
+  }
+  for(const [x,y,a] of [[145,75,-.7],[136,73,.6],[159,85,.3],[151,61,-1.4],[130,88,-.2],[95,92,-.6]]){
+   oval(x,y,14,7,a>0?'#365842':'#53733f',a);
+   oval(x-1,y-3,11,3,a>0?'#719353':'#a8b451',a);
+  }
+  if(crossed)path('M113 94L126 101M115 90L128 97','','#f7d37e',3);
+ }else if(kind==='soft-bank'){
+  path('M30 139Q66 118 116 132T176 130Q147 157 92 146T30 139Z','#458282','#38645c',2);
+  path('M51 138L76 134M121 141L140 142','','#bce6d5',2);
+  for(const x of [59,139])timber(`M${x} 139v-44`,9);
+  const line=crossed?'M55 104L142 105':'M55 104Q89 139 142 105';
+  path(line,'',edge,7);path(line,'','#e0b260',4);
+ }else{
+  timber('M95 151V57',14);
+  path('M49 68H130L152 87L130 104H49Z','#865037',edge,3);
+  path('M49 62H130L152 81L130 99H49Z','#e2b15e',edge,3);
+  path('M53 66H129L143 79M57 93H86','','#ffe3a2',3);
+  path('M71 81H127M115 72L127 81L115 90','','#264e44',5);
+  for(const y of [72,90])oval(58,y,3,3,edge);
+  path('M87 114L103 117M87 119L103 122','','#f7d77b',3);
+ }
+ for(const x of [38,71,154]){
+  oval(x,152,15,4,'#34483955');
+  for(const v of [-1,0,1])oval(x+v*5,148,3,9,v?'#52703d':'#899b49',v*.8);
+ }
+ tex.refresh();
+ return key;
+}

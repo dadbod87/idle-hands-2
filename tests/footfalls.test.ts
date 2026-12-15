@@ -43,3 +43,16 @@ test('the Market Shelter opening and floorboards share a footprint, leaving rese
  assert.equal(walk(26.2,900),undefined);
  assert.equal(walk(24.9,1200),'board-left');
 });
+
+test('walking through the square changes the sound without resetting stride or replaying a correction',()=>{
+ const f=new Footfalls();
+ let ms=0;
+ const walk=(x:number,y:number)=>f.advance('square',{x,y},ms+=250);
+ assert.equal(walk(18,25),undefined);
+ assert.equal(walk(19.3,25),'stone-right');
+ assert.equal(walk(40,44),undefined);
+ assert.equal(walk(40,42.8),'needles-left');
+ assert.equal(walk(40,44.1),'grass-right');
+ assert.equal(walk(69,30),undefined);
+ assert.equal(walk(69,31.3),'soil-left');
+});

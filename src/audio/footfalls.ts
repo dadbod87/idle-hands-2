@@ -1,12 +1,13 @@
 import {COMMONS_SHELTERS} from '../game/town-expansion.ts';
 import {insideStall} from '../game/walk-in.ts';
-import type {Point,Room} from '../game/world.ts';
+import {townGround} from '../phaser/TownGround.ts';
+import {TILE,type Point,type Room} from '../game/world.ts';
 
 export const underCover=(room:Room,p?:Point)=>room==='square'&&!!p&&
  COMMONS_SHELTERS.some(s=>s.kind==='market'&&insideStall(s,p));
 
 const surfaces={trail:'leaf',moonpool:'pool',garden:'soil',lodging:'board'} as const;
-export const steps=['leaf-left','leaf-right','pool-left','pool-right','soil-left','soil-right','board-left','board-right'] as const;
+export const steps=['leaf-left','leaf-right','pool-left','pool-right','soil-left','soil-right','board-left','board-right','stone-left','stone-right','grass-left','grass-right','needles-left','needles-right'] as const;
 export type Step=typeof steps[number];
 
 // Distance is in world tiles. Never play a backlog after a pause, teleport
@@ -18,8 +19,8 @@ export class Footfalls{
  private last=-Infinity;
  private right=false;
  advance(room:Room,point:Point|undefined,now:number):Step|undefined{
-  const floor=underCover(room,point)?'board':surfaces[room as keyof typeof surfaces];
-  if(!point||!floor){
+  const indoor=surfaces[room as keyof typeof surfaces];
+  if(!point||(room!=='square'&&!indoor)){
    this.previous=undefined;this.distance=0;return;
   }
   const prev=this.previous;
@@ -34,6 +35,8 @@ export class Footfalls{
   if(this.distance<1.18)return;
   this.distance%=1.18;
   if(now-this.last<205)return;
+  const ground=room==='square'?townGround((point.x+.5)*TILE,(point.y+.5)*TILE):indoor;
+  const floor=underCover(room,point)?'board':ground==='earth'?'soil':ground;
   this.last=now;this.right=!this.right;
   return `${floor}-${this.right?'right':'left'}`;
  }
@@ -41,7 +44,8 @@ export class Footfalls{
 
 export function renderStep(id:Step,rate:number){
  const right=id.endsWith('right'),wet=id.startsWith('pool'),wood=id.startsWith('board'),leaf=id.startsWith('leaf');
- const out=new Float32Array(Math.round(rate*((wet?.194:wood?.163:leaf?.147:.132)+(right?.008:0))));
+ const hard=id.startsWith('stone'),pine=id.startsWith('needles'),lawn=id.startsWith('grass');
+ const out=new Float32Array(Math.round(rate*((hard?.116:pine?.178:lawn?.098:wet?.194:wood?.163:leaf?.147:.132)+(right?.008:0))));
  let seed=right?14267:471,soft=0;
  for(let i=0;i<out.length;i++){
   const t=i/rate;
@@ -53,7 +57,14 @@ export function renderStep(id:Step,rate:number){
   const scuff=(leaf?noise*.025:soft*.046)*(Math.exp(-45*t)+toe*35*Math.exp(-31*toe));
   const echo=wet?Math.sin(2*Math.PI*(523*toe+970*toe*toe))*.018*Math.exp(-27*toe):
    wood?Math.sin(2*Math.PI*362*t)*.013*Math.exp(-23*t):0;
-  out[i]=(body+scuff+echo)*Math.min(1,t/.004,(out.length-1-i)/(.022*rate));
+  // A heel followed by a lighter toe on cobbles. Pine litter snaps
+  // twice as weight rolls forward. Grass barely brushes the soles.
+  const snap=(start:number)=>t<start?0:noise*.035*Math.exp(-163*(t-start));
+  const contact=hard?body*.84+snap(.005)+snap(.046)*.6+
+    Math.sin(6.283*(right?827:748)*t)*.02*Math.exp(-63*t):
+   pine?body*.48+scuff*.67+snap(.014)+snap(right?.071:.061)+snap(.093)*.6:
+   lawn?body*.42+scuff*.47:body+scuff+echo;
+  out[i]=contact*Math.min(1,t/.004,(out.length-1-i)/(.022*rate));
  }
  return out;
 }

@@ -1,5 +1,5 @@
 import {surfaceLight} from '../art/storm-weather.ts';
-import {COMMONS_TREES} from '../game/town-expansion.ts';
+import {townGround} from './TownGround.ts';
 import type Phaser from 'phaser';
 import {ART} from '../art/kit.ts';
 import {roadSurface} from './TownRoads.ts';
@@ -32,10 +32,11 @@ export class Footfalls {
    this.next=distance+pace-(distance-this.next)%pace;
    const px=x-4*(dx+side*dy)/moved,py=y+3+3*(side*dx-dy)/moved;
    mark.at=time;
-   mark.surface=roadSurface(px,py);
+   const ground=townGround(px,py);
+   const litter=ground==='needles'||ground==='leaf';
+   mark.surface=litter?'grass':ground;
    mark.wet=surfaceLight(this.scene).rain;
-   mark.leaves=!mark.wet&&mark.surface!=='stone'&&COMMONS_TREES.some(tree=>
-    (tree.x*32-px)**2+(tree.y*32-py)**2<82**2);
+   mark.leaves=!mark.wet&&litter;
    mark.ink.setPosition(px,py).setRotation(mark.wet?0:Math.atan2(dy,dx)).setVisible(true);
   }
   for(const {ink,at,surface,wet,leaves} of this.marks){

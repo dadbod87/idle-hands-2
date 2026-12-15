@@ -39,3 +39,21 @@
  .outing-signoff > div { flex-basis: 8rem; }
  #panel-body .outing-signoff p { line-height: 1.2; }
 }
+
+.outing-panel .outing-assembly {
+ position:relative;
+ background:radial-gradient(ellipse at 34% 20%,#ffefc6,#d6d5aa 69%,#a6bb95);
+ box-shadow:inset 0 0 0 1px #82643977,inset 0 0 0 5px #fff5ca6e;
+}
+.outing-assembly canvas {display:block;width:100%;height:auto}
+.outing-panel button.joint-target {
+ position:absolute;transform:translate(-50%,-50%);
+ display:grid;place-items:center;
+ width:44px;height:44px;min-height:44px;padding:0;margin:0;
+ color:#fff2b6;font:bold 20px Georgia;
+ background:radial-gradient(circle,#204c43 0 30%,#ebc265 32% 38%,transparent 41% 57%,#a7782f 59% 64%,transparent 66%);
+ border:0;border-radius:50%;box-shadow:none;
+}
+.outing-panel button.joint-target:focus-visible {outline:3px solid #782f16;outline-offset:1px}
+.outing-panel .seating button.joint-target {visibility:hidden}
+.outing-pieces:has(>button:only-child){grid-template-columns:1fr}

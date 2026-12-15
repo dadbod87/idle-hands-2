@@ -1,3 +1,4 @@
+import {repairDiagram} from './waymarker.ts';
 import {MOSSWALK_BOOTS} from '../game/mosswalk-boots.ts';
 import{OUTING_STOPS,condition,createOuting,earnedFieldCertificate,outingNext,type OutingState,type OutingIntent,type OutingStation}from'../game/outing.ts';
 import{OutingSaveWriter}from'../persistence/outing-save.ts';import type{TownClient}from'./town-client.ts';import './outing.css';
@@ -44,7 +45,7 @@ export class OutingUI{
  private walk(id:string,label?:string){const b=this.button(label??'Walk to '+OUTING_STOPS.find(s=>s.id===id)!.name,()=>this.host.go(id));b.dataset.outingNav=id;this.host.body.append(b);}
  private async act(intent:OutingIntent,retry=false){
   if(this.busy||this.owner!==(this.town?.snapshot?.playerId??'local'))return;const station=this.near();if(!station&&!retry){this.message='Walk to the work stop first.';this.render();return;}
-  const epoch=this.epoch,owner=this.owner,revision=this.snapshot().revision;this.busy=true;this.message='Confirming your work…';this.render();
+  const epoch=this.epoch,owner=this.owner,{revision,active}=this.snapshot();this.busy=true;this.message='Confirming your work…';this.render();
   try{if(this.town){if(this.town.isSaving&&!retry)throw new Error('Another change is being confirmed.');if(retry)await this.town.retry(()=>this.opened&&this.epoch===epoch);else await this.town.command({kind:'outing',outingAction:intent},()=>this.opened&&this.epoch===epoch);this.message=this.town.lastMessage;}
    else{
     // Retry uses a placeholder intent. Never play its suggested reward.
@@ -53,7 +54,7 @@ export class OutingUI{
     this.message=this.local.message;
    }
    this.host.changed();
-  }catch(error){this.message=(error as Error).message;}finally{this.busy=false;if(this.opened&&this.epoch===epoch&&this.owner===owner){this.render();if(innerHeight<500||parseFloat(getComputedStyle(document.documentElement).fontSize)>20)this.focusNext();else{const status=this.host.body.querySelector<HTMLElement>('.outing-status');if(status){status.focus({preventScroll:true});this.reveal(status);}}}}
+  }catch(error){this.message=(error as Error).message;}finally{this.busy=false;if(this.opened&&this.epoch===epoch&&this.owner===owner){this.render(active&&!retry?{id:active.id,from:active.stage}:undefined);if(innerHeight<500||parseFloat(getComputedStyle(document.documentElement).fontSize)>20)this.focusNext();else{const status=this.host.body.querySelector<HTMLElement>('.outing-status');if(status){status.focus({preventScroll:true});this.reveal(status);}}}}
  }
  private fieldCertificate(entries:OutingState['journal']){
   const completed=new Set(entries.map(entry=>entry.variant));
@@ -82,7 +83,7 @@ export class OutingUI{
   signoff.append(copy);
   return signoff;
  }
- private render(){
+ private render(transition?:{id:string;from:number}){
   const b=this.host.body,s=this.snapshot(),run=s.active,station=this.near();this.key=JSON.stringify([this.town?.snapshot?.playerId??'local',s.revision]);b.replaceChildren();b.classList.add('outing-panel');
   if(!run)b.append(this.p('A little woodland work. Your other jobs keep going.','outing-scope'));
   if(this.town&&!this.town.snapshot?.outing){b.append(this.p('Update the practice town before starting an outing. Your existing progress is kept.'));return;}
@@ -93,7 +94,7 @@ export class OutingUI{
    if(station==='outing-desk'){for(const tool of(next.tool==='brace'?['brace','rope']as const:['rope','brace']as const))b.append(this.button('Borrow '+tool+(tool===next.tool?' · suited to this route':' · try another way'),()=>void this.act({action:'start',tool}),'start-'+tool));}else this.walk('outing-desk','Walk to the woodland work desk');
   }else{
    const c=condition(run.variant);b.append(this.p(c.title+' · Borrowed '+run.tool,'outing-condition'));
-   const image=document.createElement('img');image.src='/art/outing/post-'+(run.stage>=4?'repaired':run.stage===3?'pinned':run.stage>=2?'aligned':'broken')+'.svg';image.alt=run.stage>=4?'Repaired wooden waymarker pointing west toward town.':'A wooden arrow assembly awaiting your repair.';image.width=200;image.height=180;image.className='outing-assembly';b.append(image);
+   const anchor=b.lastElementChild!;
    if(run.stage===0){b.append(this.p(c.detail));if(station==='outing-crossing')b.append(this.button('Secure this route with '+run.tool,()=>void this.act({action:'cross',runId:run.id}),'cross'));else this.walk('outing-crossing','Woodland bend · direct route');if(station==='outing-detour')b.append(this.button('Take the marked detour',()=>void this.act({action:'detour',runId:run.id}),'detour'));else this.walk('outing-detour','Marked detour · same waymarker');}
    else if(run.stage<4){
     const instructions=['','Position the arrow toward town, to the west.','Fit the brass pin through the aligned joint.','Fasten the borrowed support. The arrow has no further objections.'];b.append(this.p(instructions[run.stage]));
@@ -103,7 +104,10 @@ export class OutingUI{
      if(run.stage===2)pieces.append(this.button('● Fit the brass pin',()=>void this.act({action:'pin',runId:run.id}),'pin'));
      if(run.stage===3)pieces.append(this.button('⌁ Fasten the '+run.tool,()=>void this.act({action:'secure',runId:run.id}),'secure'));b.append(pieces);
     }
-   }else{b.append(this.p('The arrow points home. Report back to record your repair and return the tool.'));if(station==='outing-desk')b.append(this.button('Record repair & return tool',()=>void this.act({action:'finish',runId:run.id}),'finish'));else this.walk('outing-desk','Report back at the desk');}
+   }else{b.append(this.p('The arrow points home. Report back at the lantern desk northwest of here to record your repair and return the tool.'));if(station==='outing-desk')b.append(this.button('Record repair & return tool',()=>void this.act({action:'finish',runId:run.id}),'finish'));else this.walk('outing-desk','Report back at the desk');}
+   const action=b.querySelector<HTMLButtonElement>('.outing-pieces button')??undefined;
+   const animate=station==='outing-post'&&transition?.id===run.id&&transition.from+1===run.stage;
+   anchor.after(repairDiagram(run,animate,action));
    if(station==='outing-desk'){for(const tool of['brace','rope']as const)if(tool!==run.tool)b.append(this.button('Exchange for '+tool+' · free',()=>void this.act({action:'borrow',runId:run.id,tool}),'borrow-'+tool));if(run.stage<4){const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent='End this outing';details.append(summary,this.p('Return the tool without recording a repair. Your other progress is untouched.'),this.button('Return tool · leave unfinished',()=>void this.act({action:'leave',runId:run.id}),'leave'));b.append(details);}}
    else this.walk('outing-desk','Back to the tool desk');
   }
@@ -135,6 +139,6 @@ export class OutingUI{
   else b.append(journal);
   const status=this.p(this.message||(!this.town&&this.local.blocked?this.local.message:run?'Tools are borrowed. Follow the marked stops, then return to the desk.':s.journal.length?'Tool returned. Your repair is saved.':'Borrowing is free. You can return unfinished.'),'outing-status');status.role='status';status.tabIndex=-1;const conditionLine=b.querySelector('.outing-condition');if(!run&&s.journal.length)journal.after(status);else if(conditionLine)conditionLine.after(status);else b.append(status);
   if(this.town?.retryAvailable||this.local.canRetry)b.append(this.button('Retry the same pending request',()=>void this.act(run?{action:'finish',runId:run.id}:{action:'start',tool:'brace'},true),'retry'));
-  if(!this.town&&this.local.blocked)for(const button of b.querySelectorAll<HTMLButtonElement>('[data-outing-action]'))button.disabled=true;
+  if(!this.town&&this.local.blocked)for(const button of b.querySelectorAll<HTMLButtonElement>('[data-outing-action],.joint-target'))button.disabled=true;
  }
 }

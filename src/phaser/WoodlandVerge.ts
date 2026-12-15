@@ -1,3 +1,4 @@
+import {paintWaymarker,markerStage,type Loan} from '../art/waymarker.ts';
 import type Phaser from 'phaser';
 
 // Bake the two clearings once. They are ground decoration only, below the
@@ -197,6 +198,19 @@ export function woodlandMarker(scene:Phaser.Scene,kind:'wind'|'soft-bank'|'detou
   oval(x,152,15,4,'#34483955');
   for(const v of [-1,0,1])oval(x+v*5,148,3,9,v?'#52703d':'#899b49',v*.8);
  }
+ tex.refresh();
+ return key;
+}
+
+// The journal records the route but not which tool was returned. Use the
+// town's permanent bands once signed off, never infer a loan from the weather.
+export function woodlandPost(scene:Phaser.Scene,stage:number,tool?:Loan){
+ const state=markerStage(stage);
+ const key='waymarker-'+state+(stage===4?'-'+(tool??'town'):'');
+ if(scene.textures.exists(key))return key;
+ const tex=scene.textures.createCanvas(key,200,180);
+ if(!tex)return 'outing-post-'+state;
+ paintWaymarker(tex.context,stage,tool??'town');
  tex.refresh();
  return key;
 }

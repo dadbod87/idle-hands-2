@@ -8,7 +8,7 @@ for(const shape of[{name:'desktop',w:1440,h:900,text:100},{name:'phone',w:360,h:
  await tap('#interact');await expect(page.locator('#panel-title')).toHaveText('Woodland work');await tap('[data-outing-action=start-rope]');await expect(page.locator('.outing-condition')).toContainText('Wind at the bend');await page.screenshot({path:out+'/outing-'+shape.name+'-borrowed.png'});
  await page.getByRole('button',{name:'Woodland bend · direct route',exact:true}).click();await expect(page.locator('#panel-title')).toHaveText('Woodland work',{timeout:20000});await tap('[data-outing-action=cross]');await expect(page.locator('.outing-status')).toContainText('needs a brace');
  await page.getByRole('button',{name:'Marked detour · same waymarker',exact:true}).click();await expect(page.locator('[data-outing-action=detour]')).toBeVisible({timeout:20000});await tap('[data-outing-action=detour]');await page.getByRole('button',{name:'Walk to the leaning waymarker',exact:true}).click();await expect(page.locator('[data-outing-action=align-west]')).toBeVisible({timeout:20000});if(shape.name==='short200'){await expect(page.locator('[data-outing-action=align-west]')).toBeFocused();expect(await page.locator('[data-outing-action=align-west]').evaluate(el=>{const r=el.getBoundingClientRect(),head=document.querySelector('.dialog-head')!.getBoundingClientRect();return r.top>=head.bottom&&r.bottom<=innerHeight-10;})).toBe(true);}
- await tap('[data-outing-action=align-east]');await expect(page.locator('.outing-status')).toContainText('Town is west');if(shape.name==='phone')await tap('[data-outing-action=align-west]');else{await page.locator('[data-outing-action=align-west]').focus();await page.keyboard.press('Enter');}await expect(page.locator('.outing-assembly')).toHaveAttribute('src','/art/outing/post-aligned.svg');await page.reload();await expect.poll(()=>page.evaluate(()=>(window as any).__pilot?.metrics().ready)).toBe(true);await page.evaluate(text=>document.documentElement.style.fontSize=text+'%',shape.text);await tap('#interact');await expect(page.locator('[data-outing-action=pin]')).toBeVisible();await tap('[data-outing-action=pin]');await expect(page.locator('.outing-assembly')).toHaveAttribute('src','/art/outing/post-pinned.svg');await tap('[data-outing-action=secure]');await expect(page.locator('.outing-assembly')).toHaveAttribute('src','/art/outing/post-repaired.svg');await page.screenshot({path:out+'/outing-'+shape.name+'-repaired.png'});
+ await tap('[data-outing-action=align-east]');await expect(page.locator('.outing-status')).toContainText('Town is west');if(shape.name==='phone')await tap('[data-outing-action=align-west]');else{await page.locator('[data-outing-action=align-west]').focus();await page.keyboard.press('Enter');}await expect(page.locator('.outing-assembly')).toHaveAttribute('data-stage','aligned');await page.reload();await expect.poll(()=>page.evaluate(()=>(window as any).__pilot?.metrics().ready)).toBe(true);await page.evaluate(text=>document.documentElement.style.fontSize=text+'%',shape.text);await tap('#interact');await expect(page.locator('[data-outing-action=pin]')).toBeVisible();await tap('[data-outing-action=pin]');await expect(page.locator('.outing-assembly')).toHaveAttribute('data-stage','pinned');await tap('[data-outing-action=secure]');await expect(page.locator('.outing-assembly')).toHaveAttribute('data-stage','repaired');await page.screenshot({path:out+'/outing-'+shape.name+'-repaired.png'});
  await page.getByRole('button',{name:'Report back at the desk',exact:true}).click();await expect(page.locator('[data-outing-action=finish]')).toBeVisible({timeout:20000});await tap('[data-outing-action=finish]');await expect(page.getByRole('heading',{name:'Waymarker repaired',exact:true})).toBeVisible();await expect(page.getByText('Woodland journal · 1 repair',{exact:true})).toBeVisible();expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('ih2:woodland-outing:v1')!).state.journal.length)).toBe(1);expect(await page.evaluate(()=>localStorage.getItem('ih2:workshop:v2'))).toBe(original);
  await page.getByText('Woodland journal · 1 repair',{exact:true}).click();await expect(page.locator('[data-outing-note]').first()).toBeFocused();await expect.poll(()=>page.locator('[data-outing-note]').first().evaluate(el=>{const r=el.getBoundingClientRect(),head=document.querySelector('.dialog-head')!.getBoundingClientRect();return r.top>=head.bottom&&r.bottom<=innerHeight-10;})).toBe(true);await page.screenshot({path:out+'/outing-'+shape.name+'-journal.png'});await tap('[data-outing-action=start-rope]');await expect(page.locator('.outing-condition')).toContainText('Soft bank');await page.getByText('End this outing',{exact:true}).click();await tap('[data-outing-action=leave]');expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('ih2:woodland-outing:v1')!).state.journal.length)).toBe(1);expect(await page.locator('dialog').evaluate(e=>e.scrollWidth<=e.clientWidth)).toBe(true);expect(commands).toEqual([]);expect(errors).toEqual([]);
  writeFileSync(out+'/outing-'+shape.name+'.json',JSON.stringify({fixture:'Legal elapsed local both-busy/full-stock/completed-marker save and explicit woodland-desk starting feet. Native actual walk, wrong-tool/refusal, detour, all repair steps, reload, return, journal, changed second condition and unfinished leave. No API interception, fake runtime clock or reward grant; browser/text/touch emulation only.',ordinaryRawSaveExact:true,commands,errors},null,2));
@@ -167,4 +167,57 @@ test('a borrowed woodland tool rides on the pack until exchanged or returned',as
  await atDesk();
  await page.getByText('End this outing',{exact:true}).click();
  await action('leave',null);
+});
+
+for(const reduced of [false,true])test('repair the illustrated arrow directly and keep the pin on reload · '+(reduced?'still':'motion'),async({browser},info)=>{
+ const {applyOuting,createOuting}=await import('../src/game/outing.ts');
+ const loan=applyOuting(createOuting(),{action:'start',tool:'brace'},1,'outing-desk','repair');
+ const approach=applyOuting(loan.state,{action:'cross',runId:'repair'},2,'outing-crossing');
+ expect(approach.ok).toBe(true);
+ const page=await browser.newPage({viewport:{width:360,height:740},hasTouch:true,reducedMotion:reduced?'reduce':'no-preference'});
+ const errors:string[]=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ try{
+  await page.addInitScript(state=>{
+   if(localStorage.getItem('ih2:woodland-outing:v1'))return;
+   localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'square',position:{x:74,y:54}}));
+   localStorage.setItem('ih2:woodland-outing:v1',JSON.stringify({version:1,state,receipts:[]}));
+  },approach.state);
+  const ready=()=>page.waitForFunction(()=>(window as any).__pilot?.metrics().ready);
+  const inspect=()=>page.locator('#interact').tap();
+  const assembly=page.locator('.outing-assembly');
+  const read=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('ih2:woodland-outing:v1')!).state);
+  await page.goto('/?sky-study=1&phase=dusk&weather=clear');
+  await ready();
+  await page.screenshot({path:info.outputPath('road.png')});
+  await inspect();
+  await expect(assembly).toHaveAttribute('data-stage','broken');
+  const images=new Set<string>();
+  for(const [index,next] of ['aligned','pinned','repaired'].entries()){
+   const target=assembly.getByRole('button');
+   await expect(target).toBeInViewport();
+   const rect=await target.boundingBox();
+   expect(rect!.width).toBeGreaterThanOrEqual(44);
+   await target.tap();
+   await expect(assembly).toHaveAttribute('data-stage',next);
+   if(reduced)expect(await assembly.evaluate(e=>e.classList.contains('seating'))).toBe(false);
+   await expect(assembly).not.toHaveClass(/seating/);
+   images.add(await assembly.locator('canvas').evaluate((c:HTMLCanvasElement)=>c.toDataURL()));
+   await page.screenshot({path:info.outputPath(next+'.png')});
+   const state=await read();
+   expect(state.active.stage).toBe(index+2);
+   expect(state.revision).toBe(index+3);
+   if(next==='pinned'){
+    await page.reload();await ready();await inspect();
+    await expect(assembly).toHaveAttribute('data-stage','pinned');
+    await expect(assembly).not.toHaveClass(/seating/);
+   }
+  }
+  expect(images.size).toBe(3);
+  expect((await read()).journal).toEqual([]);
+  await expect(assembly.getByRole('button')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await page.screenshot({path:info.outputPath('road-fixed.png')});
+  expect(errors).toEqual([]);
+ }finally{await page.close();}
 });

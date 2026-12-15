@@ -84,3 +84,11 @@ The receipt at be3e3ff8 offers both a walk to the bells and a look at the map. P
 Players can now touch the actual stones, use the three buttons or play with number keys. The appeal ends with a pearl on the center stone. Night court previews the cap before players choose whether to fit it. The new bestiary looks up previous work and has no independent save. Its six entries include the clerk’s warning about trapped moons.
 
 Watch a first-time player choose a stone on a trapped moon, recover a leap and find the lamp bench. Check whether the pearl reveal, forecast and optional rematch work on a physical phone. Keep cooperative rewards separate until the server can verify a shared discovery. Consider a shared visit where the keeper of the lamp can show the recorded sighting to a guest.
+
+## December 14 · A garden worth visiting
+
+Today the shared catalog previews eight borders in House, Garden and Gate views. Owning a planter unlocks pickets and rails, a letterbox unlocks brick and ironwork, a trellis unlocks hedge and mossy stone, and a chime unlocks glass and brass. An owner can pin a finish even when its furnishing is in the Bag. Without a pin the front placement or street chooses the look. See src/game/garden-fence.ts and src/ui/fence-preview.ts.
+
+Before adding more styles, ask a new owner to pin a gate, move the furnishing and invite a second player to find the house. Check that both players see the same gate after reconnecting, that the path stays open and that clearing the pin restores the expected border. If owners miss the connection, show a small preview of both finishes on the crafting recipe and offer a return to the garden after crafting.
+
+For a future waterfront visit, start with one public fishing dock and a garden above a low retaining wall. Keep the shoreline open to everyone. Let a carpenter progress from weathered timber to a carved gate, a gardener train flowers over it and a visitor discover the story behind an earned lamp. Test each corner and entrance at dusk on a narrow screen. Verify the host's trophy on the server and expose just its public appearance and story. These are proposals for shared play. Solo receipts confer no shared rewards.

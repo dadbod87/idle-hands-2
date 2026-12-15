@@ -70,6 +70,39 @@ function pondEdge(x:number,y:number,w:number,h:number,inset:number,wetland:boole
  });
 }
 
+// Keep the central wildlife lane open. Contact shadows and a small wake
+// make the flowers sit on the same water as the moving birds.
+function pondLily(g:Ground,x:number,y:number,wild:boolean){
+ const petal=wild?0xffedcf:0xffbcac;
+ g.lineStyle(1.4,0xa9e9cc,.47).strokeEllipse(x,y+2,43,13);
+ for(const [u,v,r] of [[-10,-4,8],[11,0,9],[0,4,12]]){
+  const a=x+u,b=y+v;
+  g.fillStyle(0x123940,.67).fillEllipse(a+1,b+2,r*2+2,r+2);
+  g.fillStyle(0x396358).fillEllipse(a,b,r*2,r);
+  g.fillStyle(u?0x78a75c:0x94b765).fillEllipse(a,b-1,r*1.9,r*.82);
+  g.fillStyle(0xc4d782,.85).fillEllipse(a-2,b-2,r,1.7);
+  g.fillStyle(0x2d635b).fillTriangle(a,b,a+r,b-3,a+r,b+1);
+ }
+ g.fillStyle(0x29443e,.62).fillEllipse(x,y,21,8);
+ for(const d of [-1,1]){
+  g.fillStyle(0xa75151).fillTriangle(x,y+1,x+d*12,y-7,x+d*4,y);
+  g.fillStyle(petal).fillTriangle(x,y,x+d*11,y-8,x+d*4,y-6);
+ }
+ g.fillStyle(0xd68069).fillEllipse(x,y-5,10,11);
+ g.fillStyle(0xfff5d4).fillEllipse(x,y-7,7,10);
+ g.fillStyle(0xfab34d).fillEllipse(x,y-4,8,5);
+ g.fillStyle(0xffffa2).fillEllipse(x-1,y-5,4,2);
+}
+function pavilionReflection(g:Ground,x:number,y:number){
+ // The western lantern stands above the shallow shelf. Break the eave
+ // into narrow horizontal bands so the reflection dissolves into the ripples.
+ for(let i=0;i<13;i++){
+  const shift=Math.sin(i*1.64)*3.2;
+  const v=y+3*i;
+  g.fillStyle(0x102e37,.42-i*.028).fillEllipse(x+shift-8,v,61-i*2,4);
+  g.fillStyle(i%3?0xffc868:0xffef9b,.74-i*.05).fillEllipse(x+shift,v,16-i*.7,2.2);
+ }
+}
 function drawPond(ground:Ground,[tx,ty,tw,th]:(typeof COMMONS_PONDS)[number],index:number){
  const [x,y,w,h]=[tx*TILE,ty*TILE,tw*TILE,th*TILE];
  const wetland=index===1;
@@ -115,14 +148,10 @@ function drawPond(ground:Ground,[tx,ty,tw,th]:(typeof COMMONS_PONDS)[number],ind
   reeds(ground,px+6,py-3,1.1,seed);
  }
  if(!wetland){
-  for(const [a,b] of [[.16,.32],[.77,.76],[.84,.7],[.25,.19]]){
-   const u=x+w*a,v=y+h*b;
-   ground.fillStyle(0x355f58,.7).fillEllipse(u,v+2,26,12);
-   ground.fillStyle(0x709953).fillEllipse(u,v,24,11);
-   ground.fillStyle(0x467a75).fillTriangle(u,v,u+12,v-4,u+12,v);
-   for(const d of [-1,0,1])ground.fillStyle(d?0xffb9ab:0xffefe2).fillEllipse(u+d*4,v-5,6,d?6:10);
-   ground.fillStyle(0xe5a638).fillCircle(u,v-3,2);
-  }
+  for(const [a,b] of [[.16,.32],[.77,.76],[.88,.65],[.27,.17]])pondLily(ground,x+w*a,y+h*b,false);
+ }else{
+  pavilionReflection(ground,x+w-32,y+50);
+  for(const [a,b] of [[.2,.22],[.72,.84],[.81,.26]])pondLily(ground,x+w*a,y+h*b,true);
  }
  if(wetland){
   for(const [dx,dy,r] of [[.23,.34,9],[.29,.41,8],[.33,.29,6],[.73,.62,9],[.81,.69,6],[.78,.57,7]]){

@@ -14,3 +14,16 @@ export function renderPondBell(note:PondNote,rate:number){
  }
  return data;
 }
+
+// One activity voice for the home encore. No scheduled callbacks are left
+// behind if a player leaves the panel or turns off effects during the tune.
+export function renderPicnicChorus(notes:readonly number[],rate:number){
+ const stride=Math.round(.23*rate);
+ const bells=POND_NOTES.map(n=>renderPondBell(n,rate));
+ const out=new Float32Array(stride*(notes.length-1)+bells[0].length);
+ for(const [index,pad] of notes.entries()){
+  const bell=bells[pad];
+  for(let i=0;i<bell.length;i++)out[index*stride+i]+=.8*bell[i];
+ }
+ return out;
+}

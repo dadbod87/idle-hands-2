@@ -20,3 +20,16 @@ test('pond bells have distinct pitches, bounded gain and silent endpoints',()=>{
   assert(main>10*Math.max(...energies));
  }
 });
+
+import {renderPicnicChorus} from '../src/audio/pond-bells.ts';
+import {refrain} from '../src/game/pond-pavilion.ts';
+test('pavilion encore begins on the right and plays five bell strikes with headroom',()=>{
+ for(const rate of [22050,44100,48000]){
+  const mix=renderPicnicChorus(refrain,rate);
+  const first=renderPondBell('pond-high',rate);
+  assert.equal(mix.length,Math.round(.23*rate)*4+first.length);
+  assert.ok(mix.every(s=>Number.isFinite(s)&&Math.abs(s)<.2));
+  assert.ok(mix[0]===0&&mix.at(-1)===0);
+  assert.ok(Math.abs(mix[100]-.8*first[100])<.00001);
+ }
+});

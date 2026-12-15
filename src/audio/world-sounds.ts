@@ -1,3 +1,4 @@
+import {refrain} from '../game/pond-pavilion.ts';
 import {ProximityLoop,streamSamples} from './brook.ts';
 import {hingedDoor} from './door.ts';
 import {shuttleCues,shuttleSound,type ShuttleCue} from './shuttle.ts';
@@ -5,13 +6,13 @@ import {renderStep,steps,type Step} from './footfalls.ts';
 import {gearCues,gearSound,type GearCue} from './clock-gears.ts';
 import {DACE_CUES,CAVE_CUES,HEARING_CUES,caveSound,type CaveCue} from './moonpool.ts';
 import {renderTradeChime,type TradeCue} from './trade-chime.ts';
-import {POND_NOTES,renderPondBell,type PondNote} from './pond-bells.ts';
+import {POND_NOTES,renderPondBell,renderPicnicChorus,type PondNote} from './pond-bells.ts';
 import {FIELD_CUES,renderFieldCue,type FieldCue} from './combat-cues.ts';
 
 import {GARDEN_CUES,renderGardenCue,type GardenCue} from './garden-cues.ts';
 import {RIVER_CUES,renderRiverCue,type RiverCue} from './river-cues.ts';
 
-export type WorldCue = ShuttleCue | Step | GearCue | CaveCue | 'door' | 'gather' | 'craft' | TradeCue | FieldCue | GardenCue | RiverCue | PondNote;
+export type WorldCue = ShuttleCue | Step | GearCue | CaveCue | 'door' | 'gather' | 'craft' | TradeCue | FieldCue | GardenCue | RiverCue | PondNote | 'picnic-chorus';
 
 export const EFFECT_CHANNELS=['combat','activity','weather'] as const;
 export type EffectChannel=typeof EFFECT_CHANNELS[number];
@@ -166,6 +167,7 @@ export class WorldSounds {
       for(const step of steps)add(step,renderStep(step,AUDIO_RATE));
       for(const cue of gearCues)add(cue,gearSound(cue,AUDIO_RATE));
       for(const cue of [...CAVE_CUES,...HEARING_CUES,...DACE_CUES])add(cue,caveSound(cue,AUDIO_RATE));
+      add('picnic-chorus',renderPicnicChorus(refrain,AUDIO_RATE));
       for(const note of POND_NOTES)add(note,renderPondBell(note,AUDIO_RATE));
       for(const cue of GARDEN_CUES)add(cue,renderGardenCue(cue,AUDIO_RATE));
       for(const cue of RIVER_CUES)add(cue,renderRiverCue(cue,AUDIO_RATE));

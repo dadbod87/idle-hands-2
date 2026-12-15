@@ -3346,6 +3346,18 @@ function activate(stop: Stop) {
     artwork.width=108;
     artwork.height=90;
     inspection.append(artwork,paragraph(print.story));
+    if(workshopPrint==='pond'){
+     if(scene.picnicLearned){
+      const report=paragraph('The conductor has moved in. She pays one song a month, in arrears.');
+      report.setAttribute('role','status');
+      body.append(report);
+      stallButton('Ask the moorhen for an encore',()=>{
+       if(session.room!=='workshop'||workshopPrint!=='pond'||!scene.picnicLearned)return;
+       report.textContent='♪ Three dots, two, one, two, three. The moorhen bows to her portrait.';
+       music.cue('picnic-chorus');
+      });
+     }else stallButton('Learn the tune at the picnic pavilion',()=>goNamedDestination('square',picnicStop.id));
+    }
     refreshWorkshopPrint();
     body.append(inspection,framePicker(currentFrame(morningStorage,frameRights()),frameRights(),id=>{
       refreshWorkshopPrint();

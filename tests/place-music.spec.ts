@@ -399,7 +399,7 @@ async function instrumentDoor(page:Page,hold=false){
 }
 const doorStarts=(page:Page)=>page.evaluate(()=>(window as any).__doorTest.starts);
 
-test('a native doorway briefly lights the world once without changing sound or input',async({page})=>{
+test('a native doorway briefly lights the world once and respects default effects and reduced motion',async({page})=>{
   await page.setViewportSize({width:360,height:640});
   await instrumentDoor(page,true);
   await page.addInitScript(()=>{
@@ -435,7 +435,7 @@ test('a native doorway briefly lights the world once without changing sound or i
   await expect(page.locator('#location')).toContainText('Town square');
   expect(await doorStarts(page)).toEqual([]);
   await page.getByRole('button',{name:'Sound settings',exact:true}).click();
-  await expect(page.getByRole('button',{name:'Turn on effects',exact:true})).toBeVisible();
+  await expect(page.getByRole('button',{name:'Turn off effects',exact:true})).toBeVisible();
 });
 
 test('a shared doorway waits for its fictional accepted movement reply before lighting',async({page})=>{

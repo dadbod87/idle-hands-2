@@ -20,6 +20,12 @@ The test knew the route and waited deliberately. A human may miss the detour. Af
 - A disposable offline Chrome profile opened the older December 14 package. After gathering, crafting a planter, planting a radish and muting, the test upgraded at the same file address, waited for real growth and harvested once. Reopening retained one planter, one radish and the muted settings. This covers one browser and path.
 - Local `Athena-Field-notes.zip` • SHA-256 `9677731a6fe749675984f2b89436f122c40849572b603fff27dfa76678b543e2`. The extracted gallery fit 360 and 1280 with 20 stills and 12 videos. All videos decoded with nonzero audio. The new 23.7-second Briar clip uses this build with a prepared path start, actual taps, a print and a trip home. Each recording identifies its own build and preparation. The public portfolio is unchanged.
 
+## Readability on first arrival
+
+A second extraction of the delivered ZIP opened the narrated ferry, entered the square, opened Journal and dismissed it offline at 320 × 640 with reduced motion, 667 × 375 and 1280 × 800. The canvas fit at all three widths. Inspection of the arrival frames found a separate issue. At 667 × 375 the upper-left location card hides most of Marlow’s name. At 1280 × 800 it sits over the boarding house sign and the eastern homes marker is cut off at the right edge. At 320 × 640 Pip and all three depots are legible. These are desktop browser viewports.
+
+When revisiting label drawing, reserve the actual overlay rectangles, keep names paired with their owners and fade partially visible edge signs. Test walking in both directions, opening and closing Journal and rotating the viewport. Check that a hidden label cannot obscure a combat cue.
+
 ## Where a return loses frames
 
 [Local crossing measurements and trace counts](doors-0304fcf3.json) use desktop Chrome with a 540 × 840 touch viewport. Forty alternating transitions completed without retry or hiding. Median entry took 40.3 ms and return took 66.4 ms. The worst frame gap was 63.6 ms. On return, median load took 0.2 ms, creation 30.2 ms and first paint 21.2 ms. These independent medians do not sum to the median total. Other checks ran concurrently.

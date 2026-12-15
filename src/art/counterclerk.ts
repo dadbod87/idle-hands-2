@@ -151,7 +151,7 @@ export function drawPincer(c:Brush){
 
 // The same crab appears in the pool before a hearing. The seal count and
 // gaze vary without baking the arena or its controls into the world sprite.
-export function drawClerk(c:Brush,x:number,y:number,slam:number,target:Stone,shells:number,claws:readonly Stone[],raised=0){
+export function drawClerk(c:Brush,x:number,y:number,slam:number,target:Stone,shells:number,claws:readonly Stone[],raised=0,stung=false){
  const {path,dot,shine}=brushes(c);
  c.save();c.translate(x,y+slam*10);
  dot(0,57,106,13,'#12283988');
@@ -185,14 +185,25 @@ export function drawClerk(c:Brush,x:number,y:number,slam:number,target:Stone,she
  for(const s of [-1,1]){
   const u=s*33;
   dot(u,-28,22,25,ink);dot(u,-28,18,21,'#ffebc3');
-  dot(u+(target-1)*6,-24,10,14,ink);dot(u-3+(target-1)*6,-31,4,4,'#fff');
+  if(stung){
+   c.save();c.translate(u,-28);c.scale(s,1);
+   path('M10 -10L-10 0L10 10','',ink,6);
+   c.restore();
+  }else{
+   dot(u+(target-1)*6,-24,10,14,ink);dot(u-3+(target-1)*6,-31,4,4,'#fff');
+  }
   dot(u,0,21,14,ink);dot(u,0,17,10,'#559baa');
   dot(u-6,-3,7,3,'#b3fff2');
  }
  path('M-12 0Q0 -8 12 0','','#ffce67',4);
+ if(stung){
+  dot(0,14,9,12,ink);dot(0,19,5,4,'#ff8d7a');
+  c.save();c.translate(-16,-12);c.rotate(.23);
+ }
  path('M-36 -52L-32 -77L-11 -70L0 -88L13 -70L32 -77L36 -52Z','#aa692d');
  path('M-29 -60H29','','#ffe599',5);
  dot(0,-69,9,10,ink);dot(0,-70,7,8,'#ffdfd6');dot(-2,-73,3,3,'white');
+ if(stung)c.restore();
  for(let i=0;i<4;i++){
   dot(i*17-25.5,32,8,8,ink);dot(i*17-25.5,32,5,5,i<shells?'#ff96ba':'#684763');
  }

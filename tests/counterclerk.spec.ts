@@ -364,6 +364,7 @@ for(const width of [360,960])test('Double entry · outwit two claws and return w
    expect((await visual()).bankRun.answered).toBe(i);
   }
   await expect(page.locator('#panel-body')).toContainText('Star enamel');
+  await expect(page.locator('.tide-presentation svg[data-finish=star]')).toBeVisible();
   await shot('star');
   await tap('Close panel');
   await expect.poll(async()=>(await visual()).starPin).toBe(true);

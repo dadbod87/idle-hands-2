@@ -819,3 +819,22 @@
 .bench-practice progress {width:100%;height:10px;accent-color:#edb557}
 #panel-body .clerk-help summary {cursor:pointer;min-height:44px;line-height:1.35;padding:10px 4px;color:#234e48;font-weight:bold}
 #panel-body .clerk-help {grid-column:1 / -1}
+
+#panel-body .tide-presentation{
+ display:grid;grid-template-columns:minmax(64px,34%) minmax(0,1fr);
+ align-items:center;gap:12px;overflow-wrap:anywhere;margin:.35rem 0 .65rem;
+ padding:8px 14px;color:#e4f9e9;
+ border:2px solid #865626;border-radius:12px;
+ box-shadow:inset 0 0 0 2px #ffda8b,inset 0 0 0 5px #422f30,inset 0 0 20px 3px #0b1626;
+ background:radial-gradient(ellipse at 19% 45%,#4b9987,#245861 34%,#182d45 76%);
+}
+#panel-body .tide-presentation svg{
+ width:100%;height:clamp(58px,11dvh,96px);
+ filter:drop-shadow(0 5px 2px #0e1923a6);
+}
+#panel-body .tide-presentation strong{display:block;color:#ffe194;font-size:1.22rem}
+#panel-body .tide-presentation span{font-size:.9rem}
+@media(max-height:460px){
+ #panel-body .tide-presentation{margin:0;grid-template-columns:60px minmax(0,1fr)}
+ #panel-body .tide-presentation svg{height:50px}
+}

@@ -25,6 +25,13 @@ export class BankAction{
    const c=tex.context;c.lineJoin='round';c.lineCap='round';
    drawClerk(c,180,100,0,1,4,[],side);tex.refresh();
   }
+  if(!scene.textures.exists('clerk-stung')){
+   const tex=scene.textures.createCanvas('clerk-stung',360,184);
+   if(tex){
+    const c=tex.context;c.lineJoin='round';c.lineCap='round';
+    drawClerk(c,180,100,0,1,4,[],0,true);tex.refresh();
+   }
+  }
   if(!scene.textures.exists('clerk-pincer')){
    const tex=scene.textures.createCanvas('clerk-pincer',112,112);
    if(tex){
@@ -134,7 +141,8 @@ export class BankAction{
    if(tell)g.lineStyle(5,white).beginPath().arc(secondX,secondY,reach+4,-Math.PI/2,2*Math.PI*t-Math.PI/2,false).strokePath();
    if(impact&&!reduced)f.lineStyle(4,foam,1-t).strokeCircle(secondX,secondY,9+t*reach);
   }
-  const texture=extra?'clerk-lift-2':tell||impact?'clerk-lift-'+side:'clerk-waiting';
+  const stung=counter&&r.age>=stampFlightMs;
+  const texture=stung?'clerk-stung':extra?'clerk-lift-2':tell||impact?'clerk-lift-'+side:'clerk-waiting';
   if(this.crab.texture.key!==texture)this.crab.setTexture(texture);
   this.pincer.setVisible(tell||impact);
   this.other.setVisible(!!extra);
@@ -181,6 +189,9 @@ export class BankAction{
    if(counter){
     const a=clamp(r.age/stampFlightMs);
     if(!reduced&&a<1){
+     // The kick comes off the seal, leaving a low pressure ring at the heel.
+     g.lineStyle(3,foam,1-a).strokeEllipse(x,y,32+60*a,9+25*a);
+     for(const d of [-1,1])g.lineStyle(2,gold,1-a).lineBetween(x+d*15,y,x+d*(24+18*a),y-12*a);
      const arc=(u:number)=>({x:x+(cx-x)*u+side*29*Math.sin(Math.PI*u),y:y+(cy-y)*u-16*Math.sin(Math.PI*u)});
      for(let i=5;i>0;i--){
       const b=arc(clamp(a-i*.044)),c=arc(clamp(a-(i-1)*.044));
@@ -189,7 +200,9 @@ export class BankAction{
      const q=arc(a);
      f.fillStyle(ink).fillCircle(q.x,q.y,11).fillStyle(0xdc5a37).fillCircle(q.x,q.y,9);
      f.lineStyle(2,gold).strokeCircle(q.x,q.y,7);
-     f.fillStyle(white).fillTriangle(q.x,q.y-5,q.x-4,q.y+3,q.x+4,q.y+3);
+     const angle=a*Math.PI*2*side;
+     const dx=Math.cos(angle)*5,dy=Math.sin(angle)*5;
+     f.fillStyle(white).fillTriangle(q.x+dy,q.y-dx,q.x-dx-dy*.6,q.y-dy+dx*.6,q.x+dx-dy*.6,q.y+dy+dx*.6);
     }
     if(reduced)f.lineStyle(3,gold).strokeEllipse(cx,cy,115,65);
     else if(hit>0){
@@ -202,9 +215,11 @@ export class BankAction{
     }
    }
   }
+  // Light the next pip when the returned seal actually hits the clerk.
+  const confirmed=r.counters-Number(counter&&!stung);
   for(let i=0;i<3;i++){
    const sx=cx+(i-1)*17;
-   f.fillStyle(ink).fillCircle(sx,cy+25,7).fillStyle(i<r.counters?gold:0x646e85).fillCircle(sx,cy+25,4.5);
+   f.fillStyle(ink).fillCircle(sx,cy+25,7).fillStyle(i<confirmed?gold:0x646e85).fillCircle(sx,cy+25,4.5);
   }
  }
  private reach(claw:Phaser.GameObjects.Image,side:number,cx:number,cy:number,x:number,y:number,thrust:number,reduced:boolean,wind:number){

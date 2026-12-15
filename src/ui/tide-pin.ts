@@ -40,3 +40,19 @@ export const tideCard=(refresh:()=>void)=>new RelicCard<TidePin>(refresh,{
   return 'First gold seal · '+sealSeconds(worn)+' → '+sealSeconds(!worn)+' if '+(worn?'stored':'worn');
  },
 });
+
+// Use the exact enamel design from the paper doll. This only appears
+// after a confirmed save, including a successful retry after storage failed.
+export function tidePresentation(star:boolean){
+ const stage=document.createElement('figure');
+ stage.className='tide-presentation';
+ const brooch=enamelCrab(star);
+ const caption=document.createElement('figcaption');
+ const title=document.createElement('strong');
+ title.textContent=star?'Star enamel':'Tide pin';
+ const subtitle=document.createElement('span');
+ subtitle.textContent=star?'Rare · Double entry':'Rare · Moonpool';
+ caption.append(title,subtitle);
+ stage.append(brooch,caption);
+ return stage;
+}

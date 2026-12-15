@@ -1,3 +1,4 @@
+import {tidePresentation} from './ui/tide-pin.ts';
 import {readSash,wearSash,type Sash} from './game/rootglass-sash.ts';
 import {bridgeCrossing} from './game/door-approach.ts';
 import {gardenNote,inkwoodNote} from './game/return-notes.ts';
@@ -3577,6 +3578,7 @@ function finishBank(run:BankRun){
     if(!awardStar(morningStorage,run))return false;
     refreshMoonpool();wakeRender();
    }else if(!awardSeal(morningStorage,run))return false;
+   body.prepend(tidePresentation(starEarned(morningStorage)));
    tidePinControl();return true;
   };
   if(!claim()){
@@ -3584,7 +3586,10 @@ function finishBank(run:BankRun){
   }
  }
  if(run.double)stallButton('Retry Double entry',()=>launchBank(true));
- else if(won&&sealState(morningStorage))stallButton('Double entry · Face both claws',()=>launchBank(true));
+ else if(won&&sealState(morningStorage)){
+  body.append(paragraph('Double entry · Dodge both rings and return three stamps, including one double. The clerk remembers your last escape.'));
+  stallButton('Double entry · Face both claws',()=>launchBank(true));
+ }
  stallButton('Try another bank run',beginBank);
 }
 function tickBank(now:number){

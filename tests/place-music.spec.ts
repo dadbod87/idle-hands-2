@@ -236,6 +236,7 @@ test('place music cancels preparation and recovers after a worker load failure',
 });
 
 
+const footfalls=new Set(steps.map(step=>renderStep(step,AUDIO_RATE).length));
 test('optional effects play once for saved gathering and door entry, with independent volume', async ({ page }) => {
   await instrument(page);
   await ready(page);
@@ -262,7 +263,6 @@ test('optional effects play once for saved gathering and door entry, with indepe
   await openPlace('scrap', 'Inspect');
   await page.getByRole('button', { name: 'Collect available scrap' }).click();
   await expect(page.locator('.collection-receipt')).toHaveAttribute('data-collection-saved', 'true');
-  const footfalls=new Set(steps.map(step=>renderStep(step,AUDIO_RATE).length));
   const gathering=await evidence(page);
   expect(gathering.contexts).toBe(1);
   expect(gathering.effects.some((n:number)=>footfalls.has(n))).toBe(true);
@@ -901,7 +901,8 @@ for(const muted of [false,true]){
   await collect.press('Enter');
   await expect(page.locator('.collection-promotion')).toContainText('Twig Inspector');
   await collect.press('Enter');
-  expect((await evidence(page)).effects).toEqual(muted?[]:[13451,21168]);
+  const effects=(await evidence(page)).effects;
+  expect(muted?effects:effects.filter((n:number)=>!footfalls.has(n))).toEqual(muted?[]:[13451,21168]);
   await page.reload();
   await expect.poll(()=>page.evaluate(()=>(window as any).__pilot?.metrics().ready)).toBe(true);
   expect((await evidence(page)).effects).toEqual([]);

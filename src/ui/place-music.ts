@@ -55,9 +55,9 @@ export function mountPlaceMusic({ autoMusic=false, room, position, settings, com
   const music = new PlaceMusic(journey.score, paint);
   const effects = new WorldSounds(paint);
   let rainPreferred = false;
-  let effectsPreferred=false;
+  let effectsPreferred=true;
   try {
-    effectsPreferred=localStorage.getItem('ih2:world-effects')==='on';
+    effectsPreferred=localStorage.getItem('ih2:world-effects')!=='off';
     rainPreferred = localStorage.getItem('ih2:outdoor-rain-sound') === 'on';
     effects.setRainPreference(rainPreferred);
     for(const channel of EFFECT_CHANNELS){
@@ -90,23 +90,25 @@ export function mountPlaceMusic({ autoMusic=false, room, position, settings, com
     controls.level.value = Math.round(music.volume * 100) + '%';
   }
 
-  let preferred=autoMusic;
+  // Preserve the existing company preference without coupling solo and shared music.
+  const musicKey=autoMusic?'ih2:company-music':'ih2:local-music';
+  let preferred=true;
+  try{preferred=localStorage.getItem(musicKey)!=='off';}catch{}
   if(autoMusic){
-    try{preferred=localStorage.getItem('ih2:company-music')!=='off';}catch{}
     document.addEventListener('ih2-narrating',e=>music.narration((e as CustomEvent).detail===true));
   }
   const unlock=(e:Event)=>{
     if(!e.isTrusted||document.hidden)return;
     if(e.target instanceof Node&&(settings.contains(e.target)||quick.contains(e.target)||controls?.root.contains(e.target)))return;
     if(effectsPreferred&&!effects.enabled&&effects.volume)void effects.enable();
-    if(autoMusic&&preferred&&!music.active&&music.volume)void music.play();
+    if(preferred&&!music.active&&music.volume)void music.play();
   };
   document.addEventListener('pointerdown',unlock,true);
   document.addEventListener('keydown',unlock,true);
   document.addEventListener('click',unlock,true);
   function toggle() {
     preferred=!music.active;
-    if(autoMusic)try{localStorage.setItem('ih2:company-music',preferred?'on':'off');}catch{}
+    try{localStorage.setItem(musicKey,preferred?'on':'off');}catch{}
     if (music.active) music.pause();
     else void music.play();
   }

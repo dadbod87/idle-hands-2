@@ -120,10 +120,13 @@ test('a resident can walk to the closed Inkwood Glasshouse without changing trai
     return route.fulfill({status:409,json:{message:'Unexpected project transaction.'}});
    });
    await page.goto('/?town=1&sky-study=1&phase=day');
+   // This resident resumes at the open ford. Check the cold lobby,
+   // then require one preload at the gate and reuse through the visit.
+   expect(assetLoads).toBe(0);
    await page.getByRole('button',{name:'Aster',exact:true}).click();
    const play=()=>page.evaluate(()=>(window as any).__pilot.snapshot());
    await expect.poll(async()=>(await play()).nearby).toBe('trail-gate');
-   expect(assetLoads).toBe(0);
+   await expect.poll(()=>assetLoads).toBe(1);
    if(size.touch)await page.locator('#interact').tap();
    else await page.locator('#interact').click();
    await expect.poll(async()=>(await play()).room).toBe('trail');
@@ -155,6 +158,7 @@ test('a resident can walk to the closed Inkwood Glasshouse without changing trai
    expect(saved.trail).toMatchObject({stamps:[],pennantOwned:false});
    expect(saved.workshop.inventory).toEqual(initial.inventory);
    expect(requests).toContain('/api/town/movement');
+   expect(assetLoads).toBe(1);
    expect(commands).toEqual([]);
    expect(errors).toEqual([]);
   }finally{await context.close();}

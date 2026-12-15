@@ -1,3 +1,7 @@
+## December 15 · From the allotment to the workshop
+
+Ada remembers Gardening ranks and directs visitors to ripe beds, a café tasting or a flower reward. Solo gardeners can display a marigold portrait. First Pressing owners can follow the shared trellis recipe. The picnic pavilion supports independent melodies and shared bells. See the [local December 15 playtest](evidence/IH2-248/DEC15.md).
+
 ## December 15 · Pip’s shortcut
 
 The street now curves onto the boards. Once Pip gives you passage in solo play, keep walking north to cross. Turn south between the lamps to come back. The committee is still considering whether the river needed to be there.

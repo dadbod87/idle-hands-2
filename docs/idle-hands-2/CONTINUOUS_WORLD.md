@@ -68,3 +68,7 @@ At 5bc90b6d the cave retains its two paintings while the player stays within eig
 ### Second walk-in building · Picnic pavilion
 
 At bd13bb73 the existing picnic pavilion keeps its original outer footprint. It shares the market’s rear counter, two walls, wing colliders, per-viewer cutaway and shelter acoustics. Crossing the sill keeps the same room and camera. Indoor taps on the three boards walk to them. The south step wins over the nearby Water lookout label until the player is outside. Keep a separate Inspect path for directions and Pond Watch links. Test steering from behind both wings, repeated entry, a second player outside and reload from inside. Avoid inferring shared ownership from the local tune.
+
+### Offline crossing evidence at dea20fe0
+
+The [packaged game check](../evidence/IH2-248/DEC15.md#entry-and-travel) measured 40 workshop transitions and verified both bridge landings. Retain per-direction timings. Returning to town is a distinct cost from entering a prepared room. Before increasing map size, separate scene creation and first paint, isolate reusable static layers and verify their release under memory pressure. Compare the same measurements with the source view retained on slow or canceled crossings. Keep real phone and controller checks distinct.

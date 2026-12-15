@@ -386,3 +386,7 @@ ADA AT THE ALLOTMENT
   after harvesting. Ada knows your Gardening title. If a bed is ready,
   she can send you to it. If you have a radish, she can point you to
   the café. Walking there leaves the radish in your bag.
+  Harvest a marigold and visit Ada. She can open its portrait if
+  you have no ripe bed, pending marker assembly or radish asking for
+  attention. You can also preview the print directly from your beds.
+  Display it in the workshop. The flower stays in your bag.

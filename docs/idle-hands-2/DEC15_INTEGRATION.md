@@ -6,6 +6,8 @@ The owner’s morning direction applies across IH2-248 and the remaining roadmap
 
 ## December 15 · Pond and Moonpool to home · 0efd653e
 
+Gameplay checkpoint [dea20fe0](../evidence/IH2-248/DEC15.md) includes Ada’s flower routes. In solo play harvest a marigold, speak to Ada and follow the portrait into the workshop. In the practice town try both sides of the First Pressing unlock. The flower must survive preview and travel. Check uncoached discovery when several crops compete for attention. Prioritize square creation and paint cost on the return from a workshop before extending the town. Forty offline crossings passed, with a worst observed frame of 63.3 ms. Keep the full candidate gates open.
+
 Replay Ada’s allotment visit at 5d6bc273. Meet her before sowing, return with a ripe crop, harvest it and speak to her again. Check that she recognizes the new Gardening title. Follow her café route without spending the radish. Compare the letterbox and café choices with an uncoached player. Keep routes optional. Check the marker errand alongside a full basket.
 
 At Founders’ pond, enter the picnic pavilion north of Water lookout. Pause on each lit board. Wrong notes are free. Walk back out, reverse and check the opening on touch. In solo play complete Pond Watch, display The pond is in session in the workshop and inspect the print for an encore. The practice town uses the same floor geometry. The saved visit is solo only.
@@ -50,7 +52,7 @@ Refresh Athena’s handoff from the strongest real game captures. Include Moonpo
 
 ## Consolidation before any merge recommendation
 
-At 0be58163 a fresh fetch put origin/main at ffd41f50b4, the merge base. The development branch was 706 commits ahead with 1,080 changed files, including 331 in src, 195 tests, 224 documentation files and 13 server files. Recount at freeze. Preserve the remote branch and local changes. Do not rewrite history or merge during this session.
+At gameplay revision dea20fe0 on December 15, a fresh fetch put origin/main at ffd41f50, the merge base. The branch was 766 commits ahead and zero behind. Its 1,122 changed files included 353 in src, 204 tests, 226 documentation files, 13 server files and one SQL migration. The open pull request list was empty. Recount at review time. Preserve the remote branch and local changes. Do not rewrite history or merge during this session.
 
 Review the shared protocol change from 87 to 88 with the nullable fence_finish addition in 20261214203500_garden_finish.sql. Test existing plots with no explicit finish and a saved new finish, reject stale clients and compare restored snapshots before any cutover. Include the old solo woodland journal and separate footwear preference in the upgrade matrix. Athena’s 23fa30fc and the applied dba69e2a have the same stable patch ID. Preserve subsequent audio work when consolidating.
 

@@ -1,3 +1,9 @@
+## December 15 · Local gameplay dea20fe0
+
+- [x] Local build, 1,350 disposable database checks and actual restart. Verify the portable archive at 1440 and 320 CSS pixels, both Inkwood landings and 40 workshop crossings.
+- [ ] Complete the [consolidation checks](idle-hands-2/DEC15_INTEGRATION.md#consolidation-before-any-merge-recommendation), including current-save coverage, full regression, the actual phone pass and a human review.
+- [ ] Review release authority separately. No production or merge approval is implied.
+
 # December 12 · Local game a73fe0f4
 
 The clean local [rehearsal](evidence/IH2-247/REHEARSAL.md) passed. The current file set adds review tools and evidence beyond that commit.

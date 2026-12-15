@@ -1,3 +1,4 @@
+import {woodlandDesk,woodlandFloor} from './WoodlandVerge.ts';
 import {bankTap} from '../game/bank-footwork.ts';
 import {BenchTray} from './BenchTray.ts';
 import {arrivalStep,arrivalPose,type ArrivalStep} from '../game/door-approach.ts';
@@ -2144,7 +2145,8 @@ export class WorldScene extends Phaser.Scene {
     if(this.room!==MOONPOOL&&!isLowerRoom(this.room)&&this.room!==BRIAR_HOLLOW)image(this.room==='neighborhood'?'connected-streets':this.room==='square'?'variety-town-terrain':this.room==='garden'?'garden-ground':this.room==='lodging'?'lodging-rented-room':this.room==='trail'?TRAIL_ART.ground:this.room==='glasshouse'?'glasshouse-interior':this.room==='pumpworks'?'pumpworks-floor':this.room==='mossbank'?'mossbank-ground':this.room==='hidden-valley'?'valley-ground':this.room.startsWith('home')?homeGround:'ground-workshop',0,0,-1000);
     const label=(x:number,y:number,value:string)=>this.add.text(x*TILE,y*TILE,value,{fontFamily:'Georgia,serif',fontSize:13,color:'#343c36',backgroundColor:'#f3e6c5',padding:{x:9,y:5}}).setOrigin(.5).setDepth(y*TILE);
     if(this.room==='square') {
-      const waySign=(x:number,y:number,value:string)=>wayplate(this,x*TILE,y*TILE,value);
+      const currentActor=()=>this.actor;
+      const waySign=(x:number,y:number,value:string)=>wayplate(this,x*TILE,y*TILE,value,false,false,y*TILE,currentActor);
       if(this.session.hasLodging){
         const sign=MOSSBANK_ROAD.point;
         this.add.image((sign.x+.5)*TILE,sign.y*TILE,'mossbank-road-sign').setOrigin(.5,.93).setDepth(sign.y*TILE);
@@ -2163,11 +2165,29 @@ export class WorldScene extends Phaser.Scene {
         gardenTrim(this,fixture);
         waySign(x,y+.55,labelText);
       }
-      for(const stop of worlds.square.stops.filter(s=>s.id.startsWith('pine-'))){const station=stop.id.slice(5),meta=carpentryArt('pine-'+station+'-available'),foot=meta.foot!,px=(stop.point.x+.5)*TILE,py=(stop.point.y+.5)*TILE;const view=this.add.image(px,py,meta.id).setOrigin(foot.x/meta.width,foot.y/meta.height).setDepth(py);this.pineViews.push({station,image:view});this.occluders.push({image:view,x:px-meta.width/2,y:py,width:meta.width,height:meta.height-12});waySign(stop.point.x+.5,stop.point.y+1.1,'Pine deadfall');}
+      for(const stop of worlds.square.stops.filter(s=>s.id.startsWith('pine-'))){
+        const station=stop.id.slice(5),meta=carpentryArt('pine-'+station+'-available'),foot=meta.foot!;
+        const px=(stop.point.x+.5)*TILE,py=(stop.point.y+.5)*TILE;
+        woodlandFloor(this,px,py,true,station==='forked');
+        const view=this.add.image(px,py,meta.id).setOrigin(foot.x/meta.width,foot.y/meta.height).setDepth(py);
+        this.pineViews.push({station,image:view});
+        this.occluders.push({image:view,x:px-meta.width/2,y:py,width:meta.width,height:meta.height-12});
+        waySign(stop.point.x+.5,stop.point.y+2.85,'Pine deadfall');
+      }
       const desk=worlds.square.stops.find(s=>s.id==='carpentry-desk')!,dx=(desk.point.x+.5)*TILE,dy=(desk.point.y+.5)*TILE;this.add.image(dx,dy,'carpentry-attendant').setOrigin(ART.actorAnchor.x,ART.actorAnchor.y).setScale(.9).setDepth(dy);waySign(desk.point.x+.5,desk.point.y+1.1,'Nella · carpentry');
       const notice=carpentryArt('noticeboard-collecting');this.noticeboardView=this.add.image(dx+96,dy,notice.id).setOrigin(notice.foot!.x/notice.width,notice.foot!.y/notice.height).setDepth(dy);waySign(desk.point.x+3.5,desk.point.y+1.1,'Noticeboard');
       const welcome=gardenArt('garden-welcome-collecting');this.gardenWelcomeView=this.add.image(24.5*TILE,36.5*TILE,welcome.id).setOrigin(welcome.foot!.x/welcome.width,welcome.foot!.y/welcome.height).setDepth(36.5*TILE);planterRim(this,this.gardenWelcomeView);waySign(24.5,37.1,'Welcome bed');
-      for(const stop of OUTING_STOPS){const texture=stop.id==='outing-desk'?'desk':stop.id==='outing-crossing'?'wind':stop.id==='outing-detour'?'detour':'post-broken';const image=this.add.image((stop.point.x+.5)*TILE,(stop.point.y+.5)*TILE,'outing-'+texture).setOrigin(.5,.92).setScale(.8).setDepth((stop.point.y+.5)*TILE);if(stop.id==='outing-post')this.outingPost=image;if(stop.id==='outing-crossing')this.outingCrossing=image;waySign(stop.point.x+.5,stop.point.y+1.1,stop.name);}
+      for(const stop of OUTING_STOPS){
+        const desk=stop.id==='outing-desk';
+        const px=(stop.point.x+.5)*TILE,py=(stop.point.y+.5)*TILE;
+        const texture=desk?woodlandDesk(this):stop.id==='outing-crossing'?'outing-wind':stop.id==='outing-detour'?'outing-detour':'outing-post-broken';
+        if(desk)woodlandFloor(this,px,py,false);
+        const image=this.add.image(px,py,texture).setOrigin(.5,.92).setScale(texture==='wayfinders-counter'?.4:.8).setDepth(py);
+        if(desk)this.occluders.push({image,x:px-64,y:py,width:128,height:104});
+        if(stop.id==='outing-post')this.outingPost=image;
+        if(stop.id==='outing-crossing')this.outingCrossing=image;
+        waySign(stop.point.x+.5,stop.point.y+2.85,stop.name);
+      }
       if(this.session.hasLodging){
         const [x,y,width,height]=LODGING_FOOTPRINT;
         const left=x*TILE-4,footY=(y+height)*TILE,top=footY-188;

@@ -10,8 +10,15 @@ export function fitTrailSign(x:number,width:number,left:number,right:number,seal
   return {center,alpha};
 }
 
+// Town signs yield to the resident's silhouette. Distance drives the
+// blend directly, so stopping or turning back never starts a timer.
+export function signVisibility(dx:number,dy:number,width:number,height:number){
+  const margin=Math.max(Math.abs(dx)-width/2-16,Math.abs(dy-31)-height/2-35);
+  return Math.min(1,Math.max(0,margin/14));
+}
+
 /** Fixed world signs. Moving labels and hideable prompts keep a single text object. */
-export function wayplate(scene:Phaser.Scene,x:number,y:number,title:string,route=false,keepInView:boolean|{seal?:Phaser.GameObjects.Graphics;hidden?:()=>boolean}=false,depth=y){
+export function wayplate(scene:Phaser.Scene,x:number,y:number,title:string,route=false,keepInView:boolean|{seal?:Phaser.GameObjects.Graphics;hidden?:()=>boolean}=false,depth=y,resident?:()=>{x:number;y:number}){
   const text=scene.add.text(x,y,title,{
     fontFamily:'Georgia,serif',fontStyle:'bold',fontSize:13,
     color:route?'#382914':'#fff3d1',padding:{x:8,y:4}
@@ -24,6 +31,15 @@ export function wayplate(scene:Phaser.Scene,x:number,y:number,title:string,route
   plate.lineStyle(1,0xffebbc,.35).lineBetween(left+4,top+1,w/2-4,top+1);
   plate.beginPath().moveTo(0,h/2-4).lineTo(5,h/2+1).lineTo(0,h/2+6).lineTo(-5,h/2+1).closePath();
   plate.fillStyle(0xffdd92).fillPath().lineStyle(1,0x77582d).strokePath();
+  if(resident&&!keepInView){
+    const clear=()=>{
+      const actor=resident();
+      const alpha=signVisibility(actor.x-plate.x,actor.y-y,w,h);
+      if(alpha!==text.alpha){text.setAlpha(alpha);plate.setAlpha(alpha);}
+    };
+    scene.events.on('postupdate',clear);
+    text.once('destroy',()=>scene.events.off('postupdate',clear));
+  }
   if(keepInView&&!route){
     // Hollow markers retain their wider margin for approaching a post.
     const follow=()=>{

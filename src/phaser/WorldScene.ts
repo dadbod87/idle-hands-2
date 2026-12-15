@@ -1,3 +1,4 @@
+import {QuayGulls} from './QuayGulls.ts';
 import {marketTap} from '../game/market-shelter.ts';
 import {hangLens} from './TravelLens.ts';
 import type {Lens} from '../game/lampwright.ts';
@@ -550,6 +551,8 @@ export class WorldScene extends Phaser.Scene {
   private streetViews:Array<{walk?:Phaser.GameObjects.Image;slot:number;plotId:string|null;image:Phaser.GameObjects.Image;boundary:Phaser.GameObjects.Image;gate?:Phaser.GameObjects.Image;label:Phaser.GameObjects.Text}>=[];
   set neighborhoodPlots(value:typeof this.streetPlots){const key=JSON.stringify(value.map(p=>[p.id,p.ownerId,p.ownerName,p.level,p.planId,p.yard,p.fenceFinish,p.letterboxMotif,p.birdBox]));if(key===this.streetPlotKey)return;this.streetPlotKey=key;this.streetPlots=value;this.streetDirty=true;}
   homePlotId?:string;homeOwnerName='Resident';homeLevel=1;houseLevel=0;
+  private gulls?:QuayGulls;
+  onFlock?:()=>void;
   onMarketTap?:(spot:'nell'|'loom')=>void;
   onSteer?:()=>void;
   private loadedHomePlotId?:string;private houseView?:Phaser.GameObjects.Image;
@@ -2264,10 +2267,12 @@ export class WorldScene extends Phaser.Scene {
     this.briarArt=undefined;
     this.lensView=undefined;
     this.moths=undefined;
+    this.gulls=undefined;
     this.ford=undefined;this.scouting=false;this.teaCase=undefined;this.visitorAnimal=undefined;this.stumpMole=undefined;this.trailSeals.clear();this.parcelNest=undefined;this.nightCourier=undefined;this.caveArt=undefined;this.bankRun=undefined;this.tideBrooch=undefined;this.sashView=undefined;this.sashDesign='';this.stamp=undefined;
     if(this.room!==MOONPOOL&&!isLowerRoom(this.room)&&this.room!==BRIAR_HOLLOW)image(this.room==='neighborhood'?'connected-streets':this.room==='square'?'variety-town-terrain':this.room==='garden'?'garden-ground':this.room==='lodging'?'lodging-rented-room':this.room==='trail'?TRAIL_ART.ground:this.room==='glasshouse'?'glasshouse-interior':this.room==='pumpworks'?'pumpworks-floor':this.room==='mossbank'?'mossbank-ground':this.room==='hidden-valley'?'valley-ground':this.room.startsWith('home')?homeGround:'ground-workshop',0,0,-1000);
     const label=(x:number,y:number,value:string)=>this.add.text(x*TILE,y*TILE,value,{fontFamily:'Georgia,serif',fontSize:13,color:'#343c36',backgroundColor:'#f3e6c5',padding:{x:9,y:5}}).setOrigin(.5).setDepth(y*TILE);
     if(this.room==='square') {
+      this.gulls=new QuayGulls(this);
       const currentActor=()=>this.actor;
       const waySign=(x:number,y:number,value:string,aboveCanopy=false)=>
         wayplate(this,x*TILE,y*TILE,value,false,false,aboveCanopy?(worlds.square.height+1)*TILE:y*TILE,currentActor);
@@ -3205,6 +3210,7 @@ export class WorldScene extends Phaser.Scene {
     nearbySpeech:[...this.speechLabels].map(([id,{label}])=>({id,bounds:label.getBounds()})),
     workDial:this.workOwl?.progress??-1,
     squareGroundReady:this.textures.exists('variety-town-terrain'),
+    quayGulls:this.gulls?.state,
     bluffReady:this.textures.exists('post-bluff'),
     gardenReady:this.textures.exists('joinery-garden'),releasedPaint:this.releasedPaint,
     ford:this.ford?.activity,
@@ -3402,6 +3408,9 @@ export class WorldScene extends Phaser.Scene {
       const audible=!document.hidden&&!this.session.locked;
       const ring=this.workOwl.update(this.ordinaryJob?.()??null,this.gardenNow(),delta,audible&&!reduced,this.workshopFront.alpha);
       if(ring)this.workshopFinished?.(audible&&Math.hypot(this.session.position.x-19.5,this.session.position.y-22)<7);
+    }
+    if(this.gulls&&!document.hidden&&!this.session.locked){
+      if(this.gulls.update(this.ambientMs,this.session.position,moving,this.ambientEnabled))this.onFlock?.();
     }
     this.trimScenery(time);
     if(this.room==='workshop'&&!this.squareExitPrepared&&moving&&!document.hidden&&headingOutside(this.session.position,dy)){

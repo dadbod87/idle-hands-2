@@ -1000,3 +1000,27 @@ test('a fresh resident hears the score and footsteps on the first walk and keeps
  await walk();
  expect(await evidence(page)).toMatchObject({contexts:0,starts:0,effects:[]});
 });
+
+for(const mode of ['live','still','muted'])test('two quay gulls, one flight · '+mode,async({page},info)=>{
+ await page.setViewportSize({width:667,height:375});
+ await page.emulateMedia({reducedMotion:mode==='still'?'reduce':'no-preference'});
+ await instrument(page,mode==='muted');await ready(page);
+ const calls=async()=>((await evidence(page)).effects as number[]).filter(n=>n===Math.ceil(.68*AUDIO_RATE)).length;
+ const birds=()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.quayGulls);
+ await page.locator('#bag').click();
+ await page.getByRole('button',{name:'Close panel'}).click();
+ if(mode==='live')await expect.poll(async()=>(await evidence(page)).contexts).toBeGreaterThan(0);
+ expect(await calls()).toBe(0);
+ expect(await birds()).toBe('feeding');
+ await page.getByRole('button',{name:'Find scrap'}).click();
+ if(mode!=='still'){
+  await expect.poll(birds,{intervals:[50]}).toBe('out');
+  await page.waitForTimeout(250);
+  await page.screenshot({path:info.outputPath('wings.png')});
+ }
+ await expect(page.locator('[data-collect]')).toBeVisible();
+ await page.getByRole('button',{name:'Close panel'}).click();
+ if(mode!=='still')await expect.poll(birds).toBe('rest');
+ else expect(await birds()).toBe('feeding');
+ expect(await calls()).toBe(mode==='live'?1:0);
+});

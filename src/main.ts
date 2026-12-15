@@ -3028,6 +3028,7 @@ function loomHost():LoomHost{
    sound:cue=>music.cue(cue),
  };
 }
+scene.onFlock=()=>music.cue('gull-flight');
 scene.onMarketTap=spot=>{
  goNamedDestination('square',RUG_COUNTER.id,()=>{
   if(!townMode&&spot==='loom'){

@@ -1154,3 +1154,8 @@ The ddedb106 browser baseline finished 208/213, 118/125 and 138/145. All 19 have
 
 - dbb14729 adds a steaming cup, a two-handed shrug and a direction shared by both screens. Press G in the shared square, Mossbank or Hidden Valley. The pictured left hand side is screen left. The tea is a prop, with no item cost. Gestures still expire at three seconds and the server accepts only one every six seconds. Reviewed the picker’s server-clock hook in main.
 - The first two-client check tried an immediate shrug after tea and was rejected during the rest period. The picker now shows remaining seconds and waits for eligibility while favorites remain usable. All six nearby-chat Chrome cases passed together in a new disposable town in 56.7 seconds. Includes a second browser using reduced motion, drafts, favorites, touch, enlarged text and simulated controller edges. Four pose tests and the build passed. Physical devices, fitted gloves on all residents and human readability remain to check.
+
+### From the receipt to the map · December 14
+
+- be3e3ff8. Reviewed the solo map callback in main. The signed receipt now opens the Journal map and offers a return to the same clue. All three parcel cases passed. The fresh 360 × 740 touch case completed the letter, map detour, bells, plate, workshop display and reload without changing supplies. The others checked the beam, companion and reversible lamp.
+- The portable archive passed both offline sizes and the opening at 320, 844 and 1440. SHA-256 7c2ef8670e0b373ad4042799f66a590df80120f85f3dd49a71fbcf5cbb686d6a. The local Athena package includes an index to 96 stills, 16 clips, two sound samplers, the opening, credits and capture notes. Verified links, image decoding and layout at 320 and 1440. No publication.

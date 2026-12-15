@@ -87,6 +87,7 @@ test('Briar Hollow uses a private practice fight while neighbors keep the safe p
    await press(page,who,touch);
    await expect(page.getByRole('status',{name:'Town connection'})).toContainText('Connected · practice town');
    await expect.poll(async()=>(await feet(page))?.room).toBe('trail');
+   await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.briarWreath)).toBe(false);
    await press(page,'Places',touch);
    const road=page.locator('[data-destination='+INKWOOD_BRIAR_PATH.id+']');
    if(touch)await road.tap();else await road.click();
@@ -238,6 +239,7 @@ test('Briar Hollow uses a private practice fight while neighbors keep the safe p
   await press(owner,'Return to Inkwood',true);
   await expect.poll(async()=>(await feet(owner))?.room).toBe('trail');
   await expect.poll(()=>get(owner)).toBeNull();
+  await expect.poll(()=>owner.evaluate(()=>(window as any).__pilot.metrics().visual.briarWreath)).toBe(true);
   await press(owner,'Places',true);
   await (await revealPlace(owner,'[data-destination=trail-exit]')).tap();
   await press(owner,'Enter town square',true);

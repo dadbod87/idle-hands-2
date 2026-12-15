@@ -134,3 +134,11 @@ Paired Chrome offline trials used the same earned save in new contexts, alternat
 | Warm on approach | 41.1 | 88.4 | 44.8 | 191.3 | 127.4 | 349.8 |
 
 The largest observed gap on the walk before transition had the same 33.4 ms median in both groups. Phone-sized median exit fell from 235.5 to 206.4 ms, desktop-sized from 225.0 to 190.8. An earlier eight-pair pass found a slower desktop median for the preliminary implementation. The longest exit remains worse in the final sample. This reduces typical loading cost but does not settle first-frame performance. Profile one-time texture creation before adding territory.
+
+## The compass and the Hollow gate
+
+On f5773a75 Sound stays in the solo header. The first 36-case layout and music run had one expectation that the button would move back over the street. The revised check verifies clearance, target dimensions, rotation, identity, focus and settings. Both layout tests passed twice. c0871f0a connects the starting compass to the next material the resident can actually obtain. From a blank save, use Find scrap and the three depot prompts to arrive at the bench. Walking alone grants no inventory. All 47 cases across pilot, controller, workshop, music and toolbar passed on that change, including touch at 320 and 667 and E at 1280. The shared town retains its own confirmed guidance.
+
+35224b9e adds two local gulls to the compass. Walking towards them sends them to the workshop side of the square. The flock uses one activity voice and waits for clear ground. Live, reduced and muted browser cases and two unit cases passed. At 21110d22 the nearest depot tag gives way to the player. Two more unit checks and seven browser cases covered label recovery, birds and the first trip. The compact header and the tags have no collision or save changes.
+
+The Inkwood gate has a carved bear, paw prints and a pair of lamps. The victor’s garland reads the existing resident victory, independently of whether the player chose to take a print. It adds no reward record. The initial single canvas test and three browser checks passed (one two-resident isolated service fixture and two solo cases). The local and shared controls still enter via the normal stop. The shared duel remains private. The 1fbfb1cf full rerun finished its first group with 230 passes before the later gate changes.

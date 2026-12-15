@@ -10,31 +10,91 @@ type Brush=CanvasRenderingContext2D;
 
 function arbor(c:Brush){
  c.translate(96,105);
+ const ink='#3b302e',leaf='#284a40',brass='#ffce72';
  const shape=(path:string,color:string,edge?:string)=>{
-  const p=new Path2D(path);
-  c.fillStyle=color;c.fill(p);
+  const p=new Path2D(path);c.fillStyle=color;c.fill(p);
   if(edge){c.strokeStyle=edge;c.stroke(p);}
  };
- c.lineWidth=2;c.lineJoin='round';
- oval(c,4,0,46,8,'#2c453843');
- shape('M-28 0V-42Q0 -89 28 -42V0H21V-38Q0 -72 -21 -38V0Z','#966240','#413827');
- shape('M-37 -36L0 -73L37 -36L21 -43L0 -60L-21 -43Z','#25534b','#273c38');
- shape('M-36 -36L0 -72L1 -65Z','#85a064');
- shape('M0 -73L5 -66L0 -59L-5 -66Z','#ffce72','#513e28');
+ c.lineWidth=1.8;c.lineJoin='round';
+ oval(c,5,1,65,10,'#23352d50');
+ // A narrow approach of irregular, half-buried steps and the last paw prints.
+ for(let i=0;i<4;i++){
+  c.save();c.translate(-i*3,2+i*9);c.scale(1+i*.065,1);
+  shape('M-20 2L-17 -4L11 -5L20 -2L18 3L-13 5Z','#897350','#6b6048');
+  shape('M-19 0L-17 -4L11 -5L20 -2L16 1L-13 3Z','#c2ac80');
+  shape('M-14 -2L-3 -4L-8 -1Z','#f8d7a1');
+  c.restore();
+ }
+ for(const [u,v] of [[4,11],[-10,22],[-2,33]]){
+  oval(c,u,v,3.4,2.3,'#745536');
+  for(let i=-1;i<2;i++)oval(c,u+3*i,v-4+i*i,1,1.6,'#745536');
+ }
+ // Slated watch roof over pegged oak. Leave a clear, walkable middle.
  for(const sign of [-1,1]){
   c.save();c.scale(sign,1);
-  shape('M18 1L20 -12H29L32 1Z','#887963','#463e35');
-  shape('M21 -36L24 -36V-14H21Z','#d8a560');
-  for(let i=0;i<6;i++){
-   const x=26+Math.sin(i*2)*5,y=-17-i*5;
-   oval(c,x,y,5,4,'#304d3d');oval(c,x-1,y-1,3,2,'#82a05b');
-   if(i%2)oval(c,x+2,y,1.9,2,'#eaa060');
+  oval(c,44,-1,22,9,'#304934');
+  fern(c,48,0,.78,true);fern(c,57,1,.5,false);
+  shape('M22 0V-56H36V0Z','#855135',ink);
+  shape('M23 -50H28V-4H23Z','#dc9755');
+  shape('M19 1L20 -14H37L40 1Z','#6b625a',ink);
+  shape('M20 -10V-15H38V-10Z','#c29764',ink);
+  shape('M21 -42L7 -57H22V-42Z','#ad7644',ink);
+  shape('M21 -35H37V-29H21Z','#356057',ink);
+  oval(c,28,-32,1.6,1.6,brass);
+  for(let i=0;i<9;i++){
+   const u=39+Math.sin(i*2.5)*4,v=-6-i*5;
+   oval(c,u,v,6,4,leaf);oval(c,u-1,v-1,3.7,2.7,i%2?'#6b914a':'#9aad62');
+   if(i%3){
+    oval(c,u-3,v-2,2.6,2.4,'#9c3e2e');
+    oval(c,u-4,v-3,1,1,'#ffb267');
+   }
   }
   c.restore();
  }
- shape('M0 -60L9 -49L6 -48V-35H-6V-48H-9Z','#614833','#3c362a');
- wash(c,0,-41,53,'#ffbe43df');
- shape('M-4 -47H4V-37H-4Z','#fff2ab');
+ shape('M-40 -60H40V-48H-40Z','#664033',ink);
+ shape('M-45 -53L-25 -88H25L45 -53Z','#1c433e',ink);
+ for(let row=0;row<4;row++){
+  const v=-87+row*8,w=24+row*5;
+  for(let i=0;i<6;i++){
+   const a=w*(i/3-1),b=w*((i+1)/3-1);
+   c.beginPath();c.moveTo(a,v);c.lineTo(b,v);c.lineTo(b*(w+5)/w,v+7);c.lineTo(a*(w+5)/w,v+7);c.closePath();
+   c.fillStyle=['#34645b','#49766b','#386157'][(row+i*2)%3];c.fill();
+   c.fillStyle='#8ba780';c.fillRect(a+1,v+1,b-a-2,1);
+  }
+ }
+ shape('M-27 -91H27V-86H-27Z','#bf7b4a',ink);
+ shape('M-47 -56H47V-51H-47Z','#e39e56',ink);
+ // A carved likeness. The sitter has appealed the dimensions of his ears.
+ oval(c,0,-64,18,18,ink);oval(c,0,-64,16,16,'#d9944b');oval(c,0,-64,14,14,leaf);
+ for(const u of [-8,8])oval(c,u,-72,4.7,4.7,'#e8a45c');
+ oval(c,0,-65,10,10,'#bd6e39');oval(c,0,-60,7,5,'#ffe1a5');
+ for(const u of [-5,5])oval(c,u,-67,1.6,2,ink);
+ oval(c,0,-62,3,2,ink);
+ for(const u of [-32,32]){
+  c.save();c.translate(u,0);
+  shape('M-1 -53H1V-43H-1Z',ink);
+  shape('M-8 -39L0 -46L8 -39L6 -24L0 -20L-6 -24Z','#614833',ink);
+  wash(c,0,-33,34,'#ffb637bc');shape('M-5 -38H5L4 -26H-4Z','#ffe094');
+  shape('M-2 -37H1V-28H-2Z','#fff9ce');
+  c.restore();
+ }
+}
+
+export function victoryGarland(scene:Phaser.Scene,x:number,y:number){
+ const g=scene.add.graphics().setPosition(x,y-64).setDepth(y+.1);
+ for(const dir of [-1,1]){
+  g.lineStyle(3,0x563523).lineBetween(dir*7,17,dir*20,6);
+  for(let i=0;i<6;i++){
+   const t=i*.32,px=dir*(6+Math.sin(t)*15),py=Math.cos(t)*17-2;
+   g.fillStyle(0x49352a).fillEllipse(px,py,9,7);
+   g.fillStyle(i%2?0xe9a23a:0xffdc74).fillEllipse(px,py-1,7,5);
+  }
+  g.fillStyle(0x973d37).fillTriangle(dir*2,15,dir*11,16,dir*14,31);
+ }
+ g.fillStyle(0x693125).fillCircle(0,16,7);
+ g.fillStyle(0xc45636).fillCircle(0,15,6);
+ g.fillStyle(0xffe685).fillTriangle(-3,15,0,11,3,15).fillTriangle(-3,15,0,19,3,15);
+ return g;
 }
 function finishSign(c:Brush,key:string,w:number,h:number){
  c.save();
@@ -116,7 +176,7 @@ export function inkwoodArt(scene:Phaser.Scene,x:number,y:number,glass:readonly s
   if(!arch)return;
   arbor(arch.context);arch.refresh();
  }
- scene.add.image(x,y,'inkwood-arbor').setOrigin(.5,105/144).setDepth(y);
+ return scene.add.image(x,y,'inkwood-arbor').setOrigin(.5,105/144).setDepth(y);
 }
 
 // The same rope-bound lamps mark both banks. Their feet sit off the path,

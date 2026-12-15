@@ -26,6 +26,7 @@ test('Solo Inkwood sparring earns one leaf and returns to the same workshop with
    await button('Enter the safe clearing').tap();
    await expect(page.locator('.briar-phase')).toHaveText('Safe trail');
   };
+  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot?.metrics().visual?.briarWreath)).toBe(false);
   await enter();
   await expect.poll(async()=>(await pilot())?.room).toBe('briar-hollow');
   await page.reload();
@@ -88,6 +89,7 @@ test('A returning winner can find the press through the Journal without another 
    localStorage.setItem('ih2:solo:briar:v1:won','1');
   },INKWOOD_BRIAR_PATH.point);
   await page.goto(baseURL+'/');
+  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot?.metrics().visual?.briarWreath)).toBe(true);
   await tap('Inspect Briar Hollow');
   await tap('Enter the safe clearing');
   await expect(page.locator('.briar-phase')).toHaveText('Safe trail');

@@ -162,7 +162,7 @@ import {gardenArt,gardenActionFrame,type GardenAnimation} from '../art/garden.ts
 import Phaser from 'phaser';
 import {footShade} from './FootShade.ts';
 import {CiderTrayArt,type CiderTrayState} from './CiderTrayArt.ts';
-import {ferryLights,inkwoodArt,inkwoodShore} from './InkwoodArt.ts';
+import {ferryLights,inkwoodArt,inkwoodShore,victoryGarland} from './InkwoodArt.ts';
 import {TRAIL_ART} from '../art/trail.ts';
 import {HOME_ART,HOME_CATALOG} from '../art/home.ts';
 import {TownSky} from './TownSky.ts';
@@ -1568,6 +1568,9 @@ export class WorldScene extends Phaser.Scene {
   waterlinePin=false;
   private briarArt?:BriarHollowArt;
   briarView?:()=>BriarPracticeView|null;
+  private briarGarland?:Phaser.GameObjects.Graphics;
+  private briarGate?:Phaser.GameObjects.Image;
+  briarWon?:()=>boolean;
   briarPrintReady?:()=>boolean;
   briarNow=Date.now;
   briarAtmosphere(){return this.briarArt?.atmosphere()??null;}
@@ -2268,6 +2271,7 @@ export class WorldScene extends Phaser.Scene {
     this.briarArt=undefined;
     this.lensView=undefined;
     this.moths=undefined;
+    this.briarGate=undefined;this.briarGarland=undefined;
     this.gulls=undefined;
     this.ford=undefined;this.scouting=false;this.teaCase=undefined;this.visitorAnimal=undefined;this.stumpMole=undefined;this.trailSeals.clear();this.parcelNest=undefined;this.nightCourier=undefined;this.caveArt=undefined;this.bankRun=undefined;this.tideBrooch=undefined;this.sashView=undefined;this.sashDesign='';this.stamp=undefined;
     if(this.room!==MOONPOOL&&!isLowerRoom(this.room)&&this.room!==BRIAR_HOLLOW)image(this.room==='neighborhood'?'connected-streets':this.room==='square'?'variety-town-terrain':this.room==='garden'?'garden-ground':this.room==='lodging'?'lodging-rented-room':this.room==='trail'?TRAIL_ART.ground:this.room==='glasshouse'?'glasshouse-interior':this.room==='pumpworks'?'pumpworks-floor':this.room==='mossbank'?'mossbank-ground':this.room==='hidden-valley'?'valley-ground':this.room.startsWith('home')?homeGround:'ground-workshop',0,0,-1000);
@@ -2424,9 +2428,10 @@ export class WorldScene extends Phaser.Scene {
     } else if(this.room==='trail') {
       if(this.session.hasLodging&&this.fittedLamp)this.moths=lampMoths(this,this.fittedLamp.cut);
       const hollow=INKWOOD_BRIAR_PATH.point;
-      inkwoodArt(this,(hollow.x+.5)*TILE,hollow.y*TILE,Object.values(glasshouseTextures));
+      this.briarGate=inkwoodArt(this,(hollow.x+.5)*TILE,hollow.y*TILE,Object.values(glasshouseTextures));
       const trailSign=(x:number,y:number,title:string,seal?:Phaser.GameObjects.Graphics)=>wayplate(this,x*TILE,y*TILE,title,false,{seal});
-      trailSign(hollow.x-.85,hollow.y+1.94,'Briar Hollow →');
+      const sign=trailSign(hollow.x+3.12,hollow.y+.31,'Briar Hollow');
+      this.woodlandSigns.push({id:INKWOOD_BRIAR_PATH.id,label:sign});
 
       if(!this.session.hasLodging){
         const {x,y}=INKWOOD_MOSSBANK_ROAD.point;
@@ -2470,7 +2475,7 @@ export class WorldScene extends Phaser.Scene {
           if(this.textures.exists(key))this.parcelNest=this.add.image(x+3,y-76,key).setOrigin(.5,.9).setScale(.47).setDepth(y+.1);
         }
         const seal=this.add.graphics();
-        const sign=trailSign(meta.point.x+.5,meta.point.y+1.93,names[id],seal);
+        const sign=trailSign(meta.point.x+.5,meta.point.y+(id==='old-sign'?1.55:1.93),names[id],seal);
         seal.setPosition(x+sign.width/2,sign.y-9).setDepth(sign.depth+.1);
         seal.fillStyle(0x64342a).fillCircle(0,1,10).fillStyle(0xbb4936).fillCircle(0,0,9);
         seal.lineStyle(1,0xffcf83).strokeCircle(0,0,8);
@@ -3211,6 +3216,7 @@ export class WorldScene extends Phaser.Scene {
     nearbySpeech:[...this.speechLabels].map(([id,{label}])=>({id,bounds:label.getBounds()})),
     workDial:this.workOwl?.progress??-1,
     squareGroundReady:this.textures.exists('variety-town-terrain'),
+    briarWreath:!!this.briarGarland?.visible,
     quayGulls:this.gulls?.state,
     bluffReady:this.textures.exists('post-bluff'),
     gardenReady:this.textures.exists('joinery-garden'),releasedPaint:this.releasedPaint,
@@ -3637,6 +3643,15 @@ export class WorldScene extends Phaser.Scene {
       const hidden=x>item.x&&x<item.x+item.width&&y<item.y&&y>item.y-item.height;
       const alpha=item.stall?coverOpacity(item.image.alpha,insideStall(item.stall,this.session.position),hidden,delta,reduced):hidden?.55:1;
       if(item.image.alpha!==alpha)item.image.setAlpha(alpha);
+    }
+    const arch=this.briarGate;
+    if(arch){
+      const won=this.briarWon?.()??false;
+      if(won&&!this.briarGarland)this.briarGarland=victoryGarland(this,arch.x,arch.y);
+      const behind=y<arch.y&&y>arch.y-105&&Math.abs(x-arch.x)<60;
+      const opacity=behind?.33:1;
+      if(arch.alpha!==opacity)arch.setAlpha(opacity);
+      if(this.briarGarland)this.briarGarland.setVisible(won).setAlpha(opacity);
     }
     this.cafeFront?.syncOcclusion();
     if (this.samplePresentationFrames && this.lastFrame && !document.hidden) { this.frameSamples.push(time - this.lastFrame); if (this.frameSamples.length > 600) this.frameSamples.shift(); }

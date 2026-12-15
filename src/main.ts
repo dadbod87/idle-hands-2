@@ -2597,6 +2597,7 @@ const fieldPad=worldPad({
 });
 scene.samplePad=fieldPad.direction;
 scene.briarView=briarView;
+scene.briarWon=()=>localHollow?.victory??wonBriarBout(town?.snapshot?.quest.awarded);
 scene.briarPrintReady=()=>briarPrintAvailable()&&!hasLeaf();
 scene.briarNow=briarClock;
 window.addEventListener('keydown',event=>briarControls.keyPress(event));

@@ -1,3 +1,4 @@
+import {shuttleCues,shuttleSound,type ShuttleCue} from './shuttle.ts';
 import {renderStep,steps,type Step} from './footfalls.ts';
 import {gearCues,gearSound,type GearCue} from './clock-gears.ts';
 import {CAVE_CUES,HEARING_CUES,caveSound,type CaveCue} from './moonpool.ts';
@@ -8,7 +9,7 @@ import {FIELD_CUES,renderFieldCue,type FieldCue} from './combat-cues.ts';
 import {GARDEN_CUES,renderGardenCue,type GardenCue} from './garden-cues.ts';
 import {RIVER_CUES,renderRiverCue,type RiverCue} from './river-cues.ts';
 
-export type WorldCue = Step | GearCue | CaveCue | 'door' | 'gather' | 'craft' | TradeCue | FieldCue | GardenCue | RiverCue | PondNote;
+export type WorldCue = ShuttleCue | Step | GearCue | CaveCue | 'door' | 'gather' | 'craft' | TradeCue | FieldCue | GardenCue | RiverCue | PondNote;
 
 export const EFFECT_CHANNELS=['combat','activity','weather'] as const;
 export type EffectChannel=typeof EFFECT_CHANNELS[number];
@@ -149,6 +150,7 @@ export class WorldSounds {
       for(const cue of ['door','gather','craft'] as const)add(cue,renderAccent(cue));
       for(const cue of ['trade-rank','trade-mastery'] as const)add(cue,renderTradeChime(cue,AUDIO_RATE));
       for(const cue of FIELD_CUES)add(cue,renderFieldCue(cue,AUDIO_RATE));
+      for(const cue of shuttleCues)add(cue,shuttleSound(cue,AUDIO_RATE));
       for(const step of steps)add(step,renderStep(step,AUDIO_RATE));
       for(const cue of gearCues)add(cue,gearSound(cue,AUDIO_RATE));
       for(const cue of [...CAVE_CUES,...HEARING_CUES])add(cue,caveSound(cue,AUDIO_RATE));

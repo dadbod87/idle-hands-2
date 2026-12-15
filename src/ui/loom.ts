@@ -4,7 +4,7 @@ import {RUGS} from '../game/workshop-rugs.ts';
 import './loom.css';
 
 type LoomHost={store:ThreadStore;access:()=>LoomAccess;active:()=>boolean;
- fit:(id:Weave)=>boolean;sound:(cue:'gear-click'|'gear-mesh'|'trade-rank'|'trade-mastery')=>void;
+ fit:(id:Weave)=>boolean;sound:(cue:'shuttle-pass'|'warp-set'|'trade-rank'|'trade-mastery')=>void;
  visit:()=>void;stump:()=>void;back:()=>void;open:(title:string)=>void;body:HTMLElement};
 function button(text:string,click:()=>void){
  const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=click;return b;
@@ -65,10 +65,11 @@ function play(h:LoomHost,pattern:Pattern){
   status.textContent=work.offsets.filter(v=>!v).length+' / '+bands.length+' aligned · '+work.moves+' moves';
   for(const [i,{band,strip,left,right}] of bands.entries()){
    const offset=work.offsets[i],where=offset?Math.abs(offset)+(offset>0?' right':' left'):'aligned';
-   strip.style.backgroundPosition=offset*20+'% '+i/(bands.length-1)*100+'%';
+   strip.style.backgroundPositionY=i/(bands.length-1)*100+'%';
    // With a full-width repeat, percentage positions would resolve to zero.
    strip.style.backgroundPositionX='calc('+offset+' * (20cqw - 20px))';
    band.dataset.aligned=String(!offset);
+   strip.textContent=offset?'':'✓';
    for(const [b,dir] of [[left,'left'],[right,'right']] as const){
     b.setAttribute('aria-label','Band '+(i+1)+' · shift '+dir+' · '+where);
     b.disabled=route.length>=128;
@@ -80,7 +81,7 @@ function play(h:LoomHost,pattern:Pattern){
   if(!frame.isConnected||!h.active()||solved(work)||route.length>=128)return;
   work=shiftBand(work,index,dir);route.push((index+1)*dir);
   paint();
-  if(!solved(work)){h.sound(work.offsets[index]?'gear-click':'gear-mesh');return;}
+  if(!solved(work)){h.sound(work.offsets[index]?'shuttle-pass':'warp-set');return;}
   finish();
  }
  function finish(){
@@ -95,9 +96,9 @@ function play(h:LoomHost,pattern:Pattern){
    return;
   }
   if(quality>previous)h.sound(quality===2?'trade-mastery':'trade-rank');
-  else h.sound('gear-mesh');
+  else h.sound('warp-set');
   const skill=weaving(h.store);
-  status.textContent=(quality===2?'Fine weave':'Weave complete')+' · '+work.moves+' moves · '+skill.title;
+  status.textContent=(quality===2?'Fine weave · gold corners':previous===2?'Weave complete · fine kept':'Weave complete')+' · '+work.moves+' moves · '+skill.title;
   const fit=button('Fit in my workshop',()=>{
    if(!fit.isConnected||!h.active())return;
    if(!h.fit(pattern.id)){fit.textContent='Fit failed · retry';return;}

@@ -2117,7 +2117,10 @@ gardenUI=new GardenUI({open:openPanel,body,
  showFlowerPrint:townMode?undefined:()=>workshop.showJournal('marigold'),feedback:message=>feedback.textContent=message,shared:townMode,owner:()=>town?.snapshot?.playerId??'local',publicState:()=>town?.snapshot?.gardenTown,changed:()=>{scene.refreshGarden();refreshMenuFrame(2);unlockWorld();},canUse:action=>gardenActionLocations(action).some(location=>{const stop=worlds[location.room].stops.find(s=>s.id===location.stopId);return session.room===location.room&&!!stop&&Math.hypot(session.position.x-stop.point.x,session.position.y-stop.point.y)<=1.4;}),go:goNamedDestination,accepted:action=>{if(action.action==='plant')scene.playGardenAction('sow');else if(action.action==='harvest')scene.playGardenAction('harvest');else if(action.action==='observe')scene.playGardenAction('inspect');}},workshop);
 scene.ordinaryJob=()=>workshop.confirmedBenchJob();
 scene.sewingDeadline=()=>fieldSewingOrder(town?.fieldView?.state)?.readyAt??sewingJob(town?.snapshot?.tailoring)?.readyAt;
-if(!townMode)scene.workshopRug=rugs.read;
+if(!townMode){
+ scene.workshopRug=rugs.read;
+ scene.fineRug=id=>(id==='shuttle'||id==='orchard'||id==='burrow')&&threadQuality(morningStorage,id)===2;
+}
 function frameRights(){
  return {bailiff:printRights.bailiff,nightShift:printRights.nightShift,making:skillLevel(workshop.state.skills.making)};
 }
@@ -2772,7 +2775,11 @@ function stallButton(label:string,act:VoidFunction){
 }
 function rugCounter(){
  openPanel(RUG_COUNTER.name);
- body.append(paragraph('“Every rug here has been walked all over. I insist on references.”'));
+ const craft=townMode?null:weaving(morningStorage);
+ const who=localResident?.name??'Neighbor';
+ body.append(paragraph(craft?.perfect===3?'“'+who+', Master of Loose Ends! The guild sent a certificate. It’s fraying.”':
+  craft?.rank?'“'+who+', my favorite '+craft.title.toLowerCase()+'. I saved you the good thread. Don’t tell the curtains.”':
+  '“Every rug here has been walked all over. I insist on references.”'));
  if(!townMode){
   body.append(weavingDesk({
    store:morningStorage,body,open:openPanel,back:rugCounter,

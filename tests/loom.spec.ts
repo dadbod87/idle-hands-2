@@ -47,6 +47,7 @@ for(const [width,height] of [[320,640],[667,375],[1160,800]]){
    await page.waitForFunction(()=>(window as any).__pilot.snapshot().room==='workshop');
    await page.reload();await ready();
    expect(await page.evaluate(key=>localStorage.getItem(key),RUG_KEY)).toBe('burrow');
+   await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.fineRug)).toBe(true);
    expect(await stock()).toEqual(before);
    await shot('placed');
    expect(errors).toEqual([]);

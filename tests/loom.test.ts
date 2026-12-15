@@ -67,3 +67,16 @@ test('each band wraps both ways and targets the same shortest solution shown in 
   assert(solved(work));
  }
 });
+
+import {shuttleCues,shuttleSound} from '../src/audio/shuttle.ts';
+import {effectChannel} from '../src/audio/world-sounds.ts';
+test('the shuttle clack and tightened warp are distinct and respect the activity mix',()=>{
+ for(const cue of shuttleCues){
+  const clip=shuttleSound(cue,24000);
+  assert.equal(effectChannel(cue),'activity');
+  assert.equal(clip.length,Math.round(24000*(cue==='warp-set'?.353:.158)));
+  assert(clip.every(v=>Math.abs(v)<.2));
+  assert(clip.some(v=>Math.abs(v)>.03));
+  assert(Math.abs(clip[0])+Math.abs(clip.at(-1)!)===0);
+ }
+});

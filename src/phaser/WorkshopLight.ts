@@ -1,9 +1,11 @@
+import {millGarden,gardenPlate,gardenLights,nightLamp,floorLight} from '../art/joinery-garden.ts';
 import type Phaser from 'phaser';
 import type {TownClimate} from '../game/town-climate.ts';
 
 // The joinery-room floor includes a daylight view, three shafts of sun
 // and two fixed sconces. Keep the changing sky underneath movable objects.
 export class WorkshopLight{
+ private twilight:Phaser.GameObjects.Container;
  private ink:Phaser.GameObjects.Graphics;
  private backdrop:Phaser.GameObjects.Graphics;
  private stars:Phaser.GameObjects.Graphics;
@@ -18,6 +20,23 @@ export class WorkshopLight{
    const x=-1100+(i*307)%2790,y=-180+(i*113)%290;
    stars.fillStyle(0xffedbd,.18+.075*(i%4)).fillCircle(x,y,i%5===0?1.6:1);
   }
+  const key='joinery-garden';
+  if(!scene.textures.exists(key)){
+   const t=scene.textures.createCanvas(key,gardenPlate.width,gardenPlate.height);
+   if(t){millGarden(t.context);t.refresh();}
+  }
+  if(scene.textures.exists(key))scene.add.image(gardenPlate.left,gardenPlate.top,key).setOrigin(0).setDepth(-1000.4);
+  if(!scene.textures.exists('joinery-glow')){
+   const t=scene.textures.createCanvas('joinery-glow',128,128);
+   if(t){nightLamp(t.context);t.refresh();}
+  }
+  const shade=scene.add.rectangle(288,256,8192,8192,0x11203e,.62);
+  this.twilight=scene.add.container(0,0,[shade,...gardenLights.map(([x,y])=>scene.add.image(x,y-34,'joinery-glow'))]).setDepth(-1000.2);
+  if(!scene.textures.exists('joinery-shade')){
+   const t=scene.textures.createCanvas('joinery-shade',576,512);
+   if(t){floorLight(t.context);t.refresh();}
+  }
+  if(scene.textures.exists('joinery-shade'))scene.add.image(0,0,'joinery-shade').setOrigin(0).setDepth(-999.7);
   this.ink=scene.add.graphics().setDepth(-999);
  }
  private forest(strength:number){
@@ -27,11 +46,11 @@ export class WorkshopLight{
   if(this.shade===step)return;
   this.shade=step;
   const trees=this.backdrop.clear();
-  if(!step)return;
+
   const mix=(tone:number)=>{
    let result=0;
    for(const shift of [0,8,16]){
-    const day=(0xc5b28d>>shift)&255,night=(tone>>shift)&255;
+    const day=(0x28483e>>shift)&255,night=(tone>>shift)&255;
     result|=Math.round(day+(night-day)*step/64)<<shift;
    }
    return result;
@@ -56,6 +75,7 @@ export class WorkshopLight{
  update({weather,lampStrength}:TownClimate){
   const g=this.ink;
   this.forest(lampStrength);
+  this.twilight.setAlpha(lampStrength);
   this.stars.setAlpha(weather==='clear'?lampStrength:0);
   g.setAlpha(lampStrength);
   if(!lampStrength||this.weather===weather)return;

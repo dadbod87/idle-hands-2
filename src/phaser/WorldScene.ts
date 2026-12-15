@@ -2501,8 +2501,8 @@ export class WorldScene extends Phaser.Scene {
       }
       image('bench',3*TILE,3*TILE,5*TILE).setDisplaySize(5*TILE,3*TILE);
       this.benchPiece=this.add.image(4.75*TILE,3.48*TILE,HOME_ART.materials.timber).setDepth(5*TILE+1).setVisible(false);
-      this.benchCard=label(6.75,3.3,'Work bench').setDepth(6*TILE+2).setFontSize(12).setPadding(5,3,5,3);
-      const rack=carpentryArt('finishing-rack-empty');this.rackView=this.add.image(12.5*TILE,6*TILE,rack.id).setOrigin(rack.foot!.x/rack.width,rack.foot!.y/rack.height).setDepth(6*TILE);label(12.5,3.2,'Pine finishing rack').setDepth(6*TILE+2).setFontSize(12).setPadding(5,3,5,3);
+      this.benchCard=wayplate(this,6.4*TILE,3.1*TILE,'Work bench',false,{},6*TILE+2);
+      const rack=carpentryArt('finishing-rack-empty');this.rackView=this.add.image(12.5*TILE,6*TILE,rack.id).setOrigin(rack.foot!.x/rack.width,rack.foot!.y/rack.height).setDepth(6*TILE);wayplate(this,12.5*TILE,3.1*TILE,'Pine finishing rack',false,{},6*TILE+2);
       image('crates',3*TILE,8*TILE,10*TILE);
       if(this.session.stops.some(stop=>stop.id===SEWING_TABLE.id)){
         const x=(SEWING_TABLE.point.x+.5)*TILE,y=9.8*TILE;
@@ -2541,7 +2541,7 @@ export class WorldScene extends Phaser.Scene {
         this.paintWorkshopPrint();
       }
       exitRunner(this,9.5*TILE,14*TILE);
-      label(9.5,14,'Square ↓');
+      wayplate(this,8.32*TILE,14*TILE,'Square ↓',true);
     }
     // A single static chalk mark. It follows the accepted world target, below the actor.
     this.thread=this.add.graphics().setDepth(-.6).setVisible(false);

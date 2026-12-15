@@ -1,3 +1,9 @@
+## December 15 · Find scrap, follow the gulls
+
+Continue IH2-248 on feat/stormhart-footwork from cf41a8f7 or later, preserving both local and remote progress. Check running browser and offline sessions first. See the [build-specific results](../evidence/IH2-248/DEC15-PM.md). The full rerun targets 1fbfb1cf and predates the new square, market and gate.
+
+From the narrated opening try Find scrap on foot. Look for Pip’s response to the lens and the bear carving on the way out. Return with an earned garland, signal the mail boat and inspect the picture back home. Take Rootglass to Nell’s loom under the market roof. Check the worn sash and workshop rug after reload. Keep the hearing available and the streets clear on short phones. No portfolio changes, deployment or consolidation.
+
 ## December 15 afternoon · Lampwright and the return post
 
 Start on feat/stormhart-footwork at 10b6c2e5 or newer. Preserve newer local and remote work. Read the [playable route, measurements and regression notes](../evidence/IH2-248/DEC15-PM.md) and inspect running checks first. IH2-248 stays active. Older checkpoints below are historical.

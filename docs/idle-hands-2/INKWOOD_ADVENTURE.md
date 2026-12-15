@@ -55,3 +55,9 @@ Capture real gameplay on desktop, narrow phone and short landscape, including th
 Resume IH2-248 on feat/stormhart-footwork at 6a8694fc or later. Start at Pip’s bridge parcel, inspect the Briar Hollow sign in Inkwood or follow the summons after the Echo Cleft plate. Choose to enter. Step past the posts, sidestep the charge and counter twice. Visit the woodland press for Officially Outdoors. Journal can find the press after a reload. A win never replaces a displayed print. The solo game records local marks. Shared sparring stays on the server.
 
 The latest touch checks passed, including a second visit without combat. The full ddedb106 browser run is older and still in progress. Check logs before rerunning. The cave was still a panel at that checkpoint. Next try combining exploration, materials and earned crafting choices. Preserve saves and keep hosted work on hold.
+
+## December 14 · From the cave to the café
+
+The original solo route now has two reasons to revisit the trail. Sketch the three visitors after the signed receipt and build the clock at the work bench. Find Stamp in Moonpool for a delivery job with the café. Each of its three tins has a map and a customer clue. Scout is optional. A wrong address offers help and keeps the tin. These are browser-local cosmetics and stories. The shared town has no tea orders, shared Stamp outfits or economy rewards from them.
+
+For the next art review, compare the path edges, tree roots, ground depth and sign silhouettes at midday, dusk and wet night. Keep tea lids, doorway lights, bird and fox tracks and the player legible. In a later social pass, consider a visitor's guest book or showing the clock at home after an authoritative unlock. Keep those ideas separate from working features.

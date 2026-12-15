@@ -1,3 +1,9 @@
+## December 14 · Tiny tea round
+
+Resume IH2-248 on feat/stormhart-footwork at 25bffed4 or later. In solo play, meet Stamp at the dead letter office in Moonpool. Open Journal → Café rumor · A table for three or visit the Almost Open Café. Choose a drink, follow the map from a trail landmark and lift the hidden tin. Read the order to identify the customer. A wrong stop adds a hint. Each delivery earns one mailbag for Stamp. Select it to change the portrait and the flying sprite. Returning to the envelope is free. Stamp can scout ahead or stay at the office.
+
+The extracted solo game at f2de9489 includes the tea round. 25bffed4 adds a second browser case. The full browser run at 32601f33 predates this work and uses an isolated clone. See the IH2-248 evidence before repeating checks. Shared inventory, story, clocks and plot ownership are unchanged.
+
 ## December 14 · Inkwood clock
 
 Resume IH2-248 at 32601f33 or later on feat/stormhart-footwork. In solo play, earn the signed parcel receipt and make at least one field sketch from the birdwatching sign. Open Journal and walk to the bench for the Inkwood clock. Choose an animal from your sketchbook and change the two gears until they give twelve turns. The clock sits beside the pine rack. Making 2 or a full sketchbook unlocks the jade trim. No materials, XP or sketch pages are spent.

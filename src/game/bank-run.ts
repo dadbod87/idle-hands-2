@@ -6,7 +6,7 @@ export const requiredCounters=3,maxStrikes=5;
 export type BankPhase='aim'|'tell'|'impact'|'return'|'counter'|'recover'|'won'|'lost'|'left';
 export type BankRun={
  phase:BankPhase;age:number;target:Point;hearts:number;counters:number;strikes:number;
- dodged:boolean;pin:boolean;
+ dodged:boolean;pin:boolean;clearedAt?:number;
 };
 type Store=Pick<Storage,'getItem'|'setItem'>;
 export function sealState(store:Store):'stored'|'worn'|null{
@@ -40,12 +40,19 @@ export function startRun(p:Point,pin=false):BankRun{
 }
 export function radius(run:BankRun){return 1.16+run.counters*.16;}
 export const returnWindow=(counters:number,pin:boolean)=>1800-counters*130+(pin?350:0);
+// Clearing the warning for the first time in its final 400 ms breaks
+// the clerk's rhythm. A normal early sidestep always keeps its full window.
+export const closeShaveMs=400;
+export const tellMs=(counters:number)=>1600-counters*190;
+export const closeShave=(run:BankRun)=>run.dodged&&run.clearedAt!==undefined&&
+ run.clearedAt>=tellMs(run.counters)-closeShaveMs;
+export const stampFlightMs=240;
 export function duration(run:BankRun){
  switch(run.phase){
   case 'aim':return run.strikes?700:1200;
-  case 'tell':return 1600-run.counters*190;
+  case 'tell':return tellMs(run.counters);
   case 'impact':return 240;
-  case 'return':return returnWindow(run.counters,run.pin);
+  case 'return':return returnWindow(run.counters,run.pin)+(closeShave(run)?closeShaveMs:0);
   case 'counter':return 540;
   case 'recover':return 720;
   default:return 0;
@@ -57,7 +64,7 @@ export function bankHint(r:BankRun){
   case 'aim':return tally+'Bait the claw on the bank.';
   case 'tell':return tally+'Dodge out of the red ring!';
   case 'impact':return tally+(r.dodged?'Clear! Turn back.':'Pinched!');
-  case 'return':return tally+'Step on the gold seal!';
+  case 'return':return tally+(closeShave(r)?'Close shave! Gold +0.4s':'Step on the gold seal!');
   case 'counter':return tally+'Stamp returned!';
   case 'recover':return tally+'Next claw follows your feet.';
   case 'left':return 'You left the bank. Retry at Moon mica.';
@@ -75,12 +82,13 @@ export function advanceRun(r:BankRun,feet:Point,dt:number):BankRun{
  const distance=Math.hypot(feet.x-r.target.x,feet.y-r.target.y);
  if(r.phase==='return'&&distance<=.78)return {...advance('counter'),counters:r.counters+1};
  const age=r.age+Math.min(dt,70);
- if(age<duration(r))return {...r,age};
+ const crossed=r.phase==='tell'&&r.clearedAt===undefined&&distance>radius(r);
+ if(age<duration(r))return crossed?{...r,age,clearedAt:age}:{...r,age};
  switch(r.phase){
-  case 'aim':return {...advance('tell'),target:{...feet},dodged:false};
+  case 'aim':return {...advance('tell'),target:{...feet},dodged:false,clearedAt:undefined};
   case 'tell':{
    const dodged=distance>radius(r);
-   return {...advance('impact'),dodged,hearts:r.hearts-Number(!dodged),strikes:r.strikes+1};
+   return {...advance('impact'),dodged,clearedAt:crossed?duration(r):r.clearedAt,hearts:r.hearts-Number(!dodged),strikes:r.strikes+1};
   }
   case 'impact':return advance(!r.hearts?'lost':r.dodged?'return':'recover');
   case 'return':return advance('recover');

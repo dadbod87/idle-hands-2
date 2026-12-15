@@ -1,5 +1,5 @@
 import {gardenNote,inkwoodNote} from './game/return-notes.ts';
-import {advanceRun,awardSeal,bankHint,onBank,sealState,startRun,wearSeal,type BankRun} from './game/bank-run.ts';
+import {advanceRun,awardSeal,bankHint,closeShave,stampFlightMs,onBank,sealState,startRun,wearSeal,type BankRun} from './game/bank-run.ts';
 import {weavingDesk} from './ui/loom.ts';
 import {threadQuality,weaving,weaves} from './game/loom.ts';
 import {hasRootglass} from './game/toll-mole.ts';
@@ -3442,9 +3442,10 @@ function tickBank(now:number){
  if(next.phase!==run.phase){
   if(next.phase==='tell')music.cue('tunnel-roll');
   if(next.phase==='impact')music.cue(next.dodged?'stone-step':'claw-snap');
-  if(next.phase==='return')music.cue('glass-east');
-  if(next.phase==='counter')music.cue('wax-crack');
+  if(next.phase==='return')music.cue(closeShave(next)?'root-chord':'glass-east');
+  if(next.phase==='counter')music.cue('paper-wings');
  }
+ if(next.phase==='counter'&&run.age<stampFlightMs&&next.age>=stampFlightMs)music.cue('wax-crack');
  const note=bankHint(next);
  if(feedback.textContent!==note)feedback.textContent=note;
 }

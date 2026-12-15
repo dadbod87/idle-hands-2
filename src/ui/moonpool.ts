@@ -35,7 +35,7 @@ export function visitMoonpool(h:Host,stop:Stop){
    }
    clerkInvite(h);
    if(qualified(storage)){
-    line('Bank run · Move sideways out of red, then run back onto gold. Return three stamps in five strikes to earn a Tide pin. Leave the bank to quit.');
+    line('Bank run · Move sideways out of red, then run back onto gold. A last-moment dodge buys 0.4 seconds more on gold. Return three stamps in five strikes to earn a Tide pin. Leave the bank to quit.');
     button('Bank run · Dodge the stamp',h.bank);
    }
    button('Take the mica to the work bench',h.bench);

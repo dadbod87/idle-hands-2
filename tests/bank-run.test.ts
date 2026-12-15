@@ -80,3 +80,24 @@ test('a failed write can be retried and foreign or unqualified data stays intact
  assert.equal(sealState(s),null);
  assert.equal(awardSeal(s,won),false);
 });
+
+test('a late first dodge buys time on gold, stacks with the pin and resets at the next warning',()=>{
+ for(const pin of [false,true]){
+  const tell=finish(startRun(here,pin));
+  const early=finish(finish(tell,safe),safe);
+  const deadline=duration(tell)-400;
+  const bonus=finish(finish({...tell,age:deadline-25},safe),safe);
+  assert.equal(duration(bonus),duration(early)+400);
+  assert.equal(duration(early),pin?2150:1800);
+  const counter=advanceRun(bonus,here,20);
+  assert.equal(counter.phase,'counter');
+  const next=finish(finish(counter));
+  assert.equal(next.clearedAt,undefined);
+  assert.equal(next.dodged,false);
+  const fakeOut=advanceRun(tell,safe,50);
+  const backIn=advanceRun({...fakeOut,age:deadline},here,25);
+  assert.equal(duration(finish(finish(backIn,safe),safe)),duration(early));
+  const caught=advanceRun({...tell,age:duration(tell)-60},safe,40);
+  assert.equal(advanceRun(caught,here,30).hearts,1);
+ }
+});

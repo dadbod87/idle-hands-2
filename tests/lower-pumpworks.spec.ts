@@ -698,6 +698,8 @@ test('The archive has a distinct sweep, a safe bypass and a one-time salvage che
 });
 
 test('Bow, staff and pike register distinct visible hits in the lower works',async({browser,baseURL},info)=>{
+  const elder=process.env.IH2_ELDER_TEST_URL??'http://127.0.0.1:4231';
+  if(!['http://127.0.0.1:4231','http://127.0.0.1:4281'].includes(elder))throw Error('Use the isolated Elder town.');
   for(const {resident,weapon,action,touch} of [
     {resident:'Fir',weapon:'bow',action:'Shoot',touch:false},
     {resident:'Hemlock',weapon:'staff',action:'Cast',touch:true},
@@ -712,7 +714,7 @@ test('Bow, staff and pike register distinct visible hits in the lower works',asy
       return touch?button.tap():button.click();
     };
     try{
-      await page.goto((weapon==='pike'?'http://127.0.0.1:4231':baseURL)+'/?town=1&sky-study=1&phase=day&weather=clear');
+      await page.goto((weapon==='pike'?elder:baseURL)+'/?town=1&sky-study=1&phase=day&weather=clear');
       await act(resident);
       await expect.poll(async()=>(await view(page))?.weapon).toBe(weapon);
       if(weapon==='staff'){
@@ -735,7 +737,16 @@ test('Bow, staff and pike register distinct visible hits in the lower works',asy
         await expect.poll(()=>projectedTileWidth(page)).toBeCloseTo(32,0);
       }
       const tapFloor=async(point:Point)=>{
-        const position=await page.evaluate(to=>(window as Window&{__pilot?:Pilot}).__pilot!.screenPoint(to.x,to.y),point);
+        // The equipment snapshot can arrive before the first dungeon
+        // camera frame. Wait for an on-canvas projection before aiming.
+        const handle=await page.waitForFunction(to=>{
+          const pilot=(window as Window&{__pilot?:Pilot}).__pilot!;
+          const box=document.querySelector('canvas')!.getBoundingClientRect();
+          const p=pilot.screenPoint(to.x,to.y);
+          return !document.querySelector('[data-room-frame]')&&p.x>0&&p.y>0&&p.x<box.width&&p.y<box.height?p:null;
+        },point,{timeout:5000});
+        const position=await handle.jsonValue() as Point;
+        await handle.dispose();
         const canvas=page.locator('canvas');
         if(touch)await canvas.tap({position});else await canvas.click({position});
       };
@@ -832,12 +843,14 @@ test('The clearing blade unlocks at the survey locker and teaches its own short-
     const impact=await resetProbe.evaluate(result=>result.seen);
     await resetProbe.dispose();
     expect(impact).toMatchObject({kind:'strike',weapon:'blade'});
-    await page.screenshot({path:info.outputPath('clearing-blade-counter.png')});
+    // Do not spend the remaining opening waiting for PNG encoding.
+    const capture=page.screenshot({path:info.outputPath('clearing-blade-counter.png')});
     await expect(button('Strike')).toBeEnabled();
     expect(strikes).toBe(1);
     await tap('Strike');
     await expect.poll(async()=>(await view(page))?.progress.miteCleared).toBe(true);
     expect(strikes).toBe(2);
+    await capture;
     await expect(page.locator('#feedback')).toContainText('Bladework +4');
     await page.reload();
     await expect.poll(async()=>(await view(page))?.progress.miteCleared).toBe(true);

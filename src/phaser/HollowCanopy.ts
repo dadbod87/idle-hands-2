@@ -1,3 +1,4 @@
+import {crownCount,paintWoodlandTree} from '../art/woodland.ts';
 import type Phaser from 'phaser';
 import {HOLLOW_WORLD,HOLLOW_POSTS} from '../game/briar-hollow-room.ts';
 import {TILE} from '../game/world.ts';
@@ -17,49 +18,14 @@ function shape(c:Brush,path:string,fill:string,edge?:string){
  if(edge){c.strokeStyle=edge;c.stroke(p);}
 }
 
-// One tree texture per crown. The roots sit beyond walkable terrain even
-// when the desktop camera is wide enough to see the next ridge.
-function tree(c:Brush,kind:number){
- const outline='#2b413b';
- c.translate(64,131);c.lineJoin='round';c.lineWidth=2;
- oval(c,9,1,46,10,'#273d3a3c');oval(c,0,0,23,5,'#1c2b2e59');
- shape(c,'M-14 2Q-4 -1 -6 -28L-20 -54L-5 -42L4 -60L7 -33L21 -47L9 -24Q7 -6 14 1L3 -2L0 3L-5 -2Z','#865839',outline);
- shape(c,'M-8 -2Q-1 -13 -5 -32L-1 -28L-2 -6Z','#d8a66b');
- shape(c,'M2 -4L4 -31L10 -35L7 -6Z','#583b35');
- if(kind===0){
-  for(let tier=0;tier<4;tier++){
-   c.save();c.translate(0,-18-tier*19);c.scale(1-tier*.145,1);
-   shape(c,'M0 -50L23 -24L17 -25L36 -11L28 -12L43 3L21 -1L24 4L8 0L0 8L-12 0L-26 4L-23 -1L-43 1L-27 -13L-35 -11L-17 -26L-22 -24Z','#2c5549',outline);
-   shape(c,'M0 -47L25 -15L9 -20L17 -10L4 -13L-4 -4L-20 -9L-34 -5L-19 -21L-10 -20Z','#467961');
-   shape(c,'M0 -46L-2 -29L-12 -15L-10 -22L-21 -18Z','#88a66d');
-   c.restore();
-  }
-  return;
- }
- const colors=kind===1?['#31594c','#4c7756','#82965c','#abb96e']:['#495d3d','#7d8246','#aba554','#d6bc6a'];
- for(const [x,y,r] of [[-21,-50,25],[21,-50,26],[0,-44,26],[0,-77,32],[-23,-74,19],[20,-77,20],[-5,-91,18]]){
-  for(let i=0;i<8;i++){
-   const a=i*Math.PI/4;
-   oval(c,x+Math.cos(a)*r*.71,y+Math.sin(a)*r*.67,r*.46,r*.46,colors[0],outline);
-  }
-  oval(c,x,y,r*.95,r*.91,colors[0]);
-  oval(c,x-3,y-5,r*.84,r*.72,colors[1]);
-  for(let j=0;j<8;j++){
-   const u=x+(j%4-2)*r*.32,v=y+(Math.floor(j/4)-1)*r*.36+Math.sin(x+j)*4;
-   oval(c,u,v,r*.24,r*.2,j<4?colors[2]:colors[1]);
-   if(j<3)oval(c,u-1,v-2,r*.13,1.6,colors[3]);
-  }
- }
-}
-
 export function woodlandRidge(scene:Phaser.Scene,w:number,h:number,ridge:string){
  let seed=14637;
  const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
- for(let i=0;i<3;i++){
+ for(let i=0;i<crownCount;i++){
   const key='hollow-tree-'+i;
   if(scene.textures.exists(key))continue;
   const t=scene.textures.createCanvas(key,128,148);
-  if(t){tree(t.context,i);t.refresh();}
+  if(t){paintWoodlandTree(t.context,i);t.refresh();}
  }
  const trees:{x:number;y:number;scale:number;kind:number;fade:number}[]=[];
  for(let row=-11;row<=18;row++)for(let col=-18;col<=26;col++){
@@ -68,7 +34,7 @@ export function woodlandRidge(scene:Phaser.Scene,w:number,h:number,ridge:string)
   if(y>h&&Math.abs(x-w/2)<115)continue;
   const distance=Math.max(-x,x-w,-y,y-h);
   const fade=Math.max(.25,1.1-distance/780);
-  trees.push({x,y,scale:.72+rand()*.63,kind:Math.floor(rand()*3),fade});
+  trees.push({x,y,scale:.72+rand()*.63,kind:Math.floor(rand()*crownCount),fade});
  }
  // Bake the far hillside once. Hundreds of off-screen tree sprites would
  // otherwise be in the scene's display list on even the narrowest phone.
@@ -79,6 +45,31 @@ export function woodlandRidge(scene:Phaser.Scene,w:number,h:number,ridge:string)
   if(!t)return;
   const c=t.context;
   c.scale(1/3,1/3);c.translate(1696,1060);
+  // Paint the understory on the same distant plate. Leave the walking
+  // area clear, feathering into shade as the forest closes in.
+  for(const side of [-1,1]){
+   c.save();c.translate(side<0?0:w,0);c.scale(side,1);
+   const ground=c.createLinearGradient(0,0,900,0);
+   ground.addColorStop(0,'#315b4400');ground.addColorStop(.18,'#315b44ad');
+   ground.addColorStop(.42,'#234c48ed');ground.addColorStop(1,'#49706a');
+   c.fillStyle=ground;c.fillRect(0,-1060,1696,2688);
+   for(const tree of sorted){
+    const u=side<0?-tree.x:tree.x-w;
+    if(u<40)continue;
+    const v=tree.y;
+    light(c,u,v,75+tree.kind*5,tree.kind%3?'#162f3866':'#bbcf685c');
+    oval(c,u+12,v,53,11,'#17333054');
+    if(tree.kind%2===0){
+     for(let i=0;i<4;i++){
+      const x=u+29+i*8,y=v+5+Math.sin(tree.kind+i)*7;
+      oval(c,x,y,13,10,'#24473e');
+      oval(c,x-2,y-4,10,6,i%2?'#52784a':'#45664a');
+      oval(c,x-6,y-7,4,2,'#93a75f');
+     }
+    }
+   }
+   c.restore();
+  }
   for(const {x,y,scale,kind,fade} of sorted){
    if(fade>.68)continue;
    const source=scene.textures.get('hollow-tree-'+kind).getSourceImage();

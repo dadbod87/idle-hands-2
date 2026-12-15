@@ -326,7 +326,11 @@ for(const [width,height] of [[360,740],[960,720],[667,375]])test('Pavilion · wa
   await expect.poll(async()=>(await visual()).pavilion.perched).toBe(true);
   await visit('workshop-print');
   await expect.poll(async()=>(await state(p)).nearby).toBe('workshop-print');
+  await expect(p.locator('#stop-assisted-walk')).toBeHidden();
   await shot('guest');
+  await p.locator('#interact').tap();
+  await tap('Ask the moorhen for an encore');
+  await expect(p.getByText(/bows to her portrait/)).toBeVisible();
   expect(await bag()).toEqual(before);
   expect(errors).toEqual([]);
  }finally{await p.close();}

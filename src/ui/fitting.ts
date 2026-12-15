@@ -19,6 +19,32 @@ export function changedFacts(before:Map<string,string>,now:Map<string,string>){
   .map(label=>({label,prior:before.get(label)??'—',current:now.get(label)??'—'}));
 }
 
+// Use the figures actually shown on the two portraits. Missing equipment
+// is not a zero-second recovery and a minimum reach can make a swap mixed.
+export function fittingChange(label:string,prior:string,current:string){
+ if(prior===current||prior==='—'||current==='—')return;
+ const amount=(n:number)=>new Intl.NumberFormat('en',{maximumFractionDigits:2}).format(Math.abs(n));
+ if(label==='Reach'){
+  const range=(s:string)=>{
+   const parts=s.replace(/ tiles$/,'').split('–').map(Number);
+   return [parts.length===2?parts[0]:0,parts.at(-1)!] as const;
+  };
+  const [oldNear,oldFar]=range(prior),[near,far]=range(current);
+  const outer=far-oldFar,inner=oldNear-near;
+  if(!Number.isFinite(outer+inner))return;
+  const parts=[];
+  if(outer)parts.push(amount(outer)+' tiles '+(outer>0?'farther':'shorter'));
+  if(inner)parts.push(inner>0?'Closer targets in range':'Larger blind spot');
+  return {tone:outer*inner<0?'mixed':(outer||inner)>0?'gain':'cost',text:parts.join(' · ')};
+ }
+ const recovery=label==='Attack recovery';
+ if(!recovery&&!['Base damage','Counter damage','Armor'].includes(label))return;
+ const delta=Number(current.replace(/ s$/,''))-Number(prior.replace(/ s$/,''));
+ if(!Number.isFinite(delta)||!delta)return;
+ return {tone:(recovery?delta<0:delta>0)?'gain':'cost',
+  text:recovery?amount(delta)+' s '+(delta<0?'faster':'slower'):(delta>0?'+':'−')+amount(delta)};
+}
+
 // Keep an inert copy of confirmed art and formatted facts, never the
 // source inventory, action closures or the live paper doll itself.
 export type Fitting={owner?:string;kept?:{art:SVGSVGElement;facts:Map<string,string>}};
@@ -77,7 +103,19 @@ export class FittingMirror{
   const changes=changedFacts(kept.facts,outfitFacts(data));
   for(const {label,prior,current} of changes){
    const row=document.createElement('p');
-   row.textContent=label+' · '+prior+' → '+current;
+   row.className='fitting-change';
+   const title=document.createElement('strong');
+   title.textContent=label;
+   const values=document.createElement('span');
+   values.textContent=prior+' → '+current;
+   row.append(title,values);
+   const cue=fittingChange(label,prior,current);
+   if(cue){
+    const badge=document.createElement('b');
+    badge.dataset.direction=cue.tone;
+    badge.textContent=cue.text;
+    row.append(badge);
+   }
    this.result.append(row);
   }
   if(!changes.length)this.result.append('Same field stats. Fashion remains unregulated.');

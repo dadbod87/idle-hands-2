@@ -1217,6 +1217,9 @@ for(const [width,height] of [[320,640],[667,375],[1280,800]] as const){
    await button('Equip field bow').click();
    await button('Enlarge equipped portrait').click();
    await expect(mirror).toContainText('Sounding rod → Field bow');
+   await expect(mirror.locator('[data-direction=gain]')).toContainText('farther');
+   await expect(mirror.locator('[data-direction=cost]').filter({hasText:'slower'})).toHaveCount(1);
+   expect(await mirror.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
    const equipped=await snapshot();
    await mirror.locator('.fitting-pair').scrollIntoViewIfNeeded();
    const frames=mirror.locator('.fitting-pair div > svg');

@@ -289,3 +289,11 @@
  display:block;margin-inline:auto;overflow:hidden;
  width:auto;max-width:100%;height:clamp(96px,18dvh,172px);
 }
+#panel-body .fitting-change {
+ display:flex;align-items:center;flex-wrap:wrap;gap:3px 8px;
+ padding:6px 0;border-top:1px solid #bdab88;overflow-wrap:anywhere;
+}
+.fitting-change strong {flex:1 0 100%}
+.fitting-change b {margin-left:auto;padding:3px 6px;border-radius:4px;background:#fae2a4;color:#533912}
+.fitting-change [data-direction=gain] {background:#19594a;color:#fff8dc}
+.fitting-change [data-direction=cost] {background:#853b32;color:#fff6dd}

@@ -16,7 +16,7 @@ import {bestiaryLink} from './ui/inkwood-bestiary.ts';
 import {sketchLink} from './ui/inkwood-wildlife.ts';
 import {readSketches,wildlifeKey,type Site} from './game/inkwood-wildlife.ts';
 import {lampLink} from './ui/moon-lamp.ts';
-import {crossing,readLamp,hasMica} from './game/moon-mica.ts';
+import {crossing,readLamp,hasMica,cuts as lampCuts} from './game/moon-mica.ts';
 import {stampPortrait} from './art/tiny-tea.ts';
 import {qualified,pearlEarned,capState,changeCap} from './game/counterclerk.ts';
 import {lit,MOONPOOL,MICA_SEAM,CAVE_EXIT,postMoth,readMirrors,setPostMoth,lightKey} from './game/moonpool.ts';
@@ -594,7 +594,7 @@ if(townMode){
 }
 let glasshouseUI:GlasshouseBoard|undefined;
 let cafeUI:CafeUI|undefined;let snackShelfUI:SnackShelfUI|undefined;let gardenUI:GardenUI|undefined;let carpentryUI:CarpentryUI|undefined;let commissionUI:CommissionUI|undefined;
-let namedWalk:{room:Room;stopId:string;startedRoom:string;legName?:string;owner:string;arrive?:()=>void}|null=null;
+let namedWalk:{room:Room;stopId:string;startedRoom:string;legName?:string;pearl?:boolean;owner:string;arrive?:()=>void}|null=null;
 let placeWalk:{room:Room;stopId:string;owner:string;retryUntil?:number;retried?:boolean;interrupted?:boolean}|null=null;
 let ready = false;
 let riverSurvey:RiverSurvey|null=null;
@@ -2312,7 +2312,8 @@ function yardBagAction(){
 }
 function goNamedDestination(room:Room,stopId:string,arrive?:()=>void){
  if(!routeAvailable())return;closePanel();placeWalk=null;
- namedWalk={room,stopId,startedRoom:'',owner:town?.snapshot?.playerId??'local',arrive};followNamedWalk();
+ const pearl=!townMode&&session.room===MOONPOOL&&room==='workshop'&&stopId==='bench'&&pearlEarned(morningStorage)&&readLamp(morningStorage)?.cut!=='pearl';
+ namedWalk={room,stopId,pearl,startedRoom:'',owner:town?.snapshot?.playerId??'local',arrive};followNamedWalk();
 }
 function followNamedWalk(){
  if(!namedWalk||!ready||!scene.roomReady||panel.open||session.locked||transitionBusy||townMode&&(!town?.snapshot||needResync||contextKey(session.room,homePlotId)!==confirmedContext))return;
@@ -2338,7 +2339,11 @@ function followNamedWalk(){
   finishNamedArrival(stop);return;
  }
  if(!session.approach(stop.id)){namedWalk=null;feedback.textContent='That route could not be reached. Choose a clear nearby destination.';return;}
- target.startedRoom=session.room;target.legName=stop.name;feedback.textContent='Walking to '+stop.name+'.';
+ target.startedRoom=session.room;target.legName=stop.name;
+ if(target.pearl){
+  const leg=session.room===MOONPOOL?'Out through Echo Cleft':session.room==='trail'?'South to the bridge':session.room==='square'?'Take the post road to the workshop':'Almost at the work bench';
+  feedback.textContent='Clerk’s pearl · '+leg+'.';
+ }else feedback.textContent='Walking to '+stop.name+'.';
 }
 // A short final stride can land between movement broadcasts. The panel
 // must not promise a usable bench until the server also sees us in range.
@@ -2621,7 +2626,11 @@ function openingFieldNote(state:WorkshopState,now:number):string{
   }
   if(room!=='square'&&room!=='workshop')return 'Open Places to find nearby stops.';
   if(state.job&&state.job.readyAt<=now)return 'Work ready. Open Journal.';
-  if(room==='workshop')return workshopArrivalNote(state);
+  if(room==='workshop'){
+   const lamp=!townMode&&!state.job?readLamp(morningStorage):null;
+   if(lamp)return lampCuts[lamp.cut].name+' lamp · '+(lamp.cut==='pearl'?'The court has approved your lighting.':'Lit beside the work bench.');
+   return workshopArrivalNote(state);
+  }
   const district=townDistrict(position);
   if(district.name!=='Town square')return district.hint;
   if(state.job)return BENCH_WAITING;
@@ -3733,6 +3742,7 @@ function tickBank(now:number){
  if(feedback.textContent!==note)feedback.textContent=note;
 }
 scene.onFrame = () => {
+  scene.carryingPearl=!!namedWalk?.pearl;
   if(replyToWave&&replyToWave.room!==session.room)clearWaveReply();
   const meadowNote=paintMeadow?.(ready&&!session.locked&&!panel.open&&!needResync&&!!town?.snapshot&&nearStorm(session),session.position);
   const now=performance.now();
@@ -3846,9 +3856,11 @@ scene.onFrame = () => {
       }
     }
     if(location.dataset.room!==session.room){
-      // Keep the live weather and practice label together, outside square sight lines.
+      // Keep the live weather and practice label together, clear of the path to Moonpool.
       location.dataset.room=session.room;
-      if(session.room==='square')townHeading.append(location);
+      if(session.room==='square'||session.room===MOONPOOL||session.room==='trail'||session.room===BRIAR_HOLLOW){
+        if(location.parentElement!==townHeading)townHeading.append(location);
+      }
       else if(location.parentElement===townHeading)locationAnchor.after(location);
     }
     location.toggleAttribute('data-compact-landmark',atMarket||cafeApproach||session.room===BRIAR_HOLLOW||session.room.startsWith('home'));

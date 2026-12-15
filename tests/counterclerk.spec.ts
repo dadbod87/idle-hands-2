@@ -85,11 +85,29 @@ for(const width of [320,390,568,667,1120])test('Counterclerk · earn and fit a p
   }
   await page.screenshot({path:info.outputPath('win.png')});
   expect(await page.evaluate(()=>localStorage.getItem('ih2:solo:moonpool:v1:lamp'))).toBe('amber/plain');
-  await tap('Fit the pearl at the work bench');await tap('Refit the Moonpool lamp');
+  await tap('Fit the pearl at the work bench');
+  const carrying=()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.carryingPearl);
+  await expect.poll(carrying).toBe(true);
+  await expect(page.locator('#feedback')).toContainText('Clerk’s pearl');
+  await page.screenshot({path:info.outputPath('carrying.png')});
+  if(width===390){
+   await page.locator('#stop-assisted-walk').tap();
+   await expect.poll(carrying).toBe(false);
+   expect(await page.evaluate(()=>localStorage.getItem('ih2:solo:moonpool:v1:lamp'))).toBe('amber/plain');
+   await page.locator('#places').tap();
+   await (await revealPlace(page,'[data-destination=mica-seam]')).tap();
+   await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.snapshot().nearby)).toBe('mica-seam');
+   await page.locator('#interact').tap();
+   await tap('Take the mica to the work bench');
+   await expect.poll(carrying).toBe(true);
+  }
+  await tap('Refit the Moonpool lamp');
+  await expect.poll(carrying).toBe(false);
   await tap('Clerk’s pearl');await page.screenshot({path:info.outputPath('pearl.png')});
   await tap('Fit beside the work bench');await tap('Close panel');
   await page.reload();
   await expect.poll(()=>page.evaluate(()=>(window as any).__pilot?.metrics().visual?.moonLamp)).toBe('moon-lamp-pearl');
+  await expect(page.locator('#feedback')).toContainText('Clerk’s pearl lamp');
   await page.screenshot({path:info.outputPath('home.png')});expect(errors).toEqual([]);
  }finally{await page.close();}
 });

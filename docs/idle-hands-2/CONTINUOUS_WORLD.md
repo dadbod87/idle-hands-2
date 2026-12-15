@@ -37,6 +37,8 @@ Target 60 FPS on desktop and capable phones (16.67 ms per frame), stable 30 FPS 
 
 ## Evidence and limits
 
+At 0304fcf3 use the Market Shelter and Nell as the walk-in example. Follow the north bridge to Inkwood and reverse for the wilderness crossing. The bridge still hands off between scenes. Distinguish that from the proposed continuous two-settlement route. The workshop and boarding house exercise separate interiors. See [measured return costs](../evidence/IH2-248/DEC15.md#where-a-return-loses-frames) before adding preload work. The main delay on returning to the square was creating and painting it, even with the assets ready.
+
 See [route measurements](../evidence/IH2-248/ROUTES.md) and [gameplay checks](../evidence/IH2-248/README.md). Planned features above remain requirements until accompanied by playable evidence. Keep isolated studies separately labelled.
 
 Use the workshop and boarding house as the first separate-room examples. Reuse the approach and room art queue, keep action acceptance independent from visual retry and record the departing and arriving frames. Check both directions and interrupt a load. See [the measured doorway checks](../evidence/IH2-248/README.md#ledgerwick-doors--1e5e4277-and-701e7d68). Track capture, restart, preload, create and first paint separately. Keep the short arrival stride in presentation only. Cancel on movement, position correction, rest, hiding and reduced motion. Never delay controls or move the saved position for an animation. See [the first crossing checks](../evidence/IH2-248/README.md#arriving-at-the-bench).

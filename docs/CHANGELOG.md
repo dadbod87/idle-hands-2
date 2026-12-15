@@ -1,3 +1,7 @@
+## December 15 · Beyond the safe posts
+
+Briar Hollow gives dodge and counter guidance when the player enters the sparring ground. Walking back restores the safe trail hint. The win and print guidance take precedence.
+
 ## December 15 · From the allotment to the workshop
 
 Ada remembers Gardening ranks and directs visitors to ripe beds, a café tasting or a flower reward. Solo gardeners can display a marigold portrait. First Pressing owners can follow the shared trellis recipe. The picnic pavilion supports independent melodies and shared bells. See the [local December 15 playtest](evidence/IH2-248/DEC15.md).

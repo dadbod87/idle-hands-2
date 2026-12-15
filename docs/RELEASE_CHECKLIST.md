@@ -1,3 +1,8 @@
+## December 15 · Local gameplay 0304fcf3
+
+- [x] Verify the [solo archive, old save, both sparring modes, 40 crossings and disposable database restart](evidence/IH2-248/DEC15.md).
+- [ ] Rehearse rollback, complete the full candidate suite and review physical devices, controller and human play before recommending consolidation. No merge or deployment.
+
 ## December 15 · Local gameplay dea20fe0
 
 - [x] Local build, 1,350 disposable database checks and actual restart. Verify the portable archive at 1440 and 320 CSS pixels, both Inkwood landings and 40 workshop crossings.

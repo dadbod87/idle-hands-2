@@ -2,7 +2,15 @@
 
 Follow the [permanent world direction](CONTINUOUS_WORLD.md) for crafting, exploration, combat, walk-in buildings, streaming and performance. Start with the Market Shelter and an isolated wilderness boundary. Keep existing maps and saves intact.
 
-Resume IH2-248 on feat/stormhart-footwork at dea20fe0 or newer. Read the [integration and consolidation plan](DEC15_INTEGRATION.md) before selecting work. Follow the signed parcel from Pip to Marlow and Jun in solo play. Keep shared verification separate. The f753306f server run passed 1,291 checks and restart. The same baseline finished 508/514 in the browser. All six misses have separate focused follow-ups. At 5bc02a8d all 1,310 server suite checks and the restart proof passed. Review the latest run before launching another suite. Two phone arrivals exposed a solo connection guard regression. 47b351c2 passed both routes and both stream checks separately. Keep the full regression gate open. Bank run and market audio are newer than that baseline. Preserve all saves and avoid duplicate workers.
+Resume IH2-248 on feat/stormhart-footwork at 0304fcf3 or newer. Read the [integration and consolidation plan](DEC15_INTEGRATION.md) before selecting work. Preserve saves and local work. Inspect active test workers and their logs before launching another suite.
+
+## December 15 · Briar Hollow and the return journey
+
+Resume from [0304fcf3](../evidence/IH2-248/DEC15.md) or newer on feat/stormhart-footwork. IH2-248 stays open. Check the safe posts, follow the dodge footprints and step back into reach. Carry the print home. Solo and shared sparring passed separate source browser runs. The portable archive is solo only. A frozen server run passed 1,350 checks and restart. The older solo save kept its planter, one harvest and both mutes. The local review gallery now has 12 game recordings with audio and 20 stills.
+
+Before extending the world, address square recreation and first paint. Inspect town sign text and path drawing first. Retest workshop returns, the Market Shelter and Inkwood on real phones. Keep the complete browser suite, save migration, ten-player checks and human combat review open. Start another session only under new authorization.
+
+## Earlier checks · Ada and the workshop
 
 Gameplay checkpoint [dea20fe0](../evidence/IH2-248/DEC15.md) includes Ada’s flower routes. In solo play harvest a marigold, speak to Ada and follow the portrait into the workshop. In the practice town try both sides of the First Pressing unlock. The flower must survive preview and travel. Check uncoached discovery when several crops compete for attention. Prioritize square creation and paint cost on the return from a workshop before extending the town. Forty offline crossings passed, with a worst observed frame of 63.3 ms. Keep the full candidate gates open.
 

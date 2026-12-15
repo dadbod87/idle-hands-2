@@ -6,6 +6,14 @@ The owner’s morning direction applies across IH2-248 and the remaining roadmap
 
 ## December 15 · Pond and Moonpool to home · 0efd653e
 
+## December 15 · Briar Hollow and the return journey
+
+Resume from [0304fcf3](../evidence/IH2-248/DEC15.md) or newer on feat/stormhart-footwork. IH2-248 stays open. Check the safe posts, follow the dodge footprints and step back into reach. Carry the print home. Solo and shared sparring passed separate source browser runs. The portable archive is solo only. A frozen server run passed 1,350 checks and restart. The older solo save kept its planter, one harvest and both mutes. The local review gallery now has 12 game recordings with audio and 20 stills.
+
+Before extending the world, address square recreation and first paint. Inspect town sign text and path drawing first. Retest workshop returns, the Market Shelter and Inkwood on real phones. Keep the complete browser suite, save migration, ten-player checks and human combat review open. Start another session only under new authorization.
+
+## Earlier checks · Ada and the workshop
+
 Gameplay checkpoint [dea20fe0](../evidence/IH2-248/DEC15.md) includes Ada’s flower routes. In solo play harvest a marigold, speak to Ada and follow the portrait into the workshop. In the practice town try both sides of the First Pressing unlock. The flower must survive preview and travel. Check uncoached discovery when several crops compete for attention. Prioritize square creation and paint cost on the return from a workshop before extending the town. Forty offline crossings passed, with a worst observed frame of 63.3 ms. Keep the full candidate gates open.
 
 Local verification at dea20fe0 passed 1,350 disposable database checks and restart, 67 distinct focused browser cases and the older solo planter, timed harvest and mute upgrade. Eight approach and retreat cycles released and rebuilt the two Inkwood images. The observed change in browser backing storage was about 8.27 MiB each way after forced garbage collection. Next profile the return to the square with normal collection on a real phone. Check controller reversal and actual battery use separately. No full candidate browser or hosted gate is claimed.
@@ -53,6 +61,8 @@ Use the owner’s coastal study for light direction, painted edges, contact shad
 Refresh Athena’s handoff from the strongest real game captures. Include Moonpool, Night court, trade progression, the illustrated town conversations and environmental views. Record the revision, viewport, staged conditions and audio status. Keep the existing portfolio intact for Athena to publish.
 
 ## Consolidation before any merge recommendation
+
+A fresh fetch at 0304fcf3 put the gameplay branch 770 commits ahead of ffd41f50 and zero behind, with 1,125 files changed. Recount including documentation at review time.
 
 At gameplay revision dea20fe0 on December 15, a fresh fetch put origin/main at ffd41f50, the merge base. The branch was 766 commits ahead and zero behind. Its 1,122 changed files included 353 in src, 204 tests, 226 documentation files, 13 server files and one SQL migration. The open pull request list was empty. Recount at review time. Preserve the remote branch and local changes. Do not rewrite history or merge during this session.
 

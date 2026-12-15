@@ -6,7 +6,7 @@ The owner’s morning direction applies across IH2-248 and the remaining roadmap
 
 ## December 15 · Moonpool to home · 7571ac96
 
-At Moon mica in solo play, earn the Tide pin in Bank run. Choose Double entry. Bait the clerk near the middle, dodge toward the open bank and step back onto gold. It remembers your last escape when the other side is reachable. Return three stamps including a double. Star enamel gives the worn pin another quarter second on the final return. Store it and visit Nell. Try Floor of appeals under Workshop rugs, fit it and reload. Check that the original rug can still be restored.
+At Moon mica in solo play, earn the Tide pin in Bank run. Choose Double entry. Follow white arrows inward before the lock if you are near an edge and still need a double. Bait the clerk near the middle, dodge toward the open bank and step back onto gold. It remembers your last escape when the other side is reachable. Return three stamps including a double. Star enamel gives the worn pin another quarter second on the final return. Store it and visit Nell. Try Floor of appeals under Workshop rugs, fit it and reload. Check that the original rug can still be restored.
 
 Solo only. Keep a regular single-claw run available. Never grant a shared item from a browser flag. Check server ownership and replay protection before carrying rewards across modes.
 

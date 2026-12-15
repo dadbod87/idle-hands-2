@@ -294,6 +294,7 @@ export class PostMoth{
  private flight=new MothFlight();
  private scout=new ScoutFlight();
  private indicator:Ink;
+ private cap:Ink;
  get scouting(){return this.indicator.visible;}
  private bag:Ink;
  private finish='';
@@ -304,7 +305,13 @@ export class PostMoth{
   this.indicator.fillStyle(ink).fillTriangle(-9,17,9,17,0,28)
    .fillStyle(0xffdc70).fillTriangle(-6,19,6,19,0,25);
   this.bag=scene.add.graphics();
-  this.body=scene.add.container(x,y,[glow,this.wings,body,this.bag,this.indicator]);
+  this.cap=scene.add.graphics().setVisible(false);
+  this.cap.fillStyle(ink).fillRoundedRect(-9,-17,18,10,4)
+   .fillStyle(0x37718c).fillRoundedRect(-7,-15,14,6,3)
+   .fillStyle(0xffcf72).fillRect(-7,-12,14,2)
+   .fillStyle(ink).fillEllipse(1,-8,18,4)
+   .fillStyle(0xd55e35).fillCircle(0,-13,3).fillStyle(0xffedaf).fillCircle(0,-13,1.5);
+  this.body=scene.add.container(x,y,[glow,this.wings,body,this.bag,this.cap,this.indicator]);
   halo(glow,0,0,23,0xffc858);
   for(const side of [-1,1]){
    const w=this.wings;
@@ -320,7 +327,8 @@ export class PostMoth{
   body.fillStyle(ink).fillRect(-6,3,12,9).fillStyle(0xffecc4).fillRect(-5,4,10,7);
   body.lineStyle(1,0x8c543e).lineBetween(-5,4,0,8).lineBetween(0,8,5,4);
  }
- move(x:number,y:number,facing:Facing,delta:number,reduced:boolean,bag:{color:string;trim:string}|null=null,target:{x:number;y:number}|null=null){
+ move(x:number,y:number,facing:Facing,delta:number,reduced:boolean,bag:{color:string;trim:string}|null=null,target:{x:number;y:number}|null=null,deputy=false){
+  if(this.cap.visible!==deputy)this.cap.setVisible(deputy);
   const finish=bag?.color??'';
   if(finish!==this.finish){
    this.finish=finish;this.bag.clear();

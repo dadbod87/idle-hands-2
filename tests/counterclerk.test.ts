@@ -60,3 +60,30 @@ test('the tide forecast is honest through both routes, including false moonlight
   assert.equal(warning({...d,hearts:0},1),null);
  }
 });
+
+import {awardCap,capKey,capState,changeCap,lastTurn} from '../src/game/counterclerk.ts';
+test('every night shift has a clean line and one pinch closes the office',()=>{
+ for(const shift of [1,2] as const)for(const reverse of [false,true]){
+  let d=startDuel(reverse,shift);
+  assert.equal(lastTurn(d),6);
+  assert.equal(outcome(land(d,warning(d)!.claws[0])!.next),'lost');
+  const route=(shift===1?[0,1,2,1,0,2]:[2,0,1,2,1,0]).map(n=>(reverse?2-n:n) as Stone);
+  for(const s of route)d=land(d,s)!.next;
+  assert.equal(outcome(d),'won');
+  const store=fixture();
+  store.setItem(micaKey,'1');store.setItem(lightKey+'letter','1');
+  assert.equal(awardCap(store,reverse,route,shift),false);
+  assert.ok(awardPearl(store,false,path));
+  assert.equal(awardCap(store,reverse,route.slice(0,-1),shift),false);
+  assert.equal(awardCap(store,false,path,0),false);
+  assert.ok(awardCap(store,reverse,route,shift));
+  assert.equal(capState(store),'stored');
+  assert.ok(changeCap(store,'stored'));
+  assert.equal(changeCap(store,'stored'),false);
+  assert.ok(awardCap(store,reverse,route,shift));
+  assert.equal(capState(store),'worn');
+  store.setItem(capKey,'future');
+  assert.equal(awardCap(store,reverse,route,shift),false);
+  assert.equal(store.getItem(capKey),'future');
+ }
+});

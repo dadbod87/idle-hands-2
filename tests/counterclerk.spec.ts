@@ -97,3 +97,50 @@ test('Journal finds a hearing from home and a failed appeal can be retried witho
   expect(errors).toEqual([]);
  }finally{await page.close();}
 });
+
+test('Night court · a clean appeal earns a removable deputy cap over Stamp’s existing mailbag',async({browser,baseURL},info)=>{
+ const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true});
+ const errors:string[]=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ const tap=(name:string)=>page.getByRole('button',{name,exact:true}).tap({timeout:16000});
+ try{
+  await page.addInitScript(()=>{
+   if(sessionStorage.getItem('night-court'))return;
+   sessionStorage.setItem('night-court','1');
+   localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'trail',position:{x:4,y:14}}));
+   for(const id of ['pass','trailhead','lookout','delivered','receipt','plate'])localStorage.setItem('ih2:solo:unclaimed:v1:'+id,'1');
+   for(const id of ['mica','letter','follow','counterclerk'])localStorage.setItem('ih2:solo:moonpool:v1:'+id,'1');
+   localStorage.setItem('ih2:solo:tiny-tea:v1',JSON.stringify({active:null,carrying:false,served:['mint'],bag:'mint'}));
+  });
+  await page.goto(baseURL+'/?sky-study=1&phase=night');
+  const ready=()=>expect.poll(()=>page.evaluate(()=>(window as any).__pilot?.metrics().ready)).toBe(true);
+  await ready();
+  await page.locator('#interact').tap();await tap('Descend to Moonpool');
+  await expect(page.locator('#interact')).toHaveAccessibleName('Return to Inkwood');
+  await page.locator('#journal').tap();await tap('Walk to Moon mica for a hearing');
+  await tap('Night court · Earn Stamp’s deputy cap');
+  const duel=page.locator('.counterclerk');
+  await page.screenshot({path:info.outputPath('overtime.png')});
+  for(let i=1;i<=6;i++){
+   await expect(duel.locator('strong')).toContainText('Tide '+i+'/6');
+   const beam=duel.locator('[data-intent=moon]');
+   if(await beam.count())await beam.tap();
+   else await duel.locator('.clerk-choices button').nth(1).tap();
+  }
+  await tap('Give Stamp the deputy cap');
+  await page.screenshot({path:info.outputPath('earned.png')});
+  await tap('Close panel');
+  await page.reload();await ready();
+  await page.screenshot({path:info.outputPath('field.png')});
+  await page.locator('#journal').tap();
+  const deputy=page.getByRole('img',{name:'Deputy Stamp in uniform'});
+  await deputy.scrollIntoViewIfNeeded();
+  await page.screenshot({path:info.outputPath('deputy.png')});
+  await tap('Remove the deputy cap');
+  await expect(page.getByRole('img',{name:'Stamp off duty'})).toBeVisible();
+  await page.screenshot({path:info.outputPath('resting.png')});
+  await tap('Wear the deputy cap');await expect(deputy).toBeVisible();
+  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('ih2:solo:tiny-tea:v1')!).bag)).toBe('mint');
+  expect(errors).toEqual([]);
+ }finally{await page.close();}
+});

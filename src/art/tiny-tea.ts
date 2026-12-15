@@ -108,7 +108,7 @@ export function teaMap(c:CanvasRenderingContext2D,id:Blend){
 
 // A larger view of the selected mailbag. Keep the amber wings, eyespots and
 // brass clasp legible at the size of a narrow Journal page.
-export function stampPortrait(c:CanvasRenderingContext2D,bag:Blend|null){
+export function stampPortrait(c:CanvasRenderingContext2D,bag:Blend|null,deputy=false){
  const ink='#272338',gold='#ffce69',cream='#fff4c8';
  const leather=bag?teaMenu[bag].color:'#c99050',flap=bag?teaMenu[bag].trim:'#fff0ce';
  c.save();c.scale(c.canvas.width/300,c.canvas.height/154);
@@ -160,6 +160,14 @@ export function stampPortrait(c:CanvasRenderingContext2D,bag:Blend|null){
   shape('M-26 16H26V49H-26Z',cream);
   shape('M-26 48L0 25L26 48M-26 16L0 36L26 16',flap,'#88593e',2);
   oval(0,34,5,5,'#c95740');
+ }
+ if(deputy){
+  shape('M-19 -19L-28 -36Q-5 -54 27 -36L18 -18Z','#1b4760');
+  shape('M-22 -35Q-4 -47 22 -35L10 -31L-15 -29Z','#427f8b',ink,0);
+  shape('M-21 -26H21L19 -18H-19Z',gold);
+  shape('M-19 -18Q0 -24 23 -18L17 -13Q0 -11 -19 -18Z','#132638');
+  shape('M-8 -34L0 -38L8 -34L7 -26L0 -20L-7 -26Z','#ce6540');
+  oval(0,-30,3.5,3.5,cream,ink,1);
  }
  c.restore();
 }

@@ -1,5 +1,6 @@
 import {blends,readRound,teaMenu,teaStep,teaStops,tinId,type Blend,type TeaAction} from '../game/tiny-tea.ts';
 import {postMoth,setPostMoth} from '../game/moonpool.ts';
+import {capState} from '../game/counterclerk.ts';
 import {teaArt,teaMap,stampPortrait} from '../art/tiny-tea.ts';
 
 type Host={
@@ -88,8 +89,9 @@ export function teaRound(h:Host){
    const portrait=document.createElement('canvas');
    portrait.width=600;portrait.height=308;portrait.setAttribute('role','img');
    portrait.style.cssText='display:block;width:min(100%,300px);height:auto;margin:4px auto 12px';
-   portrait.setAttribute('aria-label','Stamp with '+(round.bag?teaMenu[round.bag].bag+' mailbag':'original envelope'));
-   const ctx=portrait.getContext('2d');if(ctx)stampPortrait(ctx,round.bag);
+   const deputy=capState(h.storage)==='worn';
+   portrait.setAttribute('aria-label','Stamp with '+(deputy?'deputy cap and ':'')+(round.bag?teaMenu[round.bag].bag+' mailbag':'original envelope'));
+   const ctx=portrait.getContext('2d');if(ctx)stampPortrait(ctx,round.bag,deputy);
    h.body.append(portrait);say(last.intro);
    say('Served '+served.length+' / 3 · '+last.bag+' mailbag earned for Stamp.');
    if(served.length===blends.length)say('Honorary tea carrier · The café has added a very small service entrance.');

@@ -2,7 +2,8 @@ import {sketchLink} from './ui/inkwood-wildlife.ts';
 import {readSketches,wildlifeKey,type Site} from './game/inkwood-wildlife.ts';
 import {lampLink} from './ui/moon-lamp.ts';
 import {readLamp,hasMica} from './game/moon-mica.ts';
-import {qualified,pearlEarned} from './game/counterclerk.ts';
+import {stampPortrait} from './art/tiny-tea.ts';
+import {qualified,pearlEarned,capState,changeCap} from './game/counterclerk.ts';
 import {MOONPOOL,MICA_SEAM,CAVE_EXIT,postMoth,readMirrors,setPostMoth,lightKey} from './game/moonpool.ts';
 import {visitMoonpool} from './ui/moonpool.ts';
 import {EchoCleft} from './ui/echo-cleft.ts';
@@ -375,6 +376,7 @@ function refreshMoonpool(){
  refreshTea();
  scene.moonpool=readMirrors(morningStorage);
  scene.micaTaken=hasMica(morningStorage);
+ scene.deputyCap=capState(morningStorage)==='worn';
  scene.clerkStatus=!qualified(morningStorage)?'away':pearlEarned(morningStorage)?'approved':'waiting';
  scene.setMoonLamp(readLamp(morningStorage));
  scene.stampFollows=postMoth(morningStorage)==='following';
@@ -1691,6 +1693,26 @@ const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,rugs:townMode?undefined
    refreshMoonpool();wakeRender();label();music.cue(scene.stampFollows?'paper-wings':'glass-west');
   };
   body.append(paragraph('Stamp · postal moth. Available for quiet walks. Excused from combat.'),toggle);
+  const cap=capState(morningStorage);
+  if(cap){
+   const portrait=document.createElement('canvas');
+   portrait.width=600;portrait.height=308;portrait.setAttribute('role','img');
+   portrait.style.cssText='display:block;width:min(100%,300px);height:auto;margin:8px auto';
+   const wear=document.createElement('button');wear.type='button';wear.className='destination';
+   let shown:'stored'|'worn'=cap;
+   const paint=()=>{
+    const on=shown==='worn';
+    portrait.setAttribute('aria-label',on?'Deputy Stamp in uniform':'Stamp off duty');
+    const ctx=portrait.getContext('2d');
+    if(ctx)stampPortrait(ctx,readRound(morningStorage)?.bag??null,on);
+    wear.textContent=on?'Remove the deputy cap':'Wear the deputy cap';
+   };
+   wear.onclick=()=>{
+    if(!changeCap(morningStorage,shown)){wear.textContent='Reopen Journal to check the cap';wear.disabled=true;return;}
+    shown=shown==='worn'?'stored':'worn';paint();refreshMoonpool();wakeRender();music.cue('paper-wings');
+   };
+   body.append(portrait,wear);paint();
+  }
  }
  localHollow.refresh();
  if(!localHollow.victory)return;

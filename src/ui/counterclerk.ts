@@ -1,5 +1,5 @@
 import {drawDocket} from '../art/counterclerk.ts';
-import {awardPearl,land,outcome,pearlEarned,qualified,startDuel,stones,turnLimit,warning,type Stone} from '../game/counterclerk.ts';
+import {awardCap,capState,changeCap,lastTurn,type Shift,awardPearl,land,outcome,pearlEarned,qualified,startDuel,stones,warning,type Stone} from '../game/counterclerk.ts';
 import type {CaveCue} from '../audio/moonpool.ts';
 import {gameMotion} from './motion-preference.ts';
 
@@ -10,9 +10,16 @@ export function clerkInvite(h:Court){
  const b=document.createElement('button');b.type='button';b.className='destination moonpool-action';
  b.dataset.clerkInvite='';b.textContent=pearlEarned(h.storage)?'Rematch the Counterclerk':'Challenge the Counterclerk';
  b.onclick=()=>contest(h,Math.random()<.5);h.body.append(b);
+ if(pearlEarned(h.storage))nightButton(h,h.body);
 }
-function contest(h:Court,reverse:boolean){
- h.open('The Counterclerk');
+function nightButton(h:Court,parent:HTMLElement){
+ const night=document.createElement('button');night.type='button';night.className='destination moonpool-action';
+ night.textContent=capState(h.storage)?'Night court · One heart':'Night court · Earn Stamp’s deputy cap';
+ night.onclick=()=>contest(h,Math.random()<.5,Math.random()<.5?1:2);
+ parent.append(night);
+}
+function contest(h:Court,reverse:boolean,shift:Shift=0){
+ h.open(shift?'Night court':'The Counterclerk');
  const box=document.createElement('section');box.className='counterclerk';
  const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=552;
  canvas.setAttribute('role','img');canvas.setAttribute('aria-label','A crowned crab watches three stepping stones in the moon pool.');
@@ -26,7 +33,7 @@ function contest(h:Court,reverse:boolean){
   const b=document.createElement('button');b.type='button';b.className='destination moonpool-action';
   b.textContent=title;b.onclick=act;parent.append(b);return b;
  };
- let duel=startDuel(reverse),busy=false;
+ let duel=startDuel(reverse,shift),busy=false;
  const route:Stone[]=[];
  const buttons=stones.map((name,i)=>action(name,()=>step(i as Stone),choices));
  const reduced=gameMotion();
@@ -37,6 +44,33 @@ function contest(h:Court,reverse:boolean){
   if(!wave){
    choices.remove();forecast.remove();
    const won=outcome(duel)==='won';
+   if(shift){
+    score.textContent=won?'Deputy appointed!':'Hearing adjourned';
+    feedback.textContent=won?'“The hat comes with a salary of two crumbs a year. Before tax.”':
+     duel.hearts?'All four safe moons must reach the seals.':'One pinch ends the night shift. Your pearl is safe.';
+    const file=()=>{
+     if(!awardCap(h.storage,reverse,route,shift)){
+      hint.textContent='The clerk could not file the cap. Check storage and retry.';return false;
+     }
+     h.refresh();
+     hint.textContent='Change Stamp’s deputy cap in the Journal. The mailbag stays the same.';
+     if(capState(h.storage)==='stored'){
+      const wear=action('Give Stamp the deputy cap',()=>{
+       if(!changeCap(h.storage,'stored')){hint.textContent='Reopen the Journal to check the cap.';return;}
+       h.refresh();wear.disabled=true;wear.textContent='Deputy cap fitted';
+       h.sound('paper-wings');
+      },box);
+     }
+     return true;
+    };
+    if(won&&!file()){
+     const retry=action('Retry filing',()=>{if(file())retry.remove();},box);
+    }
+    if(!won)hint.textContent='Read the next tide. Rest on an adjacent stone before a long leap.';
+    action('Retry this tide',()=>contest(h,reverse,shift),box);
+    action('Change the tide',()=>contest(h,!reverse,shift===1?2:1),box);
+    box.querySelector('button')?.focus({preventScroll:true});return;
+   }
    const earned=won&&awardPearl(h.storage,reverse,route);
    score.textContent=won?'Appeal upheld!':'Office closed';
    feedback.textContent=won?'He places a pearl on the counter. “Keep the receipt. It’s my lunch.”':
@@ -44,14 +78,14 @@ function contest(h:Court,reverse:boolean){
    hint.textContent=earned?'Clerk’s pearl unlocked. Fit it to the Moonpool lamp at your bench. Your current lamp stays as it was.':
     won?'The finish could not be saved. Check storage and try the filing again.':'Your mica and your letter are safe. Try a different route.';
    if(earned){
-    h.refresh();action('Fit the pearl at the work bench',h.bench,box);
+    h.refresh();action('Fit the pearl at the work bench',h.bench,box);nightButton(h,box);
    }else if(won){
     action('Retry filing',()=>{if(awardPearl(h.storage,reverse,route))h.bench();},box);
    }
    action('Try the other tide',()=>contest(h,!reverse),box);
    box.querySelector('button')?.focus({preventScroll:true});return;
   }
-  score.textContent='Seals '+duel.shells+' · Hearts '+duel.hearts+' · Tide '+(duel.turn+1)+'/'+turnLimit;
+  score.textContent=duel.shells+(duel.shells===1?' seal':' seals')+' · '+duel.hearts+(duel.hearts===1?' heart':' hearts')+' · Tide '+(duel.turn+1)+'/'+lastTurn(duel);
   const next=warning(duel,1);
   forecast.textContent=next?
    'Next tide · '+(next.claws.includes(next.moon)?'Moon trapped':stones[next.moon]+' moon')+' · '+next.claws.map(s=>stones[s]).join(' + ')+' claw'+(next.claws.length===1?'':'s'):
@@ -82,6 +116,6 @@ function contest(h:Court,reverse:boolean){
   }
   frame();
  }
- paint('“Appeals in triplicate. You appear to be alone.”');
+ paint(shift?'One heart. Catch all four safe moons in six tides.':'“Appeals in triplicate. You appear to be alone.”');
  buttons[0].focus({preventScroll:true});
 }

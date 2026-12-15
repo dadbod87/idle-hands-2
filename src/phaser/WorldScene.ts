@@ -175,6 +175,7 @@ export class WorldScene extends Phaser.Scene {
   private trailStamps:readonly string[]=[];
   moonpool?:Mirrors;
   stampFollows=false;
+  deputyCap=false;
   private teaCase?:Phaser.GameObjects.Image;
   private teaState:Round|null=null;
   private stampBag:Blend|null=null;
@@ -3063,7 +3064,7 @@ export class WorldScene extends Phaser.Scene {
       this.stamp??=new PostMoth(this,x,y);
       if(this.scouting&&(!this.teaCase?.visible||Math.hypot(x-this.teaCase.x,y-this.teaCase.y)>7*TILE))this.scouting=false;
       this.stamp.move(x,y,this.facing,delta,reduced,this.stampBag?teaMenu[this.stampBag]:null,
-       this.scouting?this.teaCase??null:null);
+       this.scouting?this.teaCase??null:null,this.deputyCap);
     }else if(this.stamp){this.stamp.destroy();this.stamp=undefined;}
     if(this.mill&&this.room==='square'){
       this.riverMill??=new RiverMill(this);

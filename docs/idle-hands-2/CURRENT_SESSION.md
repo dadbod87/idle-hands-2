@@ -1,3 +1,9 @@
+## December 14 · Shared combat
+
+Resume IH2-248 at 7a11ad5d or later on feat/stormhart-footwork. In Stormhart, make the dodge first. During the final half second of the reposition, pick the next move. Tap again to cancel or pick another to replace it. After the beat changes, confirm the player is clear before sending the action. On the lower floor the Collector can lead a sideways run. Its teal chevrons indicate walkable escapes from the locked warning. Watch the dial, raised gauntlets and alternating feet. Reduced motion shows the fully wound pose.
+
+50513342 passed 1,244 isolated checks with a database restart. The 269b7986 second browser group passed all 125. Inspect group three before repeating. See the evidence for the separate touch rehearsals.
+
 ## December 14 · Inkwood wildlife and the garden catalog
 
 Resume IH2-248 at cb33f855 or later on feat/stormhart-footwork. After Pip hands over the signed receipt, open Journal → Inkwood sketchbook. Visit the birdwatching sign to start a trail. Day, night and drizzle favor different subjects. A missed approach or a reload keeps the sighting. Return to the sign between sketches. All three are optional and local.

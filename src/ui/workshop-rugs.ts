@@ -1,6 +1,6 @@
 import {previewToggle} from './workshop-plan.ts';
 import {RUGS,rugLock,type Rug,type RugRights} from '../game/workshop-rugs.ts';
-export type RugControls={rights:()=>RugRights;read:()=>Rug;apply:(id:Rug)=>boolean};
+export type RugControls={visitNell:VoidFunction;weaving:()=>{title:string;rank:number};rights:()=>RugRights;read:()=>Rug;apply:(id:Rug)=>boolean};
 export function workshopRugs(controls:RugControls,visit:()=>void,inside:boolean,room:(id:Rug)=>HTMLElement){
  const panel=document.createElement('details');
  panel.className='river-journal workshop-rugs';
@@ -39,6 +39,10 @@ export function workshopRugs(controls:RugControls,visit:()=>void,inside:boolean,
  }
  apply.onclick=()=>paint(!controls.apply(choice));
  panel.ontoggle=()=>{if(panel.open){choice=controls.read();paint();}};
- panel.append(heading,preview,options,note,sample.root,apply,go,status);
+ const loom=document.createElement('button');
+ loom.type='button';loom.onclick=controls.visitNell;
+ const skill=controls.weaving();
+ loom.textContent='Visit Nell · Weaving '+skill.rank+' / 3 · '+skill.title;
+ panel.append(heading,preview,options,note,sample.root,apply,go,status,loom);
  return panel;
 }

@@ -1,0 +1,55 @@
+import {test,expect} from '@playwright/test';
+import {createWorkshop} from '../src/game/workshop.ts';
+import {weaves} from '../src/game/loom.ts';
+import {RUG_KEY} from '../src/game/workshop-rugs.ts';
+
+for(const [width,height] of [[320,640],[667,375],[1160,800]]){
+ test('Nell teaches three weaves and sends a finished rug home at '+width,async({browser,baseURL},info)=>{
+  const page=await browser.newPage({viewport:{width,height},hasTouch:true,reducedMotion:width===320?'reduce':'no-preference'});
+  const errors:string[]=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  const tap=(name:string)=>page.getByRole('button',{name,exact:true}).tap({timeout:14000});
+  const shot=(name:string)=>page.screenshot({path:info.outputPath(name+'-'+width+'.png')});
+  const ready=()=>page.waitForFunction(()=>(window as any).__pilot?.metrics()?.ready);
+  try{
+   const save=createWorkshop(Date.now());
+   save.owned.planter=save.stats.plantersCrafted=save.stats.crafted=1;
+   await page.addInitScript(save=>{
+    if(localStorage.getItem('ih2:workshop:v2'))return;
+    localStorage.setItem('ih2:workshop:v2',JSON.stringify(save));
+    localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'square',position:{x:89,y:25}}));
+    for(const key of ['pass','trailhead','lookout','delivered','receipt'])localStorage.setItem('ih2:solo:unclaimed:v1:'+key,'1');
+    localStorage.setItem('ih2:solo:rootglass:v1','1');
+   },save);
+   await page.goto(baseURL+'/?sky-study=1&phase=dusk&weather=clear');await ready();
+   const stock=()=>page.evaluate(()=>(window as any).__pilot.workshop().inventory);
+   const before=await stock();
+   await page.locator('#interact').tap();
+   await expect(page.getByRole('button',{name:'Weave Windfall'})).toBeDisabled();
+   await shot('counter');
+   for(const weave of weaves){
+    await tap('Weave '+weave.name);
+    const frame=page.locator('.loom-frame');
+    await expect(frame).toBeVisible();
+    expect(await frame.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
+    await shot(weave.id);
+    for(const [i,v] of weave.bands.entries()){
+     const control=frame.locator('.loom-band').nth(i).locator('button').nth(v>0?0:1);
+     for(let k=0;k<Math.abs(v);k++){
+      if(width===1160)await control.press('Enter');else await control.tap();
+     }
+    }
+    await expect(frame.getByRole('status')).toContainText('Fine weave');
+    if(weave.id!=='burrow')await tap('Back to Nell');
+   }
+   await expect(page.locator('.loom-frame')).toContainText('Master of Loose Ends');
+   await shot('master');await tap('Fit in my workshop');await tap('Visit workshop');
+   await page.waitForFunction(()=>(window as any).__pilot.snapshot().room==='workshop');
+   await page.reload();await ready();
+   expect(await page.evaluate(key=>localStorage.getItem(key),RUG_KEY)).toBe('burrow');
+   expect(await stock()).toEqual(before);
+   await shot('placed');
+   expect(errors).toEqual([]);
+  }finally{await page.close();}
+ });
+}

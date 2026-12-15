@@ -2,7 +2,7 @@
 import {writeFileSync} from 'node:fs';
 const ink='#403830';
 const paint=(id,w,h,body)=>writeFileSync('public/art/interiors/'+id+'.svg',
- '<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" stroke-linecap="round" stroke-linejoin="round">\n'+body+'\n</svg>\n');
+ '<svg'+(['rug-shuttle','rug-orchard','rug-burrow'].includes(id)?' preserveAspectRatio="none"':'')+' xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" stroke-linecap="round" stroke-linejoin="round">\n'+body+'\n</svg>\n');
 const box=(x,y,w,h,fill,r=0,s=ink,t=2)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${s}" stroke-width="${t}"/>`;
 const path=(d,f='none',s=ink,t=2)=>`<path d="${d}" fill="${f}" stroke="${s}" stroke-width="${t}"/>`;
 const oval=(x,y,w,h,f,s='none',t=1.5)=>`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${h}" fill="${f}" stroke="${s}" stroke-width="${t}"/>`;
@@ -115,3 +115,24 @@ weave('laundry',wine,plum,'#913c47',silk,
  path('M-13 6H13V11H-13Z',silk,plum)+path('M0-6L4 0L0 5L-4 0Z',wine,plum,1.2)+
  oval(0,-19,2.6,2.6,silk,plum)+oval(-18,-10,2.5,2.5,silk,plum)+oval(18,-10,2.5,2.5,silk,plum)+
  path('M-6 15L0 19L6 15','none',brass,2)));
+
+// Nell's shuttle lessons. Each motif crosses the moving horizontal bands.
+const spoolThread=path('M-88-28Q-72-17-63-26T-35-19T-8-12M-86 25Q-59 13-53 28T-14 12','none','#ffcf7a',2);
+const stitched=(front,back)=>row(2,i=>at(111,58,
+ spoolThread+row(4,j=>at(-78+j*14,(j%2?8:-4),path('M-4-3L4-3L7 0L4 3H-4L-7 0Z',j%2?front:back,'none'))),
+ i?'rotate(180)':''));
+const threadRays=(a,b)=>row(12,i=>at(0,0,path('M0-8L-4-24L0-34L4-24Z',i%2?a:b,'#38283c',1.4),'rotate('+i*30+')'));
+weave('shuttle','#b66b48','#523740','#783f41','#ffd786',
+ stitched('#82c2b1','#e59953')+at(111,58,threadRays('#d07f54','#ffd080')+
+ path('M0-25Q22 0 0 25Q-22 0 0-25Z','#5baba4','#402832')+
+ path('M0-14L5 0L0 14L-5 0Z','#f8ce77','#402832'),'rotate(32)'));
+weave('orchard','#68904f','#233d3b','#39614b','#ffcc80',
+ stitched('#e5914c','#b2cf74')+at(111,58,threadRays('#68914f','#c2c66a')+
+ path('M-2-8Q-25-19-20 4Q-15 27 0 20Q14 27 21 1Q23-16 2-8Z','#cb503b','#422339')+
+ path('M0-6Q-2-16 7-24M-1-13Q-13-10-19-24Q-1-25-1-13Z','#9bb954','#223e36',3)+oval(-12,0,4,6,'#ffa369')));
+weave('burrow','#44938a','#1d313f','#17495a','#ffe193',
+ stitched('#7de5c9','#cdea6a')+at(111,58,threadRays('#449a97','#afdb75')+
+ path('M0-32L17-5L0 29L-17-5Z','#3c968a','#122c39')+
+ path('M0-28L6-4L0 24L-13-5Z','#cef784','none')+
+ path('M0-28L-2-4L-13-5Z','#faffc8','none')+
+ path('M-28-14L-24-9L-19-7L-25-4L-27 1L-30-5L-36-7L-30-9Z','#fff3b8','none')));

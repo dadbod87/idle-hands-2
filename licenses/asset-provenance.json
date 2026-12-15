@@ -653,6 +653,36 @@
       "modifications": "Workshop weave for the floor and Journal. No imported media."
     },
     {
+      "id": "rug-shuttle",
+      "path": "public/art/interiors/rug-shuttle.svg",
+      "sha256": "c9c6ba2c034cfaea838d31480c6ce2da27b3ff3ce9dd364ec06f06e8b0fdf953",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-workshop.mjs",
+      "date": "2026-12-15",
+      "modifications": "Nell’s original pattern for the loom, Journal and workshop. No imported media."
+    },
+    {
+      "id": "rug-orchard",
+      "path": "public/art/interiors/rug-orchard.svg",
+      "sha256": "04e64167847f272c8c7567e9f8d2afe526293f2b1862be988c7e384c75c52be4",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-workshop.mjs",
+      "date": "2026-12-15",
+      "modifications": "Nell’s original pattern for the loom, Journal and workshop. No imported media."
+    },
+    {
+      "id": "rug-burrow",
+      "path": "public/art/interiors/rug-burrow.svg",
+      "sha256": "e30343ce635b1b58c95b834f2d4ede5c9eebe94d283b5abb8f980267849324b2",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-workshop.mjs",
+      "date": "2026-12-15",
+      "modifications": "Nell’s original pattern for the loom, Journal and workshop. No imported media."
+    },
+    {
       "id": "joinery-room",
       "path": "public/art/interiors/joinery-room.svg",
       "sha256": "91d1379d446eb74f9e9ed8805f955e9e27f9df7d52b0716980d29f179c9bbe57",

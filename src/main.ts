@@ -1,3 +1,6 @@
+import {weavingDesk} from './ui/loom.ts';
+import {threadQuality,weaving,weaves} from './game/loom.ts';
+import {hasRootglass} from './game/toll-mole.ts';
 import {RUG_COUNTER} from './game/market-shelter.ts';
 import {RUGS,rugLock} from './game/workshop-rugs.ts';
 import {moleLink} from './ui/toll-mole.ts';
@@ -1648,8 +1651,11 @@ function readPaperDoll():PaperDollView{
  };
 }
 const rugRights=():RugRights=>({planter:workshop.state.stats.plantersCrafted>0,stamp:printRights.drySocks,
+ woven:townMode?undefined:Object.fromEntries(weaves.map(pattern=>[pattern.id,threadQuality(morningStorage,pattern.id)])),
  fullBook:!townMode&&pumpworks.current()?.drySocks?.length===4});
 const rugs={
+ weaving:()=>weaving(morningStorage),
+ visitNell:()=>goNamedDestination('square',RUG_COUNTER.id,rugCounter),
  rights:rugRights,
  read:():Rug=>currentRug(morningStorage,rugRights()),
  apply:(id:Rug):boolean=>{
@@ -2768,9 +2774,17 @@ function rugCounter(){
  openPanel(RUG_COUNTER.name);
  body.append(paragraph('“Every rug here has been walked all over. I insist on references.”'));
  if(!townMode){
+  body.append(weavingDesk({
+   store:morningStorage,body,open:openPanel,back:rugCounter,
+   access:()=>({planter:workshop.state.stats.plantersCrafted>0,rootglass:hasRootglass(morningStorage)}),
+   fit:rugs.apply,active:()=>session.room==='square'&&session.nearby()?.id===RUG_COUNTER.id,
+   visit:()=>goNamedDestination('workshop','bench'),stump:()=>goNamedDestination('trail','trailhead'),
+   sound:cue=>music.cue(cue),
+  }));
   const current=rugs.read(),rights=rugs.rights();
   body.append(paragraph('Nell fits unlocked patterns in your workshop for free. Choose another any time.'));
   for(const rug of RUGS){
+   if(weaves.some(w=>w.id===rug.id))continue;
    const lock=rugLock(rug.id,rights);
    const sample=document.createElement('img');
    sample.src=rug.art;sample.width=112;sample.height=59;sample.alt=rug.name;

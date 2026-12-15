@@ -1,0 +1,69 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {weaves,finishWeave,threadQuality,weaving,lessonLock,startWeave,shiftBand,solved} from '../src/game/loom.ts';
+import {currentRug,saveRug} from '../src/game/workshop-rugs.ts';
+
+function fixture(){
+ const data=new Map([['ih2:workshop:v2','unchanged']]);
+ const store={getItem:(k:string)=>data.get(k)??null,setItem:(k:string,v:string)=>{data.set(k,v);}};
+ return {store,data};
+}
+const all={planter:true,rootglass:true},none={planter:false,rootglass:false};
+const routes=weaves.map(w=>w.bands.flatMap((v,i)=>Array(Math.abs(v)).fill(-Math.sign(v)*(i+1)) as number[]));
+
+test('new hands practise before Windfall, and need a planted design and Rootglass for the last lesson',()=>{
+ const {store,data}=fixture();
+ const [a,b,c]=routes;
+ assert.equal(finishWeave(store,'burrow',all,c),0);
+ assert.equal(finishWeave(store,'orchard',all,b),0);
+ assert.equal(finishWeave(store,'shuttle',none,a),2);
+ assert.match(lessonLock(store,'orchard',none),/planter/);
+ assert.equal(finishWeave(store,'orchard',none,b),0);
+ assert.equal(finishWeave(store,'orchard',all,b),2);
+ assert.match(lessonLock(store,'burrow',none),/Rootglass/);
+ assert.equal(finishWeave(store,'burrow',all,c),2);
+ assert.deepEqual(weaving(store),{rank:3,perfect:3,title:'Master of Loose Ends'});
+ assert.equal(data.get('ih2:workshop:v2'),'unchanged');
+ assert.equal(data.size,4);
+});
+test('practice improves quality once, and a slower repeat cannot downgrade another tab',()=>{
+ const {store,data}=fixture();
+ const longer=[1,-1,...routes[0]];
+ assert.equal(finishWeave(store,'shuttle',none,longer),1);
+ assert.equal(weaving(store).rank,1);
+ assert.equal(finishWeave(store,'shuttle',none,routes[0]),2);
+ assert.equal(finishWeave(store,'shuttle',none,longer),1);
+ assert.equal(threadQuality(store,'shuttle'),2);
+ assert.equal(weaving(store).rank,1);
+ assert.equal(data.size,3);
+ const rights={stamp:false,planter:false};
+ assert(!saveRug(store,rights,'shuttle'));
+ const unlocked={...rights,woven:{shuttle:threadQuality(store,'shuttle')}};
+ assert(saveRug(store,unlocked,'shuttle'));
+ assert.equal(currentRug(store,unlocked),'shuttle');
+ assert.equal(currentRug(store,rights),'hearth');
+});
+test('invalid moves, incomplete records, unavailable storage and attempts after completion cannot mark a pattern',()=>{
+ const {store,data}=fixture();
+ for(const route of [[],[0],[1.5],[-9],[...routes[0],1],Array(129).fill(1)]){
+  assert.equal(finishWeave(store,'shuttle',none,route),0);
+ }
+ assert.equal(data.size,1);
+ const broken={...store,setItem:()=>{throw Error('blocked')}};
+ assert.equal(finishWeave(broken,'shuttle',none,routes[0]),0);
+ data.set('ih2:solo:loom:v1:shuttle:2','future');
+ assert.equal(finishWeave(store,'shuttle',none,routes[0]),0);
+ assert.equal(data.get('ih2:solo:loom:v1:shuttle:2'),'future');
+ assert.equal(threadQuality(store,'shuttle'),0);
+});
+test('each band wraps both ways and targets the same shortest solution shown in the loom',()=>{
+ for(const [index,pattern] of weaves.entries()){
+  let work=startWeave(pattern);
+  for(const dir of [-1,1] as const){
+   for(let i=0;i<5;i++)work=shiftBand(work,0,dir);
+   assert.deepEqual(work.offsets,pattern.bands);
+  }
+  for(const n of routes[index])work=shiftBand(work,Math.abs(n)-1,n>0?1:-1);
+  assert(solved(work));
+ }
+});

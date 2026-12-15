@@ -2392,6 +2392,8 @@ function workshopArrivalNote(state=workshop.state):string {
 }
 function openingFieldNote(state:WorkshopState,now:number):string{
   const {room,position}=session;
+  if(room==='garden'&&state.garden?.produce.radish)return state.commission.madeCount===0?
+    'Save a radish for Pip’s letterbox or visit the café.':'Take a radish to the café for a tasting.';
   if(room==='lodging')return scene.resting?'Get up when you’re ready.':'Read the note by the bed or step outside.';
   if(isLowerRoom(room))return 'Map in Places.';
   if(room===BRIAR_HOLLOW)return 'Cross the posts if you want to spar.';

@@ -108,4 +108,10 @@ test('the solo planting receipt becomes a harvest reminder without picking the c
  await expect(page.locator('#feedback')).toContainText('Bed 1 · Radish ready');
  expect((await state(page)).garden.beds).toEqual(before.beds);
  expect((await state(page)).garden.produce).toEqual(before.produce);
+ await page.locator('#interact').click();
+ await page.locator('[data-garden-action=harvest]').click();
+ await expect(page.getByText(/One radish, two job offers/)).toBeVisible();
+ await page.getByRole('button',{name:'Walk to the café · keep my radish'}).click();
+ await page.waitForFunction(()=>(window as any).__pilot.snapshot().nearby==='cafe');
+ expect((await state(page)).garden.produce.radish).toBe(1);
 });

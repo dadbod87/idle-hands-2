@@ -133,6 +133,9 @@ export class GardenUI{
   const actions=this.el('div','','garden-primary-actions');
   const preview=this.button('Preview planting · free',()=>{receiptBed=null;this.preview=true;this.refresh();this.focusQuote(previewText);},'preview-plant');
   const harvest=this.button('Harvest · 1 produce + 1 seed',()=>{receiptBed=null;void this.perform({action:'harvest',bed:this.selected??0});},'harvest');actions.append(preview,harvest);body.append(actions,bedNotice);if(flowerPrint)body.append(flowerPrint);
+  const tasting=this.el('section'),choice=this.el('p');
+  const cafeWalk=this.navigation('square','cafe','Walk to the café · keep my radish');
+  tasting.hidden=true;tasting.append(choice,cafeWalk);body.append(tasting);
   const previewBox=this.el('section','','garden-preview'),previewText=this.el('p');previewText.dataset.gardenQuote='true';previewText.tabIndex=-1;
   const confirm=this.button('Confirm planting · 1 bound seed',()=>{
    const selected=this.selected??0,owner=this.host.owner(),dialog=confirm.closest('dialog');
@@ -230,6 +233,11 @@ export class GardenUI{
    writeText(cancel,showingReceipt?'Close planting receipt':'Cancel preview · free');
    writeText(bedNotice,!bed?(s.seeds[this.crop]>0?'Empty · choose a seed and preview planting.':'No selected seed in hand. Growing plants return theirs at harvest; the attendant replaces missing starter supply.'):
     s.produce[bed.crop]>=12?'This produce space is full. The plant and seed wait safely; use produce or tend another bed.':bed.readyAt>now?'Growing · '+duration(bed.readyAt-now)+' left. Ready plants wait safely.':'Ready · 1 produce + 1 seed. '+harvestPracticeHint(s.practice,s.rested.available)+'.');
+   const offer=s.produce.radish>0&&!this.preview;
+   if(tasting.hidden===offer)tasting.hidden=!offer;
+   if(offer)writeText(choice,s.produce.radish===1&&this.workshop.state.commission.madeCount===0?
+    'One radish, two job offers. Save it for Pip’s letterbox or serve it at the café.':
+    'The café takes one radish per tasting. Walking there costs nothing.');
    if(flowerPrint){
     const earned=!!this.workshop.cafeLocalStatus()?.state?.garden.harvested.marigold;
     if(flowerPrint.hidden===earned)flowerPrint.hidden=!earned;

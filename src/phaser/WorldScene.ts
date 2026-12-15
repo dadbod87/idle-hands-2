@@ -2159,7 +2159,8 @@ export class WorldScene extends Phaser.Scene {
     const label=(x:number,y:number,value:string)=>this.add.text(x*TILE,y*TILE,value,{fontFamily:'Georgia,serif',fontSize:13,color:'#343c36',backgroundColor:'#f3e6c5',padding:{x:9,y:5}}).setOrigin(.5).setDepth(y*TILE);
     if(this.room==='square') {
       const currentActor=()=>this.actor;
-      const waySign=(x:number,y:number,value:string)=>wayplate(this,x*TILE,y*TILE,value,false,false,y*TILE,currentActor);
+      const waySign=(x:number,y:number,value:string,aboveCanopy=false)=>
+        wayplate(this,x*TILE,y*TILE,value,false,false,aboveCanopy?(worlds.square.height+1)*TILE:y*TILE,currentActor);
       if(this.session.hasLodging){
         const sign=MOSSBANK_ROAD.point;
         this.add.image((sign.x+.5)*TILE,sign.y*TILE,'mossbank-road-sign').setOrigin(.5,.93).setDepth(sign.y*TILE);
@@ -2199,7 +2200,7 @@ export class WorldScene extends Phaser.Scene {
         if(desk)this.occluders.push({image,x:px-64,y:py,width:128,height:104});
         if(stop.id==='outing-post')this.outingPost=image;
         if(stop.id==='outing-crossing')this.outingCrossing=image;
-        this.woodlandSigns.push({id:stop.id,label:waySign(stop.point.x+.5,stop.point.y+2.85,stop.name)});
+        this.woodlandSigns.push({id:stop.id,label:waySign(stop.point.x+.5,stop.point.y+2.85,stop.name,true)});
       }
       if(this.session.hasLodging){
         const [x,y,width,height]=LODGING_FOOTPRINT;

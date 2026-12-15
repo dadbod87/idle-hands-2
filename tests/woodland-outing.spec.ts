@@ -216,8 +216,21 @@ for(const reduced of [false,true])test('repair the illustrated arrow directly an
   expect(images.size).toBe(3);
   expect((await read()).journal).toEqual([]);
   await expect(assembly.getByRole('button')).toHaveCount(0);
+  await expect(page.locator('[data-outing-nav=outing-desk]')).toHaveCount(1);
   await page.keyboard.press('Escape');
+  const route=page.locator('[data-woodland-return]');
+  await expect(route).toBeInViewport();
   await page.screenshot({path:info.outputPath('road-fixed.png')});
+  if(reduced){
+   await page.reload();await ready();await expect(route).toBeInViewport();
+  }
+  await route.tap();
+  await expect(page.locator('[data-outing-action=finish]')).toBeVisible({timeout:18000});
+  await expect(page.locator('[data-outing-action^=borrow]')).toHaveCount(0);
+  expect((await read()).journal).toEqual([]);
+  await page.locator('[data-outing-action=finish]').tap();
+  await expect.poll(async()=>(await read()).journal.length).toBe(1);
+  expect((await read()).active).toBeNull();
   expect(errors).toEqual([]);
  }finally{await page.close();}
 });

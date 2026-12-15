@@ -837,6 +837,7 @@ scene.movementBudget=()=>!townMode?Infinity:!town?.snapshot||town.retryAvailable
 scene.showGuidedTrail=()=>(companyMode&&!!namedWalk)||
  (isLowerRoom(session.room)&&!!placeWalk&&!scene.depthsView?.()?.enemy);
 scene.onSteer=()=>{
+ if(feedback.querySelector('[data-woodland-return]'))feedback.textContent='Woodland desk · west road, north of the bend.';
  if(feedback.querySelector('[data-resume-place]'))feedback.textContent='Walking freely.';
  const interrupted=namedWalk;
  namedWalk=null;placeWalk=null;pendingHomePlotId=undefined;pendingDistrictId=undefined;
@@ -1224,7 +1225,27 @@ function refreshWoodlandCertificate(){
  printRights.woodland=earned;
  refreshWorkshopPrint();
 }
+function offerWoodlandReturn(){
+ if(namedWalk||placeWalk||panel.open||session.locked||transitionBusy||townMode&&needResync||
+    session.room!=='square'||session.snapshot().walking)return;
+ const run=outingUI.returnTrip();
+ if(!run)return;
+ const owner=town?.snapshot?.playerId??'local';
+ const route=document.createElement('button');
+ route.type='button';route.className='resume-thread';route.dataset.woodlandReturn='';
+ route.textContent='Repair done · Walk to the woodland desk';
+ route.onclick=()=>{
+  if(!route.isConnected||panel.open||session.locked||transitionBusy||townMode&&needResync)return;
+  if(owner!==(town?.snapshot?.playerId??'local')||run!==outingUI.returnTrip()){
+   feedback.textContent='Check the current woodland job in your Journal.';
+   return;
+  }
+  goNamedDestination('square','outing-desk');
+ };
+ feedback.replaceChildren(route);
+}
 const outingUI=new OutingUI({
+ offerReturn:offerWoodlandReturn,
  confirmed:outingAction=>{
   const cue=rewardCue({kind:'outing',outingAction});
   if(cue)music.cue(cue);
@@ -3543,6 +3564,7 @@ scene.onFrame = () => {
   if (!ready) {
     ready = true; document.querySelector('#boot')?.remove();
     if(!town&&feedback.textContent===FIRST_DEPOT_HINT)feedback.textContent=openingFieldNote(workshop.state,Date.now());
+    if(!town)offerWoodlandReturn();
     const canvas = document.querySelector('canvas')!; canvas.tabIndex = 0; canvas.setAttribute('aria-label', 'Walkable neighborhood. Use Places for named destinations.'); canvas.setAttribute('aria-describedby', 'instructions'); focusWorld();
     if(town){needResync=true;session.lock(true);void town.load().then(()=>{
       // A coalesced load may already have delivered its snapshot before this first frame.

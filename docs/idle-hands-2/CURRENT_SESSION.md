@@ -1,3 +1,7 @@
+## December 15 · Returning to Ledgerwick
+
+Resume IH2-248 on feat/stormhart-footwork at c19c11ea or newer. Read the [integration and consolidation plan](DEC15_INTEGRATION.md) before selecting work. Follow the signed parcel from Pip to Marlow and Jun in solo play. Keep shared verification separate. The earlier full regression run has partial results only. Preserve all saves and avoid duplicate workers.
+
 ## December 14 · The bestiary and the hearing
 
 Resume IH2-248 on feat/stormhart-footwork at ce768c7d or later. Keep the current saves. In solo play use the Journal to carry Pip’s parcel, sign for the nest and unlock the bestiary. Open the receipt map to reach Echo Cleft. Find the letter and the mica to call the Counterclerk. Tap the painted stones or press 1 to 3. Use the pearl at the workshop or play Night court to win Stamp’s deputy cap. The separate shared arrival and later voiced letters now use the same recording-clock fades. See tools/OFFLINE.txt for a first route.

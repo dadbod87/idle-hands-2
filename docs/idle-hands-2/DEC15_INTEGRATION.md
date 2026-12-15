@@ -1,0 +1,26 @@
+# December 15 · A trip worth making
+
+The owner’s morning direction applies across IH2-248 and the remaining roadmap. Keep the active task open until its combat acceptance evidence is complete. Treat the following work as planned until a dated checkpoint identifies a playable build. Keep the solo save, practice town and stand-alone demonstrations distinct in every report.
+
+## Test a complete journey
+
+1. Record thirty real minutes on a fresh profile. Time the first meaningful choice, first movement, first material, first crafted object, first safe combat recovery, first persistent reward and first reason to return. Count detours and menu changes. Fix an observed obstacle and repeat the affected stretch. A scripted path cannot settle whether a new player understands it.
+2. Let a resident’s lead take the player outside Ledgerwick. Use specific sites, weather, tracks or sounds to suggest a hidden encounter. Give the creature a recognizable habit and a readable windup. Test close approaches, retreat, kiting, dodge timing, recovery, a deliberate guard and a counter. Give misses, blocks and clean hits different motion, sound and text. Preserve noncombat paths and retry without losing the original reward.
+3. Bring a distinctive material home. Award profession practice on a completed craft, once per receipt. Keep separate skills for distinct trades. Show progress, the next recipe or quality upgrade and its cost before committing. Give mastery a visible finish and a title. A repeat click, stale tab or reconnect cannot grant more practice. Old residents retain their earned items and recipes.
+4. Make the item worth equipping. Show its source, rarity in words, changed stats and tradeoffs next to the worn piece on the paper doll. Match the appearance on the moving character, through doors and under a hat. Give coordinated armor a recognizable silhouette. Verify the effect in an actual encounter. Keep cosmetic try-ons distinct from owned gear.
+5. Let the owner use or display the result at home. A visitor should see the public result and its story. Only the practice server can validate shared achievements. Never convert browser-local progress into shared stock. Test two residents, a spectator, reconnection, restart and stale requests. Let townsfolk respond to what happened, with humor that leaves the useful action clear.
+
+## Art and review
+
+Use the owner’s coastal study for light direction, painted edges, contact shadows, warm windows, water depth, atmospheric color and clear movement. Review the ground, buildings, vegetation, interiors, residents, equipment and creatures together at play size. Keep animation legible in reduced motion and pair sounds with visible cues.
+
+Refresh Athena’s handoff from the strongest real game captures. Include Moonpool, Night court, trade progression, the illustrated town conversations and environmental views. Record the revision, viewport, staged conditions and audio status. Keep the existing portfolio intact for Athena to publish.
+
+## Consolidation before any merge recommendation
+
+At c19c11ea the fetched origin/main was the merge base ffd41f50. The development branch was 636 commits ahead with 1,006 changed files. This count will drift. It includes generated art, tests and evidence. Preserve the remote branch and local changes. Do not rewrite history or merge during this session.
+
+- Fetch again, record both tips, inspect existing review branches and overlapping changes, inventory generated sources, license records, migrations, save readers and protocol boundaries. Review linked changes in dependency order. Keep each generator with its outputs, provenance and checks.
+- Freeze the proposed candidate by SHA. Run tracker and pinned skill checks, design and art validation, build, full domain and disposable PostgreSQL restart suite and every browser group on that same SHA. Record failures before reruns. A green earlier group does not certify later edits.
+- Exercise yesterday’s solo files and older save fixtures in disposable profiles at the same location. Verify inventory, equipment, profession progress, timers, plots and receipts across upgrade and reload. Rehearse practice-town migration and rollback on copies. Keep a tested prior build and database backup. Protect real player data.
+- Check physical touch, controller, keyboard, sound, reduced motion, short landscape and a new player’s first session. Review CI permissions and the repository’s Actions policy before any hosted run. Require the two exact candidate gates and human review before recommending integration. No release, public deployment or merge is authorized here.

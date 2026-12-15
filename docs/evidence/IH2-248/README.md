@@ -1180,3 +1180,9 @@ The playable source is ce768c7d. The 997751ee checkpoint with the same playable 
 - On the extracted ce768c7d solo game, opened and closed the map, bestiary, bag and wardrobe for 31 cycles over 303 seconds, alternating 390 × 844 and 844 × 390. The receipt reopened the book after reload. After forced garbage collection the first and last samples both counted 19,995 DOM nodes and 364 listeners. JavaScript heap rose from 25.03 to 26.52 MiB. Some frame gaps reached 50 ms. A longer run on hardware remains necessary.
 - All 164 cases in browser group three passed at 469495a9, including the earlier home timing failure. The two other groups ran on the earlier 32601f33 snapshot. Run all groups together again on the next candidate before release.
 - Two additional fresh offline runs of the packaged adventure used Chrome mobile emulation at 2× pixel density with touch on the painted stones. At 320 × 568 (cart) and 667 × 375 (birdsong), both reached the pearl and restored the lamp and three bestiary entries after reload with supplies unchanged. At 667 × 375 the stones and first status line fit, but the initial view requires scrolling for the labeled buttons and next tide. Try a two-column layout in short landscape and check the forecast with a new player.
+
+## December 15 · Ledgerwick
+
+- c0c34e26 passed seven Counterclerk cases including stable touch targets at 568 × 320 and 667 × 375. 0436f3fa passed three recognition checks and two browser routes including a fictional resident with a signed parcel following three NPCs to the lookout.
+- 4e1dc463 regenerated the three canopies. At c19c11ea the lighting and variety checks passed all 16 after both tests used the new authored palette with the same pixel thresholds. Local offline comparisons used clear weather and reduced motion. Physical device testing remains open.
+- At 14a00ea5 the isolated database run passed 1,270 checks. The complete browser suite had not finished at this checkpoint.

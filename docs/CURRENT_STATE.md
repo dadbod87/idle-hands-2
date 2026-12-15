@@ -1,3 +1,7 @@
+## December 15 · Returning to Ledgerwick
+
+Resume IH2-248 on feat/stormhart-footwork at c19c11ea or newer. Read the [integration and consolidation plan](idle-hands-2/DEC15_INTEGRATION.md) before selecting work. Follow the signed parcel from Pip to Marlow and Jun in solo play. Keep shared verification separate. The earlier full regression run has partial results only. Preserve all saves and avoid duplicate workers.
+
 ## December 12 · Verified local playtest
 
 Read the [local handoff](idle-hands-2/handoffs/2026-12-12-local-rehearsal.md) for game a73fe0f4, the offline package, save checks and remaining player observations. Main is still ffd41f50.

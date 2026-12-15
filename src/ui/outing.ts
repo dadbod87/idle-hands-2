@@ -2,7 +2,7 @@ import {repairDiagram} from './waymarker.ts';
 import {MOSSWALK_BOOTS} from '../game/mosswalk-boots.ts';
 import{OUTING_STOPS,condition,createOuting,earnedFieldCertificate,outingNext,type OutingState,type OutingIntent,type OutingStation}from'../game/outing.ts';
 import{OutingSaveWriter}from'../persistence/outing-save.ts';import type{TownClient}from'./town-client.ts';import './outing.css';
-type Host={offerReturn:()=>void;confirmed:(intent:OutingIntent)=>void;open:(title:string)=>void;body:HTMLElement;position:()=>{room:string;position:{x:number;y:number}};go:(id:string)=>void;changed:()=>void;feedback:(message:string)=>void;previewCertificate?:()=>void;openJerkin?:()=>void};
+type Host={openBoots:()=>void;offerReturn:()=>void;confirmed:(intent:OutingIntent)=>void;open:(title:string)=>void;body:HTMLElement;position:()=>{room:string;position:{x:number;y:number}};go:(id:string)=>void;changed:()=>void;feedback:(message:string)=>void;previewCertificate?:()=>void;openJerkin?:()=>void};
 export class OutingUI{
  private local:OutingSaveWriter;private opened=false;private busy=false;private epoch=0;private owner='';private key='';private message='';
  constructor(private host:Host,private town:TownClient|null){
@@ -84,7 +84,7 @@ export class OutingUI{
   const title=document.createElement('h4');
   title.textContent='Field certificate';
   const progress=this.p(earned
-   ?('Earned · Qualified to point left.'+(this.town?' '+MOSSWALK_BOOTS+' are in Gear.':''))
+   ?'Earned · Qualified to point left. '+MOSSWALK_BOOTS+' are in Gear.'
    :'One more condition to sign off.');
   const checks=document.createElement('ul');
   for(const variant of ['wind','soft-bank'] as const){
@@ -102,7 +102,7 @@ export class OutingUI{
   if(this.town&&!this.town.snapshot?.outing){b.append(this.p('Update the practice town before starting an outing. Your existing progress is kept.'));return;}
   if(!run||run.stage===0||run.stage===4){const title=document.createElement('h3');title.textContent=run?run.stage===4?'A sign of progress':'Your woodland assignment':s.journal.length?'Waymarker repaired':'An arrow has resigned';b.append(title);}
   if(!run){
-   b.append(this.p(s.journal.length?'Your repair is in the journal. A different condition is ready when you feel like another walk.':'Borrow a support, inspect the bend and mend the town arrow. No materials needed.'));
+   b.append(this.p(earnedFieldCertificate(s.journal)?'Field certificate earned. Open Bag → Gear to try on your '+MOSSWALK_BOOTS+'.':s.journal.length?'Your repair is in the journal. A different condition is ready when you feel like another walk.':'Borrow a support, inspect the bend and mend the town arrow. No materials needed.'));
    const next=condition(s.runs%2===0?'wind':'soft-bank');b.append(this.p((s.journal.length?'Next outing · ':'')+next.title+' · '+next.detail,'outing-condition'));
    if(station==='outing-desk'){for(const tool of(next.tool==='brace'?['brace','rope']as const:['rope','brace']as const))b.append(this.button('Borrow '+tool+(tool===next.tool?' · suited to this route':' · try another way'),()=>void this.act({action:'start',tool}),'start-'+tool));}else this.walk('outing-desk','Walk to the woodland work desk');
   }else{
@@ -146,6 +146,9 @@ export class OutingUI{
    }
   });
   const journalAnchor=b.querySelector('.outing-condition');
+  if(!run&&earnedFieldCertificate(s.journal)&&journalAnchor){
+   journalAnchor.before(this.button('Inspect Mosswalk Boots in Gear',this.host.openBoots));
+  }
   if(!run&&this.host.openJerkin&&earnedFieldCertificate(s.journal)){
    const next=this.button('Use your jerkin pattern',this.host.openJerkin);
    b.append(next);

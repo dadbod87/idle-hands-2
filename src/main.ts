@@ -62,7 +62,8 @@ import {POND_CHIME_ID} from './game/bench-furnishings.ts';
 import {wornMarketShirt} from './game/market-shirt.ts';
 import {waterlinePin} from './game/waterline-pin.ts';
 import {waterlinePinCard} from './ui/waterline-pin.ts';
-import {mosswalkBootsCard} from './ui/mosswalk-boots.ts';
+import {bootReceipt,setSoloBoots,wearingSoloBoots} from './persistence/solo-boots.ts';
+import {mosswalkBootsCard,soloBootsCard} from './ui/mosswalk-boots.ts';
 import {wornRainCape} from './game/rain-cape.ts';
 import {DIAL_INTERVAL_MS,DIAL_DROP_CHANCE,GUARANTEED_WIN,type CollectorDialSummary} from './game/collector-dial.ts';
 import {itemOrigin,originLabel} from './ui/item-origin.ts';
@@ -1218,9 +1219,26 @@ if(town)glasshouseUI=new GlasshouseBoard({
  enter:()=>{closePanel();activate(INKWOOD_GLASSHOUSE);},
 },town);
 const remoteWorkshop=town?.workshopAdapter();
+function soloFootwear(){
+ const receipt=townMode?null:bootReceipt(outingUI.snapshot().journal);
+ return {receipt,worn:scene.mosswalkBoots};
+}
+function changeSoloBoots(receipt:string,wear:boolean){
+ if(townMode||receipt!==soloFootwear().receipt||!setSoloBoots(morningStorage,receipt,wear))return false;
+ refreshWoodlandCertificate();
+ if(wear)music.cue('equip');
+ return true;
+}
 function refreshWoodlandCertificate(){
  if(townMode)return;
- const earned=earnedFieldCertificate(outingUI.snapshot().journal);
+ const {receipt}=soloFootwear();
+ const worn=wearingSoloBoots(morningStorage,receipt);
+ if(scene.mosswalkBoots!==worn){
+  scene.mosswalkBoots=worn;
+  if(ready)refreshMenuFrame(2);
+ }
+ body.querySelector('[data-mosswalk-gear="solo"]')?.dispatchEvent(new Event('confirmed-boots'));
+ const earned=!!receipt;
  if(earned===printRights.woodland)return;
  printRights.woodland=earned;
  refreshWorkshopPrint();
@@ -1245,6 +1263,7 @@ function offerWoodlandReturn(){
  feedback.replaceChildren(route);
 }
 const outingUI=new OutingUI({
+ openBoots:()=>workshop.showInventory(false,undefined,{boots:true}),
  offerReturn:offerWoodlandReturn,
  confirmed:outingAction=>{
   const cue=rewardCue({kind:'outing',outingAction});
@@ -1755,7 +1774,7 @@ const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,rugs:townMode?undefined
 }:undefined,paperDoll:readPaperDoll,supplyFavors:()=>town?.snapshot?.supplyFavors?{open:openSupplyFavorPanel,waiting:waitingSupplyFavor()}:undefined,nearbyChat:()=>nearbyChat?.enabled()?()=>nearbyChat?.show():undefined,fieldGear:()=>{
  const field=pumpworks.gear()??[];
  const clothing=town?tailoringBagCards(town,()=>showTailoring(sewingHost,town,true),()=>showWorkshopCoat(sewingHost,town),()=>showCape(sewingHost,town),sewingDyeRoute)??[]:[];
- return [...field,...clothing,...(town?[mosswalkBootsCard(town),waterlinePinCard(town)]:[])];
+ return [...field,...clothing,...(town?[mosswalkBootsCard(town),waterlinePinCard(town)]:soloFootwear().receipt?[soloBootsCard(soloFootwear,changeSoloBoots)]:[])];
 },parcelJournal:()=>{
  offerTrailMap();
  parcel?.link('journal');

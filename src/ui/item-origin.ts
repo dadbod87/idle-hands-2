@@ -37,7 +37,7 @@ const ORIGINS:Readonly<Partial<Record<string,ItemOrigin>>>={
  'hat:valve':{quality:'uncommon',source:'Mite cache in Lower Pumpworks'},
  'hat:brass':{quality:'rare',source:'Collector’s Gauge and Archive Chart'},
  coat:{quality:'uncommon',source:'Crafted at the sewing table'},
- 'mosswalk-boots':{quality:'uncommon',source:'Both woodland repair routes'},
+ 'mosswalk-boots':{quality:'uncommon',source:'Wind and soft-bank repairs'},
  'rain-cape':{quality:'uncommon',source:'Crafted at the sewing table'},
  naturalist:{quality:'common',source:'Neighborhood tree studies'},
  'woodland-certificate':{quality:'uncommon',source:'Woodland repair quest'},

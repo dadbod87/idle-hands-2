@@ -234,3 +234,59 @@ for(const reduced of [false,true])test('repair the illustrated arrow directly an
   expect(errors).toEqual([]);
  }finally{await page.close();}
 });
+
+test('solo certificate unlocks Mosswalk Boots on the paper doll and walking resident without editing old saves',async({browser},info)=>{
+ const {bagPocket,inspectBagItem}=await import('./bag-ui.ts');
+ const {createOuting}=await import('../src/game/outing.ts');
+ const page=await browser.newPage({viewport:{width:320,height:700},hasTouch:true});
+ const save=JSON.stringify({version:1,state:{...createOuting(40),runs:2,revision:12,journal:[
+  {id:'wind',variant:'wind',route:'detour',finishedAt:20},
+  {id:'soft',variant:'soft-bank',route:'main',finishedAt:40}
+ ]},receipts:[]});
+ const errors:string[]=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ try{
+  await page.addInitScript(save=>{
+   if(!localStorage.getItem('ih2:woodland-outing:v1')){
+    localStorage.setItem('ih2:woodland-outing:v1',save);
+    localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'square',position:{x:48,y:42}}));
+   }
+  },save);
+  const ready=()=>page.waitForFunction(()=>(window as any).__pilot?.metrics().ready);
+  const worn=()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.wornBoots.own);
+  const open=async()=>{
+   await page.locator('#bag').tap();
+   await bagPocket(page,'equipment').tap();
+   await inspectBagItem(page,'Mosswalk Boots',true);
+  };
+  const feet=page.locator('[data-bag-gear-slot=feet]');
+  const layer=page.locator('.bag-paper-doll [data-outfit-layer=footwear]');
+  await page.goto('/?sky-study=1&phase=day&weather=clear');
+  await ready();
+  const workshop=await page.evaluate(()=>localStorage.getItem('ih2:workshop:v2'));
+  expect(await worn()).toBeNull();
+  await page.locator('#interact').tap();
+  await page.getByRole('button',{name:'Inspect Mosswalk Boots in Gear'}).tap();
+  await expect(page.getByRole('button',{name:'Equip Mosswalk Boots',exact:true})).toBeInViewport();
+  expect(await worn()).toBeNull();
+  await page.getByRole('button',{name:'Equip Mosswalk Boots',exact:true}).tap();
+  await expect(feet).toContainText('Mosswalk Boots');
+  await expect(layer).toHaveCount(1);
+  await page.screenshot({path:info.outputPath('boots.png')});
+  await page.locator('.bag-paper-doll').scrollIntoViewIfNeeded();
+  await page.screenshot({path:info.outputPath('doll.png')});
+  await page.keyboard.press('Escape');
+  await expect.poll(worn).not.toBeNull();
+  await page.reload();await ready();
+  await expect.poll(worn).not.toBeNull();
+  await page.screenshot({path:info.outputPath('worn.png')});
+  await open();
+  await page.getByRole('button',{name:'Pack Mosswalk Boots',exact:true}).tap();
+  await expect(layer).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect.poll(worn).toBeNull();
+  expect(await page.evaluate(()=>localStorage.getItem('ih2:woodland-outing:v1'))).toBe(save);
+  expect(await page.evaluate(()=>localStorage.getItem('ih2:workshop:v2'))).toBe(workshop);
+  expect(errors).toEqual([]);
+ }finally{await page.close();}
+});

@@ -485,7 +485,7 @@ export class WorkshopUI {
  showFieldGear(item?:string){this.showInventory(false,undefined,{field:true,fieldItem:item});}
  showTailoringGear(tailored:'shirt'|'trousers'|'gloves'|'apron'){this.showInventory(false,undefined,{tailored});}
  showHeadwear(item:EarnedHeadwear){this.showInventory(false,undefined,{item});}
- showInventory(arrange=false,received?:PropId|'bridge-kit'|'orchard-snack',equipment?:{backToWork?:()=>void;item?:EarnedHeadwear;field?:boolean;fieldItem?:string;tailored?:'shirt'|'trousers'|'gloves'|'apron'}){const render=()=>{
+ showInventory(arrange=false,received?:PropId|'bridge-kit'|'orchard-snack',equipment?:{backToWork?:()=>void;item?:EarnedHeadwear;field?:boolean;fieldItem?:string;boots?:boolean;tailored?:'shirt'|'trousers'|'gloves'|'apron'}){const render=()=>{
   const b=this.host.body;b.replaceChildren();b.closest('dialog')?.classList.add('notebook-dialog');
   const chooseFurniture=this.host.inside()?(id:PropId)=>{
    this.selected=id;
@@ -568,6 +568,7 @@ export class WorkshopUI {
  }else if(equipment){
   this.bag?.openPocket('equipment',true);
   if(equipment.item)this.bag?.focusHeadwear(equipment.item);
+  if(equipment.boots)this.bag?.focusGear('[data-mosswalk-gear]');
   if(equipment.field)this.bag?.focusGear(equipment.fieldItem?'[data-pump-bag='+CSS.escape(equipment.fieldItem)+']':undefined);
   if(equipment.tailored)this.bag?.focusGear(({shirt:'[data-market-shirt-bag]',trousers:'[data-work-trousers-bag]',gloves:'[data-copperwork-gloves-bag]',apron:'[data-catalog-apron-bag]'})[equipment.tailored]);
  }

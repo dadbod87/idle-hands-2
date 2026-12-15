@@ -1,3 +1,4 @@
+import {bailiffCourt} from '../art/bailiff-court.ts';
 import {ridgeLayout,paintRidge,oval,light} from '../art/woodland-ridge.ts';
 import {crownCount,paintWoodlandTree} from '../art/woodland.ts';
 import type Phaser from 'phaser';
@@ -82,6 +83,7 @@ export function hollowCanopy(scene:Phaser.Scene,path:readonly {x:number;y:number
    }
    if(i%2===0)oval(c,point.x+(i%4?36:-36),point.y,6,3,'#6a734a74');
   }
+  bailiffCourt(c);
   for(const post of [HOLLOW_POSTS.left,HOLLOW_POSTS.right]){
    const x=(post+.5)*TILE,y=(HOLLOW_POSTS.y+.5)*TILE;
    light(c,x,y-26,66,'#ffd77999');

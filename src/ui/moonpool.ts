@@ -36,7 +36,7 @@ export function visitMoonpool(h:Host,stop:Stop){
    }
    clerkInvite(h);
    if(qualified(storage)){
-    line('Bank run · Move sideways out of red, then run back onto gold. A last-moment dodge buys 0.4 seconds more on gold. Return three stamps in five strikes to earn a Tide pin. Leave the bank to quit.');
+    line('Bank run · Move sideways out of red, then run back onto gold or press Return stamp to run there. A last-moment dodge buys 0.4 seconds more on gold. Return three stamps in five strikes to earn a Tide pin. Leave the bank to quit.');
     if(h.guard)line('Fine Rootglass sash · Blocks the first pinch. You still need to dodge to return a stamp.');
     if(h.boots)line('Mosswalk Boots · '+gripLabel+'. The clerk has filed a complaint about traction.');
     button('Bank run · Dodge the stamp',h.bank);

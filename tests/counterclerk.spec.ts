@@ -249,7 +249,11 @@ for(const width of [390,1120])test('Moonpool bank run · dodge and return on foo
    if(!i)await page.screenshot({path:info.outputPath('claw.png')});
    await phase('return');
    if(!i)await page.screenshot({path:info.outputPath('seal.png')});
-   if(width===390)await step(0);else await page.keyboard.down(back);
+   if(i===1){
+    const stamp=page.getByRole('button',{name:'Return stamp',exact:true});
+    await expect(stamp).toBeEnabled({timeout:750});
+    if(width===390)await stamp.tap();else await page.keyboard.press('e');
+   }else if(width===390)await step(0);else await page.keyboard.down(back);
    await phase('counter');
    if(width!==390)await page.keyboard.up(back);
   }

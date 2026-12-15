@@ -21,3 +21,21 @@ export function bankTap(run:BankRun,feet:Point,tap:Point){
  }
  return tap;
 }
+
+// Thumb, keyboard and pad all ask for the same ordinary stride. A lost
+// dodge, closed window or obstructed bank can never spend a counter.
+export function sealStride(run:BankRun,feet:Point){
+ if(run.phase!=='return'||!run.dodged||!onBank(feet)||!onBank(run.target))return;
+ if(!clearSegment(MOONPOOL,feet,run.target,CAVE))return;
+ return run.target;
+}
+
+export function sealPrompt(run:BankRun,feet:Point){
+ switch(run.phase){
+  case 'return':return sealStride(run,feet)?'Return stamp':'Reach gold';
+  case 'tell':return clearOfClaw(run,feet)?'Clear':'Dodge';
+  case 'impact':return run.dodged?'Clear':run.guard==='caught'?'Blocked':'Pinched';
+  case 'counter':return 'Sent!';
+  default:return 'Watch claw';
+ }
+}

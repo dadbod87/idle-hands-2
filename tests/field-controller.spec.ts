@@ -84,7 +84,9 @@ test('Standard controller · survive a silent Moonpool retry with three physical
    const p=(window as any).__pilot;
    return side*(p.snapshot().position.x-p.metrics().visual.bankRun.target.x)>1.87;
   },side,{timeout:1700});
-  await set();await phase('return');await set(-side);await phase('counter');await set();
+  await set();await phase('return');
+  if(side===-1)await press(5);else await set(-side);
+  await phase('counter');await set();
  }
  await expect(page.getByRole('dialog',{name:'Return to sender'})).toBeVisible();
  await page.screenshot({path:info.outputPath('controller-return.png')});

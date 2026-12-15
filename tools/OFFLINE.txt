@@ -8,7 +8,8 @@ Use Sound to mute either channel. Rain is optional.
 In the town field guide, switch Controller walking on to use a standard
 controller. Release the stick first. Walk with the D-pad or left stick.
 Use A or the right bumper to inspect, or to counter in Briar Hollow.
-At Moonpool, run off the red ring, then back onto the gold seal. Use
+At Moonpool, run clear of red. Run back onto gold, tap Return stamp,
+or press E, A on the pad or the right bumper to run there. Use
 a mouse, keys or touch for menus. The separate Practice game has its
 own controller setting.
 Use Bag → Equipment → Wardrobe to change your clothes and colors.

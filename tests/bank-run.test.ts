@@ -267,3 +267,20 @@ test('a double still owed points inward before lock and releases control once pa
  assert.equal(baitDirection({...r,phase:'tell'},edge),0);
  assert.equal(baitDirection(startRun(here),edge),0);
 });
+
+test('a gold return asks for a reachable stride and still needs feet on the seal',async()=>{
+ const {sealStride,sealPrompt}=await import('../src/game/bank-footwork.ts');
+ const locked=finish(startRun(here)),impact=finish(locked,safe),open=finish(impact,safe);
+ assert.equal(sealPrompt(locked,here),'Dodge');
+ assert.equal(sealPrompt(locked,safe),'Clear');
+ assert.equal(sealStride(locked,safe),undefined);
+ assert.equal(sealStride(impact,safe),undefined);
+ assert.equal(sealPrompt(open,safe),'Return stamp');
+ assert.deepEqual(sealStride(open,safe),here);
+ assert.equal(sealStride(open,{x:15,y:8}),undefined);
+ assert.equal(sealStride({...open,dodged:false},safe),undefined);
+ const late=finish(open,safe);
+ assert.equal(late.counters,0);assert.equal(sealStride(late,safe),undefined);
+ const sent=advanceRun(open,here,15);
+ assert.equal(sent.counters,1);assert.equal(sealStride(sent,here),undefined);
+});

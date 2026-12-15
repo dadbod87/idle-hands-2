@@ -1,8 +1,10 @@
-IDLE HANDS 2    /    December 14 solo playtest
+IDLE HANDS 2    /    December 15 solo playtest
 
 Extract this whole folder to a permanent location. Open The-Last-Ferry.html
 in a regular Chrome window for the narrated opening, then choose Enter
 Ledgerwick. Open Play.html directly whenever you want to skip the prologue.
+Ledgerwick music and effects start with your first gameplay input.
+Use Sound to mute either channel. Rain is optional.
 Use Bag → Equipment → Wardrobe to change your clothes and colors.
 No install or connection is needed. Leave the art
 and licenses folders, Briar-Hollow.html and low-water.svg alongside Play.html.
@@ -35,6 +37,11 @@ A LETTER FOR A TREE
   There is no timer. Avoid claws, even on a moon. Read the next tide
   before spending your leap. If you win, take your pearl to the mill
   and fit it to the lamp. Night court is an optional one-heart rematch.
+
+  After signing the delivery receipt, follow the rumbling in Journal.
+  At the stump, dodge out of the marked row or column. The Toll Mole
+  digs where your boot was. Step off three crystals in seven moves
+  to earn Rootglass. Find moon mica to fit the green lamp at the bench.
 
 FIRST DAY IN TOWN
 

@@ -47,3 +47,35 @@ for(const width of [320,390,1120])test('Counterclerk · earn and fit a pearl wit
   await page.screenshot({path:info.outputPath('home.png')});expect(errors).toEqual([]);
  }finally{await page.close();}
 });
+
+test('Journal finds a hearing from home and a failed appeal can be retried without a reward',async({browser,baseURL},info)=>{
+ const page=await browser.newPage({viewport:{width:360,height:740},hasTouch:true,reducedMotion:'reduce'});
+ const errors:string[]=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ const tap=(name:string)=>page.getByRole('button',{name,exact:true}).tap({timeout:25000});
+ try{
+  await page.addInitScript(()=>{
+   localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'workshop',position:{x:9,y:10}}));
+   for(const id of ['pass','trailhead','lookout','delivered','receipt','plate'])localStorage.setItem('ih2:solo:unclaimed:v1:'+id,'1');
+   for(const id of ['mica','letter'])localStorage.setItem('ih2:solo:moonpool:v1:'+id,'1');
+  });
+  await page.goto(baseURL+'/?sky-study=1&phase=dusk');
+  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot?.metrics().ready)).toBe(true);
+  await page.locator('#journal').tap();await tap('Walk to Echo Cleft for a hearing');
+  await tap('Descend to Moonpool');
+  await expect(page.locator('#interact')).toHaveAccessibleName('Return to Inkwood');
+  await page.screenshot({path:info.outputPath('pool.png')});
+  await page.locator('#journal').tap();await tap('Walk to Moon mica for a hearing');
+  await tap('Challenge the Counterclerk');
+  const choices=page.locator('.clerk-choices button');
+  const reverse=await choices.nth(2).getAttribute('data-intent')==='moon';
+  for(const n of [1,2,0])await choices.nth(reverse?2-n:n).tap();
+  await expect(page.locator('.counterclerk')).toContainText('Office closed');
+  expect(await page.evaluate(()=>localStorage.getItem('ih2:solo:moonpool:v1:counterclerk'))).toBeNull();
+  await tap('Try the other tide');
+  await expect(choices.nth(reverse?0:2)).toHaveAttribute('data-intent','moon');
+  await tap('Close panel');
+  for(const key of ['letter','mica'])expect(await page.evaluate(k=>localStorage.getItem('ih2:solo:moonpool:v1:'+k),key)).toBe('1');
+  expect(errors).toEqual([]);
+ }finally{await page.close();}
+});

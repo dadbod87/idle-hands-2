@@ -3078,7 +3078,8 @@ function picnicLesson(){
   stallButton('Play on the floor · '+boardNames[song.next]+' next',()=>{closePanel();focusWorld();});
  }else body.append(paragraph('All five notes! The audience has requested crumbs.'));
  const watch=townMode?readSharedPondWatch():readLocalPondWatch();
- if(!townMode)body.append(paragraph('Learn the tune and display the Pond Watch print at home. The conductor will visit.'));
+ if(townMode)body.append(paragraph('Invite a friend inside. Their notes glow blue and ring alongside yours. Follow gold for your own tune.'));
+ else body.append(paragraph('Learn the tune and display the Pond Watch print at home. The conductor will visit.'));
  if(completePondWatch(watch)){
   stallButton('Preview your pond print',previewPondPrint);
   const chime=pondChimeRoute();
@@ -3093,12 +3094,19 @@ function tickPicnic(now:number){
  const song=scene.picnicSong,p=session.position;
  const dt=now-lastPicnicTime;lastPicnicTime=now;
  if(session.room!=='square'||p.x<60||p.x>67||p.y<56||p.y>62){
-  if(song.active)song.leave();
+  if(song.active){song.leave();scene.harmony.reset();}
   return;
  }
  if(panel.open||session.locked||!scene.roomReady||document.hidden)return;
  const prior=song.active;
  const note=song.tick(p,dt);
+ if(townMode){
+  if(!song.active)scene.harmony.reset();
+  else{
+   const strikes=scene.harmony.tick(scene.residents,scene.waveMuted,dt);
+   for(const [i,cue] of POND_NOTES.entries())if((strikes&(1<<i))&&note?.pad!==i)music.cue(cue);
+  }
+ }
  if(!prior&&song.active)feedback.textContent='Picnic orchestra · Stand on the gold board to play.';
  if(prior&&!song.active)feedback.textContent='The conductor bows. The benches remain seated.';
  if(!note)return;

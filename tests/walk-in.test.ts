@@ -25,7 +25,7 @@ test('cutaway is viewer-specific and a quick reversal restores the roof',()=>{
  assert.equal(coverOpacity(1,false,true,160,false),.55);
 });
 
-import {boards,chorusKey,knowsChorus,pavilion,pavilionStep,PavilionSong,picnicStop,rememberChorus} from '../src/game/pond-pavilion.ts';
+import {boards,PavilionHarmony,chorusKey,knowsChorus,pavilion,pavilionStep,PavilionSong,picnicStop,rememberChorus} from '../src/game/pond-pavilion.ts';
 import {underCover} from '../src/audio/footfalls.ts';
 
 test('pavilion opens the existing footprint, shares the covered audio zone and never shortcuts the counter',()=>{
@@ -72,4 +72,21 @@ test('the solo chorus is idempotent and foreign data is preserved',()=>{
  map.set(chorusKey,'v2');
  assert.equal(rememberChorus(s),false);assert.equal(map.get(chorusKey),'v2');
  assert.equal(rememberChorus({...s,getItem(){throw Error();}}),false);
+});
+test('harmony rings once per occupied board and ignores muted or distant neighbors',()=>{
+ const harmony=new PavilionHarmony();
+ const neighbor=(id:string,i:number,room='square')=>({id,room,position:boards[i]!});
+ const group=[neighbor('fern',0),neighbor('pip',0),neighbor('reed',2),neighbor('ash',1,'trail')];
+ const mute=(id:string)=>id==='reed';
+ for(const dt of [500,70,70])assert.equal(harmony.tick(group,mute,dt),0);
+ assert.equal(harmony.tick(group,mute,10),1);
+ assert.equal(harmony.tick(group.slice(1),mute,60),0);
+ assert.equal(harmony.held,1);
+ for(let i=0;i<3;i++)assert.equal(harmony.tick(group,undefined,70),0);
+ assert.equal(harmony.tick(group,undefined,10),4);
+ assert.equal(harmony.held,5);
+ harmony.tick([],undefined,60);
+ assert.equal(harmony.held,0);
+ harmony.reset();
+ assert.equal(harmony.tick(group,mute,Infinity),0);
 });

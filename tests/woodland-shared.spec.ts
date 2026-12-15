@@ -25,6 +25,14 @@ test('Pavilion shared · independent roofs, moving musicians and a return throug
   const page=await browser.newPage({viewport:{width,height:740},hasTouch:true,reducedMotion:width===360?'reduce':'no-preference'});
   pages.push(page);
   page.on('pageerror',e=>errors.push(e.message));
+  await page.addInitScript(()=>{
+   const start=AudioBufferSourceNode.prototype.start;
+   (window as any).bells=0;
+   AudioBufferSourceNode.prototype.start=function(...args:Parameters<typeof start>){
+    if(!this.loop&&this.buffer&&Math.abs(this.buffer.duration-.78)<.0001)(window as any).bells++;
+    start.apply(this,args);
+   };
+  });
   await page.goto(baseURL+'/?town=1');
   await page.getByRole('button',{name,exact:true}).tap({timeout:10000});
   const visual=()=>page.evaluate(()=>(window as any).__pilot.metrics().visual);
@@ -51,11 +59,18 @@ test('Pavilion shared · independent roofs, moving musicians and a return throug
   await b.shot('outside');
   await b.step(63.5,59.32);
   await expect.poll(b.roof,{timeout:12000}).toBe(0);
+  await expect.poll(async()=>(await b.visual()).pavilion.harmony).toBe(4);
+  const heard=()=>a.page.evaluate(()=>(window as any).bells);
+  const before=await heard();
   await b.step(62.28,58.4);
   await expect.poll(async()=>(await a.visual()).peerMotion.find((p:any)=>p.id==='reed-guest')?.position.x).toBeCloseTo(62.28,1);
+  await expect.poll(async()=>(await a.visual()).pavilion.harmony).toBe(1);
+  await expect.poll(heard).toBe(before+1);
+  expect(await a.song()).toBe(1);
   expect(await b.song()).toBe(0);
   await a.shot('together');
   await b.shot('duet');
+  expect(await heard()).toBe(before+1);
   await a.step(63.5,61.3);
   await expect.poll(a.roof).toBe(1);
   await expect.poll(a.song).toBe(0);

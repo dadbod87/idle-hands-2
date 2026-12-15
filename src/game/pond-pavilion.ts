@@ -21,6 +21,35 @@ export function rememberChorus(store:Store){
  }catch{return false;}
 }
 
+function boardAt(p:Point){
+ return boards.findIndex(b=>Math.abs(p.x-b.x)<=.57&&Math.abs(p.y-b.y)<=.54);
+}
+
+// One bell per occupied board. Several visitors standing on it should sound
+// like one sustained note, even when the server resends their positions.
+export class PavilionHarmony{
+ private readonly elapsed=[0,0,0];
+ held=0;
+ reset(){this.held=0;this.elapsed.fill(0);}
+ tick(peers:readonly {id:string;room:string;position:Point}[],muted:((id:string)=>boolean)|undefined,dt:number){
+  let occupied=0;
+  for(const peer of peers){
+   if(peer.room!=='square')continue;
+   const pad=boardAt(peer.position);
+   if(pad>=0&&!muted?.(peer.id))occupied|=1<<pad;
+  }
+  let next=0;
+  const step=Number.isFinite(dt)?Math.min(70,Math.max(0,dt)):0;
+  for(let i=0;i<boards.length;i++){
+   this.elapsed[i]=(occupied&(1<<i))?Math.min(220,this.elapsed[i]!+step):0;
+   if(this.elapsed[i]===220)next|=1<<i;
+  }
+  const strikes=next&~this.held;
+  this.held=next;
+  return strikes;
+ }
+}
+
 // Walking over an intermediate tile shouldn't play an unwanted note. Give
 // a player time to settle, and wait for a different board before repeating.
 export class PavilionSong{
@@ -37,7 +66,7 @@ export class PavilionSong{
  tick(p:Point,dt:number){
   if(!insideStall(pavilion,p)){this.leave();return;}
   this.active=true;
-  const pad=boards.findIndex(b=>Math.abs(p.x-b.x)<=.57&&Math.abs(p.y-b.y)<=.54);
+  const pad=boardAt(p);
   if(pad!==this.candidate){
    this.candidate=pad;this.elapsed=0;
    if(pad<0)this.down=-1;

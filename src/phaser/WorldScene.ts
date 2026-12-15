@@ -1,5 +1,5 @@
 import {PicnicPerformance,pondGuest} from './PondPavilion.ts';
-import {pavilionStep,PavilionSong} from '../game/pond-pavilion.ts';
+import {pavilionStep,PavilionSong,PavilionHarmony} from '../game/pond-pavilion.ts';
 import {LampLight} from './LampLight.ts';
 import {DaceTrail} from '../game/lantern-dace.ts';
 import {FordCurrent} from './FordCurrent.ts';
@@ -1102,10 +1102,12 @@ export class WorldScene extends Phaser.Scene {
   private riverCrewArt?:RiverCrewArt;
   riverCrewHold:RiverCrew['hold']=null;
   readonly picnicSong=new PavilionSong();
+  readonly harmony=new PavilionHarmony();
   picnicLearned=false;
   private recital?:PicnicPerformance;
   private printGuest?:Phaser.GameObjects.Image;
   private commonsLife?:TownCommonsLife;private commonsSigns:CommonsSign[]=[];
+  private shelters:WorldScene['occluders']=[];
   private occluders: {stall?:WalkIn;image:Phaser.GameObjects.Image|Phaser.GameObjects.Graphics;x:number;y:number;width:number;height:number}[] = [];
   private keys = new Set<string>();
   onBridgeStep?:(id:string)=>void;
@@ -2217,7 +2219,7 @@ export class WorldScene extends Phaser.Scene {
     this.styleLayers=undefined;this.pack=undefined;this.footfalls=undefined;
     this.residentViews=new Map();this.visiblePeerWalking=false;this.greetings=undefined;this.localWaveLabel=undefined;this.neighborInk=undefined;this.ownName=undefined;this.playerRing=undefined;this.wickLight=undefined;this.riverMill=undefined;this.speechLabels.clear();
     this.bridgeView=undefined;
-    this.occluders = [];this.commonsLife=undefined;this.recital=undefined;this.printGuest=undefined;this.commonsSigns=[];
+    this.occluders = [];this.shelters=[];this.commonsLife=undefined;this.recital=undefined;this.printGuest=undefined;this.commonsSigns=[];
     this.frame = 0; this.facing = 'south'; this.travelled = 0;
     const step=this.arrivalFrom&&arrivalStep(this.arrivalFrom,this.room,this.session.position);
     this.arrivalFrom=undefined;
@@ -2249,7 +2251,9 @@ export class WorldScene extends Phaser.Scene {
         this.add.image((x+.5)*TILE,y*TILE,'pumpworks-hatch').setOrigin(.5,.96).setDepth(y*TILE);
         waySign(x+.5,y+.85,'The Pumpworks');
       }
-      this.occluders.push(...drawTownCommons(this,this.commonsSigns,this.pondWatchEnabled));this.commonsLife=new TownCommonsLife(this);this.recital=new PicnicPerformance(this);this.footfalls=new Footfalls(this);
+      this.occluders.push(...drawTownCommons(this,this.commonsSigns,this.pondWatchEnabled));
+      this.shelters=this.occluders.filter(o=>o.stall);
+      this.commonsLife=new TownCommonsLife(this);this.recital=new PicnicPerformance(this);this.footfalls=new Footfalls(this);
       this.riverCrewArt=new RiverCrewArt(this);
       this.marketBunting=drawMarketBunting(this).setVisible(this.marketBuntingOpen);
       for(const [key,x,y,labelText]of [['garden-gate',17.5,36.5,'Allotment'],['garden-registry',20.5,36.5,'Displays'],['garden-field',12.5,37.5,'Field clippings'],['garden-stake-forked',11.5,26.5,'Forked stake'],['garden-stake-striped',18.5,39.5,'Marked stake'],['garden-stake-notched',35.5,39.5,'Notched stake']] as const){const meta=gardenArt(key),foot=meta.foot!;
@@ -3108,7 +3112,7 @@ export class WorldScene extends Phaser.Scene {
     marketBunting:!!this.marketBunting?.visible,
     cafeFront:this.cafeFront?.metrics()??null,
     paperDuck:!!this.paperDuckView?.visible,
-    pavilion:{active:this.picnicSong.active,played:this.picnicSong.played,perched:!!this.printGuest?.visible},
+    pavilion:{harmony:this.harmony.held,active:this.picnicSong.active,played:this.picnicSong.played,perched:!!this.printGuest?.visible},
     orchardKeeper:this.orchardKeeper?{x:this.orchardKeeper.actor.x,y:this.orchardKeeper.actor.y,frame:this.orchardKeeper.actor.frame.name}:null,
     fieldLantern:this.lantern?.visible===true&&this.lanternGlow?.visible===true,
     homeOpening:{active:!!this.homeKey,count:this.homeOpeningCount,motion:!!this.homeKey&&!this.reducedMotion.matches},
@@ -3196,7 +3200,7 @@ export class WorldScene extends Phaser.Scene {
     if(cider?.animating)cider.update(this.ambientEnabled,cider.inView(this.cameras.main.worldView));
     this.riverCrewArt?.paint(this.riverCrewHold,this.skyNow());
     const minute=this.sky?.minuteOfDay()??720;
-    this.recital?.update(this.picnicSong,this.ambientMs,this.ambientEnabled);
+    this.recital?.update(this.picnicSong,this.ambientMs,this.ambientEnabled,this.harmony.held);
     if(this.printGuest){
       const visiting=this.picnicLearned&&this.workshopPrint==='pond'&&!!this.workshopPrintFrame?.visible;
       this.printGuest.setVisible(visiting);
@@ -3628,7 +3632,12 @@ export class WorldScene extends Phaser.Scene {
       const label=waving?gestureLabels[action].peer+'\n'+peer.name:peer.name;
       if(view.label.text!==label)view.label.setText(label).setBackgroundColor(waving?'#ffe6a3':'#f8f1df')
         .setPadding(waving&&action==='wave'?26:4,3,4,3);
-      names.push({label:view.label,id:peer.id,clearance:this.headClearance(peer.id),x:px,y:py,width:view.label.width,height:view.label.height,wave:waving,waveUntil:waving&&action==='wave'?peer.waveUntil:undefined});
+      // A name displaced down from an opaque roof can look like it
+      // belongs to someone standing in the doorway.
+      const sheltered=this.shelters.some(o=>o.stall&&
+        o.image.alpha>.8&&insideStall(o.stall,position));
+      if(sheltered)view.label.setVisible(false);
+      else names.push({label:view.label,id:peer.id,clearance:this.headClearance(peer.id),x:px,y:py,width:view.label.width,height:view.label.height,wave:waving,waveUntil:waving&&action==='wave'?peer.waveUntil:undefined});
       const light=this.room==='square'&&visible?this.peerLights.get(peer.id):undefined;
       if(light)view.light??=new TravelerLight(this);
       view.light?.paint(light,px,py,time,reduced,facing);

@@ -30,18 +30,20 @@ export class PicnicPerformance{
  private readonly x=pavilion.x*TILE;
  private readonly y=pavilion.y*TILE;
  private shown=-1;
+ private harmony=0;
  private hitAt=-1;
  constructor(scene:Phaser.Scene){
   this.bird=pondGuest(scene,this.x+96,this.y-4).setDepth(this.y+33).setVisible(false);
   this.lights=scene.add.graphics().setPosition(this.x,this.y).setDepth(this.y+32);
  }
- update(song:PavilionSong,ms:number,motion:boolean){
+ update(song:PavilionSong,ms:number,motion:boolean,harmony:number){
   if(!song.active){
    if(this.shown!==-1){this.shown=-1;this.lights.clear();this.bird.setVisible(false);}
    return;
   }
-  if(song.played!==this.shown){
-   this.shown=song.played;this.hitAt=ms;
+  if(song.played!==this.shown||harmony!==this.harmony){
+   if(song.played!==this.shown||(harmony&~this.harmony))this.hitAt=ms;
+   this.shown=song.played;this.harmony=harmony;
    const g=this.lights.clear();
    for(let i=0;i<5;i++){
     const x=64+i*16;
@@ -49,8 +51,18 @@ export class PicnicPerformance{
     g.fillStyle(i<song.played?0xffde84:0x736054).fillCircle(x,27,4);
    }
    for(let i=0;i<boards.length;i++){
-    if(song.next!==undefined&&song.next!==i)continue;
     const u=57+39*i;
+    if(harmony&(1<<i)){
+     g.fillStyle(0x5be5f9,.29).fillCircle(u,60,21);
+     g.lineStyle(2,0x94ffff).strokeEllipse(u,64,30,13);
+     // The bass clef of the pond is, by decree, a pair of duck eggs.
+     g.fillStyle(0x16364b).fillCircle(u,101,11);
+     g.lineStyle(1.5,0x89f8ff).strokeCircle(u,101,10);
+     g.fillStyle(0xc7ffff).fillEllipse(u-4,105,5,4).fillEllipse(u+3,103,5,4);
+     g.lineStyle(2,0xc7ffff).beginPath().moveTo(u-2,105).lineTo(u-2,98)
+      .lineTo(u+5,96).lineTo(u+5,103).strokePath();
+    }
+    if(song.next!==undefined&&song.next!==i)continue;
     g.fillStyle(0xffe694,.22).fillCircle(u,59,24);
     g.lineStyle(5,0x362739).strokeRoundedRect(u-17,41,34,36,6);
     g.lineStyle(3,0xffed9b).strokeRoundedRect(u-17,41,34,36,6);

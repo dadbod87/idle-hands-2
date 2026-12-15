@@ -13,9 +13,9 @@ class El{
  after(node){this.controls=node;}
  closest(){return null;}
 }
-function visit(blocked,quiet=false){
+function visit(blocked,quiet=false,keys=['bell','wax']){
  const listeners={},played=[];
- const nodes=['bell','wax'].map(key=>{
+ const nodes=keys.map(key=>{
   const el=new El();el.dataset.spoken=key;el.textContent=score[key].map(t=>t.line).join(' ');el.append(el.textContent);return el;
  });
  nodes[0].nextElementSibling=nodes[1];
@@ -83,4 +83,25 @@ test('the opening blends adjacent words on media time and a paused frame cannot 
  assert.ok(opacity()[3]>opacity()[4]&&opacity()[4]>opacity()[5]&&opacity()[5]>0);
  sound.onended();
  assert.ok(opacity().slice(0,10).every(a=>a===1));
+});
+
+test('chapter narration fades on the same clock across clip boundaries and replay',()=>{
+ const {nodes,play,tick,sound}=visit(false,false,['chapter0','chapter1']);
+ play.onclick();
+ const tokens=nodes[1].childNodes[1].childNodes.filter(n=>typeof n!=='string');
+ const split=score.chapter1[0].times.length;
+ tick(110);
+ assert.equal(Number(tokens[0].style.opacity),.5);
+ assert.equal(Number(tokens[split].style.opacity),0);
+ sound.currentTime=0;
+ sound.onended();
+ assert.equal(Number(tokens[split-1].style.opacity),1);
+ tick(110);
+ assert.equal(Number(tokens[split].style.opacity),.5);
+ tick(110);
+ assert.equal(Number(tokens[split].style.opacity),.5);
+ for(let i=1;i<score.chapter1.length;i++)sound.onended();
+ assert.match(play.textContent,/Replay/);
+ sound.currentTime=0;play.onclick();tick(110);
+ assert.equal(Number(nodes[1].childNodes[1].childNodes[0].style.opacity),.5);
 });

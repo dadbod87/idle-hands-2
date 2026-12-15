@@ -1117,6 +1117,7 @@ if(town){
  scene.depthsView=()=>town.depthsView;
  const pickGesture=gesturePicker({
   panel,body,open:()=>openPanel('Gestures'),close:closePanel,perform:waveHere,
+  cooldown:()=>scene.localWaveUntil?Math.max(0,scene.localWaveUntil+WAVE_COOLDOWN_MS-WAVE_VISIBLE_MS-town!.serverNow()):0,
   preview:gesture=>gesturePreview(scene,residentArt(scene.residentId),gesture),
   resident:()=>ready&&!transitionBusy&&!needResync&&waveRoom(session.room)&&
    (!session.locked||panel.open)&&contextKey(session.room,homePlotId)===confirmedContext?

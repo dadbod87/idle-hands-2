@@ -17,6 +17,18 @@ export function wavePose(remaining:number,reduced:boolean,gesture:Gesture='wave'
  const t=Math.max(0,Math.min(1,1-remaining/WAVE_VISIBLE_MS));
  const rise=reduced?1:Math.min(1,t*8,(1-t)*7);
  const lift=rise*rise*(3-2*rise);
+ if(gesture==='toast'){
+  const nod=reduced?0:Math.sin(2*Math.PI*t)**2;
+  return {upper:lift*(1.92+.24*nod),lower:lift*3.03,palm:lift*3.14};
+ }
+ if(gesture==='shrug'){
+  const bounce=reduced?0:Math.sin(4*Math.PI*t)**2;
+  return {upper:lift*(.94+.24*bounce),lower:lift*(2.48+.14*bounce),palm:lift*1.72};
+ }
+ if(gesture==='point'){
+  const reach=reduced?0:Math.sin(3*Math.PI*t)**6;
+  return {upper:lift*(1.57-.29*reach),lower:lift*(1.57+.48*reach),palm:lift*1.57};
+ }
  if(gesture==='salute'){
   // Bring the hand to the brim, hold, then lower the forearm first.
   const snap=reduced?1:Math.min(1,t*6,(1-t)*5);
@@ -54,7 +66,22 @@ function createPose(scene:Phaser.Scene,actor:Actor,rig:ResidentId){
 }
 
 // Replace the gesturing sleeves and keep the original face and shadow.
-// A cheer mirrors the whole shoulder chain about the centre of the coat.
+function paired(gesture:Gesture){return gesture==='cheer'||gesture==='shrug';}
+
+// Keep the tea level as the wrist turns. The handle sits behind the hand.
+function teacup(c:CanvasRenderingContext2D){
+ c.save();
+ c.lineWidth=1.6;c.strokeStyle=ink;
+ c.beginPath();c.arc(-1,-4,3.1,0,Math.PI*2);c.stroke();
+ c.beginPath();c.moveTo(-12,-9);c.lineTo(-3,-9);c.lineTo(-4,0);c.lineTo(-10,0);c.closePath();
+ c.fillStyle='#ffedbf';c.fill();c.stroke();
+ c.fillStyle='#28736e';c.fillRect(-11,-6,7,2);
+ c.fillStyle='#9b4d25';c.beginPath();c.ellipse(-7.5,-9,4.6,1.5,0,0,Math.PI*2);c.fill();c.stroke();
+ c.strokeStyle='#fff4c5';c.lineWidth=1.4;
+ c.beginPath();c.moveTo(-8,-12);c.bezierCurveTo(-4,-15,-11,-15,-7,-18);c.stroke();
+ c.restore();
+}
+
 function drawPose(scene:Phaser.Scene,pose:Pose,reduced:boolean){
  const {canvas,rig,frame,glove}=pose;
  paintArms(scene,canvas.context,rig,pose.gesture,frame,reduced,glove);
@@ -80,7 +107,7 @@ function paintArms(scene:Phaser.Scene,c:CanvasRenderingContext2D,rig:ResidentId,
  c.setTransform(2,0,0,2,16,0);
  const base=scene.textures.get('variety-resident-'+rig).getSourceImage() as HTMLImageElement;
  c.drawImage(base,0,0,base.width/28,base.height,0,0,64,80);
- for(const side of gesture==='cheer'?[1,-1]:[1]){
+ for(const side of paired(gesture)?[1,-1]:[1]){
   c.save();
   if(side===-1){c.translate(64,0);c.scale(-1,1);}
   c.clearRect(0,35,sx+4,25);
@@ -93,7 +120,14 @@ function paintArms(scene:Phaser.Scene,c:CanvasRenderingContext2D,rig:ResidentId,
   c.lineWidth=5.6;c.strokeStyle=sleeve;c.stroke();
   c.beginPath();c.moveTo(sx,36);c.lineTo(ex,ey-1);
   c.lineWidth=1.2;c.strokeStyle='#fff2bd80';c.stroke();
-  c.translate(wx,wy);c.rotate(palm-Math.PI);
+  c.translate(wx,wy);
+  if(gesture==='toast')teacup(c);
+  c.rotate(palm-Math.PI);
+  if(gesture==='point'){
+   c.beginPath();c.moveTo(1,-4);c.lineTo(1,-11);
+   c.strokeStyle=ink;c.lineWidth=4;c.stroke();
+   c.strokeStyle=glove?coat:skin;c.lineWidth=2;c.stroke();
+  }
   if(glove){
    const sheet=scene.textures.get(glove).getSourceImage() as HTMLImageElement;
    c.rotate(Math.PI);
@@ -128,7 +162,7 @@ export function poseGreeting(scene:Phaser.Scene,actor:Actor,rig:ResidentId,remai
  if(gesture!==pose.gesture||frame!==pose.frame||glove!==pose.glove||rig!==pose.rig){
   pose.gesture=gesture;pose.frame=frame;pose.glove=glove;pose.rig=rig;
   drawPose(scene,pose,reduced);
-  if(glove)gloves?.setCrop(32,0,gesture==='cheer'?0:32,80);
+  if(glove)gloves?.setCrop(32,0,paired(gesture)?0:32,80);
  }
  pose.image.setPosition(actor.x,actor.y).setVisible(actor.visible);
  if(pose.image.depth!==actor.depth)pose.image.setDepth(actor.depth);

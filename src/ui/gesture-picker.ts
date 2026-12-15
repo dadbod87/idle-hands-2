@@ -9,6 +9,7 @@ type Host={
  resident:()=>string|undefined;
  open:()=>void;
  close:()=>void;
+ cooldown:()=>number;
  perform:(gesture:Gesture)=>Promise<void>;
  preview:(gesture:Gesture)=>HTMLCanvasElement;
 };
@@ -39,12 +40,23 @@ export function gesturePicker(host:Host){
   root.className='gesture-picker';
   active=root;
   const hint=document.createElement('p'),status=document.createElement('p');
-  hint.textContent='Choose a gesture to perform nearby. Your chat draft stays private.';
+  const instructions='Choose a gesture to perform nearby. Your chat draft stays private.';
+  const wait=document.createElement('p');
+  wait.className='gesture-rest';
   status.setAttribute('role','status');
   const grid=document.createElement('div');
   grid.className='gesture-choices';
   const actions:HTMLButtonElement[]=[],stars:HTMLButtonElement[]=[];
   let selected=choices.indexOf(favorite),pending=false;
+  function refreshCooldown(){
+   if(!root.isConnected||!panel.open||active!==root)return;
+   const ms=host.cooldown();
+   wait.hidden=ms<=0;
+   wait.textContent=ms>0?'Catching your breath · '+Math.ceil(ms/1000)+'s':'';
+   hint.textContent=instructions;
+   for(const action of actions)action.setAttribute('aria-disabled',String(pending||ms>0));
+   if(ms>0)window.setTimeout(refreshCooldown,Math.min(1000,ms));
+  }
   function mark(){
    stars.forEach((button,i)=>{
     const on=choices[i]===favorite;
@@ -74,7 +86,7 @@ export function gesturePicker(host:Host){
    action.append(host.preview(gesture),document.createTextNode(label));
    action.onfocus=star.onfocus=()=>{selected=i;};
    action.onclick=async()=>{
-    if(pending||host.resident()!==owner||!root.isConnected)return;
+    if(pending||host.resident()!==owner||!root.isConnected||host.cooldown()>0)return;
     pending=true;status.textContent='Checking who’s nearby…';
     for(const item of actions)item.setAttribute('aria-disabled','true');
     try{await host.perform(gesture);}
@@ -89,8 +101,8 @@ export function gesturePicker(host:Host){
   const keys=document.createElement('p');
   keys.className='gesture-keys';
   keys.textContent='G or Y to open · ← → to choose · Enter or A to perform · Star or X to favorite · Esc or B to close';
-  root.append(hint,grid,keys,status);
-  body.append(root);mark();focus(selected);
+  root.append(hint,wait,grid,keys,status);
+  body.append(root);refreshCooldown();mark();focus(selected);
   root.onkeydown=e=>{
    if(e.altKey||e.ctrlKey||e.metaKey||e.isComposing)return;
    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){

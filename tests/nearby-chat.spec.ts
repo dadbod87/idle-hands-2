@@ -373,3 +373,32 @@ test('Gesture picker remembers one resident’s favorite and requires a fresh co
   expect(errors).toEqual([]);
  }finally{await box.close();await nell.close();}
 });
+
+test('Tea, shrug and directions reach a reduced-motion neighbor through the picker',async({browser,baseURL},info)=>{
+ const nell=await browser.newPage({viewport:{width:1120,height:800}});
+ const box=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
+ try{
+  await login(nell,'Nell',baseURL);
+  await login(box,'Box',baseURL,true);
+  const frame=()=>box.evaluate(()=>(window as any).__pilot.metrics().visual.peerWaveFrames[0]??-1);
+  for(const [label,spoken,slug] of [
+   ['Raise tea','raises a cup of tea','toast'],
+   ['Shrug','shrugs','shrug'],
+   ['Point left','points left','point'],
+  ]){
+   await button(nell,'Chat').click();
+   await expect(button(nell,label)).toBeEnabled({timeout:10_000});
+   await button(nell,'Gestures · G').click();
+   if(slug==='toast')await nell.screenshot({path:info.outputPath('six-gestures.png')});
+   await expect(button(nell,label)).toBeEnabled({timeout:10_000});
+   await button(nell,label).click();
+   await expect(box.locator('.town-wave-announcement')).toHaveText('Nell '+spoken+'.');
+   await expect.poll(frame).toBeGreaterThan(0);
+   const held=await frame();
+   await expect.poll(()=>nell.evaluate(()=>(window as any).__pilot.metrics().visual.waveFrame)).toBeGreaterThan(14);
+   await nell.screenshot({path:info.outputPath(slug+'.png')});
+   expect(await frame()).toBe(held);
+   await expect.poll(frame).toBe(-1);
+  }
+ }finally{await nell.close();await box.close();}
+});

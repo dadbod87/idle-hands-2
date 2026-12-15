@@ -32,8 +32,8 @@ test('a wave lifts and settles the arm, with the hand leading the turn',()=>{
  assert.ok(out.upper>back.upper);
 });
 
-test('cheers pump both elbows and salutes hold the brim, with a single static pose for reduced motion',()=>{
- for(const kind of ['cheer','salute'] as const){
+test('every greeting settles and has a single static pose for reduced motion',()=>{
+ for(const kind of ['cheer','salute','point','toast','shrug'] as const){
   const held=wavePose(100,true,kind);
   for(let ms=0;ms<=WAVE_VISIBLE_MS;ms+=125)assert.deepEqual(wavePose(ms,true,kind),held);
   for(const remaining of [0,WAVE_VISIBLE_MS])
@@ -42,4 +42,12 @@ test('cheers pump both elbows and salutes hold the brim, with a single static po
  assert.ok(wavePose(1500,false,'cheer').upper>wavePose(1125,false,'cheer').upper);
  assert.ok(wavePose(1500,false,'salute').palm>Math.PI);
  assert.deepEqual(wavePose(1500,false,'salute'),wavePose(900,false,'salute'));
+});
+
+test('the toast raises the wrist, a shrug lifts the palms and pointing extends left',()=>{
+ const toast=wavePose(1500,true,'toast'),shrug=wavePose(1500,true,'shrug');
+ assert.ok(toast.upper>Math.PI/2&&toast.lower>3);
+ assert.ok(shrug.upper<Math.PI/2&&shrug.lower>Math.PI/2);
+ const point=wavePose(1500,true,'point');
+ assert.ok(Object.values(point).every(angle=>Math.abs(angle-Math.PI/2)<.01));
 });

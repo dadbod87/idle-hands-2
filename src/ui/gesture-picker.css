@@ -8,3 +8,5 @@
 #panel-body .gesture-choices button[aria-pressed=true]{background:#ffd786;color:#53361c}
 #panel-body .gesture-keys{font-size:.86rem}
 @media(max-height:450px){.gesture-choices canvas{width:48px}.gesture-picker>p:first-child{display:none}}
+#panel-body .gesture-choices button[aria-disabled=true]{opacity:.7}
+#panel-body .gesture-rest{font-weight:bold;text-align:center;font-variant-numeric:tabular-nums}

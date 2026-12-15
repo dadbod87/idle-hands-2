@@ -30,7 +30,9 @@ test('Stamp finds the café caches, carries a label through a reload and earns t
    if(i>0)await tap('Walk to the café for tea orders');
    await tap('Find '+order.name);await snap(id+'-map');
    await tap('Walk to '+teaStops[order.from]);
-   await tap('Search the clearing');
+   if(i===1)await p.emulateMedia({reducedMotion:'no-preference'});
+   await tap(i===0?'Search the clearing':'Send Stamp to scout');
+   if(i>0)await expect.poll(()=>p.evaluate(()=>(window as any).__pilot.metrics().visual.scouting)).toBe(true);
    await expect.poll(async()=>(await visual())[0]).toBe(id);
    await p.waitForTimeout(350);await snap(id+'-trail');
    const target=await p.evaluate(({x,y})=>(window as any).__pilot.screenPoint(x,y),order);

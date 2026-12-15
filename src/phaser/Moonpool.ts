@@ -221,17 +221,36 @@ export class MothFlight{
    wings:reduced?1:.69+.31*Math.cos(this.time*.023)};
  }
 }
+// Blend the normal shoulder perch into a short flight. Reversing direction
+// mid-flight follows the same arc, including when the resident walks away.
+export class ScoutFlight{
+ private mix=0;
+ private perch={x:0,y:0};
+ step(x:number,y:number,target:{x:number;y:number}|null,delta:number,reduced:boolean){
+  if(target)this.perch={x:target.x,y:target.y-68};
+  const change=Math.min(75,Math.max(0,delta))/650;
+  this.mix=reduced||delta>400?(target?1:0):Math.max(0,Math.min(1,this.mix+(target?change:-change)));
+  const u=this.mix*this.mix*(3-2*this.mix);
+  return {x:x+(this.perch.x-x)*u,y:y+(this.perch.y-y)*u-120*u*(1-u),perched:u===1};
+ }
+}
 export class PostMoth{
  private body:Phaser.GameObjects.Container;
  private wings:Ink;
  private flight=new MothFlight();
+ private scout=new ScoutFlight();
+ private indicator:Ink;
+ get scouting(){return this.indicator.visible;}
  private bag:Ink;
  private finish='';
  constructor(scene:Phaser.Scene,x:number,y:number){
   const glow=scene.add.graphics(),body=scene.add.graphics();
   this.wings=scene.add.graphics();
+  this.indicator=scene.add.graphics().setVisible(false);
+  this.indicator.fillStyle(ink).fillTriangle(-9,17,9,17,0,28)
+   .fillStyle(0xffdc70).fillTriangle(-6,19,6,19,0,25);
   this.bag=scene.add.graphics();
-  this.body=scene.add.container(x,y,[glow,this.wings,body,this.bag]);
+  this.body=scene.add.container(x,y,[glow,this.wings,body,this.bag,this.indicator]);
   halo(glow,0,0,23,0xffc858);
   for(const side of [-1,1]){
    const w=this.wings;
@@ -247,7 +266,7 @@ export class PostMoth{
   body.fillStyle(ink).fillRect(-6,3,12,9).fillStyle(0xffecc4).fillRect(-5,4,10,7);
   body.lineStyle(1,0x8c543e).lineBetween(-5,4,0,8).lineBetween(0,8,5,4);
  }
- move(x:number,y:number,facing:Facing,delta:number,reduced:boolean,bag:{color:string;trim:string}|null=null){
+ move(x:number,y:number,facing:Facing,delta:number,reduced:boolean,bag:{color:string;trim:string}|null=null,target:{x:number;y:number}|null=null){
   const finish=bag?.color??'';
   if(finish!==this.finish){
    this.finish=finish;this.bag.clear();
@@ -260,7 +279,9 @@ export class PostMoth{
    }
   }
   const pose=this.flight.step(facing,delta,reduced);
-  this.body.setPosition(x+pose.x,y+pose.y).setDepth(y+1);
+  const next=this.scout.step(x+pose.x,y+pose.y,target,delta,reduced);
+  this.indicator.setVisible(next.perched);
+  this.body.setPosition(next.x,next.y).setDepth(Math.max(y,next.y+55)+1);
   this.wings.setScale(pose.wings,1);
  }
  destroy(){this.body.destroy();}

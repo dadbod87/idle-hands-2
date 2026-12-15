@@ -18,7 +18,7 @@ export const teaMenu={
   intro:'An owl rotates almost all the way round to thank you. A saucer falls out of the tree.',
   wrong:'Two gold eyes wink from the birdwatching sign.'},
  mint:{name:'Moss mint',bag:'Lagoon green',color:'#178675',trim:'#b9ffdd',
-  from:'lookout',x:5,y:5,direction:'Three steps north and one east of the birdwatching sign. Look for a green lid.',
+  from:'lookout',x:7,y:7,direction:'One step north and three east of the birdwatching sign. Look for a green lid.',
   label:'For the small fellow with a magnificent tail. Leave at the inspection desk. I am absolutely licensed to inspect biscuits.',
   to:'trailhead',
   intro:'A fox stamps your receipt. By the time you turn it over, both biscuits have passed inspection.',

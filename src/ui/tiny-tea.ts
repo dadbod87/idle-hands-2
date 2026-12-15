@@ -5,7 +5,7 @@ import {teaArt,teaMap} from '../art/tiny-tea.ts';
 type Host={
  storage:Pick<Storage,'getItem'|'setItem'>;body:HTMLElement;
  open:(title:string)=>void;at:(stop:string)=>boolean;
- walk:(stop:string,arrival:()=>void)=>void;search:(message:string)=>void;
+ walk:(stop:string,arrival:()=>void)=>void;search:(message:string,scout:boolean)=>void;
  changed:(cue:'craft'|'gather'|'paper-wings')=>void;
 };
 
@@ -58,9 +58,12 @@ export function teaRound(h:Host){
     }
     image(active,true);
     const start=teaStops[order.from];
-    say(order.name+' · Start at the '+start.toLowerCase()+' dot. '+order.direction);
+    say(order.name+' · Start at the '+start.toLowerCase()+'. '+order.direction);
     if(!h.at(order.from))button('Walk to '+start,()=>walk(order.from));
-    else button('Search the clearing',()=>h.search(order.direction));
+    else{
+     button('Search the clearing',()=>h.search(order.direction,false));
+     if(postMoth(h.storage)==='following')button('Send Stamp to scout',()=>h.search(order.direction,true));
+    }
     const help=document.createElement('details'),summary=document.createElement('summary');
     summary.textContent='Need help finding the tin?';help.append(summary);
     button('Follow the scent to the tin',()=>walk(tinId),help);h.body.append(help);

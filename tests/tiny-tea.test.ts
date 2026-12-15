@@ -1,3 +1,4 @@
+import {ScoutFlight} from '../src/phaser/Moonpool.ts';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {blends,readRound,teaKey,teaMenu,teaStep,teaTin,tinId,type TeaAction} from '../src/game/tiny-tea.ts';
@@ -66,4 +67,20 @@ test('denied writes, malformed tea progress and later save shapes stay intact',(
  data.delete(teaKey);
  assert.equal(teaStep({...store,setItem(){throw Error();}},prior,{kind:'order',id:'mint'},()=>true),false);
  assert.deepEqual(current(),prior);
+});
+
+test('Stamp flies an arc, reverses without snapping and holds still for reduced motion',()=>{
+ const flight=new ScoutFlight(),tin={x:156,y:168};
+ const move=(scout:boolean,d=65)=>flight.step(56,100,scout?tin:null,d,false);
+ assert.deepEqual(move(false),{x:56,y:100,perched:false});
+ for(let i=0;i<4;i++)move(true);
+ const mid=move(true);
+ assert.ok(Math.abs(mid.x-106)<.01&&mid.y<75);
+ const turn=move(false);
+ assert.ok(turn.x<mid.x&&turn.x>80&&turn.y>mid.y);
+ for(let i=0;i<9;i++)move(true);
+ assert.deepEqual(move(true),{x:156,y:100,perched:true});
+ assert.deepEqual(move(false,800),{x:56,y:100,perched:false});
+ assert.deepEqual(flight.step(16,45,tin,0,true),{x:156,y:100,perched:true});
+ assert.deepEqual(flight.step(16,45,null,0,true),{x:16,y:45,perched:false});
 });

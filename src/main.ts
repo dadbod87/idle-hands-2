@@ -409,7 +409,12 @@ const tea=townMode?null:teaRound({
   if(stop)placeArrival(stop);
   arrive();
  }),
- search:message=>{closePanel();feedback.textContent=message;focusWorld();},
+ search:(message,scout)=>{
+  closePanel();focusWorld();
+  if(scout&&scene.scoutForTea()){
+   feedback.textContent='Stamp marks the tin. '+message;music.cue('paper-wings');wakeRender();
+  }else feedback.textContent=message;
+ },
  changed:cue=>{refreshMoonpool();wakeRender();music.cue(cue);},
 });
 const parcel=townMode?null:new UnclaimedParcel({

@@ -1,7 +1,7 @@
 import {MOSSWALK_BOOTS} from '../game/mosswalk-boots.ts';
 import{OUTING_STOPS,condition,createOuting,earnedFieldCertificate,outingNext,type OutingState,type OutingIntent,type OutingStation}from'../game/outing.ts';
 import{OutingSaveWriter}from'../persistence/outing-save.ts';import type{TownClient}from'./town-client.ts';import './outing.css';
-type Host={open:(title:string)=>void;body:HTMLElement;position:()=>{room:string;position:{x:number;y:number}};go:(id:string)=>void;changed:()=>void;feedback:(message:string)=>void;previewCertificate?:()=>void;openJerkin?:()=>void};
+type Host={confirmed:(intent:OutingIntent)=>void;open:(title:string)=>void;body:HTMLElement;position:()=>{room:string;position:{x:number;y:number}};go:(id:string)=>void;changed:()=>void;feedback:(message:string)=>void;previewCertificate?:()=>void;openJerkin?:()=>void};
 export class OutingUI{
  private local:OutingSaveWriter;private opened=false;private busy=false;private epoch=0;private owner='';private key='';private message='';
  constructor(private host:Host,private town:TownClient|null){
@@ -46,7 +46,12 @@ export class OutingUI{
   if(this.busy||this.owner!==(this.town?.snapshot?.playerId??'local'))return;const station=this.near();if(!station&&!retry){this.message='Walk to the work stop first.';this.render();return;}
   const epoch=this.epoch,owner=this.owner,revision=this.snapshot().revision;this.busy=true;this.message='Confirming your work…';this.render();
   try{if(this.town){if(this.town.isSaving&&!retry)throw new Error('Another change is being confirmed.');if(retry)await this.town.retry(()=>this.opened&&this.epoch===epoch);else await this.town.command({kind:'outing',outingAction:intent},()=>this.opened&&this.epoch===epoch);this.message=this.town.lastMessage;}
-   else{if(retry)await this.local.retry();else await this.local.act(intent,station!,crypto.randomUUID(),revision);this.message=this.local.message;}
+   else{
+    // Retry uses a placeholder intent. Never play its suggested reward.
+    if(retry)await this.local.retry();
+    else if(await this.local.act(intent,station!,crypto.randomUUID(),revision))this.host.confirmed(intent);
+    this.message=this.local.message;
+   }
    this.host.changed();
   }catch(error){this.message=(error as Error).message;}finally{this.busy=false;if(this.opened&&this.epoch===epoch&&this.owner===owner){this.render();if(innerHeight<500||parseFloat(getComputedStyle(document.documentElement).fontSize)>20)this.focusNext();else{const status=this.host.body.querySelector<HTMLElement>('.outing-status');if(status){status.focus({preventScroll:true});this.reveal(status);}}}}
  }

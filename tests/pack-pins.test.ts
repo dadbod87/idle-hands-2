@@ -32,6 +32,19 @@ test('pack pins refresh on promotion, survive walking and disappear under capes'
   pack.update(1,1,rig,facing,0,true);
   assert.equal(visible,true);
   assert.equal(paints,5);
+  for(const loan of ['rope','brace'] as const){
+   pack.update(1,1,rig,facing,0,true,3,false,loan);
+   drawings.add(calls.join('|'));
+   assert.equal(pack.carriedTool,loan);
+   for(let frame=1;frame<=6;frame++)pack.update(frame,1,rig,facing,frame,true,3,false,loan);
+  }
+  assert.equal(drawings.size,6);
+  assert.equal(paints,7);
+  pack.update(1,1,rig,facing,0,false,3,false,'brace');
+  assert.equal(pack.carriedTool,undefined);
+  pack.update(1,1,rig,facing,0,true,3);
+  assert.equal(pack.carriedTool,undefined);
+  assert.equal(paints,8);
   pack.destroy();
   assert(destroyed);
  }

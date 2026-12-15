@@ -37,6 +37,14 @@ export function fieldEquipCue(action:unknown):'equip'|undefined{
 export function rewardCue(command: Record<string, unknown>): WorldCue | undefined {
   const action = (value: unknown) => (value as { action?: string } | undefined)?.action;
   switch (command.kind) {
+    case 'outing':
+      switch(action(command.outingAction)){
+        case 'start':case 'borrow':return 'equip';
+        case 'align':case 'pin':return 'gear-click';
+        case 'secure':return 'gear-mesh';
+        case 'finish':return 'craft';
+        default:return;
+      }
     case 'gather': return 'gather';
     case 'claim':
     case 'stamp-trail': return 'craft';

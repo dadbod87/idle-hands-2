@@ -1,3 +1,4 @@
+import type {OutingState} from '../game/outing.ts';
 import type Phaser from 'phaser';
 import {KERCHIEF_RIG_WIDTH} from './field-kerchief.ts';
 import {ART,type Facing} from './kit.ts';
@@ -28,17 +29,20 @@ export function portraitStraps(avatar:SVGSVGElement,rig:string){
 export class TravelPack{
  private facing?:Facing;
  private pin=0;
+ private borrowed?:NonNullable<OutingState['active']>['tool'];
+ get carriedTool(){return this.ink.visible?this.borrowed:undefined;}
  private charm?:Phaser.GameObjects.Graphics;
  private readonly ink:Phaser.GameObjects.Graphics;
  private readonly scene:Phaser.Scene;
  constructor(scene:Phaser.Scene){this.scene=scene;this.ink=scene.add.graphics();}
  destroy(){this.charm?.destroy();this.ink.destroy();}
- update(x:number,y:number,rig:string,facing:Facing,frame:number,visible:boolean,pin=0,fish=false){
+ update(x:number,y:number,rig:string,facing:Facing,frame:number,visible:boolean,pin=0,fish=false,tool?:NonNullable<OutingState['active']>['tool']){
   const g=this.ink;
   if(g.visible!==visible)g.setVisible(visible);
   if(this.charm&&this.charm.visible!==(visible&&fish))this.charm.setVisible(visible&&fish);
   if(!visible)return;
-  if(this.facing!==facing||this.pin!==pin){
+  if(this.facing!==facing||this.pin!==pin||this.borrowed!==tool){
+   this.borrowed=tool;
    this.pin=pin;
    this.facing=facing;
    g.clear();
@@ -71,6 +75,27 @@ export class TravelPack{
     if(side)g.fillStyle(brass).fillCircle(left+4,12,1.65)
      .lineStyle(2.5,leather).lineBetween(-10,2,-3,0);
     else for(const a of [-7,7])g.fillStyle(leather).fillRect(a-1.5,-2,3,7);
+   }
+   // Hang the loan opposite the personal pin and fish. The bundle rides
+   // the pack's existing turn and gait instead of ticking an extra sprite.
+   if(tool){
+    const u=facing==='south'?-14:facing==='north'?-12:-21;
+    if(tool==='rope'){
+     for(const [width,color] of [[6,ink],[3.8,0xd68b41],[1.3,0xffdf89]]){
+      g.lineStyle(width,color).strokeEllipse(u,12,10,15);
+     }
+     g.lineStyle(3,ink).lineBetween(u+1,17,u+4,24)
+      .lineStyle(1.6,brass).lineBetween(u+1,17,u+4,24)
+      .fillStyle(0x295952).fillRect(u-3,1,6,7)
+      .fillStyle(0x8fc7aa).fillRect(u-3,3,6,1.5);
+    }else{
+     for(const [width,color] of [[7,ink],[4.5,0xc68344],[1.5,0xffd688]]){
+      g.lineStyle(width,color).lineBetween(u-3,-6,u+1,23)
+       .lineBetween(u-3,4,u+2,-4);
+     }
+     for(const y of [7,16])g.lineStyle(4,ink).lineBetween(u-4,y,u+3,y-1)
+      .lineStyle(2.5,0x8ec6a1).lineBetween(u-4,y,u+3,y-1);
+    }
    }
    if(pin){
     const cx=facing==='south'?8:facing==='north'?6:-15;

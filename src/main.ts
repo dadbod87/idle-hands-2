@@ -1224,7 +1224,12 @@ function refreshWoodlandCertificate(){
  printRights.woodland=earned;
  refreshWorkshopPrint();
 }
-const outingUI=new OutingUI({open:openPanel,body,position:()=>({room:session.room,position:session.position}),go:id=>goNamedDestination('square',id),changed:()=>{scene.refreshOuting();refreshWoodlandCertificate();refreshMenuFrame(2);},feedback:message=>feedback.textContent=message,previewCertificate:townMode?undefined:()=>workshop.showJournal('woodland-certificate'),openJerkin:town?()=>goNamedDestination('workshop',SEWING_TABLE.id,()=>pumpworks.show('sewing-table')):undefined},town);
+const outingUI=new OutingUI({
+ confirmed:outingAction=>{
+  const cue=rewardCue({kind:'outing',outingAction});
+  if(cue)music.cue(cue);
+ },
+ open:openPanel,body,position:()=>({room:session.room,position:session.position}),go:id=>goNamedDestination('square',id),changed:()=>{scene.refreshOuting();refreshWoodlandCertificate();refreshMenuFrame(2);},feedback:message=>feedback.textContent=message,previewCertificate:townMode?undefined:()=>workshop.showJournal('woodland-certificate'),openJerkin:town?()=>goNamedDestination('workshop',SEWING_TABLE.id,()=>pumpworks.show('sewing-table')):undefined},town);
 scene.outingState=()=>outingUI.snapshot();
 refreshWoodlandCertificate();
 const orchardTable=worlds.square.stops.find(stop=>stop.id==='commons-orchard')!;

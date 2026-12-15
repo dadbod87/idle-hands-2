@@ -2998,7 +2998,7 @@ export class WorldScene extends Phaser.Scene {
     valleyGraft:this.graftTree?.visible?this.graftTree.texture.key:null,
     valleyCanopy:!!this.valleyCanopy?.visible,
     companion:this.follower?.snapshot()??null,
-    footfalls:this.footfalls?.snapshot(),ciderTray:this.ciderTray?.metrics()??null,
+    borrowedTool:this.pack?.carriedTool??null,footfalls:this.footfalls?.snapshot(),ciderTray:this.ciderTray?.metrics()??null,
     marketBunting:!!this.marketBunting?.visible,
     cafeFront:this.cafeFront?.metrics()??null,
     paperDuck:!!this.paperDuckView?.visible,
@@ -3328,7 +3328,7 @@ export class WorldScene extends Phaser.Scene {
     const armor=!this.resting&&practiceGear?equippedArmor(practiceGear):null;
     const armorFacing=actionFacing??this.facing;
     this.pack??=new TravelPack(this);
-    this.pack.update(x,y,rig,armorFacing,actionFacing?0:this.frame,!this.resting&&!this.rainCape,this.mill?.pins?.[this.residentId],this.pondCharms?.has(this.residentId));
+    this.pack.update(x,y,rig,armorFacing,actionFacing?0:this.frame,!this.resting&&!this.rainCape,this.mill?.pins?.[this.residentId],this.pondCharms?.has(this.residentId),this.outingState?.().active?.tool);
     this.fieldVest=this.drawFieldArmor(this.fieldVest,armor,armor?fieldArmorFinish(practiceGear,armor):undefined,
       armorFacing,x,y,rig,actionFacing?0:this.frame);
     this.paintVestWear(armorFacing,armor?this.fieldArmorCondition?.(armor):undefined);

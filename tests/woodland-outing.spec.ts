@@ -138,3 +138,33 @@ test('woodland labels walk to the marked pine and work desk without using suppli
   await page.screenshot({path:info.outputPath('work-counter.png')});
  }finally{await page.close();}
 });
+
+test('a borrowed woodland tool rides on the pack until exchanged or returned',async({page},info)=>{
+ await page.setViewportSize({width:390,height:780});
+ await page.addInitScript(()=>{
+  if(!localStorage.getItem('ih2:pilot-position:v1'))localStorage.setItem('ih2:pilot-position:v1',
+   JSON.stringify({version:1,room:'square',position:{x:48,y:42}}));
+ });
+ const tool=()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.borrowedTool);
+ const ready=()=>page.waitForFunction(()=>(window as any).__pilot?.metrics().ready);
+ const atDesk=()=>page.locator('#interact').click();
+ const action=async(id:string,expected:string|null)=>{
+  await page.locator('[data-outing-action="'+id+'"]').click();
+  await expect.poll(tool).toBe(expected);
+  await page.keyboard.press('Escape');
+  await page.screenshot({path:info.outputPath(id+'.png')});
+ };
+ await page.goto('/');
+ await ready();
+ expect(await tool()).toBeNull();
+ await atDesk();
+ await action('start-rope','rope');
+ await page.reload();
+ await ready();
+ await expect.poll(tool).toBe('rope');
+ await atDesk();
+ await action('borrow-brace','brace');
+ await atDesk();
+ await page.getByText('End this outing',{exact:true}).click();
+ await action('leave',null);
+});

@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {WorldSounds,cueLane,effectChannel} from '../src/audio/world-sounds.ts';
+import {WorldSounds,cueLane,effectChannel,rewardCue} from '../src/audio/world-sounds.ts';
 
 test('combat warnings survive a swing, contact and an unrelated pickup',async t=>{
  const sounds=new WorldSounds(()=>{});
@@ -143,4 +143,13 @@ test('a counter carries a short metallic answer after the swish, without masking
   const gap=energy(.44,.56);
   assert.ok(energy(.19,.31)>gap*20&&energy(.69,.81)>gap*20);
  }
+});
+
+test('woodland loans and repair stages use the same confirmed sounds in both modes',()=>{
+ const cue=(action:string)=>rewardCue({kind:'outing',outingAction:{action}});
+ for(const action of ['start','borrow'])assert.equal(cue(action),'equip');
+ for(const action of ['align','pin'])assert.equal(cue(action),'gear-click');
+ assert.equal(cue('secure'),'gear-mesh');
+ assert.equal(cue('finish'),'craft');
+ for(const action of ['leave','detour','cross','preview'])assert.equal(cue(action),undefined);
 });

@@ -89,6 +89,23 @@ export function drawTownRoads(ground:Phaser.GameObjects.Graphics,hasSeal=false){
    }
   }
  }
+ // Only the numeric pattern persists across room changes. Every scene draws
+ // into its own graphics, including when the market seal is unavailable.
+ for(const {x,y,seed,onTrack} of gravel??=roadGrain()){
+  if(y<orchard[1]*TILE&&!onTrack){
+   ground.fillStyle(seed%2?0xa39474:0xe8d5b0,.65).fillEllipse(x,y,3+seed%5,2+seed%3);
+  }else if(seed%3===0){
+   ground.fillStyle(onTrack?0xba9c73:0xc0a77f,.45).fillEllipse(x,y,5+seed%9,2+seed%4);
+  }else{
+   ground.lineStyle(1,0xad936c,.55).lineBetween(x-1,y,x+2+seed%5,y+(seed%3-1));
+  }
+ }
+}
+
+type Grain = Point & {seed:number;onTrack:boolean};
+let gravel:Grain[]|undefined;
+function roadGrain(){
+ const marks:Grain[]=[];
  // Sparse, irregular marks distinguish gravel, field lanes and footpaths. Mark
  // each world position once, even at crossings, so the grain density stays even.
  const width=(main[0]+main[2])*TILE,height=(south[1]+south[3])*TILE;
@@ -99,15 +116,10 @@ export function drawTownRoads(ground:Phaser.GameObjects.Graphics,hasSeal=false){
    if(paved.some(surface=>inRoundedBox(x,y,surface,12)))continue;
    const onTrack=tracks.some(path=>trackDistanceSquared(x,y,path)<(path.width/2-8)**2);
    if(!onTrack&&!broad.some(surface=>inRoundedBox(x,y,surface,10)))continue;
-   if(y<orchard[1]*TILE&&!onTrack){
-    ground.fillStyle(seed%2?0xa39474:0xe8d5b0,.65).fillEllipse(x,y,3+seed%5,2+seed%3);
-   }else if(seed%3===0){
-    ground.fillStyle(onTrack?0xba9c73:0xc0a77f,.45).fillEllipse(x,y,5+seed%9,2+seed%4);
-   }else{
-    ground.lineStyle(1,0xad936c,.55).lineBetween(x-1,y,x+2+seed%5,y+(seed%3-1));
-   }
+   marks.push({x,y,seed,onTrack});
   }
  }
+ return marks;
 }
 
 // Sample the same geometry used by drawTownRoads, only at a footfall.

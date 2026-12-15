@@ -15,7 +15,7 @@ import {drawTownRoads,plaza} from './TownRoads.ts';
 import {drawTownWater} from './TownWater.ts';
 /** Original world-space scenery; no scaled-up town bitmap or viewport wash. */
 export function drawTownCommons(scene:Phaser.Scene,signs:CommonsSign[]=[],pondWatch=false){
- const polygon=(g:Phaser.GameObjects.Graphics,points:Array<{x:number;y:number}>)=>{g.beginPath().moveTo(points[0].x,points[0].y);for(const p of points.slice(1))g.lineTo(p.x,p.y);g.closePath().fillPath();};
+ const polygon=(g:Phaser.GameObjects.Graphics,points:Array<{x:number;y:number}>)=>{g.beginPath().moveTo(points[0].x,points[0].y);for(let i=1;i<points.length;i++)g.lineTo(points[i].x,points[i].y);g.closePath().fillPath();};
  const brush=(g:Phaser.GameObjects.Graphics,x:number,y:number,rx:number,ry:number,seed:number)=>polygon(g,brushContour(x,y,rx,ry,seed));
  const occluders:Array<{image:Phaser.GameObjects.Graphics|Phaser.GameObjects.Image;x:number;y:number;width:number;height:number;stall?:import('../game/walk-in.ts').WalkIn}>=[];
  const width=TOWN_SIZE.width*TILE,height=TOWN_SIZE.height*TILE;

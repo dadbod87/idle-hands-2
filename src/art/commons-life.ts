@@ -13,8 +13,17 @@ export const COMMONS_MEADOWS=[
  {x:12,y:65,rx:8,ry:12,color:0x9cac8e},
  {x:36,y:88,rx:12,ry:5,color:0xa6b592}
 ] as const;
+// Every patch has the same 36 bearings. Keep only the bearings between
+// scenes so no town, camera or player data can leak across a crossing.
+const bearings=Array.from({length:36},(_,i)=>{
+ const a=i/36*TAU;
+ return {x:Math.cos(a),y:Math.sin(a),third:a*3,fifth:a*5};
+});
 export function brushContour(x:number,y:number,rx:number,ry:number,seed:number):ViewPoint[]{
- return Array.from({length:36},(_,i)=>{const a=i/36*TAU,r=1+.06*Math.sin(a*3+seed)+.045*Math.cos(a*5-seed);return{x:x+Math.cos(a)*rx*r,y:y+Math.sin(a)*ry*r};});
+ return bearings.map(b=>{
+  const r=1+.06*Math.sin(b.third+seed)+.045*Math.cos(b.fifth-seed);
+  return {x:x+b.x*rx*r,y:y+b.y*ry*r};
+ });
 }
 /** Small rounded edge marks soften long bands without changing the clear lane. */
 export function commonsEdgeMarks(){

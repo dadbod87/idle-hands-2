@@ -242,7 +242,7 @@ test('The workshop coat is collected, styled under armor and shown to nearby res
   await expect(own('Enter town square')).toBeEnabled();
   await own('Enter town square').tap();
   await expect(owner.locator('#location')).toHaveAttribute('data-room','square');
-  const coat=(page:Page)=>page.evaluate(()=>(window as any).__pilot?.metrics().visual.wornCoats);
+  const coat=(page:Page)=>page.evaluate(()=>(window as any).__pilot?.metrics()?.visual?.wornCoats);
   await expect.poll(()=>coat(peer)).toMatchObject({peers:[{id:'coat-twill',appearance:expect.stringMatching(/:plum$/)}]});
   await button(peer,'Places').click();
   await peer.locator('.nearby-outfits summary').click();
@@ -365,7 +365,7 @@ test('A dyed rain cape stacks with coat and armor and peers see only the worn ca
  const url=(process.env.IH2_COAT_TEST_GAME_URL??'http://127.0.0.1:4208')+'/?town=1&sky-study=1&phase=day&weather=clear';
  const connected=(page:Page)=>expect(page.getByRole('status',{name:'Town connection'})).toContainText('Connected · practice town');
  const own=(name:string)=>button(owner,name);
- const capes=(page:Page)=>page.evaluate(()=>(window as any).__pilot?.metrics().visual.wornCapes);
+ const capes=(page:Page)=>page.evaluate(()=>(window as any).__pilot?.metrics()?.visual?.wornCapes);
  try{
   await Promise.all([owner,peer].map(page=>page.addInitScript(()=>Object.defineProperty(document,'hidden',{get:()=>false,configurable:true}))));
   await owner.goto(url);
@@ -432,7 +432,7 @@ test('The buckler shows in the offhand on a phone and only observers nearby see 
  const desktop=await browser.newContext({viewport:{width:1440,height:900}});
  const [owner,peer]=await Promise.all([phone.newPage(),desktop.newPage()]);
  const url=(process.env.IH2_COAT_TEST_GAME_URL??'http://127.0.0.1:4208')+'/?town=1&sky-study=1&phase=day&weather=clear';
- const bucklers=(page:Page)=>page.evaluate(()=>(window as any).__pilot?.metrics().visual.wornBucklers);
+ const bucklers=(page:Page)=>page.evaluate(()=>(window as any).__pilot?.metrics()?.visual?.wornBucklers);
  const own=(name:string)=>button(owner,name);
  try{
   await Promise.all([owner,peer].map(page=>page.addInitScript(()=>Object.defineProperty(document,'hidden',{get:()=>false,configurable:true}))));
@@ -487,7 +487,7 @@ test('The maul can be compared, equipped and seen by a nearby resident',async({b
  const [visitor,owner]=await Promise.all([desktop.newPage(),phone.newPage()]);
  const url=(process.env.IH2_COAT_TEST_GAME_URL??'http://127.0.0.1:4208')+'/?town=1&sky-study=1&phase=day&weather=clear';
  const own=(name:string)=>button(owner,name);
- const held=(page:Page)=>page.evaluate(()=>(window as any).__pilot?.metrics().visual.wornMauls);
+ const held=(page:Page)=>page.evaluate(()=>(window as any).__pilot?.metrics()?.visual?.wornMauls);
  try{
   await Promise.all([owner,visitor].map(page=>page.addInitScript(()=>Object.defineProperty(document,'hidden',{get:()=>false,configurable:true}))));
   await Promise.all([owner.goto(url),visitor.goto(url)]);
@@ -654,7 +654,7 @@ test('The Market shirt goes from a ready sewing order to a saved visible layer',
  const [owner,peer]=await Promise.all([phone.newPage(),desktop.newPage()]);
  const url=(process.env.IH2_COAT_TEST_GAME_URL??'http://127.0.0.1:4208')+'/?town=1&sky-study=1&phase=day&weather=clear';
  const own=(name:string)=>button(owner,name);
- const shirt=(page:Page)=>page.evaluate(()=>(window as any).__pilot?.metrics().visual.wornShirts);
+ const shirt=(page:Page)=>page.evaluate(()=>(window as any).__pilot?.metrics()?.visual?.wornShirts);
  const errors:string[]=[];
  for(const page of [owner,peer])page.on('pageerror',error=>errors.push(error.message));
  try{
@@ -726,7 +726,7 @@ test('The pike goes from forge collection to a two-hand fit and public outfit',a
  const [owner,peer]=await Promise.all([phone.newPage(),desktop.newPage()]);
  const url=(process.env.IH2_HOUSING_TEST_GAME_URL??'http://127.0.0.1:4231')+'/?town=1&sky-study=1&phase=day&weather=clear';
  const own=(name:string)=>button(owner,name);
- const held=(page:Page)=>page.evaluate(()=>(window as any).__pilot?.metrics().visual.wornPikes);
+ const held=(page:Page)=>page.evaluate(()=>(window as any).__pilot?.metrics()?.visual?.wornPikes);
  const errors:string[]=[];
  try{
   await Promise.all([owner,peer].map(async page=>{
@@ -803,8 +803,8 @@ test('Work trousers are a separate saved outfit layer while the ordinary bench r
  const url='http://127.0.0.1:'+(review?4241:4231)+'/?town=1&sky-study=1&phase=day&weather=clear';
  const own=(name:string)=>button(owner,name);
  const town=()=>owner.evaluate(()=>(window as any).__pilot.town());
- const trousers=(page:Page)=>page.evaluate(()=>(window as any).__pilot?.metrics().visual.wornTrousers);
- const table=(page:Page)=>page.evaluate(()=>(window as any).__pilot?.metrics().visual.sewingTable);
+ const trousers=(page:Page)=>page.evaluate(()=>(window as any).__pilot?.metrics()?.visual?.wornTrousers);
+ const table=(page:Page)=>page.evaluate(()=>(window as any).__pilot?.metrics()?.visual?.sewingTable);
  const errors:string[]=[];
  const gearCues=()=>owner.evaluate(()=>(window as any).__gearCues as number);
  await owner.addInitScript(()=>{
@@ -1258,7 +1258,7 @@ test('Copperwork Gloves have their own Hands slot, saved dye and visible walking
  const url=game+'/?town=1&sky-study=1&phase=day&weather=clear';
  const own=(name:string)=>button(owner,name);
  const town=()=>owner.evaluate(()=>(window as any).__pilot.town());
- const worn=(page:Page)=>page.evaluate(()=>(window as any).__pilot?.metrics().visual.wornGloves);
+ const worn=(page:Page)=>page.evaluate(()=>(window as any).__pilot?.metrics()?.visual?.wornGloves);
  const errors:string[]=[];
  const titleIntact=(title:import('@playwright/test').Locator)=>title.evaluate(node=>{
   const text=node.firstChild!;
@@ -1373,7 +1373,7 @@ test('Nella’s Catalog Apron is crafted, swaps into the Coat slot and shows pri
  const url=game+'/?town=1&sky-study=1&phase=day&weather=clear';
  const own=(name:string)=>button(owner,name);
  const read=()=>owner.evaluate(()=>(window as any).__pilot.town());
- const layer=(page:Page)=>page.evaluate(()=>(window as any).__pilot?.metrics().visual.wornCoats);
+ const layer=(page:Page)=>page.evaluate(()=>(window as any).__pilot?.metrics()?.visual?.wornCoats);
  const errors:string[]=[];
  try{
   await Promise.all([owner,peer].map(async page=>{

@@ -38,3 +38,5 @@ Target 60 FPS on desktop and capable phones (16.67 ms per frame), stable 30 FPS 
 ## Evidence and limits
 
 See [route measurements](../evidence/IH2-248/ROUTES.md) and [gameplay checks](../evidence/IH2-248/README.md). Planned features above remain requirements until accompanied by playable evidence. Keep isolated studies separately labelled.
+
+Use the workshop and boarding house as the first separate-room examples. Reuse the approach and room art queue, keep action acceptance independent from visual retry and record the departing and arriving frames. Check both directions and interrupt a load. See [the measured doorway checks](../evidence/IH2-248/README.md#ledgerwick-doors--1e5e4277-and-701e7d68). Before adding more rooms, measure how much time is spent capturing the departing frame, restarting the scene and drawing the first arrival.

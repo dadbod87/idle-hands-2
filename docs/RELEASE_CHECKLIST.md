@@ -1,3 +1,8 @@
+## December 15 · Afternoon development branch
+
+- [x] Record [arrival, save upgrade, focused combat, shared practice and return-route evidence](evidence/IH2-248/DEC15-PM.md) with the tested revisions.
+- [ ] Repeat full candidate gates and verify real-device performance, gamepad and uncoached first half-hour before consolidation.
+
 ## December 15 · Local gameplay 0304fcf3
 
 - [x] Verify the [solo archive, old save, both sparring modes, 40 crossings and disposable database restart](evidence/IH2-248/DEC15.md).

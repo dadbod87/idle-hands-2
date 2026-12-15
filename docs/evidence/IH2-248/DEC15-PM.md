@@ -31,3 +31,31 @@ The build and 18 focused browser cases passed for town life, scenery retention a
 At 61149de7 the company runner reached the epilogue and tried a hidden mill action. Follow only visible chapter and fairground walks. Reopen Atlas after the live South meadow arrival instead of waiting for the game to interrupt combat. Accept a heading before the map’s landmark description.
 
 With the updated story probe on the isolated 61149de7 build, ten desktop browser contexts each saw nine neighbors before and after restart. Seat eleven was denied. Main and side stories finished, 109 discovery entries survived a new context and the signed-out session was refused. The gardening checks rejected an early and a duplicate harvest. After two simulated growing cycles the bench lantern, pond memory and color checks passed. A second browser saw the first planter placement. One earlier run under contention timed out on the ninth navigation. This is local browser coverage, not physical multiplayer or clearance to release.
+
+## The court sends a parcel home
+
+At c29a72b6, the guided return carries the pearl in a lit case. Let go of the route to cancel. Neither a fitted finish nor the bag changes until the player uses the bench. The same header treatment clears the Moon mica sign on the walk out. Twenty Counterclerk browser checks passed, including an interrupted trip, fitting, reload, a failed appeal, the physical rematch, Rootglass protection and Double entry. A disposable December 14 solo save kept the planter, supplies and both mute settings in the afternoon portable build. Its five-minute radish grew across the upgrade and was harvested once.
+
+The ten-browser run with the updated story probe finished successfully, including personal mill cargo, shared progress, cooldown, twenty decoded speech clips and Atlas cancellation. These were local desktop browsers. A separate Stormhart run timed out while joining seat ten. An unchanged retry reached ten seats and two participants won the fight with keyboard and touch. Late Spark preserved the next beat and Echo.
+
+## A different route after crafting
+
+71841670 lets a fitted lamp change the next walk. Lagoon or Violet opal leads to Echo Cleft, Honey or Rootglass to the Glasshouse, Clerk’s pearl or Sunscale to Briar Hollow. The moths follow walkable legs around the stump and the retired post. Choosing a cut previews the destination. No extra save keys, new flake, automatic travel or free unlocks. Ten focused browser cases passed including a cross-tab change, reload, unearned pearl, packing, Toll Mole and Lantern dace. Also checked each route against terrain. This is solo guidance, not shared progression.
+
+7c8d6941 adds the boarding crescent, workshop wheel, café canopy, registry keys, stone, corner joinery and climbing plants. The trim shares the existing cutaway texture. Eighteen checks passed across commons life, retention, square headers and town rhythm. Compare the day and dusk views at identical positions. Check the first load separately from a return with cached shop textures.
+
+## Fighting without the feedback line
+
+236a9749 displays two hearts, a broken heart and a shoulder impact on damage. A gold chevron points back to the seal after a successful escape. In the muted phone-sized run, deliberately take one pinch, then make three returns and wear the pin. Observed that the old recovery showed no loss once the pincer withdrew. Captured both versions with the feedback line hidden. The first recording harness reported an error closing the capture after completing the assertions. Corrected the teardown and verified the current run. Fourteen bank unit checks and sixteen browser cases across the clerk and solo Hollow passed. The separate offline 540 × 840 gameplay clip has 19.797 seconds of video and 19.86 seconds of decoded game audio. Scripted inputs and prepared progress, not a human trial.
+
+Stormhart persisted one victory and one shard for each participant after host restart. The duplicated finishing action was rejected. Distinguish this two-person fight from the ten concurrent seats checked at sign-in.
+
+## The Bailiff's blind spot
+
+At 236a9749 a lunging bear could hide almost all of the traveler for a few frames. At 65102096 the renderer checks the interpolated bear against the local traveler and keeps the traveler visible during overlap. Short shoulder marks appear only on a confirmed loss of health. The simulation, opponent reach and reward rules stay unchanged. The muted 540 × 840 browser run took three hits, walked to the post and restarted at full health. Twenty-one unit cases, two solo browser cases and the separate two-resident practice check passed. Repeat with a controller and a physical phone. The runner knows where to dodge and cannot tell us how easily a new player learns the timing.
+
+At 7f6a399c the clearing has twin oak seals, berry banks, ferns and scuffed turf painted into the existing verge. The original central floor remains quiet for the rush and sweep marks. An offline touch simulation dodged the opening charge, countered twice, took the print to the stand and displayed the laurel frame. The first art pass put both paw seals behind trees. Moved them toward the outer ends of their hedges. Check whether an uncoached player recognizes the safe posts, sees the open guard and understands why the rematch has a different rhythm.
+
+## Regression follow-up
+
+The first complete browser group at b37feb8a passed 226 of 228 cases. A slow key release took the traveler past the workshop door. The Pumpworks probe polled after the short disabled frame. f62ae96a aligns the approach with a second real key input if necessary and observes the disabled attribute in the page. All five focused cases passed three repetitions each. Keep the original failures in the record. These repeats do not replace a full run at a single revision.

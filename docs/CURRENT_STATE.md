@@ -1,3 +1,9 @@
+## December 15 afternoon · From the pearl to the bear
+
+Resume IH2-248 on feat/stormhart-footwork at 7f6a399c or later. Preserve newer work and saves. Inspect active tests before launching another runner. Check the [afternoon evidence](evidence/IH2-248/DEC15-PM.md) and [integration plan](idle-hands-2/DEC15_INTEGRATION.md). Keep the morning archive intact.
+
+In solo play earn the pearl, carry it home and fit the lamp. Follow the pink moths from the ford to Briar Hollow. Watch the traveler during a missed dodge and the Bailiff's feet on a successful one. Bring the woodland print home. Check both rewards after reload. Refit Honey to change the next outing. Keep the original hearing available. Continue measuring first paint, repeated workshop visits and ford reversals before expanding the map. The branch remains under development. Athena owns the portfolio.
+
 ## December 15 · Returning to Ledgerwick
 
 Follow the [permanent world direction](idle-hands-2/CONTINUOUS_WORLD.md) for crafting, exploration, combat, walk-in buildings, streaming and performance. Start with the Market Shelter and an isolated wilderness boundary. Keep existing maps and saves intact.

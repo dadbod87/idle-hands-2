@@ -1,3 +1,7 @@
+## December 15 · Moonpool by lamplight
+
+The boarding house has a crescent above the door, the café has a striped awning and the river has a post boat. The clerk has approved the new lighting. Carry the pearl to the workshop and follow the lamp moths on your next outing. The bank now shows lost hearts, and the Bailiff is less likely to stand between you and your own face.
+
 ## December 15 · Beyond the safe posts
 
 Briar Hollow gives dodge and counter guidance when the player enters the sparring ground. Walking back restores the safe trail hint. The win and print guidance take precedence.

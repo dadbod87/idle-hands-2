@@ -76,3 +76,8 @@ At bd13bb73 the existing picnic pavilion keeps its original outer footprint. It 
 The [packaged game check](../evidence/IH2-248/DEC15.md#entry-and-travel) measured 40 workshop transitions and verified both bridge landings. Retain per-direction timings. Returning to town is a distinct cost from entering a prepared room. Before increasing map size, separate scene creation and first paint, isolate reusable static layers and verify their release under memory pressure. Compare the same measurements with the source view retained on slow or canceled crossings. Keep real phone and controller checks distinct.
 
 The [bridge retention check](../evidence/IH2-248/DEC15.md#what-stays-in-memory-at-the-bridge) observed the two-image release across eight reversals. Repeat with normal garbage collection and capture GPU and phone behavior independently. Keep the per-camera roof state and persistent progression independent from image residency.
+
+
+## December 15 implementation notes · 7f6a399c
+
+Use the square → ford → Inkwood → Hollow walk as a repeatable performance and legibility route. See [afternoon measurements](../evidence/IH2-248/DEC15-PM.md). Preserve the collision-checked moth paths as local guidance derived from the fitted lamp. The server still owns shared encounters. Base occlusion on rendered positions and keep rewards and hits tied to confirmed state. Bake stationary verge and shop details into existing textures. Profile cold and cached returns separately. Keep the region size fixed until walking, backtracking, frame cost and memory meet the budgets on actual target devices.

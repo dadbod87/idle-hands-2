@@ -95,11 +95,16 @@ test('a new arrival can walk back to the first stocked planter depot without tak
  await page.addInitScript(()=>localStorage.setItem('ih2:pilot-position:v1',
   JSON.stringify({version:1,room:'square',position:{x:19.5,y:22.3}})));
  await page.goto('/');
- await page.getByRole('button',{name:'Enter workshop',exact:true}).click();
+ const enter=page.getByRole('button',{name:'Enter workshop',exact:true});
+ await enter.waitFor();
+ const height=()=>page.locator('.world-wrap').evaluate(el=>el.clientHeight);
+ const beforeHeight=await height();
+ await enter.click();
  const guide=page.locator('[data-planter-walk=scrap]');
  await expect(guide).toBeInViewport({ratio:1});
  await expect(guide).toContainText('need 2');
  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.landingOffset)).toBe(0);
+ expect(await height()).toBe(beforeHeight);
  await page.screenshot({path:info.outputPath('first-visit.png')});
  const before=(await state(page)).inventory;
  await guide.click();

@@ -26,8 +26,9 @@
 @media(max-height:480px) and (min-width:651px){.shell.large-text .location-tag #town-sky{display:none}}
 #guide-sky{padding:.65rem;background:#e3e8d6;border:1px solid #7b8060;color:#343c36}
 
-/* Keep changing field notes from resizing the playfield. Longer notes scroll. */
-#feedback{height:2.6em;min-height:2.6em;overflow:auto;display:block}
+/* Reserve a full touch target before an arrival action appears. Even a small
+   height change forces the renderer to resize its buffers during the crossing. */
+#feedback{height:2.6em;min-height:max(44px,2.6em);overflow:auto;display:block}
 #feedback:focus-visible{outline:3px solid #b8653e;outline-offset:-3px}
 
 :is(.sky-notes, .guide-reference){margin-top:16px;border-top:1px solid var(--line);padding-top:8px}:is(.sky-notes, .guide-reference) summary{min-height:44px;padding:12px 0;font-weight:bold;cursor:pointer}:is(.sky-notes, .guide-reference) summary:focus-visible{outline:3px solid #b8653e;outline-offset:2px}

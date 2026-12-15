@@ -8,8 +8,9 @@ async function controller(page:Page,baseURL:string,area:'square'|'clearing'|'cav
  page.on('pageerror',e=>errors.push(e.message));
  await page.addInitScript(({area,entry})=>{
   const host=window as any;
-  host.pad={x:0,button:-1,connected:true};
+  host.samples=0;host.pad={x:0,button:-1,connected:true};
   Object.defineProperty(navigator,'getGamepads',{value:()=>{
+   host.samples++;
    const {x,button,connected}=host.pad;
    return connected?[{index:0,mapping:'standard',connected,axes:[x,0],
     buttons:Array.from({length:16},(_,i)=>({pressed:i===button,value:Number(i===button)}))}]:[];
@@ -27,7 +28,20 @@ async function controller(page:Page,baseURL:string,area:'square'|'clearing'|'cav
  const ready=()=>page.waitForFunction(()=>(window as any).__pilot?.metrics()?.ready);
  await ready();
  const set=(x=0,button=-1,connected=true)=>page.evaluate(s=>{(window as any).pad=s;},{x,button,connected});
- const press=async(id:number)=>{await set(0,id);await page.waitForTimeout(100);await set();};
+ const press=async(id:number)=>{
+  const sampled=async()=>{
+   const before=await page.evaluate(()=>(window as any).samples);
+   await page.waitForFunction(count=>(window as any).samples>count,before,{timeout:2500});
+  };
+  // Wait for an actual neutral poll and hold for a sampled edge, even if
+  // the browser is busy drawing the first scene.
+  await set();await sampled();
+  const before=await page.evaluate(id=>{
+   const w=window as any;w.pad.button=id;return w.samples;
+  },id);
+  try{await page.waitForFunction(count=>(window as any).samples>count,before,{timeout:2500});}
+  finally{await set();}
+ };
  const tap=(name:string)=>page.getByRole('button',{name,exact:true}).click();
  const x=()=>page.evaluate(()=>(window as any).__pilot.snapshot().position.x);
  return {errors,ready,press,tap,set,x};
@@ -53,7 +67,8 @@ test('Standard controller · opt in, neutral gate, release on disconnect and res
 
 test('Standard controller · survive a silent Moonpool retry with three physical returns',async({page,baseURL},info)=>{
  const {errors,tap,press,set}=await controller(page,baseURL!,'cave');
- await page.waitForTimeout(300);await press(0);await tap('Descend to Moonpool');
+ await expect(page.locator('#interact')).toHaveAccessibleName('Inspect Echo Cleft');
+ await press(0);await tap('Descend to Moonpool');
  await expect(page.locator('#interact')).toHaveAccessibleName('Return to Inkwood');
  await page.locator('#places').click();await (await revealPlace(page,'[data-destination=mica-seam]')).click();
  await page.waitForFunction(()=>(window as any).__pilot.snapshot().nearby==='mica-seam');

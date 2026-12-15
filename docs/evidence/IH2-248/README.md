@@ -1297,3 +1297,21 @@ At 5bc02a8d the full local database suite passed 1,310 checks and a restart. Its
 ### Timing follow-up at 47b351c2
 
 Six fresh offline Chrome contexts at 540 × 840 during background browser tests. Median workshop crossing 110.6 ms, maximum 132.9 ms. Median of the worst frame gaps per crossing 66.7 ms, maximum 100 ms. Entry phase medians were 0.3 ms capture, 68.9 ms restart, 32.1 ms loading, 4.3 ms creation and 3.8 ms paint. Median return 68.8 ms with 30.3 ms in square creation. Each median is independent. The combined approach sample had 175 frame gaps, p95 46 ms and maximum 81.7 ms. The earlier 59 ms sample no longer represents the latest entry. Repeat on matched revisions under controlled load and isolate restart scheduling, newly requested icons and square creation before attributing the difference. No phone hardware performance claim.
+
+### Steadier entry and interrupted artwork
+
+A workshop shortcut increased the height of the field note on arrival and forced a resize during the crossing. A Chrome profile showed up to 55.4 ms in the resize path. a1fcfd08 reserves the action height before the crossing. The browser check now compares the field height on both sides. Each row below used six fresh offline desktop Chrome sessions at 540 × 840 with background work running. Times in milliseconds, measured from departure capture to the painted room. Approach frames are outside this window.
+
+| Build | Median entry | Slowest entry | Median restart | Median worst frame gap | Largest gap |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 47b351c2 repeat | 106.3 | 124.6 | 66.9 | 58.4 | 83.4 |
+| Stable field height | 53.2 | 67.1 | 5.2 | 16.7 | 33.3 |
+| With separate previews and open pose fix, before retry cancellation | 56.5 | 62.7 | 7.2 | 28.8 | 33.3 |
+
+The earlier 5bc02a8d browser group one finished 216/221. Two solo arrivals and three rapid workshop crossings failed. Focused retests cover the prompt correction and all three direct door layouts. Eight camera and doorway checks passed after separating previews and holding the open pose. Requiring a clean console during a delayed retry then exposed a second collision on the stool. be5f5238 retires the old request before retry. All three approach cases passed including an interrupted bench preview and a stalled stool retry. The workshop save and street return position stayed intact. Broader regression and real device checks remain open.
+
+### Counterclerk footing
+
+4eea4fa9 checks the walking segment and dry landing before drawing each escape. Where the bank curves, the suggested step can move diagonally. A tap near the mark still requires walking. The clear cue tracks current feet and can disappear if the player doubles back too soon. Tested all three claw sizes on a sampled bank grid and played the encounter through touch emulation at 390 pixels and keyboard at 1120. A physical phone and unprompted player review remain outstanding.
+
+The Journal arrival failure in the second group at 5bc02a8d also passed in a focused run at be5f5238. The build, 58 focused Node checks, roadmap validation and pinned skill verification passed locally.

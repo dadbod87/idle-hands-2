@@ -1,0 +1,32 @@
+import {GARDEN_RULES,type GardenLike} from './garden.ts';
+import type {ParcelMark} from './unclaimed-parcel.ts';
+
+export function gardenNote(g:GardenLike,now:number,letterboxMade:boolean){
+ const time=Math.max(now,g.observedAt);
+ const growing=g.beds.flatMap((bed,i)=>bed?[{...bed,bed:i}]:[]);
+ growing.sort((a,b)=>a.readyAt-b.readyAt);
+ const ripe=growing.find(b=>b.readyAt<=time&&g.produce[b.crop]<GARDEN_RULES.stack);
+ if(ripe)return {text:'Bed '+(ripe.bed+1)+' · '+(ripe.crop==='radish'?'Radish':'Marigold')+' ready. Inspect the beds to harvest.'};
+ if(g.produce.radish)return {text:letterboxMade?'Take a radish to the café for a tasting.':'Save a radish for Pip’s letterbox or visit the café.'};
+ if(g.produce.marigold)return {text:'Take a cut marigold to the bench for a trellis.'};
+ const first=growing[0];
+ if(first){
+  const name=first.crop==='radish'?'Radish':'Marigold';
+  return {text:'Bed '+(first.bed+1)+' · '+name+' growing. Inspect the beds for timing or explore while it grows.',watch:first};
+ }
+ if(g.seeds.radish)return {text:g.firstRadishUsed?'Your bound radish seed is ready to plant again.':'Inspect your three beds. A first radish takes five minutes.'};
+ if(g.seeds.marigold)return {text:'Plant a marigold for the trellis at your bench.'};
+ return {text:'Ask the allotment attendant about seeds.'};
+}
+
+export function inkwoodNote(marks:ReadonlySet<ParcelMark>|null){
+ if(!marks)return 'Check the parcel in your Journal before setting out.';
+ if(!marks.has('pass'))return 'Ask Pip in the square about a parcel for a tree.';
+ if(!marks.has('trailhead')&&!marks.has('lookout'))return 'Follow cart tracks to the stump or birdsong to the lookout.';
+ if(!marks.has('lookout'))return 'Find the wren at the bird sign for the second clue.';
+ if(!marks.has('trailhead'))return 'Inspect the stump for the missing cart tracks.';
+ if(!marks.has('delivered'))return 'Take the nest liner to the old sign.';
+ if(!marks.has('receipt'))return 'Return to Pip in the square with two tiny signatures.';
+ if(!marks.has('plate'))return 'Try the bells at Echo Cleft or follow the rumbling to the stump.';
+ return 'Descend at Echo Cleft for Moonpool. The stump is rumbling again.';
+}

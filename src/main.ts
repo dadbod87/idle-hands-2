@@ -1,3 +1,4 @@
+import {gardenNote,inkwoodNote} from './game/return-notes.ts';
 import {advanceRun,awardSeal,bankHint,onBank,sealState,startRun,wearSeal,type BankRun} from './game/bank-run.ts';
 import {weavingDesk} from './ui/loom.ts';
 import {threadQuality,weaving,weaves} from './game/loom.ts';
@@ -2408,8 +2409,12 @@ function workshopArrivalNote(state=workshop.state):string {
 }
 function openingFieldNote(state:WorkshopState,now:number):string{
   const {room,position}=session;
-  if(room==='garden'&&state.garden?.produce.radish)return state.commission.madeCount===0?
-    'Save a radish for Pip’s letterbox or visit the café.':'Take a radish to the café for a tasting.';
+  if(room==='garden'&&state.garden){
+    const note=gardenNote(state.garden,now,state.commission.madeCount>0);
+    if(note.watch&&!townMode)gardenUI?.watchBed(note.watch.bed,note.watch.crop,note.watch.readyAt,note.text);
+    return note.text;
+  }
+  if(!townMode&&room==='trail')return inkwoodNote(readParcel(morningStorage));
   if(room==='lodging')return scene.resting?'Get up when you’re ready.':'Read the note by the bed or step outside.';
   if(isLowerRoom(room))return 'Map in Places.';
   if(room===BRIAR_HOLLOW)return 'Cross the posts if you want to spar.';

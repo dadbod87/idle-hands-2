@@ -18,6 +18,9 @@ export class GardenUI{
  constructor(private host:GardenHost,private workshop:WorkshopUI){const timer=window.setInterval(()=>this.refresh(),1000);const visible=()=>{if(!document.hidden)this.refresh();};document.addEventListener('visibilitychange',visible);this.host.body.addEventListener('focusin',event=>{const target=event.target;if(target instanceof HTMLElement&&target.matches(':focus-visible')&&target.matches('button,input,select,summary,[tabindex="0"]')&&!target.classList.contains('garden-status'))requestAnimationFrame(()=>{if(this.active&&this.host.body.contains(target)&&document.activeElement===target)this.ensureVisible(target);});});window.addEventListener('pagehide',e=>{if(!e.persisted){clearInterval(timer);document.removeEventListener('visibilitychange',visible);this.layoutObserver?.disconnect();}});}
  closed(){this.active=null;this.status=null;this.notes=null;this.preview=false;this.layoutObserver?.disconnect();this.layoutObserver=null;const dialog=this.host.body.closest('dialog');if(dialog){dialog.classList.remove('garden-dialog');dialog.style.scrollPaddingTop='';dialog.style.scrollPaddingBottom='';}}
  private planted?:{bed:number;crop:CropId;deadline:number;receipt:string};
+ watchBed(bed:number,crop:CropId,deadline:number,receipt:string){
+  this.planted={bed,crop,deadline,receipt};
+ }
  private refreshPlantReceipt(){
   const last=this.planted;
   if(!last||this.workshop.gardenClock()<last.deadline)return;
@@ -72,7 +75,7 @@ export class GardenUI{
    const result=await this.workshop.runGarden(action);
    if(!this.host.shared&&result.ok&&action.action==='plant'){
     const bed=this.workshop.state.garden?.beds[action.bed];
-    if(bed)this.planted={bed:action.bed,crop:bed.crop,deadline:bed.readyAt,receipt:result.message};
+    if(bed)this.watchBed(action.bed,bed.crop,bed.readyAt,result.message);
    }
    const print=firstFlower&&result.ok&&!!this.workshop.cafeLocalStatus()?.state?.garden.harvested.marigold;
    const message=result.message+(print?' A new flower print is in Journal → Workshop prints.':'');

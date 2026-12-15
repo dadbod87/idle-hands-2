@@ -115,3 +115,35 @@ test('the solo planting receipt becomes a harvest reminder without picking the c
  await page.waitForFunction(()=>(window as any).__pilot.snapshot().nearby==='cafe');
  expect((await state(page)).garden.produce.radish).toBe(1);
 });
+
+test('returning to the garden restores a growing reminder, then a harvest and café lead',async({page})=>{
+ const start=Date.now();
+ await page.clock.setFixedTime(start);
+ const planted=applyWorkshop(createWorkshop(start),{
+  id:'return-garden-fixture',expectedRevision:0,kind:'garden',
+  gardenAction:{action:'plant',bed:0,crop:'radish'},
+ },start);
+ if(!planted.ok)throw Error(planted.message);
+ await page.addInitScript(fixture=>{
+  if(sessionStorage.getItem('garden-return'))return;
+  sessionStorage.setItem('garden-return','1');
+  localStorage.setItem('ih2:workshop:v2',JSON.stringify(fixture));
+  localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'garden',position:{x:9,y:13}}));
+ },planted.state);
+ await boot(page);
+ const note=page.locator('#feedback');
+ await expect(note).toContainText('Bed 1 · Radish growing');
+ await page.clock.setFixedTime(planted.state.garden.beds[0]!.readyAt);
+ await expect(note).toContainText('Radish ready');
+ await page.reload();
+ await expect(note).toContainText('Inspect the beds to harvest');
+ expect((await state(page)).garden.produce.radish).toBe(0);
+ await page.locator('#interact').click();
+ await page.locator('[data-garden-bed="0"]').click();
+ await page.locator('[data-garden-action=harvest]').click();
+ await expect(page.getByText(/One radish, two job offers/)).toBeVisible();
+ await page.getByRole('button',{name:'Close panel',exact:true}).click();
+ await page.reload();
+ await expect(note).toContainText('Pip’s letterbox or visit the café');
+ expect((await state(page)).garden.produce.radish).toBe(1);
+});

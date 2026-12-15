@@ -1,5 +1,5 @@
 import type Phaser from 'phaser';
-import {approach,boardingArt,joineryArt} from '../game/door-approach.ts';
+import {northbound,approach,boardingArt,joineryArt} from '../game/door-approach.ts';
 import {TILE,type Point} from '../game/world.ts';
 
 // The trim stays on the facade. A small number of cached poses move
@@ -74,6 +74,9 @@ export class ThresholdDoor{
    this.light.fillStyle(0xffce69,.052).fillEllipse(5,10,87-j*4,42-j*2);
   }
   this.light.fillStyle(0xffed94,.32).fillTriangle(-14,0,18,0,32,31);
+ }
+ ahead(p:Point,dx:number,dy:number,speed:number){
+  return northbound(p,dx,dy,speed,this.door);
  }
  update(p:Point,delta:number,reduced:boolean){
   if(!this.opening&&(Math.abs(p.x-this.door.x)>3||Math.abs(p.y-this.door.y)>5))return false;

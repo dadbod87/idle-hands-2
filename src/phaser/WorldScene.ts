@@ -4,7 +4,7 @@ import {prepareCrowns} from './HollowCanopy.ts';
 import {woodlandDesk,woodlandFloor,woodlandMarker,woodlandPost} from './WoodlandVerge.ts';
 import {bankTap} from '../game/bank-footwork.ts';
 import {BenchTray} from './BenchTray.ts';
-import {bridgeStride,nearBridge,arrivalStep,arrivalPose,type ArrivalStep} from '../game/door-approach.ts';
+import {bridgeStride,headingToBridge,arrivalStep,arrivalPose,type ArrivalStep} from '../game/door-approach.ts';
 import {WorkshopOwl} from './WorkshopOwl.ts';
 import {prepareGarden} from './WorkshopLight.ts';
 import {ThresholdDoor} from './ThresholdDoor.ts';
@@ -3311,7 +3311,7 @@ export class WorldScene extends Phaser.Scene {
     }
     this.trimScenery(time);
     if(this.room==='square'&&this.bridgeRestored&&!this.trailReady&&!document.hidden&&
-       nearBridge(this.session.position)){
+       headingToBridge(this.session.position,dx,dy,WALK_SPEED)){
       if(!this.trailQueue)this.cancelInkwoodPreview=inkwoodPreview(this);
       const queue=this.trailQueue??=approachArt(this.session.hasLodging);
       // Prioritize the ground, then landmarks and buildings. Limit the
@@ -3325,7 +3325,8 @@ export class WorldScene extends Phaser.Scene {
         // The resident is already leaving through an open doorway.
         door.update(this.session.position,0,true);
       }
-      if(!door.update(this.session.position,delta,reduced))continue;
+      const nearby=door.update(this.session.position,delta,reduced);
+      if(!nearby&&!(moving&&door.ahead(this.session.position,dx,dy,WALK_SPEED)))continue;
       if(moving)this.warmInterior(door);
       if(door.kind==='workshop'&&door.warmed&&!document.hidden&&
          (dy<0||door.opening>0))prepareGarden(this,1.5);

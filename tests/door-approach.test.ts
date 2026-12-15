@@ -84,3 +84,18 @@ test('walking straight through either end of the bridge is distinct from inspect
  assert.equal(bridgeStride('square',{x:24,y:12},north),undefined);
  assert.equal(bridgeStride('workshop',{x:9,y:24},south),undefined);
 });
+
+test('look ahead along walking and faster trajectories without triggering a door from the street',async()=>{
+ const {northbound,headingToBridge}=await import('../src/game/door-approach.ts');
+ const lane={x:25.5,y:19.25};
+ assert.ok(!nearBridge(lane));
+ assert.ok(headingToBridge(lane,0,-.08,5));
+ for(const [dx,dy] of [[0,0],[0,.08],[1,0],[.05,-.08],[NaN,-.08]]){
+  assert.ok(!headingToBridge(lane,dx,dy,5));
+ }
+ const rider={x:24,y:26};
+ assert.ok(!headingToBridge(rider,.01,-.1,5));
+ assert.ok(headingToBridge(rider,.01,-.1,10));
+ assert.ok(!northbound(lane,0,-.1,Infinity,{x:25.5,y:12}));
+ assert.equal(approach(lane,{x:25.5,y:12},0,100,true).opening,0);
+});

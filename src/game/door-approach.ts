@@ -70,3 +70,16 @@ export function bridgeStride(room:string,feet:Point,direction:Point){
  if(room==='square'&&direction.y<0&&Math.abs(feet.x-gate.point.x)<.88&&feet.y<=gate.point.y-.18)return gate.id;
  if(room==='trail'&&direction.y>0&&Math.abs(feet.x-end.point.x)<.88&&feet.y>=end.point.y)return end.id;
 }
+
+// Predict a crossing of the entrance line from actual movement, including
+// click-to-walk paths. This only directs background work. It cannot open a
+// door or grant entry. Faster travel extends the lead without widening it.
+export function northbound(at:Point,dx:number,dy:number,speed:number,entrance:Point){
+ const south=at.y-entrance.y;
+ if(dy>=-.00001||south<=0||south>speed*1.5||!Number.isFinite(speed))return false;
+ const t=south/-dy;
+ return Math.hypot(dx,dy)*t<=speed*1.5&&Math.abs(at.x+dx*t-entrance.x)<=1.5;
+}
+export function headingToBridge(at:Point,dx:number,dy:number,speed:number){
+ return nearBridge(at)||northbound(at,dx,dy,speed,gate.point);
+}

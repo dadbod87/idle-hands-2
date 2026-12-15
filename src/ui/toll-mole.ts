@@ -7,7 +7,7 @@ import {gameMotion} from './motion-preference.ts';
 import './toll-mole.css';
 
 type Host={body:HTMLElement;storage:Pick<Storage,'getItem'|'setItem'>;open:(title:string)=>void;
- walk:(room:'trail'|'workshop',id:string)=>void;sound:(cue:CaveCue)=>void};
+ visitNell?:()=>void;walk:(room:'trail'|'workshop',id:string)=>void;sound:(cue:CaveCue)=>void};
 
 export function moleLink(h:Host,stump:boolean){
  if(!readParcel(h.storage)?.has('receipt'))return;
@@ -75,12 +75,13 @@ function dig(h:Host,seed:number){
   line.textContent=filed?'“You’ve broken ground without a permit. Fortunately, so have I.”':
    won?'Check browser storage and try filing again.':b.hearts?'The mole has clocked out.':'Two bumps. The mole recommends a harder hat.';
   const mica=hasMica(h.storage);
-  guide.textContent=filed?(mica?'Fit the green crystal to your Moonpool lamp. You can swap finishes freely.':
-    'Keep the crystal. Follow the bells, then turn both Moonpool mirrors toward each other to find mica.'):'Your gear and supplies are safe.';
+  guide.textContent=filed?(mica?'Light a Moonpool lamp or weave a sash with Nell. One crystal does both.':
+    'Nell can teach you to weave a sash. For a lamp, follow the bells and turn both Moonpool mirrors toward each other to find mica.'):'Your gear and supplies are safe.';
   if(won&&!filed){
    add('Retry filing',()=>{note.querySelectorAll('button').forEach(el=>el.remove());paint('');}).focus({preventScroll:true});
   }
   if(filed)add(mica?'Take Rootglass to the bench':'Walk to the bells',()=>mica?h.walk('workshop','bench'):h.walk('trail','echo-cleft'));
+  if(filed&&h.visitNell)add('Walk to Nell · Learn to weave a sash',h.visitNell);
   add('Dig again',()=>dig(h,seed^3));
   note.querySelector('button')?.focus();
  };

@@ -3430,7 +3430,7 @@ function activate(stop: Stop) {
   if(cleft&&session.room==='trail'&&stop.id===ECHO_CLEFT.id){cleft.cave();return;}
   if(parcel&&session.room==='trail'&&(stop.id==='trailhead'||stop.id==='lookout'||stop.id==='old-sign')){
     parcel.show(stop.id);tea?.link(stop.id);showSketchLink(stop.id);
-    if(stop.id==='trailhead')moleLink({body,storage:morningStorage,open:openPanel,walk:goNamedDestination,sound:cue=>music.cue(cue)},true);
+    if(stop.id==='trailhead')moleLink({body,visitNell:()=>goNamedDestination('square',RUG_COUNTER.id,rugCounter),storage:morningStorage,open:openPanel,walk:goNamedDestination,sound:cue=>music.cue(cue)},true);
     return;
   }
   if(town&&session.room==='trail'&&(TRAIL_LANDMARK_IDS as readonly string[]).includes(stop.id)){townUI!.showTrail(stop.id);return;}

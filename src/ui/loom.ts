@@ -24,7 +24,7 @@ export function weavingDesk(h:LoomHost){
   sample.src=art(id);sample.alt='';sample.width=112;sample.height=59;
   const start=button((q?'Reweave ':'Weave ')+name,()=>play(h,pattern));
   start.disabled=!!lock;card.append(sample,start);
-  if(lock)card.append(line(lock));
+  if(lock)card.append(line(id==='burrow'?'Rootglass sash · '+lock:lock));
   if(id==='orchard'&&lock&&threadQuality(h.store,'shuttle'))card.append(button('Walk to the work bench',h.visit));
   if(id==='burrow'&&!lock){
    card.append(line(q===2?'Your fine Rootglass sash can catch one claw in Bank run.':

@@ -245,7 +245,7 @@ test('a signed parcel starts a personal trail of town gossip that leads back to 
  }finally{await page.close();}
 });
 
-for(const [width,height] of [[320,640],[568,320],[1280,800]])test('Toll Mole · dodge, cut Rootglass and return to the lit workshop at '+width,async({browser,baseURL},info)=>{
+for(const [width,height] of [[320,640],[568,320],[1280,800],[390,790]])test('Toll Mole · '+(width===390?'walk from the dig to Nell’s loom':'dodge, cut Rootglass and return to the lit workshop')+' at '+width,async({browser,baseURL},info)=>{
  const page=await browser.newPage({viewport:{width,height},hasTouch:true,reducedMotion:width===320?'reduce':'no-preference'});
  const errors:string[]=[];
  page.on('pageerror',e=>errors.push(e.message));
@@ -287,7 +287,17 @@ for(const [width,height] of [[320,640],[568,320],[1280,800]])test('Toll Mole · 
    else await tiles.nth(step).tap();
    await expect(status).toContainText(i===3?'Rootglass earned':(6-i)+' moves');
   }
+  await expect(page.locator('.toll-mole')).toContainText('One crystal does both.');
   await page.screenshot({path:info.outputPath('won-'+width+'.png')});
+  if(width===390){
+   await tap('Walk to Nell · Learn to weave a sash');
+   await expect(page.getByRole('button',{name:'Weave Flying shuttle'})).toBeVisible({timeout:38000});
+   expect(await page.evaluate(()=>(window as any).__pilot.snapshot().nearby)).toBe('rug-counter');
+   expect(await stock()).toEqual(before);expect(errors).toEqual([]);
+   await expect(page.locator('.loom-desk')).toContainText('Rootglass sash · Weave Windfall first.');
+   await page.screenshot({path:info.outputPath('nell.png')});
+   return;
+  }
   await tap('Take Rootglass to the bench');await tap('Make a Moonpool lamp');
   await tap('Rootglass');await page.screenshot({path:info.outputPath('cut-'+width+'.png')});
   await tap('Fit beside the work bench');await tap('Close panel');

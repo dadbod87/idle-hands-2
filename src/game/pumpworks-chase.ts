@@ -16,6 +16,8 @@ export type FieldImpactKind='strike'|'counter'|'damage'|'blocked'|'bell'|'shell'
 export type FieldImpact={kind:FieldImpactKind;amount?:number;point:Point;until:number};
 export const FIELD_IMPACT_MS=450;
 export type HopperMotion={
+ // Local shift only. Never sent as an action or written to the field save.
+ intake?:Point;vented?:-1|1;
  chained?:true;secondRush?:true;rebound?:Point;
  returning?:boolean;feet:Point;phase:Phase;pattern:'lunge'|'splash';elapsed:number;aim:Point|null;origin:Point|null;
  contact:boolean;counterUsed:boolean;guard:number;braceCooldown:number;strikeCooldown:number;

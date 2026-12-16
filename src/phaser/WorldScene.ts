@@ -1,3 +1,4 @@
+import {exposedCheek} from '../game/overtime.ts';
 import {onTackleTin} from './RiverLanding.ts';
 import {PlanterTenant} from './PlanterTenant.ts';
 import {HollowPicnic} from './HollowPicnic.ts';
@@ -69,7 +70,7 @@ import type {Clock} from '../game/inkwood-clock.ts';
 import {squareFront} from './SquareFront.ts';
 import {paintShiftBell} from '../art/shift-bell.ts';
 import {RUGS,type Rug} from '../game/workshop-rugs.ts';
-import {hopperOpening,drawLanding,hopperStride,hopperFlight,hopperTell,drawHopperTell} from './HopperTell.ts';
+import {ventJet,hopperOpening,drawLanding,hopperStride,hopperFlight,hopperTell,drawHopperTell} from './HopperTell.ts';
 import {HopperFall,hopperContact} from './HopperFall.ts';
 import {SplashGuide,splashReturn,lungeReturn} from '../game/sluice-route.ts';
 import {splashSign} from './SplashSign.ts';
@@ -1912,9 +1913,16 @@ export class WorldScene extends Phaser.Scene {
     this.hopper.setScale(1+recoil*.14+settle*.1,tell?.height??1-recoil*.2-settle*.14);
     this.hopper.setRotation(tell?.angle??recoil*.15*(feet.x<this.session.position.x?-1:1));
     const gills=this.hopperGills;
-    if(gills&&(tell||gills.visible)){
-      const kit=tell&&state?.fight&&!state.overtime&&equippedFieldWeapon(state);
-      const side=kit&&motion&&hopperFlank(motion,this.session.position,kit,state.weaponPractice?.[kit])?
+    const burst=motion?.vented&&motion.phase==='recover'&&motion.elapsed<.54?motion.vented:0;
+    if(gills&&burst&&motion){
+      this.finSide=0;
+      if(!reduced)this.hopper.setRotation(-burst*.24*Math.sin(Math.PI*motion.elapsed/.54));
+      gills.setPosition(x,y).setDepth(y+.1).setScale(1).setRotation(0);
+      ventJet(gills,burst,motion.elapsed,reduced);
+    }else if(gills&&(tell||gills.visible)){
+      const kit=tell&&state?.fight&&equippedFieldWeapon(state);
+      const side=kit&&motion&&state.overtime?exposedCheek(motion,this.session.position,kit,state.weaponPractice?.[kit],state.forge?.waterDriven):
+       kit&&motion&&hopperFlank(motion,this.session.position,kit,state.weaponPractice?.[kit])?
         (this.session.position.x<feet.x?-1:1):0;
       this.finSide=side;
       drawHopperTell(gills,tell,side);
@@ -3174,7 +3182,7 @@ export class WorldScene extends Phaser.Scene {
           // floor at its feet available for circling even at close quarters.
           const dx=pos.x-body.x,dy=(pos.y-body.y)/body.scaleY;
           const shell=Math.hypot(dx/38,(dy+30)/24)<=1;
-          const fin=this.finSide&&Math.hypot((dx-this.finSide*33)/21,(dy+49)/22)<=1;
+          const fin=this.finSide&&Math.hypot((dx-this.finSide*33)/21,(dy+(field?.overtime?23:49))/22)<=1;
           if((shell||fin)&&rush&&rush.phase!=='idle'&&field&&weapon&&fieldReach(weapon,
             Math.hypot(resident.x-rush.feet.x,resident.y-rush.feet.y),field.weaponPractice?.[weapon])==='ready'){
             this.onHopperStrike();return;

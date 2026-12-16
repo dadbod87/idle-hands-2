@@ -1924,3 +1924,46 @@ for(const [width,die] of [[320,'fox'],[667,'owl'],[1280,'snail']] as const)test(
   await page.screenshot({path:info.outputPath('jun.png')});
  }finally{await page.close();}
 });
+
+for(const [width,side] of [[360,1],[667,-1],[1280,1]] as const){
+ test('Overtime · turn a clean sidestep into a cheek interrupt and one counter · '+width,async({browser},info)=>{
+  const p=await browser.newPage({viewport:{width,height:width===667?375:800},hasTouch:true,reducedMotion:width===667?'reduce':'no-preference'});
+  try{
+   await p.addInitScript(()=>{
+    if(localStorage.getItem('ih2:pumpworks:v1'))return;
+    localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'pumpworks',position:{x:16.2,y:10.4}}));
+    localStorage.setItem('ih2:pumpworks:v1',JSON.stringify({version:1,revision:22,health:8,rod:'equipped',
+     oatcake:'packed',satchel:'carried',fight:{health:9,dry:true},recovering:false,cleared:false,
+     reported:true,rematch:true,overtime:true}));
+   });
+   const touch=async(x:number,y:number)=>{
+    const at=await p.evaluate(([x,y])=>(window as any).__pilot.screenPoint(x,y),[x,y]);
+    await p.locator('canvas').first().tap({position:at});
+   };
+   await p.goto('/');
+   await p.waitForFunction(()=>(window as any).__pilot?.pumpworksMotion()?.hopper?.phase==='windup');
+   await touch(16.2+side*1.42,10.4);
+   await p.waitForFunction(()=>document.querySelector('#pump-controls .pump-control-status')?.textContent==='Pop the cheek',null,{timeout:4000});
+   await expect(p.getByText(/Strike the gold cheek or run clear/)).toBeVisible();
+   await p.screenshot({path:info.outputPath('intake.png')});
+   if(width===1280)await p.keyboard.press('Space');else await touch(16.2+side,10.4-.72);
+   await p.waitForFunction(side=>(window as any).__pilot.pumpworksMotion().hopper.vented===side,side,{timeout:900});
+   const vent=await read(p);
+   expect(vent?.combat.hopper.phase).toBe('recover');
+   expect(vent?.state.fight?.health).toBe(9);
+   expect(vent?.state.health).toBe(8);
+   await p.screenshot({path:info.outputPath('pop.png')});
+   await p.waitForFunction(()=>document.querySelector('#pump-controls .pump-control-status')?.textContent==='Counter now',null,{timeout:1000});
+   await touch(16.2,9.54);
+   await expect.poll(async()=>(await read(p))?.state.fight?.health,{timeout:1400}).toBe(5);
+   await p.keyboard.press('Space');
+   await p.waitForTimeout(540);
+   expect((await read(p))?.state.fight?.health).toBe(5);
+   expect((await read(p))?.state.health).toBe(8);
+   await p.screenshot({path:info.outputPath('counter.png')});
+   await p.reload();
+   await p.waitForFunction(()=>(window as any).__pilot?.metrics().ready);
+   expect((await read(p))?.combat.hopper.vented).toBeUndefined();
+  }finally{await p.close();}
+ });
+}

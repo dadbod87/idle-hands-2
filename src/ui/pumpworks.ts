@@ -3,7 +3,7 @@ import {imprint,patterns,plateDie,names as dieNames} from '../game/field-imprint
 import {engravingBench} from './engraving-bench.ts';
 import {waterPress} from './water-press.ts';
 import {paintShiftBell} from '../art/shift-bell.ts';
-import {rushCue,skimHint,OVERTIME_TIMING,overtimeStep,shiftTitle} from '../game/overtime.ts';
+import {exposedCheek,ventSplash,rushCue,skimHint,OVERTIME_TIMING,overtimeStep,shiftTitle} from '../game/overtime.ts';
 import {SockReview} from '../game/sock-review.ts';
 import {drySocksCard} from './dry-socks.ts';
 import {canSkim,stepRecovery,SluiceStep} from '../game/sluice-step.ts';
@@ -310,7 +310,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
     if(action==='eat')host.cue('heal');
    }
    refresh();
-   if(result.ok&&before.overtime&&action==='begin')host.feedback(before.doubleTime?'Double Time · Two rushes, one splash, then counter.':'Overtime · Sidestep the rush, then run clear. Counter after the splash.');
+   if(result.ok&&before.overtime&&action==='begin')host.feedback(before.doubleTime?'Double Time · Two rushes, one splash, then counter.':'Overtime · Sidestep. Pop a gold cheek or run clear of the splash.');
    else if(result.ok&&before.overtime&&result.state.cleared&&action==='counter'){
     host.cue(before.doubleTime?'stamp':result.state.shiftAward==='silent'?'silent-bell':'night-bell');report(result.message);
    }
@@ -476,7 +476,16 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    const now=performance.now();
    const practice=!state.fight&&inPracticeReach(context.position,weapon,state.weaponPractice?.[weapon])&&now>=practiceReadyAt;
    if(!practice&&(!state.fight||hopper.phase==='idle'||hopper.strikeCooldown>0||!hopperLeash(context.position)))return;
-   if(state.overtime&&state.fight&&!hopperOpen(hopper))return;
+   if(state.overtime&&state.fight&&!hopperOpen(hopper)){
+    const vent=ventSplash(hopper,context.position,weapon,state.weaponPractice?.[weapon],state.forge?.waterDriven);
+    if(!vent)return;
+    stride.discard();
+    sweep={from:{...context.position},to:{...hopper.feet},until:now+ROD_SWEEP_MS};
+    hopper=vent;
+    host.feedback('Splash cancelled. The plumbing objects. Counter now!');
+    host.cue('vent-pop');
+    return;
+   }
    stride.discard();
    if(state.fight&&!hopperFlank(hopper,context.position,weapon,state.weaponPractice?.[weapon])&&canQueueHopper(hopper,context.position,weapon,state.weaponPractice?.[weapon])){
     queued={weapon,revision:state.revision,expires:now+300};
@@ -585,7 +594,9 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   const magazine=weapon==='repeater'?remote?.view()?.magazine:undefined;
   const loading=magazine?.reloadAt!=null;
   const bonusBand=practice&&weapon&&!inPracticeReach(position,weapon)?learnedReach(state.weaponPractice?.[weapon]??0):0;
-  const strikeDisabled=unavailable||!!state?.overtime&&!!state.fight&&!hopperOpen(hopper)||!!queued||!!draw||loading||magazine?.rounds===0||(practice?busy||now<practiceReadyAt:disabled||!weapon||hopper.strikeCooldown>0);
+  const vent=!remote&&state?.overtime&&state.fight&&weapon&&
+   exposedCheek(hopper,position,weapon,state.weaponPractice?.[weapon],state.forge?.waterDriven);
+  const strikeDisabled=unavailable||!!state?.overtime&&!!state.fight&&!hopperOpen(hopper)&&!vent||!!queued||!!draw||loading||magazine?.rounds===0||(practice?busy||now<practiceReadyAt:disabled||!weapon||hopper.strikeCooldown>0);
   const offerStep=!remote&&!!state?.fight;
   if(offerStep){
    const left=Math.max(0,Math.ceil(100*(stride.readyAt-now)/stepRecovery(state?.training)))+'%';
@@ -615,11 +626,11 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    hopper.pattern==='lunge'?'1/2 · ':'2/2 · ';
   const pair=state?.overtime&&state.fight&&windowCue&&windowCue.kind!=='counter'?
    beat+(windowCue.kind==='clear'?(firstRush?'Rush next':hopper.pattern==='lunge'?'Splash next':'Stay clear'):windowCue.kind==='guard'?'Braced':hopper.pattern==='lunge'?'Sidestep':'Run out'):null;
-  const status=unavailable?'Confirming field':queued?'Hit queued':pair?pair:flank?'Strike the fin':canQueue?'Queue hit':windowCue&&windowCue.kind!=='counter'?windowCue.text:
+  const status=unavailable?'Confirming field':queued?'Hit queued':vent?'Pop the cheek':pair?pair:flank?'Strike the fin':canQueue?'Queue hit':windowCue&&windowCue.kind!=='counter'?windowCue.text:
    draw?'Drawing bow':bonusBand?'Extra reach · +'+bonusBand:practice?(weapon==='bow'||weapon==='repeater'?'Try a shot':defensiveCast(weapon)?'Try a pulse':weapon==='pike'?'Practice band · thrust':'Try a swing'):
    bellReach==='too-close'?'Practice bell · step back':bellReach==='out-of-range'?'Practice bell · move closer':
    windowCue?.kind==='counter'?counter:hopper.guard>0?'Braced':text;
-  const hint=flank||!!canQueue||!busy&&windowCue?.kind==='counter'&&counter==='Counter now'&&!draw;
+  const hint=!!vent||flank||!!canQueue||!busy&&windowCue?.kind==='counter'&&counter==='Counter now'&&!draw;
   if(hint&&!host.controls.hasAttribute('data-counter-ready')&&host.combat().able&&!browserPaused&&!windowUnfocused)host.cue('opening');
   if(host.controls.hasAttribute('data-counter-ready')!==hint)host.controls.toggleAttribute('data-counter-ready',hint);
   const enemyHealth=hopper.phase!=='idle'?state?.fight?.health:null;
@@ -656,9 +667,10 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   card.open=!!state.overtime;
   const title=document.createElement('summary');
   title.textContent='Overtime · '+(state.overtime?'On shift':state.shiftAward?shiftTitle(state.shiftAward)+' earned':'Double trouble');
-  card.append(title,paragraph(state.doubleTime?'Double Time · Dodge across both rushes, then leave the splash ring. Only counter after the water falls.':'A second shift at the dry bench. Sidestep the rush, then run past the splash ring. Only counter after the water falls. If you leave the fight, clock out at the bench.'),
+  card.append(title,paragraph(state.doubleTime?'Double Time · Dodge across both rushes, then leave the splash ring. Close in when it settles.':'A second shift at the dry bench. Sidestep the rush, then run past the splash ring. Close in when it settles. If you leave the fight, clock out at the bench.'),
    paragraph('Win for the Night bell. Avoid every hit and block for the Silent bell. No laundry stamps on this shift. The union is looking into it.'));
   card.append(paragraph('Skim · Step from danger as the gold edge appears. Clear the entire attack without bracing to get Step back immediately.'));
+  card.append(paragraph('Rod or blade · After the last rush misses, stand beside the Hopper. Strike the gold cheek to stop the splash, then counter. Water-press smiths see it sooner.'));
   if(state.shiftAward){
    card.append(paragraph('Double Time · Two rushes, one splash. Win for a punched timecard. Avoid every hit and block for a spotless one.'));
    if(state.timeCard){

@@ -26,10 +26,17 @@ export function drawHopperTell(g:Phaser.GameObjects.Graphics,tell:ReturnType<typ
  for(const side of [-1,1]){
   const x=side*32;
   if(tell.pattern==='splash'){
-   const r=8+6*p;
+   const r=8+6*p+(flank===side?3:0);
+   if(flank===side){
+    g.fillStyle(0xffd365,.32).fillCircle(x,-23,r+8)
+     .lineStyle(3,0xffeeab).strokeCircle(x,-23,r+3);
+    for(const offset of [-1,0,1]){
+     g.lineStyle(2,0xfffae2).lineBetween(x+side*(r+4),-23+offset*8,x+side*(r+10),-23+offset*13);
+    }
+   }
    g.fillStyle(0x223f39).fillCircle(x,-23,r+2);
    g.fillStyle(0x397877).fillCircle(x,-23,r);
-   g.fillStyle(0x77c7b0).fillEllipse(x,-25,r*1.85,r*1.58);
+   g.fillStyle(flank===side?0xffb23d:0x77c7b0).fillEllipse(x,-25,r*1.85,r*1.58);
    g.fillStyle(0xc7f4d1).fillEllipse(x-side*r*.32,-23-r*.54,r*.64,r*.44);
    g.fillStyle(0xfff6c2).fillCircle(x+side*r*.28,-23-r*.43,1.5);
    g.lineStyle(2,0x285850,1).lineBetween(x-side*3,-23+r*.51,x+side*4,-23+r*.28);
@@ -102,4 +109,23 @@ export function drawLanding(g:Phaser.GameObjects.Graphics,x:number,y:number,m:Ho
    g.fillStyle(0xfff9da,opacity).fillCircle(x+dx-.6,y+dy-1,.85);
   }
  }
+}
+
+// A short jet arcs back into the canal. Draw from the inflated cheek,
+// not the floor. With motion off, leave one readable frozen burst.
+export function ventJet(g:Phaser.GameObjects.Graphics,side:number,elapsed:number,reduced:boolean){
+ const t=reduced?.46:elapsed/.54;
+ g.clear().setVisible(elapsed<.54);
+ if(elapsed>=.54)return;
+ const x=side*32,y=-23;
+ for(let i=0;i<8;i++){
+  const dx=side*(22+(i*31%63)),vy=68+(i*23%44);
+  const start=Math.max(0,t-.13);
+  const row=(u:number)=>y-vy*u+95*u*u;
+  g.lineStyle(3,0x91f2ea,1-t).lineBetween(x+dx*start,row(start),x+dx*t,row(t));
+  g.fillStyle(0x28475a).fillCircle(x+dx*t,row(t),3.5)
+   .fillStyle(0xa7fbec).fillCircle(x+dx*t-1,row(t)-1,2);
+ }
+ const r=5+t*18;
+ g.lineStyle(3,0xffefae,1-t).strokeCircle(x,y,r);
 }

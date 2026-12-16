@@ -1,7 +1,8 @@
-export const FIELD_CUES=['lunge','splash','briar-rustle','sweep','pressure','swing','thud','block','bell','heal','bow','staff','equip','contact','counter','stamp','seedpod','quickstep','opening','skim','night-bell','silent-bell','double-croak','pair-step','hart-echo','hart-dodge','hart-reflect','field-rank'] as const;
+export const FIELD_CUES=['lunge','splash','briar-rustle','sweep','pressure','swing','thud','block','bell','heal','bow','staff','equip','contact','counter','stamp','seedpod','quickstep','opening','skim','night-bell','silent-bell','double-croak','pair-step','hart-echo','hart-dodge','hart-reflect','field-rank','vent-pop'] as const;
 export type FieldCue=typeof FIELD_CUES[number];
 
 const shape:Record<FieldCue,{body:number;tail:number;seconds:number;noise:number;gain:number}>={
+ 'vent-pop':{body:775,tail:104,seconds:.158,noise:.32,gain:.132},
  'field-rank':{body:587.33,tail:880,seconds:.172,noise:0,gain:.112},
  'hart-echo':{body:440,tail:660,seconds:.177,noise:0,gain:.124},
  'hart-dodge':{body:740,tail:1480,seconds:.137,noise:.08,gain:.082},

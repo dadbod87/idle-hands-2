@@ -163,3 +163,51 @@ test('after a clean lunge, return chalk respects learned reach and leaves a whol
   }
  }
 });
+
+import {ventSplash,exposedCheek} from '../src/game/overtime.ts';
+test('A side strike can vent the final intake once, without free damage or an extra counter',()=>{
+ for(const hz of [16,30,60,90,144])for(const sign of [-1,1]){
+  const aim={x:16,y:9},origin={x:16,y:7};
+  const p={x:16+1.36*sign,y:9};
+  let m:HopperMotion={...freshHopper(),feet:origin,origin,aim,phase:'charge'};
+  for(let i=0;i<hz&&m.phase==='charge';i++)m=overtimeStep(m,p,1/hz).motion;
+  assert.deepEqual(m.intake,origin);
+  assert(!ventSplash(m,p,'rod'));
+  for(let i=0;i<hz&&!exposedCheek(m,p,'rod');i++)m=overtimeStep(m,p,1/hz).motion;
+  const popped=ventSplash(m,p,'rod')!;
+  assert.equal(popped.vented,sign);
+  assert.equal(popped.counterUsed,false);
+  assert(!ventSplash(popped,p,'rod'));
+  assert(!swingFieldWeapon(popped,p,'rod'));
+  m=popped;
+  for(let i=0;i<Math.ceil(.4*hz);i++){
+   const step=overtimeStep(m,p,1/hz);
+   assert.equal(step.impact,null);m=step.motion;
+  }
+  const hit=swingFieldWeapon(m,p,'rod')!;
+  assert.equal(hit.hit,'counter');
+  assert(!hopperOpen(hit.motion));
+  m=hit.motion;
+  for(let i=0;i<2*hz;i++)m=overtimeStep(m,p,1/hz).motion;
+  assert.equal(m.vented,undefined);
+ }
+});
+
+test('Only the last clean rush exposes the side and Smithing advances the intake without changing the escape',()=>{
+ const aim={x:16,y:9},origin={x:16,y:7},p={x:14.7,y:9};
+ const end:HopperMotion={...freshHopper(),feet:aim,origin,aim,phase:'charge',elapsed:.27};
+ const first=overtimeStep(end,p,.04,true).motion;
+ assert(first.secondRush&&!first.intake);
+ const hit=overtimeStep({...end,contact:true},p,.04).motion;
+ assert(!hit.intake);
+ const m={...overtimeStep({...end,secondRush:true},p,.04,true).motion,elapsed:.2};
+ assert(!exposedCheek(m,p,'rod'));
+ assert.equal(exposedCheek(m,p,'rod',0,true),-1);
+ m.elapsed=.55;
+ assert.equal(exposedCheek(m,p,'blade'),-1);
+ for(const at of [aim,origin,{x:16,y:10.3},{x:13,y:9},{x:12,y:9}])assert(!ventSplash(m,at,'rod'));
+ for(const weapon of ['bow','staff','repeater',null] as const)assert(!ventSplash(m,p,weapon));
+ for(const mod of [{chained:undefined},{guard:1},{elapsed:1.1},{counterUsed:true},{contact:true},{strikeCooldown:.1}]){
+  assert(!ventSplash({...m,...mod},p,'rod'));
+ }
+});

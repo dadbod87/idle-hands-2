@@ -16,7 +16,7 @@ export type FieldImpactKind='strike'|'counter'|'damage'|'blocked'|'bell'|'shell'
 export type FieldImpact={kind:FieldImpactKind;amount?:number;point:Point;until:number};
 export const FIELD_IMPACT_MS=450;
 export type HopperMotion={
- secondRush?:true;rebound?:Point;
+ chained?:true;secondRush?:true;rebound?:Point;
  returning?:boolean;feet:Point;phase:Phase;pattern:'lunge'|'splash';elapsed:number;aim:Point|null;origin:Point|null;
  contact:boolean;counterUsed:boolean;guard:number;braceCooldown:number;strikeCooldown:number;
 };
@@ -150,14 +150,36 @@ export const hopperOpen=(state:HopperMotion)=>state.phase==='recover'&&!state.co
 export function swingAtHopper(state:HopperMotion,player:Point,wielding:boolean){
  return wielding?swingFieldWeapon(state,player,'rod'):null;
 }
+// Once the fins flare the shell protects the nose, but its side vents
+// are exposed. Use the original bearing even as the body passes the target.
+// The caller supplies actual feet (server-confirmed in the practice town).
+export function hopperFlank(m:HopperMotion,p:Point,weapon:FieldWeapon,marks=0){
+ if(m.chained||!m.aim||!m.origin||m.pattern!=='lunge'||m.guard>0||m.strikeCooldown>0||
+    (m.phase==='windup'?m.elapsed<.55:m.phase!=='charge')||
+    !(weapon==='rod'||weapon==='blade'||weapon==='maul'||weapon==='pike')||
+    !clearOfHopper(m,p))return false;
+ const dx=m.aim.x-m.origin.x,dy=m.aim.y-m.origin.y,len=Math.hypot(dx,dy);
+ const x=p.x-m.feet.x,y=p.y-m.feet.y,range=Math.hypot(x,y);
+ return len>.1&&fieldReach(weapon,range,marks)==='ready'&&
+  // Cut in toward the attacker. Moving parallel to the landing line
+  // still banks a late swing for the usual post-leap counter.
+  dx*(m.aim.x-p.x)+dy*(m.aim.y-p.y)>.32*len&&
+  Math.abs(dx*y-dy*x)>len*HOPPER_MOVEMENT.impactRadius&&
+  Math.abs(dx*x+dy*y)<=.65*range*len;
+}
+
 export function swingFieldWeapon(state:HopperMotion,player:Point,weapon:FieldWeapon,marks=0,training?:TrainingAllocation){
  if(state.phase==='idle'||state.strikeCooldown>0||!inside(player))return null;
  const profile=FIELD_WEAPONS[weapon];
  const reach=fieldReach(weapon,distance(player,state.feet),marks);
  const withinReach=reach==='ready';
- const deflected=withinReach&&(state.phase==='windup'||state.phase==='charge');
- const counter=withinReach&&hopperOpen(state);
- const motion={...state,counterUsed:counter||state.counterUsed,strikeCooldown:weaponRecovery(profile.cooldown,training)/1000};
+ const intercept=withinReach&&hopperFlank(state,player,weapon,marks);
+ const deflected=withinReach&&!intercept&&(state.phase==='windup'||state.phase==='charge');
+ const counter=intercept||withinReach&&hopperOpen(state);
+ // Interrupt in place. The intercept spends this opening, including on
+ // repeated input, without advancing the enemy to its abandoned destination.
+ const interrupted=intercept?setPhase(state,'recover',{origin:null,aim:null,rebound:undefined}):state;
+ const motion={...interrupted,counterUsed:counter||state.counterUsed,strikeCooldown:weaponRecovery(profile.cooldown,training)/1000};
  const hit=withinReach&&!deflected?(counter?'counter' as const:'strike' as const):null;
  return {motion,hit,deflected,tooClose:reach==='too-close'};
 }

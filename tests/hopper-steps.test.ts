@@ -35,3 +35,45 @@ test('Hopper sidesteps avoid the entire locked path and allow the equipped retur
  assert.ok(marks>samples);
  console.log({samples,marks});
 });
+
+test('A committed broadside interrupts in place once, without canceling contact or a chained rush',()=>{
+ const origin={x:16,y:8},aim={x:16,y:10};
+ const m:HopperMotion={...freshHopper(),phase:'windup',pattern:'lunge',elapsed:.55,feet:origin,origin,aim};
+ for(const phase of ['windup','charge'] as const){
+  const feet={x:16,y:phase==='charge'?9:8},rush={...m,phase,feet,elapsed:phase==='charge'?.14:.55};
+  for(const x of [14.6,17.4]){
+   const p={x,y:feet.y};
+   const strike=swingFieldWeapon(rush,p,'rod')!;
+   assert.equal(strike.hit,'counter');
+   assert.deepEqual(strike.motion.feet,feet);
+   assert.equal(strike.motion.phase,'recover');
+   assert.equal(strike.motion.aim,null);
+   assert.equal(swingFieldWeapon(strike.motion,p,'rod'),null);
+   assert.equal(swingFieldWeapon({...strike.motion,strikeCooldown:0},p,'rod')?.hit,'strike');
+   for(const excluded of [{contact:true},{guard:.1},{chained:true as const},{pattern:'splash' as const},{strikeCooldown:.1}]){
+    assert.notEqual(swingFieldWeapon({...rush,...excluded},p,'rod')?.hit,'counter');
+   }
+   assert.notEqual(swingFieldWeapon(rush,p,'bow')?.hit,'counter');
+  }
+ }
+ for(const p of [{x:16,y:9},{x:16,y:7},{x:16.6,y:8},{x:19,y:8}]){
+  assert.notEqual(swingFieldWeapon(m,p,'rod')?.hit,'counter');
+ }
+ assert.equal(swingFieldWeapon({...m,elapsed:.54},{x:17.4,y:8},'rod')?.deflected,true);
+});
+
+test('Closing on the flank respects each weapon and leaves a pure sidestep for the landing',()=>{
+ const origin={x:16,y:8},aim={x:16,y:9.6};
+ const m:HopperMotion={...freshHopper(),phase:'windup',pattern:'lunge',elapsed:.75,feet:origin,origin,aim};
+ for(const [weapon,reach] of [['rod',1.8],['pike',2.95],['maul',1.55],['blade',1.35]] as const){
+  const near={x:16+reach-.01,y:8};
+  assert.equal(swingFieldWeapon(m,near,weapon)?.hit,'counter');
+  assert.equal(swingFieldWeapon(m,{...near,x:near.x+.02},weapon)?.hit,null);
+ }
+ assert.equal(swingFieldWeapon(m,{x:17.3,y:8},'pike')?.tooClose,true);
+ for(const weapon of ['staff','bow','stormglass','repeater'] as const){
+  assert.notEqual(swingFieldWeapon(m,{x:17.5,y:8},weapon)?.hit,'counter');
+ }
+ const pass={...m,phase:'charge' as const,feet:{x:16,y:9.45},elapsed:.255};
+ assert.notEqual(swingFieldWeapon(pass,{x:17.26,y:9.6},'rod')?.hit,'counter');
+});

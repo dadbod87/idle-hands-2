@@ -34,7 +34,7 @@ import {
  type PumpworksState,type PumpworksAction,type PumpworksPlace, fieldArmorFinish } from '../game/pumpworks.ts';
 import {
  canQueueHopper,resolveHopperQueue,type HopperQueue,braceForHopper,freshHopper,hopperLeash,hopperNotices,retreatHopper,hopperOpen,inPracticeReach,practiceReachHint,pushHopper,
- hopperWindow,stepHopper,swingFieldWeapon,patrolHopper,FIELD_IMPACT_MS,type FieldImpact,type HopperMotion,
+ hopperWindow,hopperFlank,stepHopper,swingFieldWeapon,patrolHopper,FIELD_IMPACT_MS,type FieldImpact,type HopperMotion,
 } from '../game/pumpworks-chase.ts';
 import {PRACTICE_BELL} from '../game/pumpworks-room.ts';
 import type {Point} from '../game/world.ts';
@@ -473,7 +473,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    if(!practice&&(!state.fight||hopper.phase==='idle'||hopper.strikeCooldown>0||!hopperLeash(context.position)))return;
    if(state.overtime&&state.fight&&!hopperOpen(hopper))return;
    stride.discard();
-   if(state.fight&&canQueueHopper(hopper,context.position,weapon,state.weaponPractice?.[weapon])){
+   if(state.fight&&!hopperFlank(hopper,context.position,weapon,state.weaponPractice?.[weapon])&&canQueueHopper(hopper,context.position,weapon,state.weaponPractice?.[weapon])){
     queued={weapon,revision:state.revision,expires:now+300};
    }else if(weapon==='bow')draw={from:{...context.position},remaining:BOW_DRAW_SECONDS,practice};
    else attackWith(weapon,context.position,practice,now);
@@ -603,17 +603,18 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    fieldReach(weapon,Math.hypot(position.x-hopper.feet.x,position.y-hopper.feet.y),state.weaponPractice?.[weapon]):null;
   const counter=!weapon?'Equip gear':reach==='too-close'?'Step back':reach==='out-of-range'?'Move closer':
    loading||magazine?.rounds===0?'Reload':hopper.strikeCooldown>0?'Recovering':'Counter now';
+  const flank=!!weapon&&!state?.overtime&&!strikeDisabled&&hopperFlank(hopper,position,weapon,state?.weaponPractice?.[weapon]);
   const canQueue=!remote&&state?.fight&&weapon&&!strikeDisabled&&canQueueHopper(hopper,position,weapon,state.weaponPractice?.[weapon]);
   const firstRush=state?.doubleTime&&hopper.pattern==='lunge'&&!hopper.secondRush;
   const beat=state?.doubleTime?(hopper.pattern==='splash'?'3/3 · ':firstRush?'1/3 · ':'2/3 · '):
    hopper.pattern==='lunge'?'1/2 · ':'2/2 · ';
   const pair=state?.overtime&&state.fight&&windowCue&&windowCue.kind!=='counter'?
    beat+(windowCue.kind==='clear'?(firstRush?'Rush next':hopper.pattern==='lunge'?'Splash next':'Stay clear'):windowCue.kind==='guard'?'Braced':hopper.pattern==='lunge'?'Sidestep':'Run out'):null;
-  const status=unavailable?'Confirming field':queued?'Hit queued':pair?pair:canQueue?'Queue hit':windowCue&&windowCue.kind!=='counter'?windowCue.text:
+  const status=unavailable?'Confirming field':queued?'Hit queued':pair?pair:flank?'Strike the fin':canQueue?'Queue hit':windowCue&&windowCue.kind!=='counter'?windowCue.text:
    draw?'Drawing bow':bonusBand?'Extra reach · +'+bonusBand:practice?(weapon==='bow'||weapon==='repeater'?'Try a shot':defensiveCast(weapon)?'Try a pulse':weapon==='pike'?'Practice band · thrust':'Try a swing'):
    bellReach==='too-close'?'Practice bell · step back':bellReach==='out-of-range'?'Practice bell · move closer':
    windowCue?.kind==='counter'?counter:hopper.guard>0?'Braced':text;
-  const hint=!!canQueue||!busy&&windowCue?.kind==='counter'&&counter==='Counter now'&&!draw;
+  const hint=flank||!!canQueue||!busy&&windowCue?.kind==='counter'&&counter==='Counter now'&&!draw;
   if(hint&&!host.controls.hasAttribute('data-counter-ready')&&host.combat().able&&!browserPaused&&!windowUnfocused)host.cue('opening');
   if(host.controls.hasAttribute('data-counter-ready')!==hint)host.controls.toggleAttribute('data-counter-ready',hint);
   const enemyHealth=hopper.phase!=='idle'?state?.fight?.health:null;

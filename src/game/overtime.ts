@@ -7,7 +7,7 @@ export const OVERTIME_TIMING={windupSeconds:HOPPER_MOVEMENT.windupSeconds,restSe
 // In Double Time the first lunge hands off to one further lunge.
 // Both shifts leave a full splash warning before the counter.
 export function overtimeStep(m:HopperMotion,player:Point,dt:number,doubleTime=false):HopperStep{
- const result=stepHopper(m,player,dt,9,OVERTIME_TIMING);
+ const result=stepHopper({...m,chained:true},player,dt,9,OVERTIME_TIMING);
  const next=result.motion;
  if(m.phase!=='charge'||m.pattern!=='lunge'||next.phase!=='recover')return result;
  // The next rush locks once, when the first one has finished. No

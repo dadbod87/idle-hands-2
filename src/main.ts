@@ -1652,6 +1652,7 @@ const pumpworks=createPumpworks({
 if(!townMode)scene.consumeStep=pumpworks.consumeStep;
 scene.pumpworksState=pumpworks.current;
 scene.pumpworksEncounter=pumpworks.encounter;
+scene.onHopperStrike=pumpworks.strike;
 scene.fieldArmorCondition=armor=>{
  if(!town)return;
  if(isLowerRoom(session.room))return town.depthsView?.room===session.room?town.depthsView.armorCondition:undefined;

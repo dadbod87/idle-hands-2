@@ -1712,3 +1712,44 @@ for(const [width,height,reduce] of [[320,640,false],[667,375,true],[1280,800,fal
   }finally{await page.close();}
  });
 }
+
+for(const touch of [true,false])test('Hopper flank interrupt without Step or Brace · '+(touch?'touch':'keyboard'),async({browser},info)=>{
+ const page=await browser.newPage({hasTouch:touch,viewport:touch?{width:320,height:640}:{width:1280,height:800},reducedMotion:touch?'reduce':'no-preference'});
+ try{
+  await page.addInitScript(()=>{
+   localStorage.setItem('ih2:world-effects','off');
+   localStorage.setItem('ih2:local-music','off');
+   if(localStorage.getItem('ih2:pumpworks:v1'))return;
+   localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'pumpworks',position:{x:16.2,y:9.75}}));
+   localStorage.setItem('ih2:pumpworks:v1',JSON.stringify({
+    version:1,revision:1,health:8,rod:'equipped',oatcake:'packed',satchel:'carried',
+    fight:{health:9},recovering:false,cleared:false,reported:false,rematch:false,
+   }));
+  });
+  await page.goto('/?sky-study=1&phase=day&weather=clear');
+  await page.addStyleTag({content:'.pump-readout,#feedback{visibility:hidden!important}'});
+  const point=async(x:number,y:number)=>page.evaluate(({x,y})=>{
+   const at=(window as Window&{__pilot:Pilot}).__pilot.screenPoint(x,y);
+   const rect=document.querySelector('canvas')!.getBoundingClientRect();
+   return {x:at.x+rect.left,y:at.y+rect.top};
+  },{x,y});
+  await expect.poll(async()=>(await read(page))?.combat.hopper.phase,{intervals:[16]}).toBe('windup');
+  const side=await point(17.6,8.3);
+  if(touch)await page.touchscreen.tap(side.x,side.y);else await page.mouse.click(side.x,side.y);
+  await expect(page.locator('#pump-controls .pump-readout')).toContainText('Strike the fin',{timeout:1150});
+  await page.screenshot({path:info.outputPath('fin.png')});
+  const body=await point(16.2,7.5);
+  const strike=()=>touch?page.touchscreen.tap(body.x,body.y):page.keyboard.press('Space');
+  await strike();
+  await expect.poll(async()=>(await read(page))?.combat.enemyHealth,{intervals:[16],timeout:400}).toBe(5);
+  await strike();
+  const hit=(await read(page))!;
+  expect(hit.combat.hopper).toMatchObject({phase:'recover',counterUsed:true,aim:null});
+  expect(hit.combat.enemyHealth).toBe(5);
+  expect(hit.state.health).toBe(8);
+  expect(hit.walking).toBe(false);
+  await page.screenshot({path:info.outputPath('counter.png')});
+  await page.reload();
+  await expect.poll(async()=>(await read(page))?.state.fight?.health).toBe(5);
+ }finally{await page.close();}
+});

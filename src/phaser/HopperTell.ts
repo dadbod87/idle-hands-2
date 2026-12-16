@@ -19,7 +19,7 @@ export function hopperTell(m:HopperMotion|undefined,reduced:boolean,shared:boole
 
 // At rest the fluted fins fold under the shell. A lunge flares two
 // pointed reeds. The round cheek sacs are exclusive to a splash.
-export function drawHopperTell(g:Phaser.GameObjects.Graphics,tell:ReturnType<typeof hopperTell>){
+export function drawHopperTell(g:Phaser.GameObjects.Graphics,tell:ReturnType<typeof hopperTell>,flank=0){
  g.clear().setVisible(!!tell);
  if(!tell)return;
  const p=tell.pressure;
@@ -34,6 +34,16 @@ export function drawHopperTell(g:Phaser.GameObjects.Graphics,tell:ReturnType<typ
    g.fillStyle(0xfff6c2).fillCircle(x+side*r*.28,-23-r*.43,1.5);
    g.lineStyle(2,0x285850,1).lineBetween(x-side*3,-23+r*.51,x+side*4,-23+r*.28);
   }else{
+   if(flank===side){
+    // An unfurled fin and exposed pale ribs read even without the floor ink.
+    for(const n of [0,1,2]){
+     const y=-25-n*11,tip=x+side*(17-n*7);
+     g.fillStyle(0x173a3a).fillTriangle(x-side*10,y-6,tip+side*3,y-21,x+side*2,y+9);
+     g.fillStyle(0x44c9ab).fillTriangle(x-side*6,y-4,tip,y-17,x+side*2,y+6);
+     g.lineStyle(3,0xfff6c2).lineBetween(x-side*3,y+1,tip-side*4,y-12);
+    }
+    continue;
+   }
    for(let n=1;n>=0;n--){
     const y=-23-n*9;
     const tip=x+side*(10+p*6-n*3);

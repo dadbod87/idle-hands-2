@@ -115,9 +115,9 @@ import {KERCHIEF_COLORS,validKerchief,type FieldKerchief,type KerchiefTie} from 
 import {SEWING_TABLE} from '../game/tailoring.ts';
 import {KERCHIEF_RIG_WIDTH,KERCHIEF_INK,KERCHIEF_OUTLINES,KERCHIEF_TRIM,KERCHIEF_GOLD_TRIM} from '../art/field-kerchief.ts';
 import {armorArtName,validWornArmor,type FieldArmor,type VestFinish,type WornArmor} from '../game/field-appearance.ts';
-import {BOW_DRAW_SECONDS,BOW_TRACE_MS,ROD_SWEEP_MS,STAFF_PULSE_MS,FIELD_WEAPONS,fieldReachLimit,equippedFieldWeapon,type FieldWeapon,type BowDraw,type BowTrace,type RodSweep,type StaffPulse} from '../game/field-weapons.ts';
+import {BOW_DRAW_SECONDS,BOW_TRACE_MS,ROD_SWEEP_MS,STAFF_PULSE_MS,FIELD_WEAPONS,fieldReach,fieldReachLimit,equippedFieldWeapon,type FieldWeapon,type BowDraw,type BowTrace,type RodSweep,type StaffPulse} from '../game/field-weapons.ts';
 import type {MossbankSurvey} from '../game/mossbank.ts';
-import {FIELD_IMPACT_MS,HOPPER_MOVEMENT,hopperSteps,hopperOpen,practiceReachHint,type FieldImpact,type HopperMotion} from '../game/pumpworks-chase.ts';
+import {FIELD_IMPACT_MS,HOPPER_MOVEMENT,hopperSteps,hopperOpen,hopperFlank,practiceReachHint,type FieldImpact,type HopperMotion} from '../game/pumpworks-chase.ts';
 import {INKWOOD_MOSSBANK_ROAD,MOSSBANK_ROAD,MOSSBANK_STOPS,MOSSBANK_TREES} from '../game/mossbank-room.ts';
 import {FORGE_STOP,HOPPER_FEET,LOST_PROPERTY_SHELF,PRACTICE_BELL,PUMPWORKS_DOOR} from '../game/pumpworks-room.ts';
 import {HOPPER_HEALTH,type PumpworksState} from '../game/pumpworks.ts';
@@ -1463,6 +1463,8 @@ export class WorldScene extends Phaser.Scene {
   }
   pumpworksState?:()=>PumpworksState|null;
   pumpworksEncounter?:()=>{hopper:HopperMotion;impact:FieldImpact|null;draw:BowDraw|null;shot:BowTrace|null;sweep:RodSweep|null;pulse:StaffPulse|null;enemyHealth:number|null;recovering:boolean};
+  onHopperStrike?:()=>void;
+  private finSide=0;
   private hopperFall?:HopperFall;
   private hopper?:Phaser.GameObjects.Image;
   private hopperShadow?:Phaser.GameObjects.Ellipse;
@@ -1844,7 +1846,11 @@ export class WorldScene extends Phaser.Scene {
     this.hopper.setRotation(tell?.angle??recoil*.15*(feet.x<this.session.position.x?-1:1));
     const gills=this.hopperGills;
     if(gills&&(tell||gills.visible)){
-      drawHopperTell(gills,tell);
+      const kit=tell&&state?.fight&&!state.overtime&&equippedFieldWeapon(state);
+      const side=kit&&motion&&hopperFlank(motion,this.session.position,kit,state.weaponPractice?.[kit])?
+        (this.session.position.x<feet.x?-1:1):0;
+      this.finSide=side;
+      drawHopperTell(gills,tell,side);
       if(tell)gills.setPosition(x,this.hopper.y).setDepth(y+.1).setScale(1,tell.height).setRotation(tell.angle);
     }
     const health=encounter?.enemyHealth;
@@ -2298,7 +2304,7 @@ export class WorldScene extends Phaser.Scene {
     this.mossbankWren=undefined;this.mossbankValleySign=undefined;this.mossbankRipples=[];
     this.steam=undefined;
     this.depthsArt=undefined;this.lantern=undefined;this.lanternGlow=undefined;this.requestedLanternArt.clear();
-    this.hopperFall=undefined;this.hopper=undefined;this.hopperGills=undefined;this.hopperShadow=undefined;this.hopperWarning=undefined;this.hopperName=undefined;this.lostPropertySign=undefined;this.practiceSign=undefined;
+    this.hopperFall=undefined;this.hopper=undefined;this.hopperGills=undefined;this.finSide=0;this.hopperShadow=undefined;this.hopperWarning=undefined;this.hopperName=undefined;this.lostPropertySign=undefined;this.practiceSign=undefined;
     this.fieldNumbers=undefined;this.combatInk=undefined;this.soundingRod=undefined;this.fieldBow=undefined;this.fieldStaff=undefined;this.fieldBlade=undefined;this.fieldVest=undefined;this.vestWear=undefined;this.vestWearKey='';this.forgeGlow=undefined;this.fieldKerchief=undefined;this.peerLocalKerchief=undefined;this.localWorkshopCoat=undefined;this.localRainCape=undefined;this.localBuckler=undefined;this.localMaul=undefined;this.localPike=undefined;this.localRepeater=undefined;this.localStormglass=undefined;this.localPin=undefined;this.practiceBand=undefined;this.practiceBandWeapon=null;this.practiceBandReach=0;this.bootLayer=undefined;this.shirtLayer=undefined;this.trousersLayer=undefined;this.gloveLayer=undefined;
     this.decorationKey='';
     this.decorationViews=[];
@@ -3046,6 +3052,21 @@ export class WorldScene extends Phaser.Scene {
           const target=bankTap(this.bankRun,this.session.position,to);
           if(!this.session.walk(target))this.onWalkFailure?.();
           return;
+        }
+        // A release on the moving shell uses the same strike as Space.
+        // Leave the ground under its feet and all drag steering available.
+        if(this.room==='pumpworks'&&this.hopper?.visible&&this.onHopperStrike&&this.pumpworksState?.()?.fight){
+          const body=this.hopper,field=this.pumpworksState(),resident=this.session.position;
+          const weapon=field&&equippedFieldWeapon(field),rush=this.pumpworksEncounter?.().hopper;
+          // A tap through a distant shell is a movement order. Keep the
+          // floor at its feet available for circling even at close quarters.
+          const dx=pos.x-body.x,dy=(pos.y-body.y)/body.scaleY;
+          const shell=Math.hypot(dx/38,(dy+30)/24)<=1;
+          const fin=this.finSide&&Math.hypot((dx-this.finSide*33)/21,(dy+49)/22)<=1;
+          if((shell||fin)&&rush&&rush.phase!=='idle'&&field&&weapon&&fieldReach(weapon,
+            Math.hypot(resident.x-rush.feet.x,resident.y-rush.feet.y),field.weaponPractice?.[weapon])==='ready'){
+            this.onHopperStrike();return;
+          }
         }
         if(this.room==='pumpworks'&&(this.pumpworksEncounter?.().hopper.phase??'idle')!=='idle'||isLowerRoom(this.room)&&!!this.depthsView?.()?.enemy){
           if(!this.session.walk(to))this.onWalkFailure?.();

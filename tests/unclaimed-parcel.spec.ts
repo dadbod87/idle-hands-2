@@ -363,7 +363,15 @@ for(const reduced of [false,true])test('Inkwood bridge prepares the far bank and
    // another round of requests, including a short landscape return.
    for(const [width,height,x,y,room] of [[320,690,25.5,11,'trail'],[844,390,9,24,'square']] as const){
     await page.setViewportSize({width,height});
-    await expect.poll(()=>page.locator('canvas').evaluate(c=>c.getBoundingClientRect().width)).toBeGreaterThan(width*.9);
+    // CSS can already report the new width while screenPoint still
+    // projects onto the previous frame. Wait for the displayed playfield.
+    await expect.poll(()=>page.evaluate(()=>{
+     const v=(window as any).__pilot.metrics().visual.camera;
+     const world=document.querySelector('.world-wrap')!.getBoundingClientRect();
+     const canvas=document.querySelector('canvas')!.getBoundingClientRect();
+     return canvas.width>innerWidth*.9&&Math.abs(canvas.width-world.width)<1&&Math.abs(canvas.height-world.height)<1&&
+      Math.abs(v.worldView.width*v.zoom-world.width)<1&&Math.abs(v.worldView.height*v.zoom-world.height)<1;
+    })).toBe(true);
     const tap=await page.evaluate(([x,y])=>{
      const p=(window as any).__pilot.screenPoint(x,y);
      const rect=document.querySelector('canvas')!.getBoundingClientRect();

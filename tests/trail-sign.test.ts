@@ -1,5 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {orchardTagPose} from '../src/phaser/OrchardTag.ts';
 import {fitTrailSign,signVisibility} from '../src/phaser/Wayplate.ts';
 
 test('Inkwood labels and their seals stay whole at either edge as the camera moves',()=>{
@@ -31,5 +32,25 @@ test('town signs clear the entire walker and recover on both sides without a sta
   }
   assert.equal(signVisibility(0,-40,w,24),1);
   assert.equal(signVisibility(0,102,w,24),1);
+ }
+});
+
+test('harvest signs keep the whole label in frame and clear the resident and both vertical edges',()=>{
+ for(const width of [320,540,667,1280]){
+  const view={left:80,right:80+width,top:42,bottom:258};
+  const pose=(x:number,y:number,feetX=0,feetY=0)=>orchardTagPose(x,y,210,26,view,feetX,feetY);
+  for(let x=view.left-12;x<=view.right+12;x+=2){
+   const {center,alpha}=pose(x,135);
+   if(alpha){
+    assert.ok(center-105>=view.left+9&&center+105<=view.right-9);
+    assert.equal(pose(x,135,center,166).alpha,0);
+   }
+   for(const y of [42,50,60,240,253,258])assert.equal(pose(x,y).alpha,0);
+  }
+  assert.equal(pose(view.left,135).alpha,0);
+  assert.equal(pose(view.left+width/2,135,view.left+width/2,99).alpha,1);
+  assert.equal(pose(view.left-10,135).alpha,0);
+  assert.equal(pose(view.right+10,135).alpha,0);
+  assert.equal(pose(view.left+width/2,135).alpha,1);
  }
 });

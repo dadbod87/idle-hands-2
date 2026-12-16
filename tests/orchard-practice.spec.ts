@@ -219,3 +219,32 @@ test('Jun gives a narrow-phone resident one useful orchard walk without changing
   expect(api).toEqual([]);
  }finally{await context.close();}
 });
+
+test('a tucked harvest label still walks to the right tree before offering an apple',async({browser,baseURL},info)=>{
+ const page=await browser.newPage({viewport:{width:540,height:840},hasTouch:true});
+ try{
+  await page.addInitScript(()=>{
+   if(localStorage.getItem('ih2:pilot-position:v1'))return;
+   localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({
+    version:1,room:'square',position:{x:97.4,y:36.6}
+   }));
+  });
+  await page.goto(baseURL+'/?sky-study=1&phase=dusk&weather=clear');
+  await page.waitForFunction(()=>(window as any).__pilot?.metrics()?.ready);
+  await expect(page.locator('#interact')).toHaveAccessibleName('Inspect Forked branch');
+  await page.screenshot({path:info.outputPath('edge.png')});
+  // Left half of the clamped sign, outside the other tree's world hit box.
+  const point=await page.evaluate(()=>(window as any).__pilot.screenPoint(101.8,40.32));
+  await page.locator('canvas').tap({position:point});
+  await expect(page.getByRole('dialog')).toHaveAccessibleName('Over-the-path branch',{timeout:10000});
+  expect((await roomState(page)).nearby).toBe('orchard-branch-over-the-path');
+  expect(await pantry(page)).toBeNull();
+  await page.getByRole('button',{name:'Pick an apple'}).tap();
+  await expect.poll(async()=>(await pantry(page))?.apples).toBe(1);
+  await page.reload();
+  await page.waitForFunction(()=>(window as any).__pilot?.metrics()?.ready);
+  expect((await roomState(page)).nearby).toBe('orchard-branch-over-the-path');
+  await page.screenshot({path:info.outputPath('picked.png')});
+  expect((await pantry(page)).apples).toBe(1);
+ }finally{await page.close();}
+});

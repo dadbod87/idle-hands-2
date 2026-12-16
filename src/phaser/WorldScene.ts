@@ -141,6 +141,7 @@ import {paintRoom} from './HomeLight.ts';
 import {finishHouse,finishIllustration} from './HouseFront.ts';
 import {gardenTrim,planterRim} from './GardenTrim.ts';
 import {wayplate} from './Wayplate.ts';
+import {OrchardTag} from './OrchardTag.ts';
 import {TownCommonsLife} from './TownCommonsLife.ts';
 import {commonsFrame,type CommonsSign} from '../art/commons-life.ts';
 import {drawMarketBunting,drawTownCommons} from './TownCommons.ts';
@@ -829,16 +830,16 @@ export class WorldScene extends Phaser.Scene {
   orchardState?:()=>OrchardPantry|null|undefined;
   orchardNow:()=>number=Date.now;
   private orchardTable?:Phaser.GameObjects.Image;
-  private orchardTableLabel?:Phaser.GameObjects.Text;
+  private orchardTableLabel?:OrchardTag;
   private orchardMotion:{started:number;facing:Facing}|null=null;
-  private orchardLabels:Array<{stop:typeof ORCHARD_STOPS[number];label:Phaser.GameObjects.Text}>=[];
+  private orchardLabels:Array<{stop:typeof ORCHARD_STOPS[number];tag:OrchardTag}>=[];
   private orchardLabelTick=0;
   private paintOrchardTags(){
     if(this.room!=='square'||!this.orchardState)return;
     const state=this.orchardState();
     if(state===undefined){
       if(this.orchardLabels.length){
-        for(const item of this.orchardLabels)item.label.destroy();
+        for(const item of this.orchardLabels)item.tag.destroy();
         this.orchardLabels=[];
         this.orchardTable?.destroy();
         this.orchardTable=undefined;
@@ -848,27 +849,29 @@ export class WorldScene extends Phaser.Scene {
     }
     if(!this.orchardLabels.length){
       for(const stop of ORCHARD_STOPS){
-        const x=(stop.point.x+.5)*TILE,y=(stop.point.y+1.12)*TILE;
-        const label=this.add.text(x,y,stop.name,{fontFamily:'Georgia,serif',fontSize:12,color:'#343c36',
-          backgroundColor:'#f3e6c5',padding:{x:5,y:3}}).setOrigin(.5).setDepth(y);
-        this.orchardLabels.push({stop,label});
+        // Leave a full tile between the interaction point and its sign.
+        const x=(stop.point.x+.5)*TILE,y=(stop.point.y+1.62)*TILE;
+        this.orchardLabels.push({stop,tag:new OrchardTag(this,x,y,stop.name,'unknown')});
       }
       const stand=COMMONS_STOPS.find(stop=>stop.id==='commons-orchard')!.point;
       const depth=(stand.y+.08)*TILE;
       const x=(stand.x+2.2)*TILE,y=(stand.y+.62)*TILE;
       this.orchardTable=this.add.image(x,depth,'orchard-packing-table').setScale(.72).setOrigin(.5,.93).setDepth(depth);
-      this.orchardTableLabel=this.add.text(x,y,'Packing table',{fontFamily:'Georgia,serif',fontSize:12,color:'#343c36',
-        backgroundColor:'#f3e6c5',padding:{x:5,y:3}}).setOrigin(.5).setDepth(y);
+      this.orchardTableLabel=new OrchardTag(this,x,y,'Packing table','table');
     }
     const tick=performance.now();
-    if(tick<this.orchardLabelTick||!this.closeToOrchard())return;
-    this.orchardLabelTick=tick+1000;
-    const now=this.orchardNow();
-    for(const item of this.orchardLabels){
-      const id=orchardBranchFromStop(item.stop.id)!;
-      const text=item.stop.name+(state?(state.ripeAt[id]<=now?' · ripe':' · ripening'):'');
-      if(item.label.text!==text)item.label.setText(text);
+    if(tick>=this.orchardLabelTick&&this.closeToOrchard()){
+      this.orchardLabelTick=tick+1000;
+      const now=this.orchardNow();
+      for(const {stop,tag} of this.orchardLabels){
+        const id=orchardBranchFromStop(stop.id)!;
+        tag.set(state?(state.ripeAt[id]<=now?'ripe':'ripening'):'unknown');
+      }
     }
+    const view=this.cameras.main.worldView;
+    const x=(this.session.position.x+.5)*TILE,y=(this.session.position.y+.5)*TILE;
+    for(const {tag} of this.orchardLabels)tag.follow(view,x,y);
+    this.orchardTableLabel?.follow(view,x,y);
   }
   private closeToOrchard(){
     return this.session.room==='square'&&this.session.position.x>85&&this.session.position.y>25&&
@@ -2986,9 +2989,9 @@ export class WorldScene extends Phaser.Scene {
         // They never open a panel or authorize a command from a distance.
         const sign=this.room==='square'?this.commonsSigns.find(s=>pos.x>=s.hit.x&&pos.x<=s.hit.x+s.hit.width&&pos.y>=s.hit.y&&pos.y<=s.hit.y+s.hit.height):undefined;
         const woodland=this.woodlandSigns.find(({label})=>label.alpha>.5&&this.gardenLabelHit(label).contains(pos.x,pos.y));
-        const branch=this.orchardLabels.find(item=>this.gardenLabelHit(item.label).contains(pos.x,pos.y));
+        const branch=this.orchardLabels.find(({tag})=>tag.label.alpha>.5&&this.gardenLabelHit(tag.label).contains(pos.x,pos.y));
         const table=this.orchardTable?.getBounds().contains(pos.x,pos.y)||
-          this.orchardTableLabel&&this.gardenLabelHit(this.orchardTableLabel).contains(pos.x,pos.y);
+          this.orchardTableLabel&&this.orchardTableLabel.label.alpha>.5&&this.gardenLabelHit(this.orchardTableLabel.label).contains(pos.x,pos.y);
         const depot=this.depotViews.find(({label,marker})=>label.alpha>.5&&(this.gardenLabelHit(label).contains(pos.x,pos.y)||
           marker.visible&&Phaser.Math.Distance.Squared(pos.x,pos.y,marker.x,marker.y)<9**2));
         const target=label>=0?this.gardenLabelTargets[label]:depot?.resource??woodland?.id??branch?.stop.id??(table?'commons-orchard':sign?.id);

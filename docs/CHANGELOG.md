@@ -1,3 +1,7 @@
+## December 16 · Catch a fin
+
+Circle toward the Silt Hopper and hit the pale fan to cut off its jump. On victory the mill race fills, the wheel turns and a wax seal appears at the inspection desk. The paperwork is finally doing something useful.
+
 ## December 15 · Second-class passage
 
 - The lampwright’s gears follow rapid turns and sound different notes. The fitted lens can lead you to the bridge.

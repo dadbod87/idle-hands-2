@@ -596,7 +596,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   if(host.controls.dataset.window!==mode)host.controls.dataset.window=mode;
   const width=Math.round(100*(windowCue?.fraction??0))+'%';
   if(fieldReadout.style.getPropertyValue('--window-left')!==width)fieldReadout.style.setProperty('--window-left',width);
-  const text=state?.cleared?'Cleared':hopper.returning?'Heading home':
+  const text=state?.cleared?(state.reported?'Cleared':'Seal at desk'):hopper.returning?'Heading home':
    hopper.phase==='charge'&&hopper.contact?'Impact':hopper.phase==='recover'?'Recovering':hopper.phase==='chase'?'Chasing':'Cross the bridge';
   const bellReach=weapon&&state&&!state.fight&&!state.recovering?practiceReachHint(position,weapon,state.weaponPractice?.[weapon]):null;
   const reach=weapon&&state?.fight&&hopperOpen(hopper)?
@@ -1186,7 +1186,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
     if(state.satchel==='at-pump')lostProperty(true);
     else panel.append(paragraph('The shelf is empty.'));
    }else if(place==='desk'){
-    panel.append(paragraph(state.reported?'The inspection seal is in your Journal. The desk has been officially vacated.':state.cleared?'The pump turns freely. Stamp the inspection record to finish the outing.':'The inspection can wait until the hopper leaves the machinery alone.'));
+    panel.append(paragraph(state.reported?'The inspection seal is in your Journal. The desk has been officially vacated.':state.cleared?'The pump turns freely. The hopper has been reassigned to a position outside the machinery. Stamp the inspection record to finish the outing.':'The inspection can wait until the hopper leaves the machinery alone.'));
     if(state.cleared&&!state.reported)add('Take the field seal','report');
    }
    const status=paragraph(note);

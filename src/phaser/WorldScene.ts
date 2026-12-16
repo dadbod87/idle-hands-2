@@ -45,7 +45,7 @@ import {inkwoodNest} from '../art/inkwood-nest.ts';
 import {meadowTap} from '../art/meadow-steps.ts';
 import {counterMark,currentCast,MARK_REVEAL_MS} from '../art/storm-weather.ts';
 import type {BorderFinish} from '../game/garden-fence.ts';
-import {hallStation,pumpworksHall} from './PumpworksHall.ts';
+import {hallStation,pumpworksHall,PumpDrive} from './PumpworksHall.ts';
 import {homeItemArt,carpentryDirectory} from '../art/joinery.ts';
 import {teaArt} from '../art/tiny-tea.ts';
 import {teaTin,teaMenu,type Round,type Blend} from '../game/tiny-tea.ts';
@@ -1468,6 +1468,7 @@ export class WorldScene extends Phaser.Scene {
   private hopperFall?:HopperFall;
   private hopper?:Phaser.GameObjects.Image;
   private hopperShadow?:Phaser.GameObjects.Ellipse;
+  private pumpDrive?:PumpDrive;
   private hopperGills?:Phaser.GameObjects.Graphics;
   private hopperWarning?:Phaser.GameObjects.Graphics;
   private fieldNumbers?:{player:HitLabel;enemy:HitLabel;last:number};
@@ -1821,12 +1822,18 @@ export class WorldScene extends Phaser.Scene {
   paintPumpworks(){
     if(!this.hopper||!this.hopperWarning||!this.hopperName||!this.combatInk)return;
     const state=this.pumpworksState?.(),encounter=this.pumpworksEncounter?.(),motion=encounter?.hopper;
+    this.pumpDrive?.paint(!!state?.cleared,!!state?.reported,this.reducedMotion.matches,performance.now());
     const weapon=state&&!state.fight&&!state.recovering?equippedFieldWeapon(state):null;
     const marks=weapon?state?.weaponPractice?.[weapon]:0;
     this.paintPracticeRange(weapon&&practiceReachHint(this.session.position,weapon,marks)?weapon:null,marks);
     // The shelf is behind the last safe sidestep on the bridge.
     // Its label can obscure a moving resident, but is needed after recovery.
-    this.lostPropertySign?.setVisible(!state?.fight);
+    const shelf=this.lostPropertySign;
+    if(shelf){
+      const view=this.cameras.main.worldView;
+      shelf.setVisible(!state?.fight&&shelf.x-shelf.width/2>=view.left&&shelf.x+shelf.width/2<=view.right&&
+        shelf.y-shelf.height>=view.top&&shelf.y<=view.bottom);
+    }
     const feet=motion?.feet??HOPPER_FEET;
     const x=(feet.x+.5)*TILE,y=(feet.y+.5)*TILE;
     const visible=!state?.cleared;
@@ -2304,7 +2311,7 @@ export class WorldScene extends Phaser.Scene {
     this.mossbankWren=undefined;this.mossbankValleySign=undefined;this.mossbankRipples=[];
     this.steam=undefined;
     this.depthsArt=undefined;this.lantern=undefined;this.lanternGlow=undefined;this.requestedLanternArt.clear();
-    this.hopperFall=undefined;this.hopper=undefined;this.hopperGills=undefined;this.finSide=0;this.hopperShadow=undefined;this.hopperWarning=undefined;this.hopperName=undefined;this.lostPropertySign=undefined;this.practiceSign=undefined;
+    this.hopperFall=undefined;this.hopper=undefined;this.pumpDrive=undefined;this.hopperGills=undefined;this.finSide=0;this.hopperShadow=undefined;this.hopperWarning=undefined;this.hopperName=undefined;this.lostPropertySign=undefined;this.practiceSign=undefined;
     this.fieldNumbers=undefined;this.combatInk=undefined;this.soundingRod=undefined;this.fieldBow=undefined;this.fieldStaff=undefined;this.fieldBlade=undefined;this.fieldVest=undefined;this.vestWear=undefined;this.vestWearKey='';this.forgeGlow=undefined;this.fieldKerchief=undefined;this.peerLocalKerchief=undefined;this.localWorkshopCoat=undefined;this.localRainCape=undefined;this.localBuckler=undefined;this.localMaul=undefined;this.localPike=undefined;this.localRepeater=undefined;this.localStormglass=undefined;this.localPin=undefined;this.practiceBand=undefined;this.practiceBandWeapon=null;this.practiceBandReach=0;this.bootLayer=undefined;this.shirtLayer=undefined;this.trousersLayer=undefined;this.gloveLayer=undefined;
     this.decorationKey='';
     this.decorationViews=[];
@@ -2765,6 +2772,7 @@ export class WorldScene extends Phaser.Scene {
         label(x+.5,y+.7,'Lower Pumpworks ↓');
       }
       pumpworksHall(this);
+      this.pumpDrive=new PumpDrive(this);
       hallStation(this,'locker',3,8.6,'Survey locker');
       hallStation(this,'bench',3,4.6,'Dry bench');
       const fx=FORGE_STOP.point.x*TILE,fy=5.3*TILE;
@@ -2804,7 +2812,7 @@ export class WorldScene extends Phaser.Scene {
             .lineBetween(x+dx*8,y+dy*8,x+dx*2+dy*5,y+dy*2-dx*5);
         }
       }
-      hallStation(this,'desk',21.7,5.95,'Inspection desk');
+      hallStation(this,'desk',21.7,5.95,'Inspection desk',()=>this.actor);
       wayplate(this,2.4*TILE,17.05*TILE,'Willow meadow ↓',true);
       const hx=(HOPPER_FEET.x+.5)*TILE,hy=(HOPPER_FEET.y+.5)*TILE;
       const poses=this.textures.get('pumpworks-silt-hopper-poses');
@@ -3312,6 +3320,8 @@ export class WorldScene extends Phaser.Scene {
       lift:this.hopperShadow.y+3-this.hopper.y,shade:this.hopperShadow.scaleX,
       floorX:this.hopperShadow.x,floorY:this.hopperShadow.y+3,bodyHeight:this.hopper.scaleY,
     }:null,
+    pumpSealReady:this.pumpDrive?.sealReady??false,
+    pumpAngle:this.pumpDrive?.angle??null,
     hopperPose:this.hopper?.visible?Number(this.hopper.frame.name):null,
     practiceBandWeapon:this.practiceBandWeapon,
     practiceBandReach:this.practiceBandReach,

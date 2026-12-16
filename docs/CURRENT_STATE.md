@@ -1,3 +1,7 @@
+## December 16 · The water is running
+
+[Upper Pumpworks checks](evidence/IH2-248/DEC16.md) cover the flank counter at 01c7f132. The drive and desk use existing outing progress. Test a normal clear, a rematch and a saved visit after reporting. The shared town keeps each visitor’s progress separate.
+
 ## December 15 evening · A sunset for the stand
 
 [Verified private build and timings](evidence/IH2-248/DEC15-PM.md#verified-evening-package) · cae8d6cd. A clean build matched the extracted ZIP. All 1,395 local tests passed. The full 600/602 browser result belongs to an earlier revision. Both misses passed on this build. The first workshop exit still takes about 200 ms. Record a hardware baseline before expanding the route. Preserve the existing art catalogs. Review the isolated regeneration findings in DEC15-PM.md before using the legacy writer.

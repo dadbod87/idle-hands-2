@@ -18,7 +18,7 @@ type Pilot={
  pumpworks():PumpworksState;
  pumpworksMotion():{hopper:HopperMotion;impact:FieldImpact|null;draw:BowDraw|null;shot:BowTrace|null;sweep:RodSweep|null;pulse:StaffPulse|null;enemyHealth:number|null};
  screenPoint(x:number,y:number):Point;
- metrics():{visual:{facing:string;fieldArmorArt?:string|null;fieldArmorWearArt?:string|null;fieldArmorFrame?:{name:string|number;width:number}|null;workshopPrint:string|null;fieldEquipment:{vest:boolean;kerchief:string|null;blade:boolean}}};
+ metrics():{visual:{pumpSealReady:boolean;pumpAngle:number|null;facing:string;fieldArmorArt?:string|null;fieldArmorWearArt?:string|null;fieldArmorFrame?:{name:string|number;width:number}|null;workshopPrint:string|null;fieldEquipment:{vest:boolean;kerchief:string|null;blade:boolean}}};
 };
 const read=(page:Page)=>page.evaluate(()=>{
  const pilot=(window as Window&{__pilot?:Pilot}).__pilot;
@@ -1752,4 +1752,47 @@ for(const touch of [true,false])test('Hopper flank interrupt without Step or Bra
   await page.reload();
   await expect.poll(async()=>(await read(page))?.state.fight?.health).toBe(5);
  }finally{await page.close();}
+});
+
+for(const reduced of [true,false])test('Pump drive restarts and the desk releases the seal once · '+(reduced?'still':'moving'),async({page},info)=>{
+ await page.setViewportSize(reduced?{width:320,height:640}:{width:1280,height:800});
+ await page.emulateMedia({reducedMotion:reduced?'reduce':'no-preference'});
+ await page.addInitScript(()=>{
+  if(localStorage.getItem('ih2:pumpworks:v1'))return;
+  localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'pumpworks',position:{x:21.7,y:6.8}}));
+  localStorage.setItem('ih2:pumpworks:v1',JSON.stringify({
+   version:1,revision:4,health:8,rod:'equipped',oatcake:'packed',satchel:'carried',
+   fight:null,recovering:false,cleared:true,reported:false,rematch:false,
+  }));
+ });
+ const drive=()=>page.evaluate(()=>{
+  const v=(window as Window&{__pilot?:Pilot}).__pilot?.metrics().visual;
+  return {ready:v?.pumpSealReady,angle:v?.pumpAngle};
+ });
+ await page.goto('/?sky-study=1&phase=day&weather=clear');
+ await expect.poll(async()=>(await drive()).ready).toBe(true);
+ await expect(page.locator('#feedback')).toContainText('Inspect the desk');
+ await page.screenshot({path:info.outputPath('available.png')});
+ const angle=(await drive()).angle;
+ if(reduced){
+  expect(angle).toBeCloseTo(.35,6);
+  await page.waitForTimeout(220);
+  expect((await drive()).angle).toBe(angle);
+ }else await expect.poll(async()=>(await drive()).angle).not.toBe(angle);
+ await page.locator('#interact').click();
+ const take=page.getByRole('button',{name:'Take the field seal'});
+ await take.click();
+ await expect(take).toHaveCount(0);
+ await close(page).click();
+ await expect.poll(async()=>(await drive()).ready).toBe(false);
+ const reported=(await read(page))!.state;
+ expect(reported.reported).toBe(true);
+ await page.reload();
+ await expect.poll(async()=>(await read(page))?.state).toEqual(reported);
+ await expect.poll(async()=>(await drive()).angle).toEqual(expect.any(Number));
+ expect((await drive()).ready).toBe(false);
+ await page.screenshot({path:info.outputPath('claimed.png')});
+ await page.locator('#interact').click();
+ await expect(page.getByText(/inspection seal is in your Journal/)).toBeVisible();
+ await expect(take).toHaveCount(0);
 });

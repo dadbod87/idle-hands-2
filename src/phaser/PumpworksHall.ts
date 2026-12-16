@@ -54,7 +54,7 @@ export function pumpworksHall(scene:Phaser.Scene){
  }
 }
 
-export function hallStation(scene:Phaser.Scene,kind:'locker'|'desk'|'bench',x:number,y:number,title:string){
+export function hallStation(scene:Phaser.Scene,kind:'locker'|'desk'|'bench',x:number,y:number,title:string,resident?:()=>{x:number;y:number}){
  const px=(x+.5)*TILE,py=(y+.5)*TILE;
  const [w,h]=kind==='locker'?[52,74]:kind==='desk'?[84,36]:[60,26];
  const l=-w/2,g=scene.add.graphics().setPosition(px,py).setDepth(py);
@@ -95,5 +95,94 @@ export function hallStation(scene:Phaser.Scene,kind:'locker'|'desk'|'bench',x:nu
    g.fillStyle(0xffeba9).fillRect(-12,-36,3,11);
   }
  }
- wayplate(scene,px,py+12,title);
+ const signY=py+(kind==='desk'?54:12);
+ wayplate(scene,px,signY,title,false,false,signY,resident);
+}
+
+// The inspection flywheel and mill race share the floor drawing's coordinates.
+// Nothing here owns progress. Re-entering rebuilds the apparatus from the outing.
+export class PumpDrive{
+ private seal:Phaser.GameObjects.Graphics;
+ private rotor:Phaser.GameObjects.Graphics;
+ private current:Phaser.GameObjects.Graphics;
+ private last=-1;
+ private running=false;
+
+ get sealReady(){return this.seal.visible;}
+ get angle(){return this.rotor.rotation;}
+
+ constructor(scene:Phaser.Scene){
+  const fixed=scene.add.graphics().setDepth(-999);
+  const ink=0x283e39;
+  // Cast iron foot, brass gauge, and the short run of pipe over the race.
+  this.seal=scene.add.graphics().setPosition(688,166).setDepth(207).setVisible(false);
+  const stamp=this.seal;
+  stamp.fillStyle(ink).fillTriangle(-7,0,-11,16,0,11).fillTriangle(7,0,11,16,0,11);
+  stamp.fillStyle(0xb44831).fillTriangle(-5,0,-8,13,0,9).fillTriangle(5,0,8,13,0,9);
+  stamp.fillStyle(ink).fillCircle(0,0,11);
+  stamp.fillStyle(0xffcf69).fillCircle(0,0,9);
+  stamp.fillStyle(0x9c4c32).fillCircle(0,0,6);
+  stamp.lineStyle(2,0xffedae).lineBetween(-2,-3,-2,3).lineBetween(2,-3,2,3);
+  const gauge=scene.add.graphics().setDepth(-999).setY(15);
+  gauge.fillStyle(ink,.22).fillEllipse(661,139,54,9);
+  gauge.fillStyle(ink).fillCircle(662,118,22);
+  gauge.fillStyle(0xb1784a).fillCircle(662,118,19);
+  gauge.fillStyle(0xffdf98).fillCircle(662,118,16);
+  gauge.lineStyle(3,0xa95238).lineBetween(649,118,654,118);
+  gauge.lineStyle(3,0x278878).lineBetween(670,111,674,108);
+  for(const u of [-1,0,1])gauge.lineStyle(2,ink).lineBetween(662+u*6,110,662+u*8,106);
+  for(const x of [291,346]){
+   fixed.fillStyle(ink,.35).fillEllipse(x,101,42,12);
+   fixed.fillStyle(ink).fillRoundedRect(x-13,62,26,36,5);
+   fixed.fillStyle(0xae7144).fillRect(x-10,64,20,28);
+   fixed.fillStyle(0xe8aa6a).fillRect(x-6,64,5,25);
+   fixed.fillStyle(ink).fillRoundedRect(x-17,81,34,12,4);
+   fixed.fillStyle(0x869779).fillRect(x-14,83,28,5);
+   fixed.fillStyle(ink).fillEllipse(x,95,26,9);
+  }
+  this.rotor=scene.add.graphics().setPosition(730,118).setDepth(-998);
+  const r=this.rotor;
+  r.fillStyle(ink).fillCircle(0,0,26);
+  r.fillStyle(0x415e56).fillCircle(0,0,23);
+  for(let i=0;i<8;i++){
+   const x=Math.cos(i*Math.PI/4),y=Math.sin(i*Math.PI/4);
+   r.lineStyle(6,0x283e39).lineBetween(x*7,y*7,x*25,y*25);
+   r.lineStyle(4,0xd59b58).lineBetween(x*7,y*7,x*25,y*25);
+   r.fillStyle(i===0?0xfff1aa:0x704928).fillCircle(x*28,y*28,i===0?4:2);
+  }
+  r.fillStyle(ink).fillCircle(0,0,11);
+  r.fillStyle(0xc88747).fillCircle(0,0,8);
+  r.fillStyle(0xffdf98).fillCircle(-2,-2,4);
+  this.current=scene.add.graphics().setDepth(-997);
+ }
+
+ paint(active:boolean,reported:boolean,reduced:boolean,now:number){
+  const ready=active&&!reported;
+  if(this.seal.visible!==ready)this.seal.setVisible(ready);
+  const frame=active&&!reduced?1+Math.floor(now/50):0;
+  if(this.running===active&&this.last===frame)return;
+  this.running=active;this.last=frame;
+  this.rotor.setRotation(active?frame*.042+.35:0);
+  const g=this.current.clear();
+  g.lineStyle(3,0x4a3e33).lineBetween(662,135,active?673:651,active?126:133);
+  g.fillStyle(0x3c4b3b).fillCircle(662,135,3);
+  if(!active)return;
+  for(const x of [291,346]){
+   g.fillStyle(0x276769,.7).fillEllipse(x,130,52,19);
+   g.fillStyle(0x61b8ad,.95).fillRoundedRect(x-11,94,22,36,6);
+   g.fillStyle(0xd9f6d8,.8).fillRect(x-9,95,4,30);
+   for(let i=0;i<4;i++){
+    const t=(frame*3+i*7)%26;
+    g.fillStyle(0xcdf6dc,.8).fillRect(x-5+i*4,96+t,2,6);
+   }
+   for(let i=0;i<7;i++){
+    g.fillStyle(0xdaf5df,.84).fillCircle(x-16+i*5,129+Math.sin(frame*.4+i*3)*3,4+i%3);
+   }
+   for(let i=0;i<6;i++){
+    const t=(frame*2+i*31)%186;
+    const u=x+Math.sin(i*4+frame*.09)*10;
+    g.lineStyle(2,0xb9eacf,.72*(1-t/186)).lineBetween(u-11,139+t,u,141+t).lineBetween(u,141+t,u+9,139+t);
+   }
+  }
+ }
 }

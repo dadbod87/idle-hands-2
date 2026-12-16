@@ -1,5 +1,9 @@
 # December 15 · A trip worth making
 
+## December 16 · Turn a clear into a craft
+
+A well-timed flank opens the route to a working pump. The visible seal takes the player to the same inspection record used for the workshop print. Let the restored drive give the smith a practical reason to take the bridge back. Check the same trip with muted sound and reduced motion.
+
 [Verified private build and timings](../evidence/IH2-248/DEC15-PM.md#verified-evening-package) · cae8d6cd. A clean build matched the extracted ZIP. All 1,395 local tests passed. The full 600/602 browser result belongs to an earlier revision. Both misses passed on this build. The first workshop exit still takes about 200 ms. Record a hardware baseline before expanding the route.
 
 Follow the [permanent world direction](CONTINUOUS_WORLD.md) for crafting, exploration, combat, walk-in buildings, streaming and performance. Start with the Market Shelter and an isolated wilderness boundary. Keep existing maps and saves intact.

@@ -1,5 +1,9 @@
 # Decision log
 
+## December 16 · Keep the mill personal
+
+Drive the wheel and water from the existing cleared flag. Show a claimable seal only before reporting. Rebuild the scene from outing state on entry. A player returning for a fight must never stop the pump for another player.
+
 Keep direct user requirements distinct from agent-selected defaults. Supersede an ID with a dated reason; never silently rewrite history. Evidence and feasibility checks may reopen technical choices.
 
 | ID | Date | Status / authority | Decision and reason |

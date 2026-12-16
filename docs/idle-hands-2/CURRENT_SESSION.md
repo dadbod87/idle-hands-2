@@ -1,3 +1,7 @@
+## December 16 · Water power
+
+Stay on feat/stormhart-footwork, IH2-248. Check local and remote tips and active runs first. [December 16 evidence](../evidence/IH2-248/DEC16.md) supersedes the Pumpworks to-do below. Walk in diagonally, attack the pale fan without Step, follow the flywheel to the desk and collect the seal. Next connect the restored machine to hands-on smithing. Preserve idle orders, equipment and the previous offline package. Uncoached readability and physical controls still need players.
+
 ## December 15 evening · A sunset for the stand
 
 [Verified private build and timings](../evidence/IH2-248/DEC15-PM.md#verified-evening-package) · cae8d6cd. A clean build matched the extracted ZIP. All 1,395 local tests passed. The full 600/602 browser result belongs to an earlier revision. Both misses passed on this build. The first workshop exit still takes about 200 ms. Record a hardware baseline before expanding the route. Preserve the existing art catalogs. Review the isolated regeneration findings in DEC15-PM.md before using the legacy writer.

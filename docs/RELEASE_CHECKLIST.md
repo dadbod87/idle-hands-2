@@ -1,3 +1,10 @@
+## December 16 · Upper Pumpworks
+
+- [x] Verify the normal cut-in, landing counter, defeat and retry on 01c7f132.
+- [x] Check the disposable database and restart on 01c7f132.
+- [ ] Check the newest candidate with two independent seal states and real touch controls.
+- [ ] Ask a new player to find the opening without combat text. Keep IH2-248 open.
+
 ## December 15 · Sunset return
 
 - [x] Confirm preview leaves the displayed print alone, visit the stand, reframe and reload at 108aa963. Check the old standing point.

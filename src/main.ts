@@ -2680,10 +2680,12 @@ function openingFieldNote(state:WorkshopState,now:number):string{
   if(room===BRIAR_HOLLOW)return safeTrailHint;
   if(room==='pumpworks'){
     const outing=!townMode&&pumpworks.current();
+    if(outing&&outing.cleared&&!outing.reported)return session.nearby()?.id==='pumpworks-report'?
+      'Inspect the desk to take your field seal.':'Follow the turning wheel to the inspection desk for your field seal.';
     if(!outing||!outing.fight)return 'Check your field gear in Bag.';
     if(outing.doubleTime)return 'Dodge two rushes. Run clear of the splash, then counter.';
     if(outing.overtime)return 'Sidestep the rush. Run clear of the splash, then counter.';
-    return 'Sidestep pointed fins. Run from puffed cheeks.';
+    return 'Circle to strike the open fin. Run from puffed cheeks.';
   }
   if(room!=='square'&&room!=='workshop')return 'Open Places to find nearby stops.';
   if(state.job&&state.job.readyAt<=now)return 'Work ready. Open Journal.';

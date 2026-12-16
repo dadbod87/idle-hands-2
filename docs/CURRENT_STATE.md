@@ -1,3 +1,7 @@
+## December 16 · A charge you can steer
+
+Playable source a9a18342 on feat/stormhart-footwork. [Picnic evidence](evidence/IH2-248/DEC16.md#picnic) covers the solo fruit route, choice of targets and limits. PostgreSQL passed 1,419 tests and restart checks. Keep earlier full browser results separate.
+
 ## December 16 · Reading the bear
 
 Playable source aaa4ed42 on feat/stormhart-footwork. See [December 16 evidence](evidence/IH2-248/DEC16.md#reading-the-bear) for touch recovery, the first appeal, optional chalk guides, return trails and the parry. Browser, restart and offline checks are separate. Hold consolidation until current evidence is reviewed.

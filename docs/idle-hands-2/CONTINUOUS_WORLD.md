@@ -1,5 +1,9 @@
 # A living world • permanent direction, December 15
 
+## December 16 · A trail that changes the next fight
+
+Keep the foraging path, pan and return trip continuous where possible. The hamper is a temporary target in the clearing. Discard it on retreat, exit and restart. Never serialize the transient flight or create a second item.
+
 ## December 16 · Preserve a deliberate tap
 
 An early tap on the recovering bear should wait for the same confirmed opening. Do not carry a buffered strike through a new encounter, a room change or time away. A fruit sign starts a real walk. Keep rewards conditional on arrival, including when another input interrupts the walk.

@@ -1,3 +1,7 @@
+## December 16 · Follow the fruit
+
+Keep a9a18342 or newer on feat/stormhart-footwork. Check local changes, running tests and remote first. [December 16 evidence](../evidence/IH2-248/DEC16.md#picnic) separates the builds. From the normal solo clearing, forage on both banks and cook a batch at the bench. Return with jam. Try either basket as the bear winds up a charge, then move in behind him. Compare keeping lunch to heal. Confirm the choice reads with no coaching. Keep IH2-248 open for human play. No portfolio, deployment or merge.
+
 ## December 16 · Try an unmarked bout
 
 Resume feat/stormhart-footwork at aaa4ed42 or newer. Read [the current evidence](../evidence/IH2-248/DEC16.md#reading-the-bear) and inspect live checkouts, active tests and origin before changing anything. First try the direct double tap and the red tails. Open Town field guide → Dodging and countering → Briar Hollow · Chalk guides. Test both settings and preserve the accessible default. Ask a new player to try a first appeal without instructions. Keep IH2-248 open pending human review. No portfolio, merge or deployment.

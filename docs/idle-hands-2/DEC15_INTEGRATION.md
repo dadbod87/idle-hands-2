@@ -1,5 +1,9 @@
 # December 15 · A trip worth making
 
+## December 16 · A choice for Preserving
+
+A batch supplies a jam oatcake for the regular solo bout. Toss it or eat it. The picnic changes the physical charge and recovery using the same collision rules. Keep the ordinary recipe, appeal, practice, shared bout and hearing available. The picnic has no shared authority yet.
+
 ## December 16 · A second way past the paw
 
 Verified changes through aaa4ed42 include the actor-owned rear catch, direct recovery input, guidance toggle and foraging signs. Test in the main clearing. The separate practice tab is a different experience. Keep the passive sash, active clasp and two-claw cord distinct.

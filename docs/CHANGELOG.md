@@ -1,3 +1,7 @@
+## December 16 · Lunch is adjourned
+
+Preservers can throw their jam oatcake to either basket during a charge in a regular solo Hollow bout. Keep the cake to heal, or draw the bear off course and chase those sticky paws for a longer counter. A mastered pot buys a little more time. The judge has declined to comment with his mouth full.
+
 ## December 16 · A problem with the judge’s coat
 
 In the first appeal, circle behind the raised paw and tug either red tail. Watch for the rush. In the first bout, tap the recovering bear twice for a return swing. Switch off Chalk guides in the field guide to fight by watching the bear. Back on the path, follow the enamel fruit signs to a harvest. Moonpool’s raised clasp now plays through the combat mixer.

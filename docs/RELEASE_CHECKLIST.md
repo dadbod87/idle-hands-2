@@ -1,3 +1,8 @@
+## December 16 · The jam trade
+
+- [x] Check solo lures on both sides, a spent snack, collision, timing, reduced motion and the ordinary heal option.
+- [ ] Ask first-time players which hamper they chose and why. Confirm on a physical phone with sound muted.
+
 ## December 16 · Direct contact
 
 - [x] Automate touch and keyboard through a guard break, coat-tail interruption and rush counter. Check turn ownership and replay.

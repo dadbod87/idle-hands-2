@@ -1,5 +1,9 @@
 # Decision log
 
+## December 16 · Pay for the feint with lunch
+
+Use a single encounter ration. Retarget the real enemy, leave a readable warning and pay no direct damage or extra loot for a throw. The player must still move into reach. A private visual cue must never redirect a shared enemy.
+
 ## December 16 · Separate advice from hit resolution
 
 A local switch may hide the painted attack and chalk footprints. A threat at the character’s boots, the enemy’s stance, recovery, sound and the simulation remain available. An interrupted sweep must use real feet, facing, ownership and the same command as the accessible action. Keep the final appeal and lamp drill distinct.

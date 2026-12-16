@@ -4169,7 +4169,9 @@ scene.onFrame = () => {
   const now=performance.now();
   pumpworks?.tick(now);
   if(localHollow&&session.room===BRIAR_HOLLOW){
+   const lastCrash=localHollow.crashAt;
    localHollow.tick(now,session.position,panel.open||session.locked||document.hidden||!scene.roomReady);
+   if(lastCrash!==localHollow.crashAt)music.cue('skep-thump');
   }
   // Only replace the orientation line. Leave rewards, retries and
   // messages from the print press or the optional drill intact.

@@ -24,14 +24,23 @@ const toss='Tap a basket as he crouches to lure him.';
 const readyCake='Throw jam · basket 1 or 2. Costs your heal.';
 const thrown='Oatcake away! Stay clear.';
 const sticky='Paws stuck! Close in and hit twice.';
-const orientation=new Set([toss,readyCake,thrown,sticky,readRush,readPaw,circle,tug,appealHint,sweepInterrupted,safeTrailHint,ringHint,choice,guardBreak,firstHit,lastHit,singleHit,closed,closer,retry,retrySweep]);
+type HiveGuide=Pick<import('../game/solo-hollow.ts').SoloHollow,'hiveLinedUp'|'hiveOpen'|'comb'>;
+const bees='Draw his charge under the hive, then step away.';
+const crash='Hive in his path! Step south, away from the rush.';
+const honey='Wild comb! The jury is abuzz. Land two hits.';
+const noHoney='Stunned! Storage unavailable. No comb saved.';
+const orientation=new Set([bees,crash,honey,noHoney,toss,readyCake,thrown,sticky,readRush,readPaw,circle,tug,appealHint,sweepInterrupted,safeTrailHint,ringHint,choice,guardBreak,firstHit,lastHit,singleHit,closed,closer,retry,retrySweep]);
 
 // Never take the feedback line back from a print, reward or a guided walk.
 export function hollowHint(current:string,inside:boolean,view:BriarPracticeView|null,now:number,painted=true,
- kitchen?:Pick<import('../game/solo-hollow.ts').SoloHollow,'healing'|'picnic'|'offer'>|null){
+ kitchen?:Pick<import('../game/solo-hollow.ts').SoloHollow,'healing'|'picnic'|'offer'> & Partial<HiveGuide>|null){
  if(!orientation.has(current))return current;
  const field=view?.field;
  if(field&&!field.health)return field.foe.variant?retrySweep:retry;
+ if(kitchen?.hiveLinedUp)return crash;
+ if(kitchen?.hiveOpen)return kitchen.comb?honey:noHoney;
+ if(kitchen&&kitchen.hiveLinedUp===false&&field&&!field.rematch&&!field.foe.variant&&field.player.x<10&&field.player.y<11.5&&
+    (field.foe.phase==='patrol'||field.foe.phase==='chase'&&field.foe.until<=now))return bees;
  if(kitchen&&kitchen.healing>2&&field&&!field.foe.variant&&!field.rematch&&field.foe.phase!=='cleared'){
   if(kitchen.picnic?.stuck&&field.foe.health===7)return sticky;
   if(kitchen.picnic&&!kitchen.picnic.stuck)return thrown;

@@ -197,3 +197,58 @@ test('no free diversion from unearned food, late taps, drills or an invalid targ
   {foe:{...s.foe,variant:'mossward' as const}},{player:HOLLOW_START},{at:711}])
   assert.equal(throwCake({...s,...blocked},4,1),undefined);
 });
+
+import {wildComb} from '../src/game/hollow-hive.ts';
+
+function underHive(store=storage()){
+ const bout=new SoloHollow(store);
+ const edge={x:8.34,y:8.6},away={x:8.34,y:10.14};
+ bout.enter(edge);
+ let now=0;
+ const step=(point=edge,paused=false)=>{bout.tick(now,point,paused);now+=50;};
+ while(now<4200&&!bout.view!.field.foe.warning)step();
+ assert.equal(bout.hiveLinedUp,true);
+ return {bout,step,away,store};
+}
+
+test('The skep stuns a charging Bailiff once and keeps just one comb across bouts',()=>{
+ const {bout,step,away,store}=underHive();
+ for(let n=0;n<45;n++)step(away,true);
+ assert.equal(bout.comb,false);
+ while(bout.hiveLinedUp)step(away);
+ const v=bout.view!;
+ assert.equal(v.field.foe.phase,'opening');
+ assert.ok(v.field.foe.until-v.serverAt>=2500);
+ assert.equal(v.field.foe.health,7);
+ assert.equal(v.field.snack,true);
+ assert.equal(v.field.health,6);
+ assert.equal(bout.hiveOpen,true);
+ assert.equal(store.getItem(wildComb),'1');
+ assert.equal(new SoloHollow(store).comb,true);
+ for(let n=0;n<55;n++)step(away);
+ assert.equal(bout.hiveOpen,false);
+ bout.leave();assert.equal(bout.crashAt,-Infinity);
+ const second=underHive(store);
+ while(second.bout.hiveLinedUp)second.step(second.away);
+ assert.deepEqual([...store.stamps],[[wildComb,'1']]);
+});
+test('Hits, retreats, interrupted approaches and broken storage never issue a comb',()=>{
+ for(const target of [undefined,{x:7.1,y:10.1}]){
+  const {bout,step,store}=underHive();
+  for(let n=0;n<30;n++)step(target);
+  assert.equal(bout.comb,false);
+  assert.equal(store.stamps.size,0);
+  assert.equal(bout.crashAt,-Infinity);
+ }
+ const broken=storage();
+ broken.setItem=()=>{throw Error('full')};
+ const {bout,step,away}=underHive(broken);
+ while(bout.hiveLinedUp)step(away);
+ assert.equal(bout.hiveOpen,true);
+ assert.equal(bout.comb,false);
+ const invalid=storage();invalid.stamps.set(wildComb,'0');
+ const retry=underHive(invalid);
+ while(retry.bout.hiveLinedUp)retry.step(away);
+ assert.equal(retry.bout.comb,false);
+ assert.equal(invalid.getItem(wildComb),'0');
+});

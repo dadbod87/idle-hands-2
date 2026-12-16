@@ -1,3 +1,4 @@
+import {aimedAtSkep,shakesHive,wildComb} from './hollow-hive.ts';
 import {canThrow,throwCake,type Side,type Picnic} from './hollow-picnic.ts';
 import {appealHint,HOLLOW_HEALTH,briarBoutFinished,snackHollow,startHollow,stepHollowAt,strikeHollow,type BriarState} from './briar-hollow.ts';
 import type {BriarIntent,BriarPracticeView} from './briar-practice-protocol.ts';
@@ -22,6 +23,10 @@ export class SoloHollow{
  mossward=false;
  healing=2;
  picnic?:Picnic;
+ comb=false;
+ crashAt=-Infinity;
+ get hiveLinedUp(){return !!this.view&&!Number.isFinite(this.crashAt)&&!this.picnic&&aimedAtSkep(this.state);}
+ get hiveOpen(){return !!this.view&&this.state.at-this.crashAt<2550&&this.state.foe.phase==='opening'&&this.state.foe.health===7;}
  offer(side:Side){
   return !!this.view&&canThrow(this.state,this.healing,side);
  }
@@ -49,6 +54,7 @@ export class SoloHollow{
   }catch{return false;}
  }
  refresh(){
+  this.comb=this.comb||this.has(wildComb);
   this.victory=this.victory||this.has(won);
   this.printed=this.printed||this.victory&&this.has(printed);
   this.mossward=this.mossward||this.victory&&this.has(drill);
@@ -57,9 +63,10 @@ export class SoloHollow{
   this.refresh();
   this.begin(point,startHollow());
  }
- leave(){this.picnic=undefined;this.view=null;this.previous=null;this.lens=null;this.flashAt=-Infinity;}
+ leave(){this.crashAt=-Infinity;this.picnic=undefined;this.view=null;this.previous=null;this.lens=null;this.flashAt=-Infinity;}
  private begin(point:Point,state:BriarState,lens:Lens|null=null){
   this.picnic=undefined;
+  this.crashAt=-Infinity;
   this.encounter=crypto.randomUUID();
   this.lens=lens;
   this.healing=pantry(this.storage).healing;
@@ -85,6 +92,12 @@ export class SoloHollow{
   this.previous=now;
   const before=this.state;
   this.state=stepHollowAt(before,before.at+elapsed,{...point});
+  if(!this.picnic&&!Number.isFinite(this.crashAt)&&shakesHive(before,this.state)){
+   this.crashAt=this.state.at;
+   this.comb=this.comb||this.stamp(wildComb);
+   this.state={...this.state,foe:{...this.state.foe,until:this.state.foe.until+900},
+    message:this.comb?'Wild comb! The jury is abuzz.':'The hive shook. Storage unavailable. No comb saved.'};
+  }
   // Only a missed charge at this basket sticks. A hit, retreat or
   // shoulder break cancels the effect, and no later rush can inherit it.
   if(this.picnic){

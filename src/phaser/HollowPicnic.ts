@@ -1,3 +1,4 @@
+import {HollowHive} from './HollowHive.ts';
 import type Phaser from 'phaser';
 import type {Point} from '../game/world.ts';
 import type {SoloHollow} from '../game/solo-hollow.ts';
@@ -22,12 +23,14 @@ function hamper(scene:Phaser.Scene,p:Point){
 }
 
 export class HollowPicnic{
+ private skep;
  private baskets;
  private glints;
  private cake;
  private stain;
  private crumbs;
  constructor(scene:Phaser.Scene){
+  this.skep=new HollowHive(scene);
   this.baskets=hampers.map(p=>hamper(scene,p));
   this.glints=this.baskets.map(g=>{
    const glow=scene.add.graphics().setPosition(g.x,g.y-34).setDepth(g.depth+.5).setVisible(false);
@@ -58,6 +61,7 @@ export class HollowPicnic{
   }
  }
  paint(round:SoloHollow,reduced:boolean){
+  this.skep.paint(round,reduced);
   const v=round.view,bait=round.picnic,t=v?.serverAt??0;
   const live=v&&v.field.health>0&&!v.field.rematch&&!v.field.foe.variant&&round.healing>2&&v.field.snack;
   for(const i of [0,1] as const){

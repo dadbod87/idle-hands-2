@@ -1,5 +1,7 @@
 # A living world • permanent direction, December 15
 
+**Restoration and travel.** The Pumpworks is the first return walk from a defeated creature through a restored machine to a working forge. Keep the claimant’s progress separate from the camera, preserve the idle alternative and validate shared orders on the server before adding that option to multiplayer.
+
 Nick and Athena set three pillars in priority order. Judge every new system by what it adds to one of them and how it connects to another.
 
 1. **Deep, rewarding crafting.** Practise each profession separately. Give regions distinctive materials and teach recipes through use, quests and discovery. Skill should affect quality, specialization, gear appearance, titles and eventual player trade.

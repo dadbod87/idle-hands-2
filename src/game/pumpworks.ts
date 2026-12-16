@@ -84,6 +84,7 @@ export const pumpworksRecordSchema=z.object({
     ||state.drySocks&&(!state.reported||new Set(state.drySocks).size!==state.drySocks.length||state.drySocks.some(id=>state[id]==='unissued'))
     ||state.rematch!==(state.reported&&!state.cleared)
     ||state.fight&&(state.recovering||state.cleared)
+    ||state.forge?.waterDriven&&!state.reported
     ||state.stamp!==undefined&&(!state.forge||state.forge.phase==='working'||state.stamp.startedAt<state.forge.readyAt)
     ||state.lantern!==undefined&&(state.stamp?.collectedAt==null||state.lantern.startedAt<state.stamp.collectedAt)
     ||state.buckler!==undefined&&(!state.forge||state.forge.phase==='working'||state.buckler.startedAt<state.forge.readyAt)
@@ -137,7 +138,7 @@ export function fieldSewingOrder(state:PumpworksState|undefined){
  if(jerkin?.phase==='working')return {name:JERKIN_NAME,readyAt:jerkin.readyAt};
  if(dressing?.phase==='working')return {name:FIELD_DRESSING_NAME,readyAt:dressing.readyAt};
 }
-export type PumpworksAction=JerkinAction|BreezePreparation|FieldDressingAction|PlateAction|TrainingAction|LanternAction|BucklerAction|MaulAction|PikeAction|RepeaterAction|StormglassAction|TwoHandFit|ArmorMaintenanceAction|ArmorFinishAction|FieldDyeAction|'issue'|'borrow-bow'|'borrow-staff'|'equip-staff'|'pack-staff'|'borrow-blade'|'equip-blade'|'pack-blade'|'borrow-vest'|'equip-vest'|'pack-vest'|'start-forge'|'collect-forge'|'start-stamp'|'collect-stamp'|'equip-riveted'|'pack-riveted'|'oatcake'|'eat'|'equip'|'pack'|'equip-bow'|'pack-bow'|'begin'|'strike'|'counter'|'hit'|'splash-hit'|'guard'|'retreat'|'rest'|'overtime'|'double-time'|'clock-out'|'rematch'|'wake'|'recover'|'replace-satchel'|'report';
+export type PumpworksAction=JerkinAction|BreezePreparation|FieldDressingAction|PlateAction|TrainingAction|LanternAction|BucklerAction|MaulAction|PikeAction|RepeaterAction|StormglassAction|TwoHandFit|ArmorMaintenanceAction|ArmorFinishAction|FieldDyeAction|'issue'|'borrow-bow'|'borrow-staff'|'equip-staff'|'pack-staff'|'borrow-blade'|'equip-blade'|'pack-blade'|'borrow-vest'|'equip-vest'|'pack-vest'|'start-forge'|'press-vest'|'collect-forge'|'start-stamp'|'collect-stamp'|'equip-riveted'|'pack-riveted'|'oatcake'|'eat'|'equip'|'pack'|'equip-bow'|'pack-bow'|'begin'|'strike'|'counter'|'hit'|'splash-hit'|'guard'|'retreat'|'rest'|'overtime'|'double-time'|'clock-out'|'rematch'|'wake'|'recover'|'replace-satchel'|'report';
 export type PumpworksPlace='locker'|'forge'|'arena'|'bench'|'bed'|'cache'|'desk'|'training'|'sewing-table'|'elsewhere';
 type Result={ok:false;message:string}|{ok:true;state:PumpworksState;message:string;returnToBed?:true};
 
@@ -356,10 +357,19 @@ export function applyPumpworks(state:PumpworksState,action:PumpworksAction,place
    if(pendingForgeWork(state))return refuse('Collect your current forge work first.');
    if(!Number.isSafeInteger(now)||now<0||now>Number.MAX_SAFE_INTEGER-FORGE_ORDER_MS)return refuse('The forge clock needs to settle.');
    return accept({forge:{startedAt:now,readyAt:now+FORGE_ORDER_MS,phase:'working'}},'The riveted vest is underway.');
+  case 'press-vest':
   case 'collect-forge': {
-   if(place!=='forge'||!state.forge||!forgeReady(state.forge,now)||state.fight)return refuse('Collect the finished vest at the dry-side forge.');
+   const order=state.forge;
+   if(place!=='forge'||order?.phase!=='working'||state.fight||!Number.isSafeInteger(now)||now<order.startedAt)
+    return refuse('Collect the finished vest at the dry-side forge.');
+   if(action==='press-vest'&&(options.connected||!state.cleared||!state.reported))
+    return refuse('The water press needs a running pump and a signed inspection.');
+   const early=!forgeReady(order,now);
+   if(early&&action!=='press-vest')return refuse('Collect the finished vest at the dry-side forge.');
+   // If the timer elapsed during the last stroke, settle the original order.
+   const completed=early?{...order,readyAt:now,waterDriven:true as const}:order;
    const vest=state.vest==='equipped'?'packed':state.vest;
-   return accept({...packJerkin(),...packPlate(),vest,forge:{...state.forge,phase:'equipped'}},'Riveted vest collected and equipped. Smithing rank 1.');
+   return accept({...packJerkin(),...packPlate(),vest,forge:{...completed,phase:'equipped'}},'Riveted vest collected and equipped. Smithing rank 1.');
   }
   case 'start-stamp': {
    if(pendingForgeWork(state))return refuse('Collect your current forge work first.');

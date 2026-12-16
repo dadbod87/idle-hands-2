@@ -1,6 +1,6 @@
 ## December 16 · Water power
 
-Stay on feat/stormhart-footwork, IH2-248. Check local and remote tips and active runs first. [December 16 evidence](../evidence/IH2-248/DEC16.md) supersedes the Pumpworks to-do below. Walk in diagonally, attack the pale fan without Step, follow the flywheel to the desk and collect the seal. Next connect the restored machine to hands-on smithing. Preserve idle orders, equipment and the previous offline package. Uncoached readability and physical controls still need players.
+Stay on feat/stormhart-footwork, IH2-248. Check local and remote tips and active runs first. [December 16 evidence](../evidence/IH2-248/DEC16.md) supersedes the Pumpworks to-do below. Walk in diagonally, attack the pale fan without Step, follow the flywheel to the desk and collect the seal. Walk from the desk to the forge in solo play. Match three rivets for the vest or keep the idle timer. Next check the new route from a fresh start and improve the weakest combat read outside the mill. Preserve idle orders, equipment and the previous offline package. Uncoached readability and physical controls still need players.
 
 ## December 15 evening · A sunset for the stand
 

@@ -1796,3 +1796,68 @@ for(const reduced of [true,false])test('Pump drive restarts and the desk release
  await expect(page.getByText(/inspection seal is in your Journal/)).toBeVisible();
  await expect(take).toHaveCount(0);
 });
+
+for(const width of [320,667,1280])test('Water press sets three rivets on one existing vest · '+width,async({browser},info)=>{
+ const touch=width!==1280;
+ const page=await browser.newPage({viewport:{width,height:width===320?640:touch?375:800},hasTouch:touch});
+ try{
+  await page.addInitScript(fromDesk=>{
+   if(localStorage.getItem('ih2:pumpworks:v1'))return;
+   localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'pumpworks',position:fromDesk?{x:21.7,y:6.8}:{x:6.3,y:5.85}}));
+   localStorage.setItem('ih2:pumpworks:v1',JSON.stringify({
+    version:1,revision:5,health:8,rod:'equipped',vest:'equipped',oatcake:'packed',satchel:'carried',
+    fight:null,recovering:false,cleared:true,reported:!fromDesk,rematch:false,
+   }));
+  },width===320);
+  const press=async(name:string)=>{
+   const b=page.getByRole('button',{name,exact:true});
+   if(touch)await b.tap({timeout:3500});else await b.press('Enter',{timeout:3500});
+  };
+  await page.goto('/?sky-study=1&phase=day&weather=clear');
+  await page.locator('#interact').click();
+  if(width===320){
+   await press('Take the field seal');
+   await press('Walk to the Dry-side forge');
+   await expect(page.locator('[data-pumpworks=forge]')).toBeVisible({timeout:16000});
+   const feet=(await read(page))!.position;
+   expect(Math.hypot(feet.x-6.3,feet.y-5.85)).toBeLessThanOrEqual(1.25);
+  }
+  await press('Start riveted vest');
+  const box=page.locator('.water-press');
+  const valve=box.getByRole('slider');
+  const strike=box.getByRole('button');
+  await expect(strike).toBeDisabled();
+  const working=(await read(page))!.state;
+  await close(page).click();
+  await page.reload();
+  if(width===320){
+   await press('Journal');
+   await press('Walk to the forge');
+  }else await page.locator('#interact').click();
+  await expect(valve).toBeVisible();
+  expect((await read(page))!.state).toEqual(working);
+  for(const level of [2,5,3]){
+   await valve.scrollIntoViewIfNeeded();
+   const bounds=(await valve.boundingBox())!;
+   expect(bounds.height).toBeGreaterThanOrEqual(44);
+   if(touch)await page.touchscreen.tap(bounds.x+8+(bounds.width-16)*(level-1)/5,bounds.y+bounds.height/2);
+   else {
+    await valve.press('Home');
+    for(let i=1;i<level;i++)await valve.press('ArrowRight');
+   }
+   await expect(strike).toBeEnabled({timeout:1000});
+   if(level===5)await page.screenshot({path:info.outputPath('press.png')});
+   expect((await read(page))!.state).toEqual(working);
+   if(touch)await strike.tap();else await strike.press('Enter');
+  }
+  await expect(box).toHaveCount(0);
+  await expect(page.locator('[data-pumpworks=forge]')).toContainText('Smithing · Rank 1');
+  await close(page).click();
+  const finished=(await read(page))!.state;
+  expect(finished).toMatchObject({forge:{phase:'equipped',waterDriven:true},vest:'packed',revision:working.revision+1});
+  await page.reload();
+  await expect.poll(async()=>(await read(page))?.state).toEqual(finished);
+  await expect.poll(()=>page.evaluate(()=>(window as Window&{__pilot?:Pilot}).__pilot?.metrics().visual?.fieldArmorArt)).toBe('pumpworks-riveted-vest-poses');
+  await page.screenshot({path:info.outputPath('worn.png')});
+ }finally{await page.close();}
+});

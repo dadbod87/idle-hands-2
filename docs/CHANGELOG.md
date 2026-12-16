@@ -1,5 +1,7 @@
 ## December 16 · Catch a fin
 
+The signed inspection powers the solo water press. Set the collar, breastplate and belt to wear the vest on this trip, or leave the same blank with the smith.
+
 Circle toward the Silt Hopper and hit the pale fan to cut off its jump. On victory the mill race fills, the wheel turns and a wax seal appears at the inspection desk. The paperwork is finally doing something useful.
 
 ## December 15 · Second-class passage

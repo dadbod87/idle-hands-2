@@ -1,3 +1,4 @@
+import {waterPress} from './water-press.ts';
 import {paintShiftBell} from '../art/shift-bell.ts';
 import {rushCue,skimHint,OVERTIME_TIMING,overtimeStep,shiftTitle} from '../game/overtime.ts';
 import {SockReview} from '../game/sock-review.ts';
@@ -255,6 +256,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
  async function change(action:PumpworksAction,place:PumpworksPlace,present:()=>boolean,expected:string|null,onField=false){
   if(!present()||busy)return '';
   if(remote){
+   if(action==='press-vest')return 'Water press is available in solo play.';
    const view=remote.view();
    if(!view||!remote.ready()||token()!==expected)return 'Check the confirmed field record and try again.';
    return await remoteInput({id:crypto.randomUUID(),kind:'station',revision:view.state.revision,action,
@@ -282,7 +284,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    // readout. The full encounter result stays in Recent field notes.
    const report=(message:string)=>host.feedback(practiceReport(message,gains));
    const missed=result.ok&&!before.overtime?laundry.observe(before,action,result.state):undefined;
-   if(result.ok&&(action==='collect-forge'||action==='collect-stamp'))host.reward();
+   if(result.ok&&(action==='press-vest'||action==='collect-forge'||action==='collect-stamp'))host.reward();
    const equipped=result.ok?fieldEquipCue(action):undefined;
    if(equipped&&present())host.cue(equipped);
    if(result.ok&&onField){
@@ -868,7 +870,11 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
      panel.append(paragraph('One supplied blank · '+FORGE_ORDER_MS/60000+' minutes'));
      const start=add('Start riveted vest','start-forge');
      start.disabled ||= !!pendingForgeWork(state);
+     if(!remote&&state.reported&&state.cleared)panel.append(paragraph('The pump is running. Start the vest, then set three rivets to finish it now.'));
     }else if(order.phase==='working'){
+     if(!remote&&state.reported&&state.cleared&&!forgeReady(order,wallNow())){
+      panel.append(waterPress(()=>void submit('press-vest'),cue=>host.cue(cue)));
+     }
      const status=paragraph('');preview.append(status);
      const tick=()=>{
       if(!present()||!status.isConnected)return;
@@ -1188,6 +1194,10 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    }else if(place==='desk'){
     panel.append(paragraph(state.reported?'The inspection seal is in your Journal. The desk has been officially vacated.':state.cleared?'The pump turns freely. The hopper has been reassigned to a position outside the machinery. Stamp the inspection record to finish the outing.':'The inspection can wait until the hopper leaves the machinery alone.'));
     if(state.cleared&&!state.reported)add('Take the field seal','report');
+    if(!remote&&state.reported&&state.cleared&&(!state.forge||state.forge.phase==='working')){
+     const service=host.armorService('riveted');
+     panel.append(paragraph('Water is back on. Across the bridge, the smith can now press your vest in three strokes.'),button(service.label,service.open));
+    }
    }
    const status=paragraph(note);
    status.className='glasshouse-status';status.role='status';status.tabIndex=-1;
@@ -1729,6 +1739,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   }
   entry.append(title,description);
   if(state.reported&&!remote){
+   if(state.cleared&&!state.forge)entry.append(button('Walk to the water press',walkToForge));
    entry.append(shiftCard(state));
    entry.append(button('Preview field seal',()=>previewPrint('pumpworks-seal')),drySocksCard(state,state.overtime?undefined:laundry.last));
    if(state.drySocks?.length)entry.append(button('Preview The last dry pair',()=>previewPrint('dry-socks')));

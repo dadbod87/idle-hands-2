@@ -963,3 +963,36 @@ test('the safe bell rehearses earned reach without shrinking the pike blind spot
  }
  assert.equal(practiceReachHint(below(.5),'pike',22),'too-close');
 });
+
+test('Restoring the pump can finish the existing solo vest once and preserves its real start time',()=>{
+ const start=1_800_000_000_000;
+ const order=applyPumpworks(prepared(),'start-forge','forge',start);
+ if(!order.ok)assert.fail(order.message);
+ const unsealed={...order.state,cleared:true};
+ const signed={...unsealed,reported:true};
+ const complete=start+26000;
+ const press=(s:PumpworksState,now=complete)=>applyPumpworks(s,'press-vest','forge',now);
+ assert.equal(press(unsealed).ok,false);
+ assert.equal(press({...signed,cleared:false,rematch:true}).ok,false);
+ assert.equal(press(signed,start-1).ok,false);
+ assert.equal(applyPumpworks(signed,'press-vest','bench',complete).ok,false);
+ assert.equal(applyPumpworks(signed,'press-vest','forge',complete,{connected:true}).ok,false);
+ const raw=JSON.stringify(signed);
+ let saved=raw;
+ const storage={getItem:()=>saved,setItem:(_key:string,v:string)=>{saved=v;}};
+ const result=savePumpworks(storage,raw,'press-vest','forge',complete);
+ if(!result.ok)assert.fail(result.message);
+ assert.deepEqual(result.state.forge,{startedAt:start,readyAt:complete,phase:'equipped',waterDriven:true});
+ assert.equal(equippedArmor(result.state),'riveted');
+ assert.equal(fieldArmor(result.state),1);
+ assert.equal(applyPumpworks(result.state,'start-stamp','forge',complete).ok,true);
+ const first=saved;
+ for(const expected of [raw,first])for(const action of ['press-vest','collect-forge'] as const){
+  assert.equal(savePumpworks(storage,expected,action,'forge',start+FORGE_ORDER_MS).ok,false);
+  assert.equal(saved,first);
+ }
+ assert.equal(pumpworksRecordSchema.safeParse({...result.state,reported:false}).success,false);
+ assert.equal(pumpworksRecordSchema.safeParse({...result.state,forge:{...result.state.forge,phase:'working'}}).success,false);
+ const due=start+FORGE_ORDER_MS;
+ assert.deepEqual(press(signed,due),applyPumpworks(signed,'collect-forge','forge',due));
+});

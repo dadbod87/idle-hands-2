@@ -96,7 +96,7 @@ export function stormPanel(page:HTMLElement,initial:StormView,place:StormPlace,w
  const guide=document.createElement('details');
  const help=document.createElement('summary');help.textContent='How to calm the storm';
  const advice=document.createElement('p');
- advice.textContent='Act once every five seconds. Use Spark for 4 strength, or Echo for 2 and add 4 to the next successful Spark or Shelter from anyone. Every third beat brings lightning. Shelter counters it for 7. Step outside your amber ring before a Spark or Echo to dodge the return hit. Stay inside the broken white line. Without a dodge, Spark during lightning stuns you for the next beat. Antlers hit back for 12 HP after Spark or 6 after Echo. Lightning increases those hits to 36 or 22. Shelter blocks and heals 12 HP, or 20 in lightning. Early arrivals strengthen the storm. If everyone stops for 90 seconds it disperses.';
+ advice.textContent='Act once every five seconds. After joining, tap the lit bolt for Spark, the antlers for Shelter or the bell for Echo. Use Spark for 4 strength, or Echo for 2 and add 4 to the next successful Spark or Shelter from anyone. Every third beat brings lightning. Shelter counters it for 7. Step outside your amber ring before a Spark or Echo to dodge the return hit. Stay inside the broken white line. Without a dodge, Spark during lightning stuns you for the next beat. Antlers hit back for 12 HP after Spark or 6 after Echo. Lightning increases those hits to 36 or 22. Shelter blocks and heals 12 HP, or 20 in lightning. Early arrivals strengthen the storm. If everyone stops for 90 seconds it disperses.';
  guide.append(help,advice);box.append(guide);
  function paint(){
   if(impact.textContent&&performance.now()>=impactUntil)impact.textContent='';

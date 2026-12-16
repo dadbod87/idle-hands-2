@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {mkdir,writeFile,readFile} from 'node:fs/promises';
 import {TOWN_SCHEMA} from '../src/game/protocol-version.ts';
 import {dodgeSteps} from '../src/art/meadow-steps.ts';
+import {hartParts} from '../src/art/hart-contact.ts';
+import {hartAnchor} from '../src/art/storm-weather.ts';
 import {nearStorm} from '../src/game/stormhart.ts';
 
 const base='http://127.0.0.1:4298',folder='.local/company-proof';
@@ -19,6 +21,12 @@ async function enter(name,phone=false){
  const p=await browser.newPage({hasTouch:phone,viewport:phone?{width:390,height:840}:{width:1280,height:820},reducedMotion:phone?'reduce':'no-preference'});
  p.on('pageerror',e=>errors.push(e.message));
  await p.addInitScript(()=>{
+  localStorage.setItem('ih2:field-controller:v1','1');
+  window.huntButton=-1;
+  Object.defineProperty(navigator,'getGamepads',{value:()=>[{
+   index:0,mapping:'standard',connected:true,axes:[0,0],
+   buttons:Array.from({length:16},(_,i)=>({pressed:i===window.huntButton,value:Number(i===window.huntButton)}))
+  }]});
   const Stream=window.EventSource;
   window.EventSource=class extends Stream{
    constructor(...args){
@@ -80,6 +88,43 @@ async function move(p,skill){
  assert.equal(reply.status(),200);
  return {view:await reply.json(),sent:reply.request().postDataJSON()};
 }
+async function padMove(p,move,button){
+ await p.bringToFront();
+ await p.waitForFunction(bit=>!!(window.__pilot.metrics().visual.hartTargets&bit),hartParts[move].bit,{timeout:11000});
+ const pending=p.waitForResponse(r=>r.url()===base+'/api/town/storm',{timeout:3600});
+ await p.evaluate(b=>{window.huntButton=b;},button);
+ const reply=await pending.finally(()=>p.evaluate(()=>{window.huntButton=-1;}));
+ const sent=reply.request().postDataJSON();
+ assert.equal(reply.status(),200);assert.equal(sent.move,move);
+ console.log('Emulated controller',button,move);
+ return {view:await reply.json(),sent};
+}
+async function direct(p,move,phone){
+ const part=hartParts[move];
+ await p.waitForFunction(bit=>!!(window.__pilot.metrics().visual.hartTargets&bit),part.bit,{timeout:11000});
+ if(move==='spark')await p.waitForFunction(()=>window.storm?.fight?.echo&&!(window.__pilot.metrics().visual.hartTargets&4));
+ const origin=await p.evaluate(()=>window.__pilot.screenPoint(0,0));
+ const root=hartAnchor(16-origin.y);
+ const box=await p.locator('#world canvas').first().boundingBox();
+ const x=box.x+origin.x-16+root.x+part.x,y=box.y+origin.y-16+root.y+part.y;
+ assert(x>box.x&&x<box.x+box.width&&y>box.y&&y<box.y+box.height);
+ await p.locator('.world-wrap').screenshot({path:folder+'/hart-'+move+'.png'});
+ const pending=p.waitForResponse(r=>r.url()===base+'/api/town/storm',{timeout:3300});
+ if(phone)await p.touchscreen.tap(x,y);
+ else await p.mouse.click(x,y);
+ const reply=await pending,sent=reply.request().postDataJSON();
+ assert.equal(reply.status(),200);
+ assert.equal(sent.move,move);
+ if(move==='spark'){
+  const before=await p.evaluate(()=>window.__pilot.snapshot().position);
+  await p.touchscreen.tap(x,y);
+  await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+  const after=await p.evaluate(()=>window.__pilot.snapshot());
+  assert(!after.walking);assert.deepEqual(after.position,before);
+ }
+ console.log('Direct contact',move,phone?'touch':'mouse');
+ return {view:await reply.json(),sent};
+}
 const archive=folder+'/storm-victory.json';
 async function refuse(p,sent,expected){
  const result=await p.request.post(base+'/api/town/storm',{headers,data:sent});
@@ -96,8 +141,10 @@ try{
  const [a,b]=await Promise.all([enter('Hazel'),enter('Pippin',true)]);
  if(!process.argv.includes('--return')){
   assert.equal((await read(a)).storm.version,0);
+  assert.equal(await a.evaluate(()=>window.__pilot.metrics().visual.hartTargets),0);
   const first=await move(a,'Echo');
   await b.waitForFunction(()=>window.storm?.fight?.echo);
+  assert.equal(await b.evaluate(()=>window.__pilot.metrics().visual.hartTargets),0);
   const second=await move(b,'Spark');
   assert.equal(second.view.fight.hp,31);
   await a.waitForFunction(()=>window.storm?.version===2);
@@ -131,7 +178,7 @@ try{
   let finish;
   for(let beat=1;beat<=6;beat++){
    const surge=beat%3===2;
-   const one=await move(a,surge?'Shelter':'Echo');
+   const one=beat===1?await direct(a,'echo',false):beat===2?await padMove(a,'shelter',4):beat===3?await padMove(a,'echo',5):await move(a,surge?'Shelter':'Echo');
    if(beat===1){
     assert.equal(one.view.fight.you.evaded,true);
     assert.equal(one.view.fight.you.health,first.view.fight.you.health);
@@ -144,7 +191,7 @@ try{
     console.log('Late Spark left the new beat and primed Echo intact');
    }
    if(!one.view.fight){finish={seat:0,sent:one.sent};break;}
-   const two=await move(b,surge?'Shelter':'Spark');
+   const two=beat===1?await direct(b,'spark',true):beat===2?await direct(b,'shelter',true):beat===3?await padMove(b,'spark',0):await move(b,surge?'Shelter':'Spark');
    if(beat===1){
     assert.equal(two.view.fight.you.evaded,true);
     assert.equal(two.view.fight.you.health,second.view.fight.you.health);

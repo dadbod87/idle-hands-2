@@ -49,6 +49,7 @@ export function meadowHud(parent:HTMLElement,confirmPosition:()=>Promise<void>,s
  };
  document.addEventListener('ih2-storm',e=>receive((e as CustomEvent<StormView>).detail));
  let pending:FollowUp|null=null;
+ let targets=0;
  document.addEventListener('visibilitychange',()=>{if(document.hidden)pending=null;});
  function choose(move:Move){
   if(!visible||!view||busy||document.hidden||currentCast(performance.now()))return;
@@ -118,6 +119,7 @@ export function meadowHud(parent:HTMLElement,confirmPosition:()=>Promise<void>,s
   if(!button.disabled){event.preventDefault();button.click();}
  });
  function paint(show:boolean,feet?:{x:number;y:number}){
+  targets=0;
   visible=show;
   currentFeet=show?feet??currentFeet:undefined;
   if(!show||!view){pending=null;if(!bar.hidden)bar.hidden=true;return;}
@@ -205,6 +207,9 @@ export function meadowHud(parent:HTMLElement,confirmPosition:()=>Promise<void>,s
    if(queued!==b.hasAttribute('data-queued'))b.toggleAttribute('data-queued',queued);
    const off=busy||!!cast||spent&&!buffering||stun||!phase.ready||blocked;
    if(b.disabled!==off)b.disabled=off;
+   // Only a joined resident can cast from an intentional body tap. Never
+   // enroll a passerby or buffer a second move on a double tap.
+   if(self&&!off&&!spent&&!pending)targets|=1<<i;
   });
   if(!phase.ready)return earned?'Check Atlas for your hunt rewards.':'Stormhart is off duty. The grass is relieved.';
   if(stun)return 'Recover first. Your next move can wait.';
@@ -212,5 +217,17 @@ export function meadowHud(parent:HTMLElement,confirmPosition:()=>Promise<void>,s
   if(waitingForMark)return 'Watch your feet for the next gold ring.';
   return meadowAdvice(footing,lightning,!!f?.echo);
  }
- return paint;
+ return Object.assign(paint,{
+  targets:()=>targets,
+  participating:()=>!!(visible&&view?.fight?.you&&stormPhase(view,clock()).active),
+  contact(move:Move){
+   const i=MOVES.indexOf(move);
+   if(!(targets&(1<<i))||!visible||!view||!currentFeet||busy||document.hidden||pending||
+      buttons[i].b.disabled||document.querySelector('dialog[open]'))return;
+   const now=clock(),phase=stormPhase(view,now);
+   if(!phase.ready||!phase.active||!view.fight?.you||stormActionTime(view,now)>now||
+      move==='echo'&&view.fight.echo)return;
+   void act(move);
+  }
+ });
 }

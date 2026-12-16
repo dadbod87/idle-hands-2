@@ -1,3 +1,4 @@
+import {hartParts} from '../art/hart-contact.ts';
 import type {LabelBounds} from '../art/resident-labels.ts';
 import type Phaser from 'phaser';
 import {dodgeSteps} from '../art/meadow-steps.ts';
@@ -106,7 +107,7 @@ export class StormExchange{
   }
   if(!cast)return;
   const {age,change,move,dealt,won}=cast;
-  const sx=(player.x+.5)*32,sy=(player.y+.5)*32-26,tx=hartRest.x,ty=hartRest.y-42;
+  const sx=(player.x+.5)*32,sy=(player.y+.5)*32-26,tx=hartRest.x+hartParts[move].x,ty=hartRest.y+hartParts[move].y;
   const phase=Math.min(1,age/420),fade=Math.max(0,1-age/850);
   const block=move==='shelter';
   // Lightning reaches the ward at 950 ms. A reflected hit lands after the
@@ -187,7 +188,7 @@ export class StormExchange{
    const p=Math.min(1,(age-640)/310),a=Math.min(1,(1210-age)/260);
    const missed=cast.evaded&&cast.mark;
    const ex=missed?(missed.x+.5)*32:sx+(block?33:0),ey=missed?(missed.y+.5)*32:sy-4;
-   const fromX=cast.surge?ex:tx-40,fromY=cast.surge?ey-145:ty-32;
+   const fromX=cast.surge?ex:hartRest.x-40,fromY=cast.surge?ey-145:hartRest.y-74;
    for(const [width,color] of [[9,0xc04244],[3,0xffebba]]){
     g.lineStyle(width,color,width===9?a*.65:a).beginPath().moveTo(fromX,fromY);
     for(let i=1;i<=7;i++){

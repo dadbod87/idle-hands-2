@@ -37,3 +37,24 @@ test('a thumb tap can choose a visible step even over the meadow door hot spot',
  assert.equal(meadowTap(mark,{x:104,y:80},thumb,true),undefined);
  assert.equal(meadowTap(mark,mark,{x:96,y:80},true),undefined);
 });
+
+import {hartContact,hartParts} from '../src/art/hart-contact.ts';
+import {center,hartAnchor} from '../src/art/storm-weather.ts';
+import {MOVES} from '../src/game/stormhart.ts';
+
+test('Antlers, bell and flank stay distinct at either camera limit, leaving hooves and walkers alone',()=>{
+ for(const top of [center.y-310,center.y-128,center.y-76]){
+  const root=hartAnchor(top);
+  for(const [i,move] of MOVES.entries()){
+   const p=hartParts[move];
+   assert.equal(p.bit,1<<i);
+   const target={x:root.x+p.x,y:root.y+p.y};
+   assert.equal(hartContact(0,root,target),undefined);
+   assert.equal(hartContact(7^p.bit,root,target),undefined);
+   assert.equal(hartContact(7,root,target),move);
+   assert.equal(hartContact(7,root,{x:target.x+9,y:target.y+11}),move);
+  }
+  assert.equal(hartContact(7,root,root),undefined);
+  assert.equal(hartContact(7,root,{x:root.x-26,y:root.y-9}),undefined);
+ }
+});

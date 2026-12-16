@@ -60,3 +60,17 @@ test('Swapping face buttons keeps the bumpers, menu and simultaneous dodge prior
   }
  }
 });
+
+test('Joined hunt can distinguish both bumpers and A without repeating a held contact',()=>{
+ const pad=new ClearingPad();
+ pad.read([sample()]);
+ for(const button of [0,4,5]){
+  const contact=pad.read([sample([button])]);
+  assert.equal(contact.button,button);
+  assert.equal(contact.action,button===4?'step':'strike');
+  assert.equal(pad.read([sample([button])]).button,undefined);
+  pad.read([sample()]);
+ }
+ pad.disconnect();
+ assert.equal(pad.read([sample([5])]).button,undefined);
+});

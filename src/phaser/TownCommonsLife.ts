@@ -52,6 +52,8 @@ export class TownCommonsLife{
  private riverFloat:{spot:RiverSpot;x:number;y:number;ready:boolean;motion:boolean;offset:number}|null=null;
  private showingCast=false;
  private hartY=0;
+ private contacts=0;
+ get hartTargets(){return this.contacts;}
  private exchange?:StormExchange;
  reserveCaptions(bounds:ViewBounds[]){this.exchange?.reserveCaptions(bounds);}
  private hart?:Phaser.GameObjects.Graphics;
@@ -89,7 +91,7 @@ export class TownCommonsLife{
   if(ready)view.lineStyle(2,0xffedb9,.95).lineBetween(-10,-10,-14,-14).lineBetween(10,-10,14,-14);
   this.riverFloat={spot:cast.spot,...point,ready,motion,offset};
  }
- update(ms:number,enabled:boolean,camera:Phaser.Geom.Rectangle,player?:Point,lens?:import('../game/lampwright.ts').Lens|null,postmark=false){
+ update(ms:number,enabled:boolean,camera:Phaser.Geom.Rectangle,player?:Point,lens?:import('../game/lampwright.ts').Lens|null,postmark=false,contacts=0){
   if(player)this.bluff(player);
   this.skiff?.(ms,enabled,camera,lens,postmark);
   this.workers.update(ms,enabled,camera,player);
@@ -100,6 +102,7 @@ export class TownCommonsLife{
   const visible=!document.hidden&&camera.left<center.x+176&&camera.right>center.x-100&&camera.top<center.y+60&&camera.bottom>center.y-140;
   const now=performance.now();
   const cue=visible?meadowCue(now):'none';
+  if(cue==='none'||cue==='calm'||currentCast(now))contacts=0;
   const dynamic=enabled&&(cue!=='none'||visiblePondLife!==0||visibleRings!==0||visibleWings!==0||riverVisible);
   // Static damage labels still have to appear and expire with motion off.
   const showingCast=visible&&!!(currentCast(now)||meadowLoot(now));
@@ -107,8 +110,9 @@ export class TownCommonsLife{
   // clearing the ring still follow the exchange clock on a still screen.
   const bucket=showingCast||visible&&counterMark(now)?Math.floor(now/100):dynamic?Math.floor(ms/100):0;
   const rest=hartAnchor(camera.top);
-  if((cue==='none'||this.hartY===rest.y)&&showingCast===this.showingCast&&cue===this.cue&&bucket===this.bucket&&enabled===this.enabled&&visiblePondLife===this.visiblePondLife&&
+  if(contacts===this.contacts&&(cue==='none'||this.hartY===rest.y)&&showingCast===this.showingCast&&cue===this.cue&&bucket===this.bucket&&enabled===this.enabled&&visiblePondLife===this.visiblePondLife&&
      visibleRings===this.visibleRings&&visibleWings===this.visibleWings&&riverVisible===this.riverVisible)return;
+  this.contacts=contacts;
   this.showingCast=showingCast;
   this.bucket=bucket;this.enabled=enabled;this.visiblePondLife=visiblePondLife;
   this.visibleRings=visibleRings;this.visibleWings=visibleWings;this.riverVisible=riverVisible;
@@ -120,7 +124,7 @@ export class TownCommonsLife{
   if(cue!=='none'){
    this.hart??=this.surface.add.graphics().setDepth(center.y-72);
    this.hartY=rest.y;
-   drawHart(this.hart,ms,enabled,rest);
+   drawHart(this.hart,ms,enabled,rest,contacts);
    this.exchange??=new StormExchange(this.surface);
    this.exchange.draw(player,enabled,rest,now,camera);
   }else {this.hart?.clear();this.exchange?.draw(undefined,false,rest);}

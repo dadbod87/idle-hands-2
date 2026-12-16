@@ -7,7 +7,7 @@ const key='ih2:field-controller:v1';
 // thresholds, slot selection and face button edges. A dialog owns its own
 // controls. In particular Y and the gesture picker stay with nearby chat.
 export function worldPad(actions:{
- allowed:()=>boolean;steer:()=>void;use:()=>void;
+ allowed:()=>boolean;steer:()=>void;use:()=>void;hunt?:(button:number)=>boolean;
 }){
  const pad=new ClearingPad();
  let enabled=false;
@@ -30,7 +30,8 @@ export function worldPad(actions:{
   const input=pad.read(pads);
   if(input.direction&&!walking)actions.steer();
   walking=!!input.direction;
-  if(input.action==='strike')actions.use();
+  const hunt=input.button!==undefined&&actions.hunt?.(input.button);
+  if(!hunt&&input.action==='strike')actions.use();
   return input.direction;
  }
  function mount(body:HTMLElement){
@@ -49,7 +50,7 @@ export function worldPad(actions:{
   paint();
   const help=document.createElement('p');
   help.id='pad-help';
-  help.textContent='Standard controller · Left stick or D-pad to walk. A or RB to inspect or hit in the ring. At the stump, put a crystal between you and the mole and press A or RB to stomp. At Moonpool, dodge with the stick. Run back onto gold or press A or RB to run there. Once per run, step toward a raised claw and press A or RB when its clasp opens. Use touch, keys or mouse for menus. Release the stick after closing one.';
+  help.textContent='Standard controller · Left stick or D-pad to walk. A or RB to inspect or hit in the ring. Once you join Stormhart, A casts Spark, LB casts Shelter and RB casts Echo. At the stump, put a crystal between you and the mole and press A or RB to stomp. At Moonpool, dodge with the stick. Run back onto gold or press A or RB to run there. Once per run, step toward a raised claw and press A or RB when its clasp opens. Use touch, keys or mouse for menus. Release the stick after closing one.';
   body.append(button,help);
  }
  return {direction,mount,reset};

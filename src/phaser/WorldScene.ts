@@ -50,7 +50,8 @@ import type {Portrait} from '../game/portrait.ts';
 import {paintTravelerSheet} from '../art/portrait.ts';
 import {inkwoodNest} from '../art/inkwood-nest.ts';
 import {meadowTap} from '../art/meadow-steps.ts';
-import {counterMark,currentCast,MARK_REVEAL_MS} from '../art/storm-weather.ts';
+import {hartContact,hartParts} from '../art/hart-contact.ts';
+import {counterMark,currentCast,MARK_REVEAL_MS,hartAnchor} from '../art/storm-weather.ts';
 import type {BorderFinish} from '../game/garden-fence.ts';
 import {hallStation,pumpworksHall,PumpDrive} from './PumpworksHall.ts';
 import {homeItemArt,carpentryDirectory} from '../art/joinery.ts';
@@ -278,6 +279,7 @@ export class WorldScene extends Phaser.Scene {
   private pearlCase?:Phaser.GameObjects.Image;
   moleRun?:MoleRun;
   private moleArt?:MoleDig;
+  hartInput?:{targets:()=>number;participating:()=>boolean;contact:(move:import('../game/stormhart.ts').Move)=>void};
   onStomp?:()=>void;
   onMole?:()=>boolean;
   bankRun?:BankRun;
@@ -1183,6 +1185,10 @@ export class WorldScene extends Phaser.Scene {
   picnicLearned=false;
   private recital?:PicnicPerformance;
   private printGuest?:Phaser.GameObjects.Image;
+  private litHartTargets(){
+    // A beat may change between the input sample and the next paint.
+    return (this.commonsLife?.hartTargets??0)&(this.hartInput?.targets()??0);
+  }
   private commonsLife?:TownCommonsLife;private commonsSigns:CommonsSign[]=[];
   private shelters:WorldScene['occluders']=[];
   private occluders: {stall?:WalkIn;image:Phaser.GameObjects.Image|Phaser.GameObjects.Graphics;x:number;y:number;width:number;height:number}[] = [];
@@ -3132,6 +3138,15 @@ export class WorldScene extends Phaser.Scene {
             if(!this.session.walk(step))this.onWalkFailure?.();
             return;
           }
+          // Keep a second tap on a cooling part from walking the player
+          // out of the fight. Ground steps and drag controls still take priority.
+          if(this.hartInput?.participating()){
+            const move=hartContact(7,hartAnchor(this.cameras.main.worldView.top),pos);
+            if(move){
+              if(!cast&&(this.litHartTargets()&hartParts[move].bit))this.hartInput.contact(move);
+              return;
+            }
+          }
         }
         const label=this.room==='garden'?this.gardenLabels.findIndex(text=>text.alpha>.5&&this.gardenLabelHit(text).contains(pos.x,pos.y)):-1;
         // Caption taps use the same approach/arrival validation as a body tap.
@@ -3351,6 +3366,7 @@ export class WorldScene extends Phaser.Scene {
     wornShirts:{own:this.shirtLayer?.visible?this.shirtLayer.frame.name:null,
       peers:[...this.residentViews].flatMap(([id,view])=>view.shirt?.visible?[{id,frame:view.shirt.frame.name}]:[])},
     pikePracticeBand:this.practiceBandWeapon==='pike',
+    hartTargets:this.room==='square'?this.litHartTargets():0,
     townActors:this.townfolk.map(({id,hands})=>({id,facing:hands.facing,attentive:hands.attentive})),
     residentHeights:{player:this.actor?.displayHeight,locals:this.townfolk.map(({image})=>image.displayHeight)},
     hopperFlight:this.hopper?.visible&&this.hopperShadow?.visible?{
@@ -3465,7 +3481,7 @@ export class WorldScene extends Phaser.Scene {
     this.residentialLife?.update(this.ambientMs,this.ambientEnabled&&this.room==='neighborhood',
       this.room==='neighborhood'&&!document.hidden&&minute>=360&&minute<1140,this.session.position,this.sky?.gardenLights()??0);
     this.moths?.update(this.ambientMs,this.ambientEnabled);
-    this.commonsLife?.update(this.ambientMs,this.ambientEnabled,this.cameras.main.worldView,this.session.locked?undefined:this.session.position,this.travelLens,this.postmark);
+    this.commonsLife?.update(this.ambientMs,this.ambientEnabled,this.cameras.main.worldView,this.session.locked?undefined:this.session.position,this.travelLens,this.postmark,this.hartInput?.targets()??0);
     this.commonsLife?.showRiverFloat(this.riverCast,this.cameras.main.worldView,this.ambientMs,this.ambientEnabled,this.riverCast?this.riverNow():0);
     if(this.room==='square'||this.room==='hidden-valley'){
       const camera=this.cameras.main;

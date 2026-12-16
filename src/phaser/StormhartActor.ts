@@ -1,3 +1,4 @@
+import {hartParts} from '../art/hart-contact.ts';
 import type Phaser from 'phaser';
 import type {Point} from '../game/world.ts';
 import {meadowCue,stormStrike,currentCast} from '../art/storm-weather.ts';
@@ -17,7 +18,7 @@ export function hartFootwork(age:number,motion:boolean,won:boolean){
 }
 
 // World pixels, facing west. The ring is a gathering spot, not a collision tile.
-export function drawHart(g:Phaser.GameObjects.Graphics,ms:number,motion:boolean,hartRest:Point){
+export function drawHart(g:Phaser.GameObjects.Graphics,ms:number,motion:boolean,hartRest:Point,contacts=0){
  const now=performance.now(),cue=meadowCue(now);
  g.clear();
  const cast=currentCast(now);
@@ -106,6 +107,29 @@ export function drawHart(g:Phaser.GameObjects.Graphics,ms:number,motion:boolean,
  }
  if(gold){
   for(const offset of [-50,20])line(3,light,.95,offset,-124,offset-9,-100,offset+2,-103,offset-7,-83);
+ }
+ // Branch flash, resonating brass and the lightning-shaped coat marking
+ // share the colors of Shelter, Echo and Spark. No glyphs over the ground.
+ if(contacts&&!cast){
+  const glow=.25+.09*Math.sin(t*5);
+  if(contacts&hartParts.shelter.bit){
+   const a=-34,b=neck-26;
+   g.fillStyle(0x79ffd3,glow).fillCircle(x+a,y+b,17);
+   line(3,ink,1,a-9,b-6,a,b-10,a+9,b-6,a+7,b+4,a,b+10,a-7,b+4,a-9,b-6);
+   fill(0x67e5cf,a-8,b-6,a,b-9,a+8,b-6,a+6,b+3,a,b+9,a-6,b+3);
+   fill(white,a,b-8,a-7,b-5,a-5,b+2,a,b+8);
+  }
+  if(contacts&hartParts.echo.bit){
+   g.fillStyle(0xe1a9ff,glow).fillCircle(x+bellX,y+bellY,15);
+   for(const side of [-1,1])line(2.5,0xf5d1ff,1,bellX+side*9,bellY-6,bellX+side*12,bellY,bellX+side*9,bellY+6);
+   g.fillStyle(ink).fillCircle(x+bellX,y+bellY,7).fillStyle(0xfcc65d).fillCircle(x+bellX,y+bellY,5);
+   g.fillStyle(white).fillCircle(x+bellX-2,y+bellY-2,2);
+  }
+  if(contacts&hartParts.spark.bit){
+   g.fillStyle(0xffcd4e,glow).fillCircle(x+16,y+back+2,17);
+   line(7,ink,1,19,back-7,10,back+3,21,back+1,13,back+12);
+   line(3.6,0xffdc65,1,19,back-7,10,back+3,21,back+1,13,back+12);
+  }
  }
  if(hit&&motion&&!cast)g.lineStyle(3,white,1-hit.progress).strokeCircle(x,y-42,hit.progress*48);
 }

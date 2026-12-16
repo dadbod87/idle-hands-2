@@ -115,7 +115,8 @@ test('Standard controller · dodge and answer the Bailiff twice with the feedbac
   const position=await page.evaluate(y=>(window as any).__pilot.screenPoint(12.5,y),y);
   await page.locator('canvas').first().click({position});
  };
- await step(13.35);await page.waitForFunction(()=>(window as any).__pilot.snapshot().position.y<13.6);
+ await page.waitForFunction(()=>(window as any).__pilot.metrics().presentation?.presentedRoom==='briar-hollow',null,{timeout:5500});
+ await step(13.35);await page.waitForFunction(()=>(window as any).__pilot.snapshot().position.y<13.6,null,{timeout:3800});
  await step(10.9);
  const phase=(key:string)=>page.waitForFunction(key=>(window as any).__pilot.briarPractice()?.field.foe.phase===key,key,{timeout:6500});
  await phase('warning');
@@ -194,6 +195,9 @@ test('Standard controller · meet the charge and run down the Bailiff with no fe
  await tap('Inspect Briar Hollow');await tap('Enter the safe clearing');
  await expect(page.locator('.briar-phase')).toHaveText('Safe trail');
  await page.addStyleTag({content:'#feedback,#briar-controls{visibility:hidden!important}'});
+ // The safe-trail heading can appear before the first unlocked pad poll.
+ // A held stick across a modal must stay inert until the neutral gate opens.
+ await press(-1);
  // Aim the stick at the shoulders and release as the clasp opens.
  const advance=()=>page.evaluate(async()=>{
   const w=window as any,deadline=performance.now()+5000;

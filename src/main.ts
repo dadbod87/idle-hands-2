@@ -2669,6 +2669,14 @@ const briarControls=new BriarControls(document.querySelector('#briar-controls')!
 const fieldPad=worldPad({
  allowed:()=>ready&&scene.roomReady&&!panel.open&&!transitionBusy&&(!townMode||!needResync),
  steer:()=>scene.onSteer?.(),
+ hunt:button=>{
+  if(session.room!=='square'||!paintMeadow?.participating())return false;
+  if(button===0||button===4||button===5){
+   paintMeadow.contact(button===0?'spark':button===4?'shelter':'echo');
+   return true;
+  }
+  return false;
+ },
  use:()=>{
   if(scene.bankRun){interact();return;}
   if(session.room===BRIAR_HOLLOW&&inHollow(session.position)&&briarView()?.field.foe.phase!=='cleared'){
@@ -3828,6 +3836,7 @@ document.addEventListener('keydown', e => {
 const paintMeadow=companyMode?meadowHud(document.querySelector<HTMLElement>('.world-wrap')!,async()=>{
  await flushMovement(true);if(needResync||!nearStorm(session))throw Error('Position changed');
 },cue=>music.cue(cue)):null;
+if(paintMeadow)scene.hartInput=paintMeadow;
 let bankTime=0;
 function changeTidePin(expected:'stored'|'worn'){
  if(townMode||!wearSeal(morningStorage,expected))return false;

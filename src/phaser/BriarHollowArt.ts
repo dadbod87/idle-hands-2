@@ -13,7 +13,7 @@ import {paintBailiff} from './Bailiff.ts';
 import {HitLabel} from './HitLabel.ts';
 import {hollowDepth,bailiffRush,combatReadout,contactLabels,confirmedSwing,swingPose} from '../art/combat-readout.ts';
 import {SWEEP_HALF_ANGLE,SWEEP_RADIUS,sweepHeading} from '../game/lower-pumpworks.ts';
-import {RUSH_RADIUS,canDriveBailiff,briarStrikeInReach,counterSteps} from '../game/briar-hollow.ts';
+import {RUSH_RADIUS,canDriveBailiff,canTurnSweep,briarStrikeInReach,counterSteps} from '../game/briar-hollow.ts';
 import Phaser from 'phaser';
 import {cosmeticStep} from '../art/variety.ts';
 import {BRIAR_PRINT_STOP,HOLLOW_WORLD} from '../game/briar-hollow-room.ts';
@@ -32,6 +32,8 @@ export class BriarHollowArt {
  private readonly enemy:Phaser.GameObjects.Graphics;
  private readonly sweep:Phaser.GameObjects.Graphics;
  private readonly petals:Phaser.GameObjects.Graphics;
+ private readonly tails:Phaser.GameObjects.Graphics;
+ private pulledAt=-Infinity;
  private readonly shoulders:Phaser.GameObjects.Graphics;
  private shove?:{start:number;from:Point};
  private recoilAt=-Infinity;
@@ -136,6 +138,18 @@ export class BriarHollowArt {
   }
   this.impact=scene.add.graphics().setVisible(false);
   this.petals=scene.add.graphics().setVisible(false);
+  this.tails=scene.add.graphics().setVisible(false);
+  for(const side of [-1,1]){
+   const cloth=this.tails;
+   // Forked velvet tabs with a gold hem and a brass button.
+   cloth.fillStyle(0x352336).beginPath().moveTo(side*16,-17).lineTo(side*36,-19)
+    .lineTo(side*51,-7).lineTo(side*42,-7).lineTo(side*45,1).lineTo(side*18,-6).closePath().fillPath();
+   cloth.fillStyle(0xad3545).beginPath().moveTo(side*18,-15).lineTo(side*35,-17)
+    .lineTo(side*46,-9).lineTo(side*39,-9).lineTo(side*42,-2).lineTo(side*20,-8).closePath().fillPath();
+   cloth.lineStyle(2,0xffcf74).lineBetween(side*25,-14,side*35,-15).lineBetween(side*35,-15,side*40,-11);
+   cloth.fillStyle(0x41222c).fillCircle(side*21,-12,5).fillStyle(0xf0ae45).fillCircle(side*21,-12,3.5);
+   cloth.fillStyle(0xfffaac).fillCircle(side*20,-13,1.5);
+  }
   this.shoulders=scene.add.graphics().setVisible(false);
   // Paired brass clasps split away from the shoulders when the guard can break.
   for(const side of [-1,1]){
@@ -323,6 +337,7 @@ export class BriarHollowArt {
   // both leaf tips, keeping the ground below the toes walkable.
   if(this.view?.variant)return y<=-5&&(this.petals.visible||this.view.phase==='opening')&&
    (Math.hypot(x/34,(y+22)/24)<=1||this.petals.visible&&Math.hypot(Math.abs(x)-24,y+29)<=21);
+  if(this.tails.visible&&this.shoulders.visible&&Math.abs(x)<=54&&y>=-28&&y<=-9)return true;
   return Math.hypot(x/27,(y+28)/22)<=1||
    (this.shoulders.visible&&Math.hypot((Math.abs(x)-29)/13,(y+25)/15)<=1);
  }
@@ -373,7 +388,7 @@ export class BriarHollowArt {
   }
   if(!value){
    this.petals.setVisible(false);
-   this.shoulders.setVisible(false);
+   this.shoulders.setVisible(false);this.tails.setVisible(false);this.pulledAt=-Infinity;
    this.shove=undefined;
    this.footing.setVisible(false);
    this.impact.setVisible(false);
@@ -387,6 +402,9 @@ export class BriarHollowArt {
   const changed=beat!==this.beat||count!==this.beatsLeft;
   this.beatsLeft=count;
   this.beat=beat;
+  if(this.lane.visible!==showSteps){
+   this.lane.setVisible(showSteps);this.highChalk.setVisible(showSteps);
+  }
   const same=this.previous?.encounter===value.encounter;
   const counter=hollowAnswer(value,now,reduced);
   if(!same||value.sequence>this.sequence){
@@ -408,7 +426,10 @@ export class BriarHollowArt {
     this.shove={start:now,from:pixel(this.view.position)};
    const contact=freshSwing?confirmedSwing(this.previous,snapshot,briarStrikeInReach(value.field.player,foe.position),
     foe.phase!=='opening'):undefined;
-   if(!first&&!reduced&&contact==='counter'&&foe.health>0){
+   const pulled=!first&&contact==='hit'&&this.view?.warning?.kind==='sweep'&&!foe.variant;
+   if(first)this.pulledAt=-Infinity;
+   if(pulled)this.pulledAt=now;
+   if(!first&&!reduced&&(contact==='counter'||pulled)&&foe.health>0){
     this.recoilAt=now;
     this.recoilSide=foe.position.x-value.field.player.x;
    }
@@ -554,7 +575,14 @@ export class BriarHollowArt {
   }
   const field=value.field;
   const drive=field.health>0&&now>=(field.readyAt??0)&&canDriveBailiff(field.player,foe,now,!!field.rematch||!!field.pairStep);
-  if(drive)this.shoulders.setVisible(true).setPosition(this.enemy.x,this.enemy.y).setDepth(this.enemy.y+2);
+  const turn=field.health>0&&now>=(field.readyAt??0)&&canTurnSweep(field.player,foe,now,!!field.rematch&&!field.pairStep);
+  const tailAge=now-this.pulledAt;
+  if(turn||tailAge<240||field.rematch&&!field.pairStep&&!foe.variant&&foe.warning?.kind==='sweep'){
+   const stretch=reduced?0:tailAge<240?Math.sin(Math.PI*tailAge/240)*.32:Math.sin(now*.014)*.055;
+   this.tails.setVisible(true).setPosition(this.enemy.x,this.enemy.y-9).setDepth(this.enemy.y+1)
+    .setScale((turn?1.08:1)+stretch,1).setAlpha(tailAge<240&&!reduced?1-tailAge/240:1);
+  }else if(this.tails.visible)this.tails.setVisible(false);
+  if(drive||turn)this.shoulders.setVisible(true).setPosition(this.enemy.x,this.enemy.y).setDepth(this.enemy.y+2);
   else if(this.shoulders.visible)this.shoulders.setVisible(false);
   this.paintFooting(foe,traveler??value.field.player,now,reduced);
   const feet=pixel(traveler??value.field.player);

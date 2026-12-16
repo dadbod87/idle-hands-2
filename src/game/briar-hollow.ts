@@ -191,6 +191,20 @@ export function canDriveBailiff(player:Point,foe:Pick<HollowFoe,'phase'|'warning
   briarThreat(player,tell)&&briarStrikeInReach(player,foe.position);
 }
 
+// The first appeal leaves the Bailiff's coat tails exposed during his
+// sweep. Check real feet against the locked heading, including in town.
+export const appealHint='Another round is ready. Get behind the bear or dodge.';
+export const sweepInterrupted='Sweep interrupted! His coat tails object. Watch for the rush.';
+export function canTurnSweep(player:Point,foe:Pick<HollowFoe,'phase'|'warning'|'until'|'position'|'variant'>,
+ now:number,appeal:boolean){
+ const tell=foe.warning,left=foe.until-now;
+ if(!appeal||foe.variant||foe.phase!=='warning'||tell?.kind!=='sweep'||!(left>=200&&left<=910))return false;
+ const gap=distance(player,foe.position),aim=distance(tell.from,tell.target);
+ const dot=(player.x-tell.from.x)*(tell.target.x-tell.from.x)+(player.y-tell.from.y)*(tell.target.y-tell.from.y);
+ return gap>=.58&&gap<=1.65&&aim>.3&&dot<-.48*gap*aim&&inHollow(player)&&
+  !briarThreat(player,tell)&&briarStrikeInReach(player,foe.position);
+}
+
 function driveBack(player:Point,from:Point){
  const scale=2.35/distance(player,from);
  const end={x:player.x+(from.x-player.x)*scale,y:player.y+(from.y-player.y)*scale};
@@ -207,8 +221,11 @@ export function strikeHollow(state:BriarState):BriarState{
  const opening=foe.phase==='opening';
  if(foe.variant==='mossward'&&!opening)return {...swing,message:'The shell is closed. Wait out the sweep.'};
  const drive=canDriveBailiff(player,foe,at,!!state.rematch||!!state.pairStep);
- if(!opening&&!drive)return {...swing,message:state.rematch?'Guarded. Dodge the sweep or rush to counter.':'Guarded. Sidestep the rush first.'};
+ const turn=canTurnSweep(player,foe,at,state.rematch==='sweep'&&!state.pairStep);
+ if(!opening&&!drive&&!turn)return {...swing,message:state.rematch?'Guarded. Dodge the sweep or rush to counter.':'Guarded. Sidestep the rush first.'};
  const health=Math.max(0,foe.health-readyWeapon.counter);
+ if(health&&turn)return {...swing,rematch:'lunge',foe:{...foe,health,phase:'chase',warning:null,until:at+610},
+  message:sweepInterrupted};
  if(health&&drive)return {...swing,foe:{...foe,health,position:driveBack(player,foe.position),
   phase:'opening',warning:null,until:at+briarOpeningMs(false)},
   message:'Guard broken! Close in for the last hit. The court is in recess.'};

@@ -1,4 +1,4 @@
-import {HOLLOW_HEALTH,briarBoutFinished,snackHollow,startHollow,stepHollowAt,strikeHollow,type BriarState} from './briar-hollow.ts';
+import {appealHint,HOLLOW_HEALTH,briarBoutFinished,snackHollow,startHollow,stepHollowAt,strikeHollow,type BriarState} from './briar-hollow.ts';
 import type {BriarIntent,BriarPracticeView} from './briar-practice-protocol.ts';
 import {travelLens,type Lens} from './lampwright.ts';
 import {pantry} from './hollow-preserves.ts';
@@ -104,7 +104,7 @@ export class SoloHollow{
   else if(last.foe.phase==='cleared'&&!last.foe.variant){
    next.rematch=last.rematch?'lunge':'sweep';
    if(last.rematch)next.pairStep=1;
-   next.message=next.pairStep?'Final appeal. Dodge both moves before you counter.':'Appeal filed. Dodge the sweep, then the rush.';
+   next.message=next.pairStep?'Final appeal. Dodge both moves before you counter.':appealHint;
   }
   this.begin(point,next,lens);
   return next.message;

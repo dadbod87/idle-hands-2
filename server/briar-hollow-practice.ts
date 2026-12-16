@@ -2,7 +2,7 @@ import {randomUUID} from 'node:crypto';
 import {BRIAR_HOLLOW,BRIAR_PRACTICE_POST,BRIAR_PRINT_STOP,HOLLOW_WORLD,MOSSWARD_POST} from '../src/game/briar-hollow-room.ts';
 import {briarIntentSchema,type BriarIntent,type BriarPracticeReply,type BriarPracticeView} from '../src/game/briar-practice-protocol.ts';
 import {canStand,clearSegment,type Point} from '../src/game/world.ts';
-import {briarBoutFinished,snackHollow,startHollow,stepHollowAt,strikeHollow,type BriarState,type BriarVariant} from '../src/game/briar-hollow.ts';
+import {appealHint,briarBoutFinished,snackHollow,startHollow,stepHollowAt,strikeHollow,type BriarState,type BriarVariant} from '../src/game/briar-hollow.ts';
 
 type Receipt={action:BriarIntent['action'];ok:boolean;message:string};
 type Attempt={resumeAt?:number|null;id:string;state:BriarState;receipts:Map<string,Receipt>;sentAt:number;sentPhase:BriarState['foe']['phase'];restartedFrom?:{id:string;encounter:string;action:BriarIntent['action'];message:string}};
@@ -111,7 +111,7 @@ export class BriarHollowPractice {
    const advanced=!mossward&&attempt.state.foe.phase==='cleared'&&!attempt.state.foe.variant;
    if(advanced)next.state.rematch='sweep';
    if(advanced&&attempt.state.rematch){next.state.rematch='lunge';next.state.pairStep=1;}
-   const message=next.state.pairStep?'Final appeal. Dodge the rush and sweep before each counter. The second pair reverses.':advanced?'Another round is ready. Dodge the paw sweep, then the rush. One counter per dodge.':
+   const message=next.state.pairStep?'Final appeal. Dodge the rush and sweep before each counter. The second pair reverses.':advanced?appealHint:
     mossward?'Mossward ready. Dodge the amber fan to open the shell. Aim for the chalk footprints.':anotherRound;
    next.state.message=message;
    next.restartedFrom={id:intent.id,encounter:attempt.id,action:intent.action,message};

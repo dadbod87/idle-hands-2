@@ -1670,6 +1670,7 @@ export class WorldScene extends Phaser.Scene {
   private briarGarland?:Phaser.GameObjects.Graphics;
   private briarGate?:Phaser.GameObjects.Image;
   briarWon?:()=>boolean;
+  briarChalk=true;
   briarPrintReady?:()=>boolean;
   onBailiffStrike?:()=>boolean;
   briarNow=Date.now;
@@ -3924,7 +3925,7 @@ export class WorldScene extends Phaser.Scene {
     this.lastFrame = this.samplePresentationFrames?time:0;
     this.updateDecorations(x,y);
     if(this.briarArt){
-      this.briarArt.paint(duel??null,duelNow,delta,this.reducedMotion.matches,this.briarPrintReady?.()??false,true,this.session.position,this.mossLight);
+      this.briarArt.paint(duel??null,duelNow,delta,this.reducedMotion.matches,this.briarPrintReady?.()??false,this.briarChalk,this.session.position,this.mossLight);
       this.briarArt.paintFireflies(this.sky?.calmNight()??false,this.ambientEnabled,delta);
     }
     if(this.houseView)this.houseView.setVisible(true);this.drawNeighborhood();

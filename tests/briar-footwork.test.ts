@@ -57,3 +57,22 @@ test('driving into the lowered guard breaks the rush but demands a second approa
   assert.equal(strikeHollow({...stance,...outside}).foe.health,7,JSON.stringify(outside));
  }
 });
+
+test('only a timely rear catch can turn the first appeal sweep',()=>{
+ const from={x:12,y:8},target={x:12,y:10.5};
+ const initial=startHollow();
+ const stance:BriarState={...initial,rematch:'sweep',player:{x:12,y:6.85},at:980,
+  foe:{...initial.foe,phase:'warning',position:from,until:1620,warning:{kind:'sweep',from,target}}};
+ for(const at of [710,980,1420]){
+  const tug=strikeHollow({...stance,at});
+  assert.equal(tug.foe.health,3);assert.equal(tug.health,6);
+  assert.equal(tug.foe.phase,'chase');assert.equal(tug.foe.warning,null);
+  assert.equal(tug.rematch,'lunge');assert.equal(tug.wins,0);
+  assert.equal(strikeHollow(tug),tug);
+ }
+ for(const outside of [{at:709},{at:1421},{player:{x:12,y:8.9}},{player:{x:11,y:8}},
+   {player:{x:12,y:7.7}},{player:{x:12,y:6}},{attackAt:985},{health:0},{rematch:undefined},
+   {pairStep:1 as const},{pairStep:2 as const},{foe:{...stance.foe,variant:'mossward' as const}}]){
+  assert.equal(strikeHollow({...stance,...outside}).foe.health,7);
+ }
+});

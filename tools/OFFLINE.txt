@@ -1,4 +1,4 @@
-IDLE HANDS 2    /    December 15 solo playtest
+IDLE HANDS 2    /    December 16 solo playtest
 
 Extract this whole folder to a permanent location. Open The-Last-Ferry.html
 in a regular Chrome window for the narrated opening, then choose Enter
@@ -21,6 +21,34 @@ folder, changing browsers, private browsing or clearing site data can
 leave you with a fresh game. Keep one tab open. For longer playtests,
 the separate Node kit provides a stable local address. Saves do not
 automatically follow you between editions. This edition is solo only.
+
+Keep your old game folder and browser profile intact. A water-pressed vest
+or engraved plate can make a new save unreadable by an older build. Use
+another Chrome profile for this playtest if you plan to switch back.
+
+THE BAILIFF HAS RETAINED COUNSEL
+
+  Take Pip’s parcel at the bridge, then find Briar Hollow on the trail.
+  Cross the posts. As the Bailiff crouches, step toward him and hit the
+  green clasps. Chase him and strike again. Prefer a sidestep? Tap the
+  bear twice during recovery. Leave a beat between the two blows.
+
+  Win, walk to the practice post and start another bout. Circle behind
+  the raised paw. When the brass clasps open, tug a red coat tail.
+  The judge has lost his balance and will rush you as soon as he finds it.
+  Step clear and hit. The final appeal still demands two clean dodges.
+
+  To read the bear without painted lanes, open the town field guide,
+  expand Dodging and countering and turn off Briar Hollow · Chalk guides.
+  Your boots still show danger. Turn the guides back on there at any time.
+
+  Follow the fruit signs on the safe side. Pick both verges and open
+  Journal to walk home and cook. Look for jars over the bench and check
+  your ration in the next bout. Nothing needs harvesting twice.
+
+  Bind your woodland leaf at the press. Tap animals on the Inkwood
+  trail to sketch them. At the restored forge, match the water pressure
+  to finish the vest early. Use a sketch to stamp the next brass plate.
 
 A LETTER FOR A TREE
 
@@ -366,12 +394,16 @@ MOONPOOL BANK RUN
   Choose Bank run. Walk sideways out of the red circle. Wait for the
   strike, then step back onto gold. Return three stamps in five tries.
   Wear the Tide pin to extend the gold window on your next run.
+  Try stepping toward the raised claw and tapping its clasp as it
+  opens to volley a stamp. This works once per run.
   Leave the north bank to quit. The clerk will file a small complaint.
 
 DOUBLE ENTRY
   Earn a Tide pin, then try Double entry at Moon mica. Stay near the
   middle until the rings turn red. The clerk remembers your last dodge.
   Follow the open arrows, wait for gold and run back to the stamp.
+  Step onto the loose cord between the claws, then pull back to cross
+  them. You can catch the cord once per run.
   Return three stamps including one double to earn star enamel. Wear
   the pin for more time on the last seal. Nell has a matching rug in
   Journal → Workshop rugs. She took the complaint quite literally.

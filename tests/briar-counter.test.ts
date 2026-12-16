@@ -260,3 +260,12 @@ test('the orientation line follows the counter without replacing earned results 
  assert.match(hollowHint(follow,true,{...open,field:{...open.field,health:0}},1310),/practice post/);
  for(const note of ['Print hung','Walk to the press','Victory!'])assert.equal(hollowHint(note,true,open,1010),note);
 });
+
+test('removing chalk changes the prompt without hiding injuries or rewards',()=>{
+ const close=hollowHint(safeTrailHint,true,warning,900,false);
+ assert.match(close,/paws/);
+ assert.doesNotMatch(hollowHint(close,true,warning,20,false),/footprints/);
+ assert.equal(hollowHint(close,true,warning,900,true),ringHint);
+ assert.match(hollowHint(close,true,{...warning,field:{...warning.field,health:0}},900,false),/practice post/);
+ assert.equal(hollowHint('Print hung',true,warning,900,false),'Print hung');
+});

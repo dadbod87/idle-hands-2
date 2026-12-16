@@ -109,12 +109,21 @@ test('invalid practice actions and a failed victory save keep the current attemp
  assert.equal(nextTell.field.foe.warning?.kind,'sweep');
  assert.equal(nextTell.field.foe.variant,undefined);
  assert.ok(briarPracticeViewSchema.safeParse(nextTell).success);
+ const {position,until}=nextTell.field.foe;
+ const rear=feet({x:position.x,y:position.y-1.1});
+ const tug={id:randomUUID(),encounter:nextTell.encounter,action:'strike'};
+ assert.equal((await submit('b',rear,until-620,tug)).ok,false);
+ const catchTail=await submit('a',rear,until-600,tug);
+ assert.equal(catchTail.view?.field.foe.health,3);
+ assert.equal(catchTail.view?.field.foe.phase,'chase');
+ assert.equal((await submit('a',rear,until-590,tug)).replayed,true);
+ assert.equal(winWrites,2);
  practice.leave('a');
- const next=practice.snapshot('a',feet(HOLLOW_START),land+2000)!;
+ const next=practice.snapshot('a',feet(HOLLOW_START),land+3000)!;
  assert.notEqual(rush.encounter,next.encounter);
- assert.equal(practice.atPrintPress('a',feet(BRIAR_PRINT_STOP.point),land+2050,next.encounter),true);
- assert.equal(practice.atPrintPress('a',feet(BRIAR_PRINT_STOP.point),land+2050,rush.encounter),false);
- assert.equal((await submit('a',feet(HOLLOW_START),land+2100,intent)).ok,false);
+ assert.equal(practice.atPrintPress('a',feet(BRIAR_PRINT_STOP.point),land+3050,next.encounter),true);
+ assert.equal(practice.atPrintPress('a',feet(BRIAR_PRINT_STOP.point),land+3050,rush.encounter),false);
+ assert.equal((await submit('a',feet(HOLLOW_START),land+3100,intent)).ok,false);
 });
 
 test('a defeated resident can recover at the post without automatically spending an oatcake',async()=>{

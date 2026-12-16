@@ -233,7 +233,13 @@ function practiceGuide(){
  return footworkGuide({
   room:session.room,shared:townMode,company:companyMode,bridge:scene.bridgeRestored,
   pumpworks:!townMode||town?.snapshot?.sharedPumpworks===true,won:localHollow?.victory??wonBriarBout(town?.snapshot?.quest.awarded),
- },walk=>goNamedDestination(walk.room,walk.id,()=>{feedback.textContent=walk.arrival;}));
+ },walk=>goNamedDestination(walk.room,walk.id,()=>{feedback.textContent=walk.arrival;}),{
+  on:scene.briarChalk,toggle:()=>{
+   scene.briarChalk=!scene.briarChalk;
+   try{localStorage.setItem(chalkKey,scene.briarChalk?'on':'off');}catch{/* Current session only. */}
+   wakeRender();return scene.briarChalk;
+  },
+ });
 }
 function atlas(gardenFocus=false,millFocus=false,postFocus=false,letter=false){
  openPanel(letter?'Ledgerwick':'Atlas & adventures');
@@ -2741,6 +2747,8 @@ scene.samplePad=fieldPad.direction;
 scene.briarView=briarView;
 if(localHollow)scene.mossLight=localHollow;
 scene.briarWon=()=>localHollow?.victory??wonBriarBout(town?.snapshot?.quest.awarded);
+const chalkKey='ih2:briar-chalk:v1';
+try{scene.briarChalk=localStorage.getItem(chalkKey)!=='off';}catch{/* Keep the default. */}
 scene.briarPrintReady=()=>briarPrintAvailable()&&!hasLeaf();
 scene.briarNow=briarClock;
 scene.onBailiffStrike=()=>briarControls.strikeBody();
@@ -4128,7 +4136,7 @@ scene.onFrame = () => {
   // messages from the print press or the optional drill intact.
   if(session.room===BRIAR_HOLLOW&&!panel.open&&!session.locked&&scene.roomReady){
    const current=feedback.textContent??'';
-   const next=hollowHint(current,inHollow(session.position),briarView(),briarClock());
+   const next=hollowHint(current,inHollow(session.position),briarView(),briarClock(),scene.briarChalk);
    if(next!==current)feedback.textContent=next;
   }
   briarControls.paint();

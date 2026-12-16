@@ -88,3 +88,11 @@
 @media(max-width:420px){
   .shell #briar-controls .briar-phase{min-height:2.36em}
 }
+
+/* The desktop battle footer already reserves two rows of controls.
+   Fit the hint beside them without moving the arena between strikes. */
+@media (min-width: 681px) and (min-height: 481px) {
+  .shell:has(#briar-controls:not([hidden])) #feedback {
+    height: 3.9em;
+  }
+}

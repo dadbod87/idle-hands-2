@@ -90,3 +90,45 @@ test('a tile of overlap covers every painted bank and roadside contour, includin
   }
  }
 });
+
+import {boundInk} from '../src/phaser/StreetDetail.ts';
+test('plate bounds slide with the current sign, include the tip and honor native visibility',()=>{
+ const plate={x:0,y:20,willRender(camera:{enabled:boolean}){return camera.enabled}};
+ boundInk(plate as unknown as Phaser.GameObjects.Graphics,-55,-16,55,21);
+ const view={enabled:true,worldView:{left:56,right:320,top:41,bottom:230}};
+ const render=()=>plate.willRender(view);
+ assert(!render());
+ plate.x=1;
+ assert(render());
+ plate.y--;
+ assert(!render());
+ plate.y++;
+ view.enabled=false;
+ assert(!render());
+ view.enabled=true;
+ plate.x=376;
+ assert(!render());
+ plate.x=0;view.worldView.left=0;
+ assert(render());
+});
+
+test('every curve and road edge lies within the bounds of its indivisible drawing',()=>{
+ let count=0;
+ const base=new Proxy({} as Phaser.GameObjects.Graphics,{get:(_t,_k,self)=>()=>self});
+ drawTownRoads(base,true,()=>base,(l,t,r,b,paint)=>{
+  count++;
+  let radius=0;
+  const cover=(x:number,y:number,d:number)=>{
+   assert.ok(l<x-d&&r>x+d&&t<y-d&&b>y+d,[l,t,r,b,x,y,d].join(','));
+  };
+  const layer={
+   fillStyle(){return this;},
+   lineStyle(w:number){radius=w/2;return this;},
+   fillRoundedRect(x:number,y:number,w:number,h:number){cover(x,y,0);cover(x+w,y+h,0);return this;},
+   fillCircle(x:number,y:number,d:number){cover(x,y,d);return this;},
+   lineBetween(x:number,y:number,u:number,v:number){cover(x,y,radius);cover(u,v,radius);return this;},
+  };
+  paint(layer as unknown as Phaser.GameObjects.Graphics);
+ });
+ assert(count>12);
+});

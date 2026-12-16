@@ -1,3 +1,4 @@
+import {nearbyInk} from './StreetDetail.ts';
 import {exposedCheek} from '../game/overtime.ts';
 import {onTackleTin} from './RiverLanding.ts';
 import {PlanterTenant} from './PlanterTenant.ts';
@@ -2553,15 +2554,17 @@ export class WorldScene extends Phaser.Scene {
       this.bridgeRibbonLabel=this.add.text(26*TILE,11.2*TILE,'Inkwood open',{fontFamily:'Georgia,serif',fontSize:13,
         color:'#34443a',fontStyle:'bold'}).setOrigin(.5).setDepth(13*TILE+1).setVisible(false);
       const plantings=[[17,26,'oak'],[34,26,'birch'],[14,17,'fruit'],[37,19,'oak'],[13,30,'birch'],[37,33,'fruit'],...COMMONS_TREES.map(p=>[p.x-1,p.y-2,p.kind] as const)] as const;
-      const treeShade=this.add.graphics().setDepth(-3);
       for(const [index,[x,y,kind]] of plantings.entries()){
         const meta=art('tree-'+kind+'-canopy'),foot=meta.foot!,footX=(x+1)*TILE,footY=(y+2)*TILE+4;
-        // Low side-light reaches past the trunk. One drawing sits under
-        // the entire grove, independent of sway, occlusion and pathfinding.
+        // The canopy can be offscreen while its afternoon shadow still
+        // reaches the road. Keep those bounds independent of cutaways.
         const reach=kind==='birch'?31:23;
-        treeShade.fillStyle(0x263d3c,.11).fillEllipse(footX+reach,footY+3,meta.width*.98,24)
-         .fillStyle(0x263d3c,.13).fillEllipse(footX+reach-5,footY+2,meta.width*.82,18)
-         .fillStyle(0x192c2a,.18).fillEllipse(footX+4,footY+1,43,9);
+        const pad=Math.max(26,meta.width/2+6);
+        nearbyInk(this,-3,footX-pad,footY-12,footX+reach+pad,footY+18,shade=>{
+          shade.fillStyle(0x263d3c,.11).fillEllipse(footX+reach,footY+3,meta.width*.98,24)
+           .fillStyle(0x263d3c,.13).fillEllipse(footX+reach-5,footY+2,meta.width*.82,18)
+           .fillStyle(0x192c2a,.18).fillEllipse(footX+4,footY+1,43,9);
+        });
         for(const layer of ['trunk','canopy']){const tree=this.add.image(footX,footY,'variety-tree-'+kind+'-'+layer).setOrigin(foot.x/meta.width,foot.y/meta.height).setDisplaySize(meta.width,meta.height).setDepth(footY+(layer==='canopy'?.1:0));
          if(layer==='canopy'&&kind==='fruit'){
           const branch=ORCHARD_BRANCHES.find(p=>p.x*TILE===footX&&p.y*TILE+4===footY);

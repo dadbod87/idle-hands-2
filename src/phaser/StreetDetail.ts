@@ -48,3 +48,15 @@ export function nearbyInk(scene:Phaser.Scene,depth:number,left:number,top:number
   return true;
  };
 }
+
+// For unscaled, unrotated scenery only. Bounds are relative to the
+// drawing origin, including any stroke or shadow. Plates may slide to
+// keep lettering in view, so look up the origin at render time.
+export function boundInk(ink:Phaser.GameObjects.Graphics,left:number,top:number,right:number,bottom:number){
+ const visible=ink.willRender;
+ ink.willRender=function(camera){
+  const view=camera.worldView;
+  return this.y+top<=view.bottom&&this.y+bottom>=view.top&&
+   this.x+left<=view.right&&this.x+right>=view.left&&visible.call(this,camera);
+ };
+}

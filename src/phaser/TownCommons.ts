@@ -1,7 +1,7 @@
 import {riverLanding} from './RiverLanding.ts';
 import {picnicGreens} from '../art/orchard-walk.ts';
 import {orchardWalk} from './OrchardWalk.ts';
-import {nearbyInk,streetDetail} from './StreetDetail.ts';
+import {boundInk,nearbyInk,streetDetail} from './StreetDetail.ts';
 import {postRoad} from './PostRoad.ts';
 import {picnicShelter} from './PondPavilion.ts';
 import {commonsGrass} from './CommonsGrass.ts';
@@ -39,8 +39,8 @@ export function drawTownCommons(scene:Phaser.Scene,signs:CommonsSign[]=[],pondWa
    }
   });
  }
- const bed=scene.add.graphics().setDepth(-990);
- drawTownRoads(bed,marketPaving(scene,plaza),streetDetail(scene,-990));
+ drawTownRoads(base,marketPaving(scene,plaza),streetDetail(scene,-990),
+  (left,top,right,bottom,paint)=>nearbyInk(scene,-990,left,top,right,bottom,paint));
  townWaterLayers(scene,width,-990);
  const ground=scene.add.graphics().setDepth(-990);
  postRoad(scene);
@@ -66,6 +66,7 @@ export function drawTownCommons(scene:Phaser.Scene,signs:CommonsSign[]=[],pondWa
  for(const [x,y]of picnicGreens){
   clearing(x,y);
   const bench=scene.add.graphics().setPosition((x===73?x-1.2:x)*TILE,y*TILE).setDepth(y*TILE);
+  boundInk(bench,-60,-48,65,20);
   bench.fillStyle(0x3e4b3a,.26).fillEllipse(7,6,108,21);
   for(const leg of [-37,32]){
    bench.fillStyle(0x433c31).fillRoundedRect(leg,-40,7,50,2);
@@ -83,8 +84,8 @@ export function drawTownCommons(scene:Phaser.Scene,signs:CommonsSign[]=[],pondWa
    bench.fillStyle(0xc7965b).fillRoundedRect(side*41-4,-24,8,10,2);
   }
  }
- const verge=scene.add.graphics().setDepth(-991);
- meadowStones(verge);
+ // Include the full shadow beyond the eastern cairn and the highest slate.
+ nearbyInk(scene,-991,center.x-224,center.y-144,center.x+256,center.y+112,meadowStones);
  for(const [dx,dy,seed] of [[-240,-89,3],[-146,-80,5],[130,-91,4],[-74,69,7],[57,78,1],[167,75,2]]){
   wildflowers(scene,center.x+dx,center.y+dy,seed);
  }
@@ -97,6 +98,7 @@ export function drawTownCommons(scene:Phaser.Scene,signs:CommonsSign[]=[],pondWa
    stop.id==='commons-orchard'?{x:stop.point.x-1.95,y:stop.point.y}:stop.point;
   const layout=commonsSignLayout(stop.id,stop.name,post),b=layout.board;signs.push(layout);
   const sign=scene.add.graphics().setDepth(layout.baseY-36);sign.fillStyle(0x967b56).fillRect(layout.x-3,b.y+b.height-2,6,layout.baseY-b.y-b.height+2);sign.fillStyle(0x193f37).fillRoundedRect(b.x,b.y,b.width,b.height,4).lineStyle(2,0xbd9559).strokeRoundedRect(b.x,b.y,b.width,b.height,4);
+  boundInk(sign,b.x-3,b.y-3,b.x+b.width+3,layout.baseY+2);
   townLettering(scene,layout.x,b.y+b.height/2,layout.title,'commons').setOrigin(.5).setDepth(layout.baseY-35);
  }
  for(const [x,y,text]of [[40,25,'East Commons →'],[69,20,'Riverwalk ↑'],[71,46,'Orchard →'],[49,76,'Old square ↑']] as const)townWayplate(scene,x*TILE,y*TILE+12,text,true,y*TILE+12,resident);

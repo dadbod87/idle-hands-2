@@ -1,3 +1,4 @@
+import {boundInk} from './StreetDetail.ts';
 import type Phaser from 'phaser';
 
 /** Follow only nearby landmarks and leave room for the earned wax seal. */
@@ -79,6 +80,7 @@ function mount<T extends Sign>(scene:Phaser.Scene,x:number,y:number,text:T,route
   text.setOrigin(route?0:.5,.5).setDepth(depth);
   const w=text.width,h=text.height,left=-w/2,top=-h/2;
   const plate=scene.add.graphics().setPosition(x+(route?w/2:0),y).setDepth(depth-.01);
+  boundInk(plate,left-3,top-3,w/2+4,h/2+9);
   plate.fillStyle(0x182e29,.24).fillRoundedRect(left+1,top+3,w,h,4);
   plate.fillStyle(route?0xffda89:0x183c34).fillRoundedRect(left,top,w,h,4);
   plate.lineStyle(1,0x78582f,.9).strokeRoundedRect(left,top,w,h,4);

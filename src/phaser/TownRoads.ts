@@ -59,14 +59,27 @@ function trackDistanceSquared(px:number,py:number,{points}:Track){
  return distance;
 }
 
-export function drawTownRoads(ground:Phaser.GameObjects.Graphics,hasSeal=false,
- detail:(x:number,y:number)=>Phaser.GameObjects.Graphics=()=>ground){
- // Paint the entire verge before any surface. Opaque interiors cover the verge
- // of adjoining lanes so the visible outline belongs only to the road network.
+type Ink=Phaser.GameObjects.Graphics;
+type Section=(left:number,top:number,right:number,bottom:number,paint:(ink:Ink)=>void)=>void;
+
+const lanes=tracks.map(path=>{
+ const xs=path.points.map(p=>p.x),ys=path.points.map(p=>p.y);
+ const pad=path.width/2+3;
+ return {path,left:Math.min(...xs)-pad,right:Math.max(...xs)+pad,
+  top:Math.min(...ys)-pad,bottom:Math.max(...ys)+pad};
+});
+
+export function drawTownRoads(ground:Ink,hasSeal=false,
+ detail:(x:number,y:number)=>Ink=()=>ground,section:Section=(_l,_t,_r,_b,paint)=>paint(ground)){
+ // Keep each track whole, including all round joins. The three passes
+ // stay in paint order even when a distant road first comes into view.
  for(const [inset,color] of [[0,0x918662],[2,0xb3a07b],[4,0xd2bf9a]]){
-  ground.fillStyle(color);
-  for(const [x,y,w,h] of broad)ground.fillRoundedRect(x+inset,y+inset,w-inset*2,h-inset*2,24-inset);
-  for(const path of tracks)drawTrack(ground,path,inset,color);
+  for(const [x,y,w,h] of broad){
+   section(x-2,y-2,x+w+2,y+h+2,g=>g.fillStyle(color).fillRoundedRect(x+inset,y+inset,w-inset*2,h-inset*2,24-inset));
+  }
+  for(const {path,left,top,right,bottom} of lanes){
+   section(left,top,right,bottom,g=>drawTrack(g.fillStyle(color),path,inset,color));
+  }
  }
  // Stone is individual worn setts over the same approach surface. Gaps between
  // them get wider toward the market turnoffs so there is no hard material edge.

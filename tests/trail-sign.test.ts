@@ -55,9 +55,9 @@ test('harvest signs keep the whole label in frame and clear the resident and bot
  }
 });
 
-test('town lettering shares only painted glyphs across signs and returns',()=>{
+test('town lettering shares only painted glyphs across signs and returns',async()=>{
  const keys=new Set<string>();
- let draws=0,disposals=0;
+ let draws=0,disposals=0,retypes=0;
  const scene={
   textures:{
    exists:(key:string)=>keys.has(key),
@@ -67,7 +67,10 @@ test('town lettering shares only painted glyphs across signs and returns',()=>{
    },
   },
   add:{
-   text:()=>({canvas:{width:112,height:24},destroy(){disposals++;}}),
+   text:()=>({canvas:{width:112,height:24},
+    setVisible(v:boolean){assert.equal(v,false);return this;},
+    setText(title:string){assert.equal(title,'Allotment');retypes++;},
+    destroy(){disposals++;}}),
    image:(x:number,y:number,key:string)=>({x,y,key,alpha:1}),
   }
  } as unknown as Parameters<typeof townLettering>[0];
@@ -78,10 +81,15 @@ test('town lettering shares only painted glyphs across signs and returns',()=>{
   assert.notEqual(first,second);
   assert.deepEqual([second.x,second.y,second.alpha],[30,40,1]);
  }
- assert.deepEqual([keys.size,draws,disposals],[1,1,1]);
+ assert.deepEqual([keys.size,draws,disposals],[1,1,0]);
  townLettering(scene,10,20,'Pine deadfall','route');
  townLettering(scene,10,20,'Allotment','landmark');
- assert.deepEqual([keys.size,draws,disposals],[3,3,3]);
+ assert.deepEqual([keys.size,draws,disposals,retypes],[3,3,0,1]);
+ await Promise.resolve();
+ assert.equal(disposals,2);
+ townLettering(scene,10,20,'Another visit','landmark');
+ await Promise.resolve();
+ assert.deepEqual([keys.size,draws,disposals,retypes],[4,4,3,1]);
 });
 
 test('the allotment directory fades outward signs before they overlap on a narrow screen',()=>{

@@ -3,7 +3,7 @@ import type {ResidentId} from './variety.ts';
 import type {Room} from '../game/world.ts';
 
 const SQUARE_KINDS = new Set(['entrance','registry','field','errand','welcome']);
-const GARDEN_KINDS = new Set(['bed','crop','ground','attendant']);
+const GARDEN_KINDS = new Set(['bed','crop','ground','attendant','marker']);
 
 export function gardenWorldAssets(room:Room,resident:ResidentId):string[]{
   if(room==='neighborhood')return ['garden-registry'];

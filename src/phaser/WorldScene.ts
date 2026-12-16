@@ -141,7 +141,7 @@ import{yardAnchors,contractPlan,residentialFrame,YARD_ART,isYardProp}from'../des
 import {paintRoom} from './HomeLight.ts';
 import {finishHouse,finishIllustration} from './HouseFront.ts';
 import {allotmentWalk,gardenTrim,planterRim,surveyTag} from './GardenTrim.ts';
-import {wayplate,townWayplate,townLettering} from './Wayplate.ts';
+import {fitTrailSign,wayplate,townWayplate,townLettering} from './Wayplate.ts';
 import {OrchardTag} from './OrchardTag.ts';
 import {OrchardCart,cartDisplay} from './OrchardCart.ts';
 import {TownCommonsLife} from './TownCommonsLife.ts';
@@ -150,7 +150,7 @@ import {drawMarketBunting,drawTownCommons} from './TownCommons.ts';
 import {showCrown,blossom} from './OrchardCrown.ts';
 import {ORCHARD_BRANCHES,ORCHARD_STOPS,orchardBranchFromStop,type OrchardPantry} from '../game/orchard.ts';
 import {COMMONS_STOPS,COMMONS_TREES,outdoorZoom} from '../game/town-expansion.ts';
-import {allotmentArt,finishPlant,harvestLamp,gardenBorder} from './AllotmentArt.ts';
+import {allotmentArt,finishMarker,finishPlant,harvestLamp,gardenBorder} from './AllotmentArt.ts';
 import {ALLOTMENT_LAYERS,ALLOTMENT_BED_FEET,allotmentCamera} from '../art/allotment.ts';
 import{HOUSING_ASSETS,RESIDENTIAL_ASSETS,residentialArt,homeExteriorForPlot}from'../art/residential.ts';
 import{ResidentialLife,type ChimneyAnchor}from'./ResidentialLife.ts';
@@ -814,6 +814,7 @@ export class WorldScene extends Phaser.Scene {
   private gardenViews:Phaser.GameObjects.Image[]=[];
   private gardenLabels:Phaser.GameObjects.Text[]=[];
   private gardenLabelTargets=['garden-beds','garden-desk','garden-exit'] as const;
+  private plotMarker?:Phaser.GameObjects.Image;
   private surveyTags=new Map<StakeId,ReturnType<typeof surveyTag>>();
   private gardenWelcomeView?:Phaser.GameObjects.Image;
   gardenVisitor=false;
@@ -1347,6 +1348,18 @@ export class WorldScene extends Phaser.Scene {
     const tick=performance.now();if(tick<this.gardenNextDraw)return;this.gardenNextDraw=tick+500;
     const state=this.gardenState?.(),now=Math.floor(this.gardenNow());
     if(this.room==='garden'){
+      const selected=state?.selectedMarker;
+      const display=selected&&'garden-marker-'+selected;
+      if(!display||!this.textures.exists(display)){
+        this.plotMarker?.setVisible(false);
+      }else if(!this.plotMarker?.visible||this.plotMarker.texture.key!==display){
+        finishMarker(this,display);
+        if(!this.plotMarker){
+          const x=8.18*TILE,y=14.23*TILE;
+          this.plotMarker=this.add.image(x,y,display).setOrigin(.5,86/96).setScale(.76).setDepth(y);
+          this.occluders.push({image:this.plotMarker,x:x-28,y,width:56,height:66});
+        }else this.plotMarker.setTexture(display).setVisible(true);
+      }
       const rank=state?workshopRank('gardening',state.practice).level:1;
       if(rank!==this.borderLevel){
         for(const flower of this.borderFlowers)flower.destroy();
@@ -2230,7 +2243,7 @@ export class WorldScene extends Phaser.Scene {
     this.thresholds=[];this.squareExitPrepared=false;
     this.workOwl=undefined;this.workshopFront=undefined;
     this.gardenWren=undefined;this.borderFlowers=[];this.borderLevel=0;
-    this.harvestLamps=[];this.gardenViews=[];this.gardenLabels=[];this.gardenKey='';this.gardenNextDraw=0;this.gardenMotion=null;this.lastGardenAction=null;this.gardenWelcomeView=undefined;this.surveyTags.clear();
+    this.harvestLamps=[];this.gardenViews=[];this.gardenLabels=[];this.gardenKey='';this.gardenNextDraw=0;this.gardenMotion=null;this.lastGardenAction=null;this.gardenWelcomeView=undefined;this.surveyTags.clear();this.plotMarker=undefined;
     this.benchTray=undefined;this.benchPiece=undefined;this.benchCard=undefined;this.benchPhase='idle';this.benchRecipe=null;
     this.sewingTableTag=undefined;this.sewingPhase='idle';
     this.movementReset=true;
@@ -2463,9 +2476,20 @@ export class WorldScene extends Phaser.Scene {
       image('study-meadow-detail',0,0,-990);
       for(const [i,p] of ALLOTMENT_BED_FEET.entries())this.add.image(p.x,p.y,ALLOTMENT_LAYERS[i]).setOrigin(.5,1).setDepth(-980);
       const meta=gardenArt('garden-attendant');this.add.image(5.5*TILE,14.1*TILE,meta.id).setOrigin(meta.foot!.x/meta.width,meta.foot!.y/meta.height).setScale(.9).setDepth(14.1*TILE);
-      this.gardenLabels.push(label(13,12.55,'Your three beds'),label(5.5,14.9375,'Attendant'),label(9.5,16.6,'Square ↓'));
-      for(const [i,text] of this.gardenLabels.entries())text.setFontSize(12).setFontStyle('bold')
+      this.gardenLabels.push(label(11.6,12.05,'Your three beds'),label(5.5,14.9375,'Attendant'),label(9.5,16.6,'Square ↓'));
+      for(const [i,text] of this.gardenLabels.entries()){
+        text.setFontSize(12).setFontStyle('bold')
         .setColor(i===2?'#3c281a':'#fff5d9').setBackgroundColor(i===2?'#ffdc8c':'#183c34').setPadding(5,4,5,4);
+        const anchor=text.x;
+        const follow=()=>{
+          const view=this.cameras.main.worldView;
+          const {center,alpha}=fitTrailSign(anchor,text.displayWidth,view.left,view.right,false);
+          const clearance=Math.min(text.y-view.top,view.bottom-text.y)-text.displayHeight/2;
+          text.setX(center).setAlpha(alpha*Math.max(0,Math.min(1,clearance/8)));
+        };
+        this.events.on('postupdate',follow);
+        text.once('destroy',()=>this.events.off('postupdate',follow));
+      }
     } else if(this.room==='lodging') {
       this.bedPose=this.add.image(151,127,this.travelerKey('variety-resident-'+residentArt(this.residentId)),0)
         .setScale(.68/this.travelerDensity).setRotation(-Math.PI/2).setDepth(156).setVisible(this.resting);
@@ -3030,7 +3054,7 @@ export class WorldScene extends Phaser.Scene {
             return;
           }
         }
-        const label=this.room==='garden'?this.gardenLabels.findIndex(text=>this.gardenLabelHit(text).contains(pos.x,pos.y)):-1;
+        const label=this.room==='garden'?this.gardenLabels.findIndex(text=>text.alpha>.5&&this.gardenLabelHit(text).contains(pos.x,pos.y)):-1;
         // Caption taps use the same approach/arrival validation as a body tap.
         // They never open a panel or authorize a command from a distance.
         const sign=this.room==='square'?this.commonsSigns.find(s=>pos.x>=s.hit.x&&pos.x<=s.hit.x+s.hit.width&&pos.y>=s.hit.y&&pos.y<=s.hit.y+s.hit.height):undefined;
@@ -3274,6 +3298,7 @@ export class WorldScene extends Phaser.Scene {
     briarWreath:!!this.briarGarland?.visible,
     quayGulls:this.gulls?.state,
     bluffReady:this.textures.exists('post-bluff'),
+    plotMarker:this.plotMarker?.visible?this.plotMarker.texture.key:null,
     gardenReady:this.textures.exists('joinery-garden'),releasedPaint:this.releasedPaint,
     ford:this.ford?.activity,
     beltLens:this.travelLens,postmark:this.postmark,

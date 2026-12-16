@@ -41,6 +41,14 @@ test('actual allotment: readable three-bed framing, native phone targets, modal 
   const desk=worlds.garden.stops.find(s=>s.id==='garden-desk')!,remote=await snap(p);expect(Math.hypot(remote.position.x-desk.point.x,remote.position.y-desk.point.y)).toBeGreaterThan(1.25);
   await p.evaluate(()=>{(window as any).__gardenCaptionArrival=null;const dialog=document.querySelector('dialog')!,watch=new MutationObserver(()=>{if(dialog.open){(window as any).__gardenCaptionArrival=(window as any).__pilot.snapshot();watch.disconnect();}});watch.observe(dialog,{attributes:true,attributeFilter:['open']});});
   await tapCaption(p,'garden-desk');await expect(p.getByRole('dialog')).toBeVisible();await expect.poll(()=>p.evaluate(()=>(window as any).__gardenCaptionArrival)).not.toBeNull();const captionArrival=await p.evaluate(()=>(window as any).__gardenCaptionArrival);expect(captionArrival.locked).toBe(true);expect(Math.hypot(captionArrival.position.x-desk.point.x,captionArrival.position.y-desk.point.y)).toBeLessThanOrEqual(1.25);await expect(p.locator('#panel-title')).toHaveText('Allotment attendant');await p.getByRole('button',{name:'Close panel',exact:true}).click();
+  // At the attendant the camera has followed us left. The caption and
+  // its touch target must still agree after the pan.
+  await expect.poll(async()=>{
+   const view=await visual(p),bed=view.garden.labels.find((l:any)=>l.target==='garden-beds');
+   const text=projected(bed.bounds,view.camera.matrix),hit=projected(bed.hitBounds,view.camera.matrix);
+   const width=(await p.locator('canvas').boundingBox())!.width;
+   return text.x>=0&&text.x+text.width<=width&&Math.abs(hit.x+hit.width/2-text.x-text.width/2)<1;
+  }).toBe(true);
   await tapWorld(p,5,13.4);await expect(p.getByRole('dialog')).toBeVisible();await expect(p.locator('#panel-title')).toHaveText('Allotment attendant');await p.getByRole('button',{name:'Close panel',exact:true}).click();
   await tapWorld(p,9,16);await expect.poll(async()=>(await snap(p)).room).toBe('square');await expect.poll(async()=>(await visual(p)).camera.zoom).toBe(1);await expect.poll(async()=>(await snap(p)).walking).toBe(false);expect(await workshop(p)).toEqual(initial);
   await p.reload();await expect.poll(()=>p.evaluate(()=>(window as any).__pilot?.metrics().ready)).toBe(true);expect((await snap(p)).room).toBe('square');expect((await visual(p)).camera.zoom).toBe(1);expect(await workshop(p)).toEqual(initial);await garden(p);await tapCaption(p,'garden-exit');await expect.poll(async()=>(await snap(p)).room).toBe('square');await expect.poll(async()=>(await visual(p)).camera.zoom).toBe(1);expect(await workshop(p)).toEqual(initial);expect(errors).toEqual([]);expect(api).toEqual([]);

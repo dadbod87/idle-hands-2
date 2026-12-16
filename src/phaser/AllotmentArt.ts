@@ -353,3 +353,39 @@ export function gardenBorder(scene:Phaser.Scene,rank:number){
  }
  return scene.add.image(304+(rank-3.5)*82,120+Math.abs(rank-3.5)*9,key).setScale(.85).setDepth(-982);
 }
+
+// Display only the resident's confirmed choice. Changing or withdrawing a
+// marker reuses one post, independently of seed, crop and bed updates.
+export function finishMarker(scene:Phaser.Scene,id:string){
+ finishIllustration(scene,id,(c,key,w,h)=>{
+  grain(c,w,h);
+  oval(c,51,87,31,6,'#21362d46');
+  const errand=key.endsWith('almost-straight');
+  for(const x of errand?[35,60]:[48]){
+   c.fillStyle='#643e2d';c.fillRect(x-5,69,10,16);
+   c.fillStyle='#946139';c.fillRect(x-4,70,6,14);
+   c.fillStyle='#efba62';c.fillRect(x-4,70,8,2);
+   oval(c,x,77,1.5,1.5,'#ffd786');
+  }
+  if(errand){
+   shape(c,'M59 24L82 19L76 26L83 31L58 34Z','#bb563b',ink);
+   shape(c,'M61 25L78 21L76 23L61 27Z','#ffd288');
+   oval(c,64,28,2.4,2.4,'#ffe493');
+   for(const x of [39,61])oval(c,x,44,1.6,1.6,'#ac753d');
+  }else if(key.endsWith('sunburst')){
+   oval(c,42,26,5,2,'#ffeb9c');
+   for(const x of [39,57])oval(c,x,36,2.5,1.5,'#dc874b');
+  }else if(key.endsWith('pennant')){
+   shape(c,'M50 16L70 24L50 32Z','#28685d','#ffe591');
+   shape(c,'M58 21L61 24L58 27L55 24Z','#ffdda3');
+  }else{
+   shape(c,'M48 44Q36 22 48 10Q60 24 48 44Z','#58834f',ink);
+   shape(c,'M48 41Q44 28 48 15L49 33Z','#d2d676');
+  }
+  for(const x of [24,32,42,53,65,72]){
+   oval(c,x,86,7,4,ink);oval(c,x-1,85,6,3,'#55744a');
+   oval(c,x-3,84,3,1.5,'#a4ad66');
+   if(x%3===0)oval(c,x+1,82,2.6,2.6,'#ffda89');
+  }
+ });
+}

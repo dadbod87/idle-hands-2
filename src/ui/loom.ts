@@ -7,7 +7,7 @@ import './loom.css';
 
 export type LoomHost={wear:(sash:Sash)=>boolean;refreshSash:()=>void;store:ThreadStore;access:()=>LoomAccess;active:()=>boolean;
  fit:(id:Weave)=>boolean;sound:(cue:'shuttle-pass'|'warp-set'|'trade-rank'|'trade-mastery')=>void;
- visit:()=>void;stump:()=>void;back:()=>void;open:(title:string)=>void;body:HTMLElement};
+ visit:()=>void;home:()=>void;cart:()=>void;stump:()=>void;back:()=>void;open:(title:string)=>void;body:HTMLElement};
 function button(text:string,click:()=>void){
  const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=click;return b;
 }
@@ -34,7 +34,7 @@ export function weavingDesk(h:LoomHost){
   const start=button((q?'Reweave ':'Weave ')+name,()=>play(h,pattern));
   start.disabled=!!lock;card.append(swatch(sample,q===2),start);
   if(lock)card.append(line(id==='burrow'?'Rootglass sash · '+lock:lock));
-  if(id==='orchard'&&lock&&threadQuality(h.store,'shuttle'))card.append(button('Walk to the work bench',h.visit));
+  if(id==='orchard'&&lock&&threadQuality(h.store,'shuttle'))card.append(button('Walk to the work bench',h.visit),button('Walk to the packing cart',h.cart));
   if(id==='burrow'&&!lock){
    card.append(line(q===2?'Your fine Rootglass sash can catch one claw in Bank run.':
     'Win a Rootglass sash with this weave. Eight moves add a claw guard for Moonpool.'));
@@ -46,7 +46,7 @@ export function weavingDesk(h:LoomHost){
     if(!fit.isConnected||!h.active())return;
     const saved=h.fit(id);
     fit.textContent=saved?'Fitted · '+name:'Could not fit · retry';fit.disabled=saved;
-    if(saved)card.append(button('Visit workshop',h.visit));
+    if(saved)card.append(button('Visit workshop',h.home));
    });
    card.append(fit);
   }
@@ -128,9 +128,17 @@ export function play(h:LoomHost,pattern:Pattern){
   const fit=button('Fit in my workshop',()=>{
    if(!fit.isConnected||!h.active())return;
    if(!h.fit(pattern.id)){fit.textContent='Fit failed · retry';return;}
-   fit.replaceWith(button('Visit workshop',h.visit));status.textContent='Fitted · '+pattern.name+' · '+skill.title;
+   fit.replaceWith(button('Visit workshop',h.home));status.textContent='Fitted · '+pattern.name+' · '+skill.title;
   });
   frame.replaceChildren(swatch(sample,quality===2||previous===2),status,line('“'+pattern.story+'”'),fit,reset,back);
+  if(pattern.id==='shuttle'&&h.access().packedApples&&!threadQuality(h.store,'orchard')){
+   const next=button('Weave Windfall',()=>{
+    if(next.isConnected)play(h,weaves.find(w=>w.id==='orchard')!);
+   });
+   next.className='primary';
+   frame.insertBefore(line('“Jun sent the wrapper. I’ve taken the liberty of removing the crumbs.”'),fit);
+   frame.insertBefore(next,fit);
+  }
   h.refreshSash();
   if(skill.perfect===3)frame.insertBefore(line('“Look up on your way out. I hung your colors over the market.”'),fit);
   if(pattern.id==='burrow'){

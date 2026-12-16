@@ -262,3 +262,54 @@ test('a tucked harvest label still walks to the right tree before offering an ap
   expect((await pantry(page)).apples).toBe(1);
  }finally{await page.close();}
 });
+
+test('the paid wrapper leads a new weaver to Nell and a fine Windfall while the parcel stays sealed',async({browser,baseURL},info)=>{
+ test.setTimeout(95000);
+ const page=await browser.newPage({baseURL,viewport:{width:320,height:650},hasTouch:true});
+ const tap=(name:string)=>page.getByRole('button',{name,exact:true}).tap();
+ const errors:string[]=[];
+ page.on('pageerror',error=>errors.push(error.message));
+ try{
+  await boot(page);
+  for(const tree of ['Low branch','Forked branch']){
+   if(tree==='Forked branch')await walk(page,tree,'orchard-branch-two-forks');
+   await page.tap('#interact');await tap('Pick an apple');
+   await expect(page.getByRole('dialog')).toBeHidden();
+  }
+  await walk(page,'Orchard walk','commons-orchard');await page.tap('#interact');
+  await expect(page.getByRole('button',{name:/Walk to Nell/})).toHaveCount(0);
+  await tap('Pack snack');
+  const route='Walk to Nell · Learn the shuttle';
+  await expect(page.getByRole('button',{name:route})).toBeVisible();
+  const pending=await pantry(page);
+  expect(pending).toMatchObject({apples:0,packed:0,snacks:0,parcel:{readyAt:at+PACK_SNACK_MS}});
+  await expect.poll(()=>page.locator('.orchard-lesson img').evaluate(el=>(el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  expect(await page.locator('.orchard').evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
+  await page.screenshot({path:info.outputPath('wrapper.png')});
+  await page.reload();await expect(page.locator('#interact')).toBeEnabled();
+  await page.tap('#interact');await tap(route);
+  const frame=page.locator('.loom-frame');
+  await expect(frame).toBeVisible({timeout:25000});
+  const weave=async(bands:number[])=>{
+   for(const [i,v] of bands.entries()){
+    for(let k=0;k<Math.abs(v);k++)await frame.locator('.loom-band').nth(i).locator('button').nth(v>0?0:1).tap();
+   }
+   await expect(frame.getByRole('status')).toContainText('Fine weave');
+  };
+  await weave([1,-1,1]);
+  await page.screenshot({path:info.outputPath('lesson.png')});
+  await tap('Weave Windfall');await weave([-2,1,2,-1]);
+  await tap('Fit in my workshop');await tap('Visit workshop');
+  await expect.poll(async()=>(await roomState(page)).room,{timeout:30000}).toBe('workshop');
+  await expect(page.locator('#feedback')).toContainText('Windfall · One apple a day.');
+  expect((await roomState(page)).position).toEqual({x:9,y:11});
+  await page.screenshot({path:info.outputPath('homecoming.png')});
+  await page.reload();
+  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot?.metrics().visual?.fineRug)).toBe(true);
+  expect(await pantry(page)).toEqual(pending);
+  expect(await page.evaluate(()=>localStorage.getItem('ih2:workshop-rug:v1'))).toBe('orchard');
+  expect(await page.evaluate(()=>(window as any).__pilot.workshop().stats.plantersCrafted)).toBe(0);
+  await page.screenshot({path:info.outputPath('windfall.png')});
+  expect(errors).toEqual([]);
+ }finally{await page.close();}
+});

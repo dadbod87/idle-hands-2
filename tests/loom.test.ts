@@ -94,3 +94,15 @@ test('the physical loom offers new work before refinements and retires finished 
  assert.equal(finishWeave(store,'burrow',all,routes[2]),2);
  assert.equal(nextWeave(store,all),undefined);
 });
+
+test('a paid wrapper teaches Windfall after practice without awarding a rug or skipping Rootglass',()=>{
+ const {store,data}=fixture(),cart={...none,packedApples:true};
+ assert.equal(finishWeave(store,'orchard',cart,routes[1]),0);
+ assert.equal(finishWeave(store,'shuttle',cart,routes[0]),2);
+ assert.equal(nextWeave(store,cart)?.id,'orchard');
+ assert.equal(threadQuality(store,'orchard'),0);
+ assert.equal(finishWeave(store,'orchard',cart,[]),0);
+ assert.equal(finishWeave(store,'orchard',cart,routes[1]),2);
+ assert.equal(finishWeave(store,'burrow',cart,routes[2]),0);
+ assert.equal(data.get('ih2:workshop:v2'),'unchanged');
+});

@@ -2,6 +2,7 @@ import {APPLE_CAP, APPLES_PER_SNACK, BROWSER_ORCHARD_KEY, ORCHARD_STOPS, SNACK_C
  orchardBranchFromStop, readOrchard, writeOrchard, type BranchId, type OrchardPantry, type OrchardAction, type OrchardRead,
 } from '../game/orchard.ts';
 import type {Stop} from '../game/world.ts';
+import {RUGS} from '../game/workshop-rugs.ts';
 import {duration} from './workshop.ts';
 import './orchard.css';
 
@@ -12,6 +13,8 @@ type Host = {
  open:(title:string)=>void; close:()=>void; body:HTMLElement; feedback:(text:string)=>void;
  walk:(stop:Stop)=>void; at:(stop:Stop)=>boolean; pick:(branch:BranchId)=>void;
  packed?:()=>void;
+ lesson?:()=>string|undefined;
+ visitLoom?:()=>void;
 };
 
 type OrchardResult=ReturnType<typeof writeOrchard>&{fresh?:boolean};
@@ -57,6 +60,7 @@ export class OrchardUI {
   this.host.open(branch?stop.name:'Orchard packing table');
   this.current=this.read();
   const shared=this.shared;
+  const owner=this;
   const section=document.createElement('section');
   section.className='orchard';
   this.visible=section;
@@ -112,7 +116,16 @@ export class OrchardUI {
   const retry=button('Confirm the same request',()=>void submit(null));
   retry.hidden=true;
   if(shared)actions.append(retry);
-  section.append(stage,actions,status,quantities,details);
+  section.append(stage,actions,status);
+  const lesson=button('',()=>{
+   if(lesson.hidden||saving||!lesson.isConnected||!owner.host.at(stop)||!owner.host.lesson?.())return;
+   owner.host.visitLoom?.();
+  });
+  const caption=document.createElement('span');
+  lesson.className='orchard-lesson';
+  lesson.append(caption);
+  if(!branch&&!shared&&this.host.lesson)section.append(lesson);
+  section.append(quantities,details);
 
   const routes=document.createElement('details');
   const summary=document.createElement('summary');
@@ -136,6 +149,18 @@ export class OrchardUI {
    primary.hidden=recovering;
    taste.hidden=recovering;
    const state=ready.status==='ready'?ready.state:null;
+   const route=!branch&&!shared&&state&&(state.parcel||state.packed)?owner.host.lesson?.():undefined;
+   lesson.hidden=!route;
+   lesson.disabled=saving||!canWrite;
+   if(route&&caption.textContent!==route){
+    caption.textContent=route;
+    if(!lesson.querySelector('img')){
+     const pattern=document.createElement('img');
+     pattern.alt='';pattern.width=64;pattern.height=34;
+     pattern.src=RUGS.find(r=>r.id==='orchard')!.art;
+     lesson.prepend(pattern);
+    }
+   }
    apples(state?.apples??null,APPLE_CAP);
    snacks(state?.snacks??null,SNACK_CAP);
    const now=shared?.now()??Date.now();
@@ -157,7 +182,6 @@ export class OrchardUI {
    taste.disabled=saving||!state||!canWrite||state.snacks===0;
   }
 
-  const owner=this;
   async function submit(action:OrchardAction|null) {
    if (saving || ready.status!=='ready' || (!shared && (!navigator.locks || !action))) return;
    const baseline=ready.raw;
@@ -181,7 +205,8 @@ export class OrchardUI {
       owner.host.pick(action.branch);
      } else {
       packingReceiptExpires=action?.kind==='pack'?result.state.parcel?.readyAt??null:null;
-      status.textContent=result.message;
+      status.textContent=action?.kind==='pack'&&!shared&&owner.host.lesson?.()?
+       'Your snack can wait. Nell can turn that wrapper into a rug pattern.':result.message;
      }
      return;
     }

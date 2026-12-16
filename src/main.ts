@@ -1506,6 +1506,9 @@ const orchardUI=new OrchardUI({
  open:openPanel,close:closePanel,body,feedback:message=>feedback.textContent=message,walk:walkToPlace,
  at:stop=>session.room==='square'&&session.nearby()?.id===stop.id,
  packed:save,
+ lesson:townMode?undefined:()=>threadQuality(morningStorage,'orchard')?undefined:
+  threadQuality(morningStorage,'shuttle')?'Walk to Nell · Weave Windfall':'Walk to Nell · Learn the shuttle',
+ visitLoom:()=>scene.onMarketTap?.('loom'),
  pick:id=>{
   const branch=ORCHARD_BRANCHES.find(branch=>branch.id===id)!;
   scene.playOrchardPick(branch);
@@ -3035,9 +3038,21 @@ function stallButton(label:string,act:VoidFunction){
 function loomHost():LoomHost{
  return {
    store:morningStorage,body,open:openPanel,back:rugCounter,wear:changeSash,refreshSash,
-   access:()=>({planter:workshop.state.stats.plantersCrafted>0,rootglass:hasRootglass(morningStorage)}),
+   access:()=>{
+    // A paid parcel counts straight away. Collection and tasting keep
+    // the packing tally, so the lesson never consumes the snack.
+    const pantry=townMode?null:orchardUI.state;
+    return {planter:workshop.state.stats.plantersCrafted>0,rootglass:hasRootglass(morningStorage),
+      packedApples:!!pantry&&(!!pantry.parcel||pantry.packed>0)};
+   },
    fit:rugs.apply,active:()=>session.room==='square'&&session.nearby()?.id===RUG_COUNTER.id,
-   visit:()=>goNamedDestination('workshop','bench'),stump:()=>goNamedDestination('trail','trailhead'),
+   visit:()=>goNamedDestination('workshop','bench'),
+   home:()=>goNamedDestination('workshop',null,()=>{
+    const rug=weaves.find(w=>w.id===rugs.read());
+    if(rug)feedback.textContent=rug.name+' · '+rug.story;
+   }),
+   cart:()=>goNamedDestination('square',orchardTable.id,()=>orchardUI.showTable()),
+   stump:()=>goNamedDestination('trail','trailhead'),
    sound:cue=>music.cue(cue),
  };
 }

@@ -6,7 +6,7 @@ export const weaves=[
 export type Pattern=typeof weaves[number];
 export type Weave=Pattern['id'];
 export type ThreadStore=Pick<Storage,'getItem'|'setItem'>;
-export type LoomAccess={planter:boolean;rootglass:boolean};
+export type LoomAccess={planter:boolean;rootglass:boolean;packedApples?:boolean};
 export type Quality=0|1|2;
 export type Work={offsets:number[];moves:number};
 export const weavingTitles=['New hand','Shuttle hand','Orchard weaver','Rootglass weaver','Master of Loose Ends'];
@@ -28,7 +28,7 @@ export function lessonLock(store:ThreadStore,id:Weave,access:LoomAccess){
  if(threadQuality(store,id))return '';
  if(id==='orchard'){
   if(!threadQuality(store,'shuttle'))return 'Weave Flying shuttle first.';
-  if(!access.planter)return 'Make a planter at the workshop bench to learn Windfall.';
+  if(!access.planter&&!access.packedApples)return 'Make a planter or pack two apples at Orchard walk to learn Windfall.';
  }
  if(id==='burrow'){
   if(!threadQuality(store,'orchard'))return 'Weave Windfall first.';

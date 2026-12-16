@@ -15,3 +15,15 @@
 .orchard-actions { display: grid; gap: .5rem; grid-template-columns: repeat(auto-fit,minmax(min(100%,9rem),1fr)); }
 .orchard summary { min-height: 44px; padding: .65rem 0; cursor: pointer; font-weight: bold; }
 .orchard summary:focus-visible { outline: 3px solid #b8653e; outline-offset: 2px; }
+.orchard-lesson:not([hidden]) {
+ display:flex;
+ align-items:center;
+ gap:.65rem;
+ width:100%;
+ margin-block:.7rem;
+ text-align:left;
+ background:#e6edd8;
+ border-color:#426553;
+}
+.orchard-lesson img { flex:none; width:min(64px,24%); height:auto; }
+.orchard-lesson span { min-width:0; overflow-wrap:anywhere; }

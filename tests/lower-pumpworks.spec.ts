@@ -65,6 +65,15 @@ function combatLabelsFit(page:Page){
     }));
 }
 const read=(page:Page)=>page.evaluate(()=>(window as Window&{__pilot?:Pilot}).__pilot?.snapshot());
+async function tapShell(page:Page,enemy:NonNullable<LowerView['enemy']>){
+ const lift=enemy.id==='mite'?.53:enemy.id==='crawler'?.81:1.28;
+ const at=await page.evaluate(({x,y})=>{
+  const p=(window as Window&{__pilot?:Pilot}).__pilot!.screenPoint(x,y);
+  const b=document.querySelector('canvas')!.getBoundingClientRect();
+  return {x:b.x+p.x,y:b.y+p.y};
+ },{x:enemy.position.x,y:enemy.position.y-lift});
+ await page.touchscreen.tap(at.x,at.y);
+}
 const view=(page:Page)=>page.evaluate(()=>(window as Window&{__pilot?:Pilot}).__pilot?.sharedDepths());
 const chestLabels=(page:Page)=>page.evaluate(()=>(window as Window&{__pilot?:Pilot}).__pilot?.metrics().visual.depthsChestLabels);
 const mitePose=(page:Page)=>page.evaluate(()=>(window as Window&{__pilot?:Pilot}).__pilot?.metrics().visual.depthsMitePose);
@@ -233,7 +242,7 @@ for(const device of [
             sawOpening=true;
             await screenshot('mite-opening');
           }
-          if(device.touch)await act('Strike');else await page.keyboard.press('Space');
+          if(device.touch){if(next.strikeCue==='ready')await tapShell(page,next.enemy);}else await page.keyboard.press('Space');
         }
         await page.waitForTimeout(70);
       }
@@ -424,7 +433,8 @@ test('The Collector alternates readable moves and awards a permanent keepsake af
       });
       const prior=enemy.health;
       const struck=page.waitForResponse(reply=>reply.url().endsWith('/api/town/depths')&&reply.request().method()==='POST');
-      await tap('Strike');
+      await expect.poll(async()=>(await view(page))?.strikeCue,{timeout:1200,intervals:[25]}).toBe('ready');
+      await tapShell(page,enemy);
       const result=await (await struck).json();
       expect(result.ok,result.message).toBe(true);
       expect(result.view.enemy?.health??0).toBe(prior-4);
@@ -591,9 +601,14 @@ test('The archive has a distinct sweep, a safe bypass and a one-time salvage che
     await expect(inReach).toContainText('In reach · strike now');
     await expect.poll(()=>page.evaluate(()=>(window as Window&{__pilot?:Pilot}).__pilot?.metrics().visual.depthsStrikeMark),{intervals:[35]}).toBe(true);
     await shot('archive-strike-cue');
-    await button('Strike').tap();
+    const target=(await view(page))!.enemy!;
+    const feet=(await read(page))!.position;
+    await tapShell(page,target);
     await expect.poll(async()=>(await view(page))?.enemy?.health,{intervals:[45]}).toBe(4);
-    await page.waitForTimeout(490);
+    await tapShell(page,target);
+    expect((await read(page))!.walking).toBe(false);
+    expect((await read(page))!.position).toEqual(feet);
+    await expect.poll(async()=>(await view(page))?.strikeCue,{timeout:900,intervals:[25]}).toBe('ready');
     await button('Strike').tap();
     await expect.poll(async()=>(await view(page))?.progress.crawlerCleared).toBe(true);
     await expect.poll(()=>page.evaluate(()=>(window as Window&{__pilot?:Pilot}).__pilot?.metrics().visual.depthsStrikeMark)).toBe(false);

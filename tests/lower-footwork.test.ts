@@ -70,3 +70,51 @@ for(const [id,kind] of [['mite','lunge'],['crawler','sweep'],['collector','press
   assert.equal(view(aside,1700).clearOfWarning,undefined);
  });
 }
+
+import {shellTap} from '../src/game/lower-target.ts';
+test('Only an available lower shell claims the tap, leaving the stones free',()=>{
+ for(const [id,lift] of [['mite',.53],['crawler',.81],['collector',1.28]] as const){
+  const enemy={id,phase:'opening' as const,position:{x:9,y:11},until:450,warning:null,health:2,maxHealth:8};
+  const v={encounter:randomUUID(),weapon:'rod' as const,enemy,collectorCounterUsed:false,strikeCue:'ready' as const};
+  const shell={x:9,y:11-lift};
+  assert.equal(shellTap(v,shell),'strike');
+  assert.equal(shellTap(v,enemy.position),undefined);
+  assert.equal(shellTap(v,{x:11,y:11-lift}),undefined);
+  for(const strikeCue of ['blocked','closed','out-of-range','too-close','unarmed'] as const)
+   assert.equal(shellTap({...v,strikeCue},shell),undefined);
+  assert.equal(shellTap({...v,collectorCounterUsed:true},shell),'hold');
+  assert.equal(shellTap({...v,enemy:{...enemy,phase:'windup'}},shell),undefined);
+  assert.equal(shellTap({...v,strikeCue:'resetting'},shell),'hold');
+  assert.equal(shellTap({...v,drawUntil:420},shell),'hold');
+  assert.equal(shellTap(null,shell),undefined);
+ }
+});
+
+for(const id of ['mite','collector'] as const)test(id+' glances off a brace into a reachable, unobstructed counter',async()=>{
+ const {room,origin,health}=LOWER_ENEMIES[id];
+ const from={...origin},target={x:from.x,y:from.y+1.6};
+ for(const weapon of ['rod','blade','pike'] as const){
+  const service=new LowerWorksOuting(
+   {loadOuting:async()=>({progress:freshLowerProgress(),orchardSnacks:0})} as unknown as Dependencies[0],
+   {read:async()=>({state:freshPumpworks()})} as unknown as Dependencies[1],
+   randomUUID(),()=>assert.fail('No gear change'),{} as Dependencies[4],()=>assert.fail('No award'));
+  const pos={room,position:target};
+  const state=await service.get('fern',pos,0);
+  const encounter=state.encounter=randomUUID();
+  state.weapon=weapon;
+  state.enemy={id,position:from,health,maxHealth:health,phase:'windup',until:1600,warning:{kind:'lunge',from,target}};
+  state.braceAt=2300;state.braceUntil=1601;
+  const after=await service.tick('fern',pos,1600);
+  const v=lowerViewSchema.parse(service.view('fern',after,target,1600));
+  assert.equal(v.encounter,encounter);
+  assert.equal(v.impact?.kind,'blocked');
+  assert.equal(v.enemy?.health,health);
+  assert.equal(v.progress.health,8);
+  assert.equal(v.enemy?.phase,'opening');
+  assert.equal(v.strikeCue,'ready');
+  assert.ok(Math.abs(v.enemy!.position.x-target.x)>1);
+  assert.ok(canStand(room,v.enemy!.position,LOWER_WORLDS[room]));
+  assert.equal(shellTap(v,{...v.enemy!.position,y:v.enemy!.position.y-(id==='mite'?.53:1.28)}),'strike');
+  assert.deepEqual(pos.position,{x:from.x,y:from.y+1.6});
+ }
+});

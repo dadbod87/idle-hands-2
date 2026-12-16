@@ -1,6 +1,8 @@
+import {archiveStacks} from './ArchiveStacks.ts';
 import {pathLight,worksPortal} from './WorksLights.ts';
 import {collectorSteps} from '../art/collector-steps.ts';
 import {collectorFloor} from './CollectorFloor.ts';
+import {exposedShell} from '../game/lower-target.ts';
 import {LowerFall} from './LowerFall.ts';
 import {boilerPose,paintCollector,type CollectorPose} from './Collector.ts';
 import {chargeLane} from './ChargeLane.ts';
@@ -61,6 +63,7 @@ function diamond(ink:Phaser.GameObjects.Graphics,x:number,y:number,radius:number
 
 export class LowerWorksArt {
   private readonly fall:LowerFall;
+  private archiveDial?:Phaser.GameObjects.Graphics;
   private readonly floor:Phaser.GameObjects.Graphics;
   private annex?:Phaser.GameObjects.Graphics;
   private readonly waterLight:Phaser.GameObjects.Graphics;
@@ -145,6 +148,14 @@ export class LowerWorksArt {
       }
     }
     paintPumpworksMasonry(this.floor,room);
+    const stacks=spaces.find(s=>s.name==='Flooded archive');
+    if(stacks){
+      const [left,top,w,h]=stacks.bounds;
+      const east=(left+w)*TILE,south=(top+h)*TILE;
+      archiveStacks(this.floor,east,south,w*TILE,h*TILE);
+      this.archiveDial=scene.add.graphics().setPosition(east+25,top*TILE+172).setDepth(-998);
+      this.archiveDial.fillStyle(0x733022).fillTriangle(-2,2,2,2,0,-12).fillCircle(0,0,3);
+    }
     this.paintStripes();
     for(const marker of markers){
       const x=pixel(marker.point.x),y=pixel(marker.point.y);
@@ -627,6 +638,13 @@ export class LowerWorksArt {
     const cue=this.cue.clear();
     this.strikeReadyMark=false;
     const engaged=current?.enemy;
+    if(this.archiveDial){
+      const valve=engaged?.id==='crawler'?engaged:null;
+      const load=valve?.phase==='windup'?
+        (reduced?1:1-Math.min(1,Math.max(0,valve.until-current!.serverAt)/LOWER_ENEMIES.crawler.windup)):
+        valve?.phase==='chase'?.32:0;
+      this.archiveDial.setRotation(-1.9+3.8*load);
+    }
     if(engaged?.id==='collector'&&engaged.phase==='chase'&&!reduced){
       if(this.boilerFoot)this.stride+=distance(this.boilerFoot,engaged.position);
       this.boilerFoot=engaged.position;
@@ -702,7 +720,7 @@ export class LowerWorksArt {
       cue.fillStyle(outline,1).fillRoundedRect(x-meter/2-2,meterY,meter+4,7,3);
       cue.fillStyle(0xf2dda3,1).fillRect(x-meter/2,meterY+2,meter*engaged.health/engaged.maxHealth,3);
       if(engaged.phase==='opening'&&!current?.collectorCounterUsed){
-        const w=collector?84:crawler?58:52,h=collector?83:crawler?48:34;
+        const {width:w,height:h,lift}=exposedShell[engaged.id];
         cue.lineStyle(2,0xffe5a4,1).strokeRoundedRect(x-w/2,y-h+3,w,h,6);
         if(current?.strikeCue==='ready'){
           const centerY=y-h/2+3;
@@ -710,6 +728,13 @@ export class LowerWorksArt {
             const centerX=x+side*(w/2+9);
             diamond(cue,centerX,centerY,8,outline,1);
             diamond(cue,centerX,centerY,4.5,0xdef2bd,1);
+          }
+          // Glints sit on the opened shell, inside the tappable area.
+          const cy=y-lift;
+          for(const side of [-1,1]){
+            const tip=x+side*w*.26;
+            cue.lineStyle(4,outline,.9).lineBetween(tip,cy-5,tip-side*4,cy).lineBetween(tip-side*4,cy,tip,cy+5);
+            cue.lineStyle(2,0xffef9d).lineBetween(tip,cy-5,tip-side*4,cy).lineBetween(tip-side*4,cy,tip,cy+5);
           }
           this.strikeReadyMark=true;
         }

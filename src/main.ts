@@ -1742,6 +1742,10 @@ if(!townMode)scene.consumeStep=pumpworks.consumeStep;
 scene.pumpworksState=pumpworks.current;
 scene.pumpworksEncounter=pumpworks.encounter;
 scene.onHopperStrike=pumpworks.strike;
+scene.onLowerStrike=()=>{
+ if(depthsAtControl()&&!transitionBusy&&!needResync&&town?.depthsView?.room===session.room)
+  void depths.attack('strike');
+};
 scene.onParry=returnToSeal;
 scene.fieldArmorCondition=armor=>{
  if(!town)return;

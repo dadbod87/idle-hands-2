@@ -119,6 +119,7 @@ import {regionalGroundArt} from '../art/regional-water.ts';
 import {CATALOG_APRON_SHAPES,WORKSHOP_COAT_SHAPES,WORKSHOP_COAT_INK} from '../art/workshop-coat.ts';
 import {CATALOG_APRON_PALETTE,WORKSHOP_COAT_PALETTES,validWorkshopOuterwear,type WorkshopOuterwear} from '../game/workshop-coat.ts';
 import type {NearbyMessage} from '../game/nearby-chat.ts';
+import {shellTap} from '../game/lower-target.ts';
 import {LowerWorksArt} from './LowerWorksArt.ts';
 import {DEPTHS_HATCH, isFieldRoute, isLowerRoom} from '../game/lower-pumpworks-room.ts';
 import type {LowerView} from '../game/lower-pumpworks.ts';
@@ -1518,6 +1519,7 @@ export class WorldScene extends Phaser.Scene {
   pumpworksState?:()=>PumpworksState|null;
   pumpworksEncounter?:()=>{hopper:HopperMotion;impact:FieldImpact|null;draw:BowDraw|null;shot:BowTrace|null;sweep:RodSweep|null;pulse:StaffPulse|null;enemyHealth:number|null;recovering:boolean};
   onHopperStrike?:()=>void;
+  onLowerStrike?:()=>void;
   onParry?:()=>void;
   private finSide=0;
   private hopperFall?:HopperFall;
@@ -3191,6 +3193,11 @@ export class WorldScene extends Phaser.Scene {
             Math.hypot(resident.x-rush.feet.x,resident.y-rush.feet.y),field.weaponPractice?.[weapon])==='ready'){
             this.onHopperStrike();return;
           }
+        }
+        if(isLowerRoom(this.room)&&this.onLowerStrike){
+          const hit=shellTap(this.depthsView?.()??null,to);
+          if(hit==='strike')this.onLowerStrike();
+          if(hit)return;
         }
         if(this.room==='pumpworks'&&(this.pumpworksEncounter?.().hopper.phase??'idle')!=='idle'||isLowerRoom(this.room)&&!!this.depthsView?.()?.enemy){
           if(!this.session.walk(to))this.onWalkFailure?.();

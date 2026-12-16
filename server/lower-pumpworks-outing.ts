@@ -1,3 +1,4 @@
+import {rushLanding} from '../src/game/pursuit.ts';
 import {lowerRecoverySite,recoveryItem,recoveryName} from '../src/game/lower-recovery.ts';
 import {BIND_MANA,BIND_OPENING_MS} from '../src/game/breeze-spells.ts';
 import {FIELD_DRESSING_HEAL} from '../src/game/field-dressing.ts';
@@ -290,7 +291,19 @@ export class LowerWorksOuting {
       }else if(hit){
         outing.impact={kind:'blocked',point:feet,until:now+430};
       }
-      const rest=warning.kind==='lunge'?warning.target:enemy.position;
+      // The brace has already absorbed the locked hit. Deflect the
+      // charge to a clear shoulder so the defender can actually see the
+      // opening. A long haft holds it further out than a short blade.
+      let rest=enemy.position;
+      if(warning.kind==='lunge'){
+        rest=warning.target;
+        if(hit&&guarded){
+          const spacing=outing.weapon==='pike'?1.74:outing.weapon==='blade'?1.31:1.54;
+          rest=rushLanding(warning.from,warning.target,feet,p=>
+            insideTerritory(enemy.id,p)&&clearSegment(room,warning.from,p,LOWER_WORLDS[room])&&
+            clearSegment(room,feet,p,LOWER_WORLDS[room]),spacing);
+        }
+      }
       outing.enemy={...enemy,position:rest,phase:'opening',until:now+config.opening,warning:null};
       outing.beat++;outing.counterUsed=false;outing.braceUntil=0;
     }else{

@@ -142,11 +142,31 @@ function brushes(c:Brush){
  return {path,dot,shine};
 }
 
-export function drawPincer(c:Brush){
- const {path}=brushes(c);
-  path('M-25 21Q-50 -9 -26 -39Q-13 -53 0 -48L-9 -21L-2 -8L15 -24L16 -49Q48 -32 41 -2Q39 18 13 24Z','#aa3d42');
-  path('M-28 6Q-39 -22 -7 -43L-14 -15L0 0L16 -15L21 -41Q52 -11 21 10Z','#ed6944',ink,0);
-  path('M-28 -11Q-25 -25 -17 -27M25 -28L31 -16','','#ffcc77',5);
+// The bottom plate stays put. Only the short thumb rotates onto it.
+// Use the same shell in the hearing, the pool and both bank attacks.
+export function drawPincer(c:Brush,closed=false){
+ const {path,dot}=brushes(c);
+ const glaze=c.createLinearGradient(-24,-39,12,27);
+ glaze.addColorStop(0,'#ffcd78');glaze.addColorStop(.38,'#f56b3e');
+ glaze.addColorStop(.72,'#cd3d37');glaze.addColorStop(1,'#722540');
+ path('M-20 21Q-39 8 -18 -9L-2 -9L13 -24L16 -49Q46 -36 42 -6Q40 16 18 24Q-3 31 -20 21Z',glaze);
+ path('M6 -13L16 -24L18 -43L24 -37L21 -19L9 -8Z','#9d3940',ink,0);
+ path('M-21 11Q16 30 39 -8Q35 18 12 21Q-12 26 -21 11Z','#74283e',ink,0);
+ path('M23 -38Q35 -27 34 -14','','#ffc969',5);
+ path('M28 -30L31 -24','','#fff1b5',3);
+ c.save();
+ if(closed){c.translate(-15,0);c.rotate(.34);c.translate(15,0);}
+ path('M-22 17Q-47 -8 -29 -35Q-16 -51 0 -48L-9 -21L1 -7L-4 8',glaze);
+ path('M-29 -10Q-30 -28 -10 -39','','#ffae59',7);
+ path('M-26 -23Q-24 -29 -17 -33','','#fff3ae',4);
+ c.restore();
+ path('M-23 9Q-12 14 5 7Q17 3 22 -9','','#ff924a',4);
+ dot(14,7,4,3,'#f8b061');dot(23,2,2.7,2.5,'#fdd380');
+ if(closed){
+  dot(-7,-3,14,13,ink);dot(-7,-3,11,10,'#c88840');
+  dot(-7,-5,9,8,'#ffda72');
+  path('M-11 -9V-1M-4 -9V-1','','#743c32',3);
+ }
 }
 
 // The same crab appears in the pool before a hearing. The seal count and
@@ -174,12 +194,17 @@ export function drawClerk(c:Brush,x:number,y:number,slam:number,target:Stone,she
   path('M8 -6L80 -4','','#e58b53',6);c.restore();
   c.translate(reach,height);c.rotate((attack||middle?.42:-.38)+slam*1.45);
   if(attack||middle)shine(0,0,62,'#ff7b4588');
-  drawPincer(c);
+  drawPincer(c,(attack||middle)&&slam>.82);
   c.restore();
  }
  const shell=c.createLinearGradient(0,-57,0,52);
  shell.addColorStop(0,'#ffad51');shell.addColorStop(.53,'#d9543c');shell.addColorStop(1,'#802f42');
  path('M-80 -12L-67 -19Q-51 -61 0 -55Q51 -61 67 -19L80 -12L72 12Q63 50 0 53Q-63 50 -72 12Z',shell);
+ path('M-74 -9Q-67 20 -35 31L-38 42Q-67 29 -74 -9M74 -9Q67 20 35 31L38 42Q67 29 74 -9','#8c3040',ink,0);
+ path('M-62 -23Q-48 -52 -14 -49M17 -50Q44 -54 60 -25','','#ffd581',4);
+ for(const side of [-1,1]){
+  for(let i=0;i<3;i++)dot(side*(61+i*4),-11+i*7,3,2.5,'#ffb464');
+ }
  path('M-58 15Q0 3 58 15L43 41Q0 58 -43 41Z','#ffc678');
  path('M-26 19Q0 25 26 19M-24 32H24','','#ae5148',3);
  for(const s of [-1,1]){

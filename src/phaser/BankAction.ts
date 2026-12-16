@@ -34,11 +34,12 @@ export class BankAction{
     drawClerk(c,180,100,0,1,4,[],0,true);tex.refresh();
    }
   }
-  if(!scene.textures.exists('clerk-pincer')){
-   const tex=scene.textures.createCanvas('clerk-pincer',112,112);
+  for(const key of ['clerk-pincer','clerk-pressed']){
+   if(scene.textures.exists(key))continue;
+   const tex=scene.textures.createCanvas(key,112,112);
    if(tex){
     const c=tex.context;c.translate(56,56);c.lineJoin='round';c.lineCap='round';
-    drawPincer(c);tex.refresh();
+    drawPincer(c,key==='clerk-pressed');tex.refresh();
    }
   }
   this.pincer=scene.add.image(0,0,'clerk-pincer').setDepth(221).setVisible(false);
@@ -171,6 +172,9 @@ export class BankAction{
   this.pincer.setVisible(tell||impact);
   this.other.setVisible(!!extra);
   if(tell||impact){
+   const pose=impact?'clerk-pressed':'clerk-pincer';
+   if(this.pincer.texture.key!==pose)this.pincer.setTexture(pose);
+   if(extra&&this.other.texture.key!==pose)this.other.setTexture(pose);
    this.reach(this.pincer,side,cx,cy,x,y,thrust,reduced,wind);
    if(extra)this.reach(this.other,-side,cx,cy,secondX,secondY,thrust,reduced,wind);
   }
@@ -255,6 +259,20 @@ export class BankAction{
   bankHearts(f,r,(p.x+.5)*TILE,(p.y+.5)*TILE,t,reduced);
   bankLedgerArt(f,r,cx,cy);
  }
+ private segment(x:number,y:number,u:number,v:number){
+  const f=this.front,dx=u-x,dy=v-y,len=Math.hypot(dx,dy);
+  if(len<1)return;
+  const light=(dx-dy>=0?1:-1)/len,nx=dy*light,ny=-dx*light;
+  for(const [offset,w,color] of [[0,18,ink],[0,14,0x882e40],[2,10,0xe45734],[5,2,0xffbc62]]){
+   f.lineStyle(w,color).lineBetween(x+nx*offset,y+ny*offset,u+nx*offset,v+ny*offset);
+  }
+  if(len<26)return;
+  for(const k of [.38,.69]){
+   const a=x+k*dx,b=y+k*dy;
+   f.lineStyle(2,0x852b38).lineBetween(a+nx*6,b+ny*6,a-nx*6,b-ny*6);
+   f.lineStyle(2,0xff9960).lineBetween(a+nx*5+dx*2/len,b+ny*5+dy*2/len,a+dx*2/len,b+dy*2/len);
+  }
+ }
  private reach(claw:Phaser.GameObjects.Image,side:number,cx:number,cy:number,x:number,y:number,thrust:number,reduced:boolean,wind:number){
   const f=this.front;
    const lifted=reduced?1:wind;
@@ -263,12 +281,16 @@ export class BankAction{
    // Two linked shells bend outward during the wind-up, then straighten.
    const sx=cx+side*29,sy=cy;
    const ex=(sx+tx)*.5+side*(22-13*thrust),ey=(sy+ty)*.5+10*(1-thrust);
-   for(const [width,color] of [[18,ink],[13,0xa9393e],[8,0xe46038]]){
-    f.lineStyle(width,color).lineBetween(sx,sy,ex,ey).lineBetween(ex,ey,tx,ty);
-    f.fillStyle(color).fillCircle(ex,ey,width*.61);
-   }
-   f.lineStyle(2,0xffbd64).lineBetween(sx,sy-4,ex,ey-4).lineBetween(ex-3,ey,tx-3,ty);
-   f.fillStyle(ink).fillCircle(ex,ey,6).fillStyle(gold).fillCircle(ex,ey,3);
+   // Overlapping plates follow the elbow. Light the upper edge of
+   // each segment in world space, including when the clerk crosses arms.
+   this.segment(sx,sy,ex,ey);
+   this.segment(ex,ey,tx,ty);
+   f.fillStyle(ink).fillCircle(ex,ey,10);
+   f.fillStyle(0x8f3041).fillCircle(ex,ey,8);
+   f.fillStyle(0xe6613f).fillCircle(ex-1,ey-1,7);
+   f.fillStyle(ink).fillCircle(ex,ey,5).fillStyle(gold).fillCircle(ex,ey,3);
+   f.fillStyle(white).fillCircle(ex-1,ey-1,1.5);
+   f.lineStyle(2,0xffcb79).beginPath().arc(ex,ey,7,3.45,4.9).strokePath();
    const size=.44+.12*thrust;
    claw.setScale(side*size,size).setPosition(tx,ty).setRotation(side*(.32-.32*thrust));
  }

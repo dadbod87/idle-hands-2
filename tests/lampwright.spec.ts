@@ -50,3 +50,43 @@ for(const [width,height] of [[320,640],[667,375],[1120,760]])test('Lampworking �
   expect(errors).toEqual([]);
  }finally{await page.close();}
 });
+
+test('quick gear turns stay in sync, then the fitted light leads to the bank without claiming the letter',async({page})=>{
+ await page.setViewportSize({width:667,height:375});
+ await page.addInitScript(([lamp,mica])=>{
+  localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'workshop',position:{x:5,y:5}}));
+  localStorage.setItem(mica,'1');localStorage.setItem(lamp,'lagoon/plain');
+ },[lampKey,micaKey]);
+ await page.goto('/');
+ await page.waitForFunction(()=>(window as any).__pilot?.metrics().ready);
+ const button=(name:string)=>page.getByRole('button',{name,exact:true});
+ await page.locator('#interact').click();
+ await button('Refit the Moonpool lamp').click();
+ await button('Make a travel lens · Lagoon').click();
+ const dial=page.locator('.lens-bench canvas');
+ const pixels=()=>dial.evaluate(el=>(el as HTMLCanvasElement).toDataURL());
+ const turn=()=>page.locator('.lens-bench > div button').evaluateAll(buttons=>{
+  for(const i of [0,2,2])(buttons[i] as HTMLButtonElement).click();
+ });
+ const original=await pixels();
+ await turn();
+ await expect.poll(pixels).not.toBe(original);
+ await button('Reset rings').click();
+ await page.emulateMedia({reducedMotion:'reduce'});
+ expect(await pixels()).toEqual(original);
+ await turn();
+ const solved=await pixels();
+ expect(solved).not.toEqual(original);
+ await expect(dial).toHaveAccessibleName('Outer gem points up. Middle gem points up. Inner gem points up');
+ const walk=button('Walk to the bridge · Find the post boat');
+ await expect(walk).toBeHidden();
+ await button('Clip lens to belt').click();
+ await expect(walk).toBeInViewport({ratio:.99});
+ await walk.click();
+ await expect(page.locator('#feedback')).toContainText('Follow the bank left',{timeout:20000});
+ const view=()=>page.evaluate(()=>(window as any).__pilot.metrics().visual);
+ expect((await view()).postmark).toBe(false);
+ const point=await page.evaluate(()=>(window as any).__pilot.screenPoint(21.45,12.6));
+ await page.locator('#world canvas').first().click({position:point});
+ await expect.poll(async()=>(await view()).postmark,{timeout:9000}).toBe(true);
+});

@@ -1834,7 +1834,7 @@ function showWorkshopDecor(journal:boolean){
  clockLink({body,storage:morningStorage,open:openPanel,atBench:atWorkshopBench,
   walk:()=>goNamedDestination('workshop','bench'),making:()=>workshop.state.skills.making,
   sound:cue=>music.cue(cue),minute:()=>scene.climateState()?.minute??0,changed:()=>{refreshTracks();wakeRender();music.cue('craft');}});
- lampLink({body,tick:()=>music.cue('glass-west'),storage:morningStorage,open:openPanel,atBench:atWorkshopBench,
+ lampLink({body,bank:walkToPostBank,tick:ring=>music.cue(ring===1?'glass-east':'glass-west'),storage:morningStorage,open:openPanel,atBench:atWorkshopBench,
   walk:()=>goNamedDestination('workshop','bench'),skills:()=>workshop.state.skills,
   changed:()=>{refreshMoonpool();wakeRender();music.cue('craft');}},journal);
 }
@@ -2337,6 +2337,11 @@ function yardBagAction(){
   if(session.room.startsWith('home')&&homePlotId===town.snapshot.plot?.id){if(routeAvailable())open();return;}
   goNamedDestination('square','plot',open);
  };
+}
+function walkToPostBank(){
+ goNamedDestination('square','trail-gate',()=>{
+  feedback.textContent='Follow the bank left. Pause by the envelope on the boat.';
+ });
 }
 function goNamedDestination(room:Room,stopId:string|null,arrive?:()=>void){
  if(!routeAvailable())return;closePanel();placeWalk=null;
@@ -3555,9 +3560,7 @@ function activate(stop: Stop) {
     if(greeting?.visit)greeting.note.after(followNews(greeting.visit,id=>{
      if(id==='post-boat'){workshop.showJournal('post-boat');return;}
      if(id==='bridge'){
-      goNamedDestination('square','trail-gate',()=>{
-       feedback.textContent='Follow the bank left. Pause by the envelope on the boat.';
-      });
+      walkToPostBank();
       return;
      }
      goNamedDestination(id==='lookout'?'trail':'square',id);

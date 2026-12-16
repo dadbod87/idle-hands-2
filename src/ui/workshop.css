@@ -865,3 +865,13 @@
  box-shadow:inset 0 0 0 2px #fff5c5,0 2px 0 #663a28;
  color:#36241b
 }
+
+/* Clear the grinding controls once a lens is actually saved. */
+#panel-body .lens-bench.lens-fitted > div,
+#panel-body .lens-bench.lens-fitted > p:not([role=status]) {display:none}
+#panel-body .lens-bench .lens-bank {text-align:center;background:#1d574e;color:#fff1c3}
+@media (max-height:480px) and (min-width:540px) {
+ #panel-body .lens-bench.lens-fitted canvas {grid-row:1 / 4}
+ #panel-body .lens-bench.lens-fitted > p[role=status],
+ #panel-body .lens-bench.lens-fitted > button {grid-column:2}
+}

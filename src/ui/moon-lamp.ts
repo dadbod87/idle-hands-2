@@ -9,7 +9,7 @@ import {pearlEarned} from '../game/counterclerk.ts';
 import {drawMoonLamp} from '../art/moon-lamp.ts';
 
 export type LampHost={
- tick:()=>void;
+ tick:(ring:number)=>void;bank:()=>void;
  storage:Pick<Storage,'getItem'|'setItem'>;body:HTMLElement;
  open:(title:string)=>void;atBench:()=>boolean;walk:()=>void;
  skills:()=>MicaSkills;changed:()=>void;
@@ -28,6 +28,8 @@ export function lampLink(h:LampHost,journal:boolean){
   if(postmarked(h.storage))p.textContent+=' Post boat found · Return postage at the print stand.';
   else if(fitted&&lensQuality(h.storage,fitted.cut))p.textContent+=' Pause by the post boat west of the bridge.';
   h.body.append(p);
+  if(fitted&&lensQuality(h.storage,fitted.cut)&&!postmarked(h.storage))
+   button('Walk to the bridge · Find the post boat',h.bank);
  }
  if(!h.atBench()){button('Walk to the bench for the Moonpool lamp',h.walk);return;}
  button(fitted?'Refit the Moonpool lamp':'Make a Moonpool lamp',()=>{

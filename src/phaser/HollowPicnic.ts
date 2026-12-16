@@ -23,7 +23,7 @@ function hamper(scene:Phaser.Scene,p:Point){
 }
 
 export class HollowPicnic{
- private skep;
+ readonly skep;
  private baskets;
  private glints;
  private cake;

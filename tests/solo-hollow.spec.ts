@@ -584,8 +584,18 @@ for(const [width,height] of [[360,740],[667,375],[1280,800]])test('Lure a rush i
   await walk(7.22,14.6);
   await walk(7.22,12.8);
   await walk(7.22,10.8);
-  await walk(7.22,8.72);
-  await walk(8.36,8.72);
+  if(width===1280){
+   await walk(7.22,8.72);
+   await walk(8.36,8.72);
+  }else{
+   await page.waitForTimeout(65);
+   await tap(7.04,7.29); // aim at the straw, not the walkable stones
+   await page.waitForFunction(()=>{
+    const s=(window as any).__pilot.snapshot();
+    return Math.hypot(s.position.x-8.36,s.position.y-8.72)<.27&&!s.walking;
+   },null,{timeout:2200});
+   expect(await page.evaluate(()=>localStorage.getItem('ih2:solo:briar:v1:comb'))).toBeNull();
+  }
   await page.waitForFunction(()=>(window as any).__pilot.briarPractice().field.foe.phase==='warning',null,{timeout:4500});
   await page.screenshot({path:info.outputPath('aim.png')});
   await walk(9.25,10.12);

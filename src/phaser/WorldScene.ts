@@ -3176,6 +3176,11 @@ export class WorldScene extends Phaser.Scene {
         }
         if(this.room===BRIAR_HOLLOW&&this.briarArt?.hitsBailiff(pos)&&this.onBailiffStrike?.())return;
         if(this.room===BRIAR_HOLLOW&&this.picnicArt&&this.picnicRound){
+          const apron=this.picnicArt.skep.approach(pos,this.picnicRound);
+          if(apron){
+            if(!this.session.walk(apron))this.onWalkFailure?.();
+            return;
+          }
           const side=this.picnicArt.hit(pos,this.picnicRound);
           if(side!==undefined&&this.tossCake?.(side))return;
         }

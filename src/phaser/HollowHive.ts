@@ -1,7 +1,7 @@
 import type Phaser from 'phaser';
 import {hive} from '../game/hollow-hive.ts';
 import type {SoloHollow} from '../game/solo-hollow.ts';
-import {TILE} from '../game/world.ts';
+import {TILE,type Point} from '../game/world.ts';
 
 // The wall is already solid. Hang the straw shelter on the near face,
 // behind both combatants. Only bees and chips can fly above the actors.
@@ -26,6 +26,14 @@ export class HollowHive{
   g.fillStyle(0x452728).fillCircle(-2,-10,5).fillRect(-7,-10,10,5);
   g.fillStyle(0x201c29).fillCircle(-2,-10,3);
   this.swarm=scene.add.graphics().setPosition(x,y).setDepth(y+98);
+ }
+ approach(p:Point,round:SoloHollow){
+  const f=round.view?.field;
+  if(!f?.health||f.foe.variant||f.rematch||round.picnic||Number.isFinite(round.crashAt)||
+     (f.foe.phase!=='patrol'&&f.foe.phase!=='chase'))return;
+  if(Math.hypot((p.x-this.basket.x)/23,(p.y-this.basket.y+16)/23)>1)return;
+  // Walk beside the hive. No lure, dodge or hit is submitted by this tap.
+  return {x:hive.x+.08,y:hive.y+.72};
  }
  paint(round:SoloHollow,reduced:boolean){
   const v=round.view;
@@ -60,6 +68,14 @@ export class HollowHive{
    g.fillStyle(0xfff9dc,.94).fillEllipse(x+1,y-3,5,4)
     .fillStyle(0x36291d).fillEllipse(x,y,8,6)
     .fillStyle(0xffc034).fillRect(x-1,y-2,3,4);
+  }
+  if(!reduced&&!busy&&!aim&&!round.picnic&&!Number.isFinite(round.crashAt)&&
+     (v?.field.foe.phase==='patrol'||v?.field.foe.phase==='chase')){
+   // A scout runs between the entrance and the open side of the wall.
+   const u=(1-Math.cos(t*.0022))*.5;
+   const x=u*41+Math.sin(u*6)*6,y=-13+u*37;
+   g.fillStyle(0xfff3ca,.9).fillEllipse(x-2,y-3,4,4).fillEllipse(x+2,y-3,4,4)
+    .fillStyle(0x352426).fillEllipse(x,y,9,6).fillStyle(0xffc141).fillRect(x-1,y-2,3,4);
   }
   if(busy){
    const y=-46-(reduced?0:Math.min(16,age*.034));

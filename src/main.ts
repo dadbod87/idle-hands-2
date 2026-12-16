@@ -1002,7 +1002,7 @@ let walkedDistance=0,confirmedDistance=0,movementEpoch=0,confirmedContext=contex
 // Predict a short visible walk, then wait for confirmation without cancelling the route.
 // Keep the existing server's two-tile burst limit and movement rate checks authoritative.
 scene.movementBudget=()=>!townMode?Infinity:!town?.snapshot||town.retryAvailable||contextKey(session.room,homePlotId)!==confirmedContext?0:Math.max(0,1.5-(walkedDistance-confirmedDistance));
-scene.showGuidedTrail=()=>(companyMode&&!!namedWalk)||
+scene.showGuidedTrail=()=>(companyMode&&(!!namedWalk||placeWalk?.stopId==='commons-meadow'))||
  (isLowerRoom(session.room)&&!!placeWalk&&!scene.depthsView?.()?.enemy);
 scene.onSteer=()=>{
  if(feedback.querySelector('[data-woodland-return]'))feedback.textContent='Woodland desk · west road, north of the bend.';
@@ -1370,13 +1370,22 @@ async function flushMovement(force=false):Promise<void>{
  if(!town.snapshot)return;
  if(!force&&(Date.now()-lastMove<150||Date.now()<moveBackoff))return;
  const value={room:session.room,position:{...session.position},...(session.room.startsWith('home')&&homePlotId?{homePlotId}:{}),...(districtId?{districtId}:{})},hash=JSON.stringify(value);if(hash===lastSent){if(!movement&&!needResync&&contextKey(value.room,homePlotId)===confirmedContext)confirmedDistance=walkedDistance;return;}
- const sentWalk=placeWalk;
+ const sentWalk=placeWalk,sentGuide=namedWalk;
  const sentDistance=walkedDistance,epoch=movementEpoch,sentPlayerId=town.snapshot.playerId;
  lastMove=Date.now();
  const action=town.movement(value).then(()=>{if(epoch!==movementEpoch||town.snapshot?.playerId!==sentPlayerId)return;lastSent=hash;confirmedDistance=Math.max(confirmedDistance,sentDistance);const nextContext=contextKey(value.room,value.homePlotId,value.districtId);if(nextContext!==confirmedContext)confirmedDoor(confirmedContext.split(':')[0],value.room);confirmedContext=nextContext;music.setLocation(value.room,value.position);moveBackoff=0;confirmSurvey(value.room,value.position);}).catch(async error=>{if(epoch!==movementEpoch||town.snapshot?.playerId!==sentPlayerId)return;
-  if(!force&&error?.movementCorrection&&placeWalk&&placeWalk===sentWalk&&!placeWalk.retried&&
-     placeWalk.room==='square'&&session.snapshot().walking&&!session.locked&&!document.hidden){
-   placeWalk.retryUntil=performance.now()+1500;
+  if(!force&&error?.movementCorrection&&session.room==='square'&&
+     session.snapshot().walking&&!session.locked&&!document.hidden){
+   const retryUntil=performance.now()+1500;
+   if(placeWalk&&placeWalk===sentWalk&&!placeWalk.retried&&placeWalk.room==='square'){
+    placeWalk.retryUntil=retryUntil;
+   }else if(companyMode&&sentGuide&&namedWalk===sentGuide&&sentGuide.room==='square'&&
+      sentGuide.startedRoom==='square'&&sentGuide.stopId==='commons-meadow'&&!placeWalk){
+    // Recover only the walk, never an Atlas callback or queued combat move.
+    // The ordinary Places path enforces owner, server, expiry and one retry.
+    placeWalk={room:'square',stopId:'commons-meadow',owner:sentGuide.owner,retryUntil};
+    namedWalk=null;
+   }
   }
   moveBackoff=Date.now()+2000;needResync=true;session.lock(true);feedback.textContent='Movement could not be confirmed. Reconnecting to the local town…';try{const snapshot=await town.load();if(epoch!==movementEpoch||snapshot.playerId!==sentPlayerId||town.snapshot?.playerId!==sentPlayerId)return;adoptTownPosition(snapshot);}catch{/* SSE reconnect reloads the authoritative position. */}if(force)throw error;}).finally(()=>{if(movement===action)movement=null;});
  movement=action;await action;

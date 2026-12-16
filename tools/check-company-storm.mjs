@@ -47,6 +47,19 @@ async function enter(name,phone=false){
  const panel=p.locator('.ih2-storm');
  await panel.waitFor();
  const before=await read(p);
+ // Exercise one authoritative correction on the returning phone. The
+ // desktop peer completes the same trip without intercepting movement.
+ const checkCorrection=phone&&process.argv.includes('--return')&&!nearStorm(before.location);
+ let corrections=0;
+ if(checkCorrection){
+  await p.route('**/api/town/movement',async route=>{
+   const body=route.request().postDataJSON();
+   if(corrections||body.room!=='square'||body.position.x<43)return route.continue();
+   corrections++;
+   const {location}=await read(p);
+   await route.fulfill({status:409,json:{message:'Corrected movement',position:location}});
+  });
+ }
  if(!nearStorm(before.location)){
   const denied=await p.request.post(base+'/api/town/storm',{headers,data:{hunt:1,beat:0,move:'spark'}});
   assert.equal(denied.status(),409);
@@ -76,6 +89,10 @@ async function enter(name,phone=false){
   location=(await read(p)).location;
  }
  assert(nearStorm(location),'The server must confirm meadow arrival');
+ if(checkCorrection){
+  assert.equal(corrections,1);
+  console.log('Returning phone reached the meadow after one movement correction');
+ }
  if(!process.argv.includes('--return'))await p.locator('#meadow-fight [data-move=spark]:enabled').waitFor();
  assert(await p.locator('#meadow-fight').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
  return p;

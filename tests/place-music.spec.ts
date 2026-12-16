@@ -1,6 +1,6 @@
 import {gullFlight} from '../src/audio/quay-gulls.ts';
 import {renderStep,steps} from '../src/audio/footfalls.ts';
-import {AUDIO_RATE} from '../src/design/audio-sketch.ts';
+import {AUDIO_RATE,renderAccent} from '../src/design/audio-sketch.ts';
 import {SCORE_FRAMES,SCORE_NAMES,scoreForRoom} from '../src/audio/score.ts';
 import {MOSSBANK_FRONT} from '../src/game/mossbank-room.ts';
 import {MOSSBANK_VALLEY_FRONT} from '../src/game/hidden-valley-room.ts';
@@ -1070,4 +1070,27 @@ test('a saved survey sounds each cut, knot and posted design once, leaving mista
   await page.locator('[data-garden-action=remove-marker]').click();
   await expect.poll(marker).toBeNull();
   expect(await heard()).toEqual(wanted);
+});
+
+for(const muted of [false,true])test('one light latch per allotment crossing, both ways · muted '+muted,async({page})=>{
+ await instrument(page,muted);
+ await page.addInitScript(()=>localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({
+  version:1,room:'square',position:{x:17,y:37},
+ })));
+ await ready(page);
+ const latch=renderGardenCue('rose-gate',AUDIO_RATE).length,door=renderAccent('door').length;
+ const heard=async()=>((await evidence(page)).effects as number[]).filter(n=>n===latch||n===door);
+ const room=()=>page.evaluate(()=>(window as any).__pilot.snapshot().room);
+ await page.locator('#bag').click();
+ await page.getByRole('button',{name:'Close panel'}).click();
+ expect(await heard()).toEqual([]);
+ await page.locator('#interact').click();
+ await expect.poll(room).toBe('garden');
+ await expect.poll(heard).toEqual(muted?[]:[latch]);
+ await page.locator('#places').click();
+ await (await revealPlace(page,'[data-destination=garden-exit]')).click();
+ await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.snapshot().nearby)).toBe('garden-exit');
+ await page.locator('#interact').click();
+ await expect.poll(room).toBe('square');
+ await expect.poll(heard).toEqual(muted?[]:[latch,latch]);
 });

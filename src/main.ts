@@ -351,8 +351,9 @@ function confirmedDoor(from='',to='') {
     }else music.cue(to==='trail'?'board-left':'board-right');
     return;
   }
-  music.cue('door');
-  doorLight();
+  const roseGate=from==='square'&&to==='garden'||from==='garden'&&to==='square';
+  music.cue(roseGate?'rose-gate':'door');
+  doorLight(roseGate);
 }
 
 const feedback = document.querySelector<HTMLElement>('#feedback')!;

@@ -1,8 +1,27 @@
 // Original mono accents. Render once when the player enables effects.
-export const GARDEN_CUES=['garden-sow','garden-pick','garden-wren','stake-cut','marker-bind','marker-set'] as const;
+export const GARDEN_CUES=['rose-gate','garden-sow','garden-pick','garden-wren','stake-cut','marker-bind','marker-set'] as const;
 export type GardenCue=typeof GARDEN_CUES[number];
 
 export function renderGardenCue(cue:GardenCue,rate:number){
+ if(cue==='rose-gate'){
+  // A brass thumb latch, a lighter answering leaf, then the dry brush
+  // of the arch. Keep them inside one voice on the activity mixer.
+  const out=new Float32Array(Math.round(rate*.417));
+  let seed=113,low=0,high=0;
+  for(let i=1;i<out.length-1;i++){
+   const t=i/rate;
+   seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+   const n=seed/2147483648-1;
+   low+=.09*(n-low);high+=.74*(n-high);
+   const u=Math.max(0,(t-.052)/.365);
+   const brush=.041*(high-low)*Math.sin(Math.PI*u)**2*(.7+.3*Math.sin(43*t));
+   const latch=(s:number,f:number)=>s<=0?0:
+    Math.min(1,s/.002)*Math.exp(-29*s)*(Math.sin(f*s)+.28*Math.sin(2.6*f*s));
+   out[i]=brush+.086*latch(t-.008,2*Math.PI*985)+.073*latch(t-.082,2*Math.PI*658)
+    +.068*latch(t-.135,2*Math.PI*223);
+  }
+  return out;
+ }
  if(cue==='garden-wren'){
   const out=new Float32Array(Math.round(rate*.64));
   // The two signatures and a quiet descending trill.

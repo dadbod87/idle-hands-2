@@ -28,5 +28,8 @@ export class StumpMole{
   const frame=beat<2850?'0':beat<3040?'1':beat<3820?'2':beat<4210?'3':'0';
   if(frame!==this.image.frame.name)this.image.setFrame(frame);
  }
+ hit(point:{x:number;y:number}){
+  return this.image.visible&&Math.hypot((point.x-this.image.x)/21,(point.y-this.image.y+17)/17)<=1;
+ }
  destroy(){this.image.destroy();}
 }

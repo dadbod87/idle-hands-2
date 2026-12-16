@@ -593,3 +593,77 @@ for(const [width,height] of [[320,568],[360,760],[667,375],[960,760]])test('Lant
   expect(errors).toEqual([]);
  }finally{await page.close();}
 });
+
+for(const [width,height] of [[320,640],[667,375],[1280,800]])test('Stump lure · play the bend with cover and keep one Rootglass · '+width,async({browser,baseURL},info)=>{
+ const page=await browser.newPage({viewport:{width,height},hasTouch:true,reducedMotion:width===320?'reduce':'no-preference'});
+ page.setDefaultTimeout(4800);
+ const errors:string[]=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ const run=()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.moleRun);
+ const walk=async(x:number,y:number)=>{
+  const point=await page.evaluate(p=>(window as any).__pilot.screenPoint(p.x,p.y),{x,y});
+  const rect=(await page.locator('canvas').first().boundingBox())!;
+  expect(point.x).toBeGreaterThan(0);expect(point.x).toBeLessThan(rect.width);
+  expect(point.y).toBeGreaterThan(0);expect(point.y).toBeLessThan(rect.height);
+  await page.touchscreen.tap(rect.x+point.x,rect.y+point.y);
+  await page.waitForFunction(p=>{
+   const s=(window as any).__pilot.snapshot();
+   return !s.walking&&Math.hypot(s.position.x-p.x,s.position.y-p.y)<.2;
+  },{x,y});
+ };
+ const save=(stage:string)=>page.screenshot({path:info.outputPath(stage+'.png')});
+ try{
+  await page.addInitScript(()=>{
+   for(const mark of ['pass','trailhead','lookout','delivered','receipt'])localStorage.setItem('ih2:solo:unclaimed:v1:'+mark,'1');
+   localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'trail',position:{x:6,y:19}}));
+   localStorage.setItem('ih2:local-music','off');localStorage.setItem('ih2:world-effects','off');
+  });
+  await page.goto(baseURL+'/?sky-study=1&phase=day&weather=clear');
+  await page.waitForFunction(()=>(window as any).__pilot?.metrics().presentation?.presentedRoom==='trail');
+  const goggles=async()=>{
+   const pt=await page.evaluate(()=>(window as any).__pilot.screenPoint(5.09,17.19));
+   const box=(await page.locator('canvas').first().boundingBox())!;
+   await page.touchscreen.tap(box.x+pt.x,box.y+pt.y);
+  };
+  if(width===667)await goggles();
+  else{
+   await page.locator('#interact').tap();
+   await page.getByRole('button',{name:'Lure the mole · On the trail'}).tap();
+  }
+  await expect.poll(run).toMatchObject({phase:'listen'});
+  if(width===1280){
+   await walk(8.5,17);
+   await expect.poll(run).toBeNull();
+   await goggles();
+   await expect.poll(run).toMatchObject({phase:'listen',broken:0});
+  }
+  await save('listen');
+  const button=page.locator('#interact');
+  if(width===320){
+   for(let i=0;i<2;i++){
+    await button.tap();
+    if(!i)await expect.poll(run).toMatchObject({phase:'listen',bumps:1});
+   }
+   await expect(page.getByRole('heading',{name:'Two bumps'})).toBeVisible();
+   expect(await page.evaluate(()=>localStorage.getItem('ih2:solo:rootglass:v1'))).toBeNull();
+   await page.getByRole('button',{name:'Lure the mole again'}).tap();
+  }
+  await walk(9.15,20.05);
+  await expect(button).toHaveText('Stomp!');await save('lined-up');
+  if(width===1280)await page.keyboard.press('e');
+  else await button.tap();
+  await expect.poll(run).toMatchObject({broken:1,bumps:0});
+  await save('shatter');
+  await walk(5.25,22.35);
+  await expect(button).toHaveText('Stomp!');
+  await button.tap();
+  await expect(page.getByRole('heading',{name:'Grounds for complaint'})).toBeVisible();
+  await expect(page.getByText(/Rootglass earned/)).toBeVisible();
+  await save('receipt');
+  await page.reload();
+  await page.waitForFunction(()=>(window as any).__pilot?.metrics().ready);
+  expect(await run()).toBeNull();
+  expect(await page.evaluate(()=>localStorage.getItem('ih2:solo:rootglass:v1'))).toBe('1');
+  expect(errors).toEqual([]);
+ }finally{await page.close();}
+});

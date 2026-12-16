@@ -2,7 +2,7 @@ import {digResult,rumble,type Burrow} from '../game/toll-mole.ts';
 
 type Fill=string|CanvasGradient;
 const ink='#252437',brass='#e5a449',light='#ffeba3';
-export function drawBurrow(c:CanvasRenderingContext2D,b:Burrow,burst=0,portrait=false){
+export function drawBurrow(c:CanvasRenderingContext2D,b:Burrow,burst=0,portrait:boolean|'field'=false){
  c.save();
  if(!portrait)c.scale(c.canvas.width/300,c.canvas.height/352);
  c.lineCap='round';c.lineJoin='round';
@@ -44,7 +44,7 @@ export function drawBurrow(c:CanvasRenderingContext2D,b:Burrow,burst=0,portrait=
  for(let i=0;i<20;i++)dot((i*89)%300,(i*13)%67,1.25,1.25,'#ffffa3b3');
  }else{
   dot(158,85,100,13,'#14262766');
-  crystal(78,69,1.3);crystal(221,69,1.6);
+  if(portrait!=='field'){crystal(78,69,1.3);crystal(221,69,1.6);}
  }
  dot(150,76,88,16,'#261e29');
  dot(150,69,81,16,'#986038');

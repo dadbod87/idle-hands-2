@@ -17,6 +17,7 @@ import {threadQuality,weaving,weaves,nextWeave} from './game/loom.ts';
 import {hasRootglass,rootglassKey} from './game/toll-mole.ts';
 import {RUG_COUNTER} from './game/market-shelter.ts';
 import {RUGS,rugLock} from './game/workshop-rugs.ts';
+import {beginRun,fileRun,insideDig,lineUp,moleHint,stomp,tickMole,type MoleRun} from './game/mole-run.ts';
 import {moleLink} from './ui/toll-mole.ts';
 import {bestiaryLink} from './ui/inkwood-bestiary.ts';
 import {calls as woodlandCalls} from './audio/inkwood-calls.ts';
@@ -3702,7 +3703,7 @@ function activate(stop: Stop) {
   if(cleft&&session.room==='trail'&&stop.id===ECHO_CLEFT.id){cleft.cave();return;}
   if(parcel&&session.room==='trail'&&(stop.id==='trailhead'||stop.id==='lookout'||stop.id==='old-sign')){
     parcel.show(stop.id);tea?.link(stop.id);showSketchLink(stop.id);
-    if(stop.id==='trailhead')moleLink({body,visitNell:()=>goNamedDestination('square',RUG_COUNTER.id,rugCounter),storage:morningStorage,open:openPanel,walk:goNamedDestination,sound:cue=>music.cue(cue)},true);
+    if(stop.id==='trailhead')moleLink({body,chase:launchDig,visitNell:()=>goNamedDestination('square',RUG_COUNTER.id,rugCounter),storage:morningStorage,open:openPanel,walk:goNamedDestination,sound:cue=>music.cue(cue)},true);
     return;
   }
   if(town&&session.room==='trail'&&(TRAIL_LANDMARK_IDS as readonly string[]).includes(stop.id)){townUI!.showTrail(stop.id);return;}
@@ -3803,6 +3804,7 @@ function returnToSeal(){
 }
 function interact() {
   if (!scene.roomReady) return;
+  if(scene.moleRun){stompHere();return;}
   if(scene.bankRun&&!canPauseBank(scene.bankRun,session.nearby()?.id)){returnToSeal();return;}
   if (resting()&&!panel.open){void changeMorning('wake');return;}
   if (sharedBedResting()&&!panel.open){pumpworks.show('bed');return;}
@@ -3964,6 +3966,67 @@ function tickDace(now:number){
   feedback.textContent='Sunscale unlocked! Fit the fish lantern at your work bench.';
  }else if(result==='retry')feedback.textContent='Couldn’t save Sunscale. Check storage, step away and return.';
 }
+let lastDig=0;
+scene.onMole=()=>{
+ if(townMode||session.room!=='trail'||!readParcel(morningStorage)?.has('receipt'))return false;
+ if(session.nearby()?.id==='trailhead'&&insideDig(session.position))launchDig();
+ else goNamedDestination('trail','trailhead',launchDig);
+ return true;
+};
+function launchDig(){
+ if(townMode||session.room!=='trail'||!readParcel(morningStorage)?.has('receipt'))return;
+ if(!insideDig(session.position)){goNamedDestination('trail','trailhead');return;}
+ closePanel();session.stop();focusWorld();wakeRender();
+ scene.moleRun=beginRun();lastDig=performance.now();music.cue('double-knock');
+}
+function stompHere(){
+ const run=scene.moleRun;
+ if(!run||session.locked||!scene.roomReady||panel.open||document.hidden)return;
+ const next=stomp(run,session.position);
+ if(next===run)return;
+ scene.moleRun=next;lastDig=performance.now();music.cue('stone-step');wakeRender();
+}
+scene.onStomp=stompHere;
+function finishDig(run:MoleRun){
+ scene.moleRun=undefined;
+ feedback.textContent=moleHint(run);
+ if(run.phase==='left')return;
+ session.stop();
+ const won=run.phase==='won';
+ openPanel(won?'Grounds for complaint':'Two bumps');
+ if(won){
+  const claim=()=>{
+   if(!fileRun(morningStorage,run))return false;
+   feedback.textContent='Rootglass · ready for Nell’s loom or your Moonpool lamp.';
+   body.append(paragraph('Rootglass earned. “You used my head to do the digging. I shall invoice you for the thinking.”'));
+   stallButton('Walk to Nell · Learn to weave a sash',()=>goNamedDestination('square',RUG_COUNTER.id,rugCounter));
+   if(hasMica(morningStorage))stallButton('Take Rootglass to the bench',()=>goNamedDestination('workshop','bench'));
+   else stallButton('Walk to the bells',()=>goNamedDestination('trail','echo-cleft'));
+   return true;
+  };
+  if(!claim()){
+   const retry=stallButton('Check storage and retry saving Rootglass',()=>{if(claim())retry.remove();});
+  }
+ }else body.append(paragraph('“My apologies. I was aiming for your shoes.” Step past a green crystal until it shines, then stomp. Your supplies are safe.'));
+ stallButton('Lure the mole again',launchDig);
+}
+function updateDig(now:number){
+ const run=scene.moleRun;
+ if(!run)return '';
+ const dt=now-lastDig;lastDig=now;
+ if(session.room!=='trail'){scene.moleRun=undefined;return '';}
+ if(panel.open||document.hidden||session.locked||!scene.roomReady)return 'Paused';
+ const next=tickMole(run,session.position,dt);
+ if(next.phase==='won'||next.phase==='lost'||next.phase==='left'){finishDig(next);return '';}
+ scene.moleRun=next;
+ if(next.phase!==run.phase){
+  if(next.phase==='dig')music.cue('tunnel-roll');
+  if(next.phase==='surface')music.cue(next.result==='glass'?'root-chord':next.result==='hit'?'claw-snap':'double-knock');
+ }
+ const note=moleHint(next);
+ if(feedback.textContent!==note)feedback.textContent=note;
+ return next.phase==='listen'?(lineUp(next,session.position)>=0?'Stomp!':'Stomp'):next.phase==='surface'?'Surfacing':'Digging';
+}
 function tickBank(now:number){
  const run=scene.bankRun;
  if(!run)return;
@@ -4006,11 +4069,11 @@ scene.onFrame = () => {
   if(town)paintJournalReady();
   const briarPhase=session.room===BRIAR_HOLLOW?briarView()?.field.foe.phase:undefined;
   const thunder=town&&nearStorm(session)?meadowCue(performance.now()):'none';
-  music.battle(!!scene.bankRun||thunder==='clear'||thunder==='warning'||thunder==='surge'||
+  music.battle(!!scene.moleRun||!!scene.bankRun||thunder==='clear'||thunder==='warning'||thunder==='surge'||
     session.room==='pumpworks'&&!!pumpworks?.encounterActive()||
     isLowerRoom(session.room)&&town?.depthsView?.room===session.room&&!!town.depthsView.enemy||
     !!briarPhase&&briarPhase!=='patrol'&&briarPhase!=='cleared',now);
-  frameLimit(!ready||!!scene.bankRun||panel.open||now<wakeRenderUntil||scene.needsFullRate()||pumpworks?.encounterActive()||session.room===BRIAR_HOLLOW&&!!briarView()?.field.health&&briarPhase!=='cleared'||isLowerRoom(session.room)&&!!town?.depthsView?.enemy?0:10);
+  frameLimit(!ready||!!scene.moleRun||!!scene.bankRun||panel.open||now<wakeRenderUntil||scene.needsFullRate()||pumpworks?.encounterActive()||session.room===BRIAR_HOLLOW&&!!briarView()?.field.health&&briarPhase!=='cleared'||isLowerRoom(session.room)&&!!town?.depthsView?.enemy?0:10);
   if(panel.open){const second=Math.floor((town?.serverNow()??Date.now())/1000);if(second!==guidanceSecond){guidanceSecond=second;paintGuideObjective();paintHousingJournal();}}
   if(town&&!document.hidden)void flushMovement().catch(()=>{});
   else if(!town)music.setLocation(session.room,session.position);
@@ -4084,8 +4147,9 @@ scene.onFrame = () => {
   // The first frame of a clean splash must already accept the return.
   tickBank(now);
   const pauseBank=scene.bankRun&&canPauseBank(scene.bankRun,stop?.id);
-  const stamp=scene.bankRun?(pauseBank?'Pause run':sealPrompt(scene.bankRun,session.position)):'';
-  const readyToReturn=stamp==='Return stamp'||stamp==='Parry';
+  const dig=updateDig(now);
+  const stamp=dig||(scene.bankRun?(pauseBank?'Pause run':sealPrompt(scene.bankRun,session.position)):'');
+  const readyToReturn=scene.moleRun?.phase==='listen'||stamp==='Return stamp'||stamp==='Parry';
   const errand=!stop&&firstErrand();
   const nearbyPrint=!stop&&canPreviewPost();
   const harvest=stop?.id==='allotment'?scene.harvestNotice:'';

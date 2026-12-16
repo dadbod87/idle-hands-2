@@ -3,7 +3,7 @@ import {revealPlace} from './helpers/places.ts';
 import {INKWOOD_BRIAR_PATH} from '../src/game/briar-hollow-room.ts';
 import {bankKey} from '../src/game/bank-run.ts';
 
-async function controller(page:Page,baseURL:string,area:'square'|'clearing'|'cave'){
+async function controller(page:Page,baseURL:string,area:'square'|'clearing'|'cave'|'stump'){
  const errors:string[]=[];
  page.on('pageerror',e=>errors.push(e.message));
  await page.addInitScript(({area,entry})=>{
@@ -20,7 +20,7 @@ async function controller(page:Page,baseURL:string,area:'square'|'clearing'|'cav
   localStorage.setItem('ih2:world-effects','off');localStorage.setItem('ih2:local-music','off');
   if(area==='square')return;
   localStorage.setItem('ih2:field-controller:v1','1');
-  localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'trail',position:area==='cave'?{x:4,y:14}:entry}));
+  localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'trail',position:area==='stump'?{x:6,y:19}:area==='cave'?{x:4,y:14}:entry}));
   for(const id of ['pass','trailhead','lookout','delivered','receipt','plate'])localStorage.setItem('ih2:solo:unclaimed:v1:'+id,'1');
   for(const id of ['mica','letter'])localStorage.setItem('ih2:solo:moonpool:v1:'+id,'1');
  },{area,entry:INKWOOD_BRIAR_PATH.point});
@@ -217,5 +217,33 @@ test('Standard controller · meet the charge and run down the Bailiff with no fe
  await press(0);
  await page.waitForFunction(()=>(window as any).__pilot.briarPractice().field.foe.phase==='cleared',null,{timeout:1200});
  expect(await page.evaluate(()=>(window as any).__pilot.briarPractice().field.health)).toBe(6);
+ expect(errors).toEqual([]);
+});
+
+test('Standard controller · bait the mole through both seams using the stick and A or RB',async({page,baseURL})=>{
+ const {press,tap,errors}=await controller(page,baseURL!,'stump');
+ await press(0);await tap('Lure the mole · On the trail');
+ const move=async(x:number,y:number)=>page.evaluate(async target=>{
+  const w=window as any;
+  const deadline=performance.now()+3800;
+  try{
+   while(performance.now()<deadline){
+    const feet=w.__pilot.snapshot().position;
+    const dx=target.x-feet.x,dy=target.y-feet.y,d=Math.hypot(dx,dy);
+    if(d<.22)return;
+    w.pad={x:dx/d,y:dy/d,button:-1,connected:true};
+    await new Promise(requestAnimationFrame);
+   }
+   throw Error('Stick did not reach cover');
+  }finally{w.pad={x:0,y:0,button:-1,connected:true};}
+ },{x,y});
+ await expect(page.locator('#interact')).toHaveText('Stomp');
+ await press(-1);
+ await move(9.15,20.05);
+ await expect(page.locator('#interact')).toHaveText('Stomp!');await press(5);
+ await page.waitForFunction(()=>(window as any).__pilot.metrics().visual.moleRun?.broken===1);
+ await move(5.25,22.35);
+ await expect(page.locator('#interact')).toHaveText('Stomp!');await press(0);
+ await expect(page.getByRole('heading',{name:'Grounds for complaint'})).toBeVisible();
  expect(errors).toEqual([]);
 });

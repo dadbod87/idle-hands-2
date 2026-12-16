@@ -49,7 +49,7 @@ export function worldPad(actions:{
   paint();
   const help=document.createElement('p');
   help.id='pad-help';
-  help.textContent='Standard controller · Left stick or D-pad to walk. A or RB to inspect or hit in the ring. At Moonpool, dodge with the stick. Run back onto gold or press A or RB to run there. Once per run, step toward a raised claw and press A or RB when its clasp opens. Use touch, keys or mouse for menus. Release the stick after closing one.';
+  help.textContent='Standard controller · Left stick or D-pad to walk. A or RB to inspect or hit in the ring. At the stump, put a crystal between you and the mole and press A or RB to stomp. At Moonpool, dodge with the stick. Run back onto gold or press A or RB to run there. Once per run, step toward a raised claw and press A or RB when its clasp opens. Use touch, keys or mouse for menus. Release the stick after closing one.';
   body.append(button,help);
  }
  return {direction,mount,reset};

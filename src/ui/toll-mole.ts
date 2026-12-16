@@ -7,7 +7,7 @@ import {gameMotion} from './motion-preference.ts';
 import './toll-mole.css';
 
 type Host={body:HTMLElement;storage:Pick<Storage,'getItem'|'setItem'>;open:(title:string)=>void;
- visitNell?:()=>void;walk:(room:'trail'|'workshop',id:string)=>void;sound:(cue:CaveCue)=>void};
+ chase?:()=>void;visitNell?:()=>void;walk:(room:'trail'|'workshop',id:string)=>void;sound:(cue:CaveCue)=>void};
 
 export function moleLink(h:Host,stump:boolean){
  if(!readParcel(h.storage)?.has('receipt'))return;
@@ -20,6 +20,13 @@ export function moleLink(h:Host,stump:boolean){
  if(stump){
   b.classList.add('mole-invite');
   h.body.prepend(b);
+  if(h.chase){
+   const field=document.createElement('button');
+   field.type='button';field.className='destination primary';
+   field.textContent='Lure the mole · On the trail';
+   field.onclick=h.chase;
+   h.body.prepend(field);
+  }
  }else h.body.append(b);
 }
 

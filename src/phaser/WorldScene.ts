@@ -31,6 +31,8 @@ import {wrenPerch} from '../game/garden-visitor.ts';
 import {canParry,type BankRun} from '../game/bank-run.ts';
 import {insideStall,coverOpacity,type WalkIn} from '../game/walk-in.ts';
 import {encounterActor} from './EncounterActor.ts';
+import {MoleDig} from './MoleDig.ts';
+import type {MoleRun} from '../game/mole-run.ts';
 import {StumpMole} from './StumpMole.ts';
 import {plateDie} from '../game/field-imprint.ts';
 import {burnishedMark} from '../art/field-imprint.ts';
@@ -274,6 +276,10 @@ export class WorldScene extends Phaser.Scene {
   micaTaken=false;
   carryingPearl=false;
   private pearlCase?:Phaser.GameObjects.Image;
+  moleRun?:MoleRun;
+  private moleArt?:MoleDig;
+  onStomp?:()=>void;
+  onMole?:()=>boolean;
   bankRun?:BankRun;
   sash:0|1|2=0;
   private sashView?:Phaser.GameObjects.Graphics;
@@ -2354,7 +2360,7 @@ export class WorldScene extends Phaser.Scene {
     this.moths=undefined;
     this.briarGate=undefined;this.briarGarland=undefined;this.guildCloth=undefined;
     this.gulls=undefined;
-    this.ford=undefined;this.scouting=false;this.teaCase=undefined;this.visitorAnimal=undefined;this.leafTrail=undefined;this.stumpMole=undefined;this.trailSeals.clear();this.parcelNest=undefined;this.nightCourier=undefined;this.caveArt=undefined;this.bankRun=undefined;this.tideBrooch=undefined;this.sashView=undefined;this.sashDesign='';this.stamp=undefined;
+    this.ford=undefined;this.scouting=false;this.teaCase=undefined;this.visitorAnimal=undefined;this.leafTrail=undefined;this.stumpMole=undefined;this.moleArt=undefined;this.moleRun=undefined;this.trailSeals.clear();this.parcelNest=undefined;this.nightCourier=undefined;this.caveArt=undefined;this.bankRun=undefined;this.tideBrooch=undefined;this.sashView=undefined;this.sashDesign='';this.stamp=undefined;
     if(this.room!==MOONPOOL&&!isLowerRoom(this.room)&&this.room!==BRIAR_HOLLOW)image(this.room==='neighborhood'?'connected-streets':this.room==='square'?'variety-town-terrain':this.room==='garden'?'garden-ground':this.room==='lodging'?'lodging-rented-room':this.room==='trail'?TRAIL_ART.ground:this.room==='glasshouse'?'glasshouse-interior':this.room==='pumpworks'?'pumpworks-floor':this.room==='mossbank'?'mossbank-ground':this.room==='hidden-valley'?'valley-ground':this.room.startsWith('home')?homeGround:'ground-workshop',0,0,-1000);
     const markSign=<T extends Phaser.GameObjects.Text|Phaser.GameObjects.Image>(sign:T)=>{
       this.flightSigns.push(sign);
@@ -2546,7 +2552,7 @@ export class WorldScene extends Phaser.Scene {
       if(this.session.hasLodging&&this.fittedLamp)this.moths=lampMoths(this,this.fittedLamp.cut);
       const hollow=INKWOOD_BRIAR_PATH.point;
       this.briarGate=inkwoodArt(this,(hollow.x+.5)*TILE,hollow.y*TILE,Object.values(glasshouseTextures));
-      const trailSign=(x:number,y:number,title:string,seal?:Phaser.GameObjects.Graphics)=>markSign(wayplate(this,x*TILE,y*TILE,title,false,{seal}));
+      const trailSign=(x:number,y:number,title:string,seal?:Phaser.GameObjects.Graphics)=>markSign(wayplate(this,x*TILE,y*TILE,title,false,{seal,hidden:()=>!!this.moleRun}));
       const sign=trailSign(hollow.x+3.12,hollow.y+.31,'Briar Hollow');
       this.woodlandSigns.push({id:INKWOOD_BRIAR_PATH.id,label:sign});
 
@@ -3081,7 +3087,14 @@ export class WorldScene extends Phaser.Scene {
           if(!this.session.walk(target))this.onWalkFailure?.();
           return;
         }
+        if(this.room==='trail'&&this.moleRun){
+          const feet=this.moleRun.feet;
+          if(this.onStomp&&Math.hypot(to.x-feet.x,to.y+.65-feet.y)<.78){this.onStomp();return;}
+          if(!this.session.walk(to))this.onWalkFailure?.();
+          return;
+        }
         if(this.room==='trail'&&this.visitorAnimal?.hit(pos)&&this.onAnimal?.(this.visitorAnimal.id))return;
+        if(this.room==='trail'&&this.stumpMole?.hit(pos)&&this.onMole?.())return;
         if(this.room===BRIAR_HOLLOW&&this.briarArt?.hitsBailiff(pos)&&this.onBailiffStrike?.())return;
         // A release on the moving shell uses the same strike as Space.
         // Leave the ground under its feet and all drag steering available.
@@ -3377,7 +3390,7 @@ export class WorldScene extends Phaser.Scene {
     cavePaint:['moonpool-basalt','moonpool-basin'].filter(key=>this.textures.exists(key)).length,
     trailPaint:['inkwood-ridge','inkwood-verge'].filter(key=>this.textures.exists(key)).length,
     benchMark:this.benchTray?.visibleMark??0,landingOffset:this.landingOffset,crossing:this.lastCrossing??null,doorOpening:this.thresholds.reduce((v,d)=>Math.max(v,d.opening),0),
-    gardenFlowers:this.borderFlowers.length,wrenBed:this.gardenWren?.bed??null,guideInk:this.leafTrail?.kind??null,bankRun:this.bankRun??null,carryingPearl:!!this.pearlCase?.visible,tidePin:!!this.tideBrooch?.visible,starPin:this.starPin&&!!this.tideBrooch?.visible,sash:this.sashView?.visible?this.sash:0,
+    gardenFlowers:this.borderFlowers.length,wrenBed:this.gardenWren?.bed??null,guideInk:this.leafTrail?.kind??null,moleRun:this.moleRun??null,bankRun:this.bankRun??null,carryingPearl:!!this.pearlCase?.visible,tidePin:!!this.tideBrooch?.visible,starPin:this.starPin&&!!this.tideBrooch?.visible,sash:this.sashView?.visible?this.sash:0,
     fineRug:!!this.rugTrim?.visible,steering:!!this.fieldSteering,waveFrame:gestureFrame(this.actor),
     peerWaveFrames:[...this.residentViews.values()].map(view=>gestureFrame(view.image)).filter(frame=>frame>=0),
     waving:this.localWaveLabel?.visible===true,peerWaves:[...this.residentViews].filter(([,view])=>view.label.text.startsWith('Waves hello!\n')).map(([id])=>id),peerMotion:[...this.residentViews].map(([id,{motion,headwear}])=>({id,position:{...motion.position},facing:motion.facing,frame:motion.frame,hat:headwear?.visible?Number(headwear.frame.name):null,walking:motion.walking})),peerHeadwear:[...this.residentViews].filter(([,view])=>view.headwear?.visible).map(([id,view])=>({id,texture:view.headwear!.texture.key})),resting:!!this.bedPose?.visible,headwear:this.headwearLayer?.visible?{texture:this.headwearLayer.texture.key,frame:this.headwearLayer.frame.name,x:this.headwearLayer.x,y:this.headwearLayer.y}:null,canopyTransformWrites:this.canopyTransformWrites,glasshouse:this.glasshouseView?.texture.key??null,glasshouseOpening:{active:this.glasshouseGlint?.visible??false,count:this.glasshouseOpeningCount},inkwoodClock:this.forestClock?.visible?this.clockModel:null,moonLamp:this.lamp?.visible?this.lamp.texture.key:null,postMoth:!!this.stamp,postPerch:this.stamp?.perch,stampBag:this.stamp?this.stampBag:null,scouting:!!this.stamp?.scouting,teaTin:this.teaCase?.visible?this.teaState?.active:null,printTrim:this.trimId,workshopPrint:this.workshopPrintFrame?.visible?this.workshopPrint:null,sewingTable:{phase:this.sewingPhase,caption:this.sewingTableTag?.text??null},ordinaryBench:{caption:this.benchCard?.text??null,phase:this.benchPhase,recipe:this.benchRecipe,piece:this.benchPiece?.visible?this.benchPiece.texture.key:null},walkTarget:this.walkMark?.visible?{x:this.walkMark.x/TILE-.5,y:this.walkMark.y/TILE-.5}:null,commons:{signs:this.commonsSigns,life:this.commonsLife?.snapshot()??null,framing:this.room==='square'?commonsFrame(this.session.position,camera.width/camera.zoom,camera.height/camera.zoom):null,shelters:this.occluders.filter(o=>o.image instanceof Phaser.GameObjects.Graphics||!!o.stall).map(o=>({alpha:o.image.alpha,x:o.x,y:o.y,width:o.width,height:o.height}))},camera:{zoom:camera.zoom,scrollX:camera.scrollX,scrollY:camera.scrollY,worldView:{x:camera.worldView.x,y:camera.worldView.y,width:camera.worldView.width,height:camera.worldView.height},matrix:Array.from(camera.matrixCombined.matrix).slice(0,6)},neighborhood:{yardItems:this.yardViews.map(v=>({texture:v.texture.key,depth:v.depth,bounds:v.getBounds()})),districtId:this.districtId??null,life:this.residentialLife?.snapshot()??null,windows:this.streetWindows.map(w=>({...w})),sites:this.streetViews.map(v=>({slot:v.slot,plotId:v.plotId,texture:v.image.texture.key,label:v.label.text,bounds:v.image.getBounds(),labelBounds:v.label.getBounds()}))},depots:this.depotViews.map(d=>({stock:d.stock.visibleStock,resource:d.resource,key:d.image.texture.key,depth:d.image.depth,bounds:d.image.getBounds(),labelBounds:d.label.getBounds(),labelAlpha:d.label.alpha,label:d.label.text,needed:d.marker.visible})),letterboxes:this.decorationViews.filter((v):v is Phaser.GameObjects.Image=>v instanceof Phaser.GameObjects.Image&&v.texture.key.startsWith('letterbox-')).map(v=>v.texture.key),carpentry:{pineTextures:this.pineViews.map(v=>v.image.texture.key),rackTexture:this.rackView?.texture.key??null,noticeboardTexture:this.noticeboardView?.texture.key??null,equipped:this.carpentryState?.()?.saw.equipped??false,lastAction:this.lastCarpentryAction,action:this.carpentryMotion?.action??null},garden:{room:this.room,lastAction:this.lastGardenAction,harvestLampX:this.harvestLamps.map(v=>v.x),bedTextures:this.gardenViews.map(v=>v.texture.key),bedFeet:this.gardenViews.map(v=>({x:v.x,y:v.y})),labels:this.gardenLabels.map((v,i)=>({text:v.text,target:this.gardenLabelTargets[i],bounds:v.getBounds(),hitBounds:this.gardenLabelHit(v)})),action:this.gardenMotion?.action??null,actorTexture:this.actor?.texture.key??null,blooms:this.welcomeBed?.count??0,bee:this.welcomeBed?.visitor??false,welcomeTexture:this.gardenWelcomeView?.texture.key??null},bridge:{ceremony:!!this.bridgeRibbon?.visible,phase:this.bridgePhase??(this.bridgeRestored?'open':'collecting'),texture:this.bridgeView?.texture.key??null,readyAt:this.bridgeReadyAt},home:{windowsillPlant:this.windowsillView?.visible?this.windowsillPlant:null,windowsillStriped:this.windowsillView?.visible&&this.windowsillStriped,keepsakeVisible:!!this.keepsakeFrames.entry?.root.visible,keepsakeTexture:this.keepsakeFrames.entry?.root.visible?this.keepsakeFrames.entry.art.texture.key:null,workroomKeepsakeTexture:this.keepsakeFrames.workroom?.root.visible?this.keepsakeFrames.workroom.art.texture.key:null,pennantVisible:this.pennantView?.visible??false,pennantTexture:this.pennantView?.texture.key??null,pennantPosition:this.pennantView?{x:this.pennantView.x,y:this.pennantView.y}:null,room:this.room,plotId:this.loadedHomePlotId??null,ownerName:this.homeOwnerName,level:this.homeLevel,decorations:this.room.startsWith('home')&&this.decorations?this.decorations():null,interiorTexture:this.room.startsWith('home')?this.loadedInteriorKey:null,furniture:this.decorationViews.map(view=>({texture:view.texture.key,x:view.x,y:view.y,alpha:view.alpha}))},facing:this.facing,frame:this.frame,anchor:ART.actorAnchor,scale:ART.actorScale,variety:{actorId:residentArt(this.residentId),actorTexture:this.actor?.texture?.key??null,actorFrame:this.actor?.frame?.name??null,actorDensity:this.travelerDensity,actorSize:{width:(this.actor?.width??0)/this.travelerDensity,height:(this.actor?.height??0)/this.travelerDensity},residentFramesReady:!!this.actor&&RESIDENT_IDS.every(id=>this.textures.get('variety-resident-'+id).has('27')),treeKinds:(this.room==='square'||this.room==='neighborhood')?[...TREE_KINDS]:[],buildingKinds:this.room==='square'?[...BUILDING_KINDS]:[],ambient:{enabled:this.ambientEnabled,canopies:this.canopies.map(c=>({key:c.key,rotation:c.image.rotation,offsetX:c.image.x-c.baseX})),steam:{alpha:this.steam?.alpha??0,y:this.steam?this.steam.y-this.steamBaseY:0},gestureOffset:this.gestureOffset}}};}
@@ -3421,7 +3434,11 @@ export class WorldScene extends Phaser.Scene {
       }
       if(this.guideInk)this.leafTrail??=new LeafTrail(this,this.guideInk,this.session.position);
       this.leafTrail?.update(this.ambientMs,this.ambientEnabled);
-      if(this.moleAtStump){
+      if(this.moleRun){
+        this.moleArt??=new MoleDig(this);
+        this.moleArt.paint(this.moleRun,this.session.position,this.ambientMs,this.ambientEnabled);
+      }else if(this.moleArt){this.moleArt.destroy();this.moleArt=undefined;}
+      if(this.moleAtStump&&!this.moleRun){
         this.stumpMole??=new StumpMole(this,TRAIL_ART.landmarks.trailhead.point);
         this.stumpMole.update(this.ambientMs,this.ambientEnabled);
       }else if(this.stumpMole){this.stumpMole.destroy();this.stumpMole=undefined;}

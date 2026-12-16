@@ -1,5 +1,5 @@
 import {hollowCanopy} from './HollowCanopy.ts';
-import {hollowCount} from '../art/hollow-count.ts';
+import {hollowAnswer,hollowCount} from '../art/hollow-count.ts';
 import {hollowGait,mosswardBeat,bailiffBeat,counterRecoil,sweepTrail} from '../art/hollow-motion.ts';
 import {briarBoundary} from './BriarBoundary.ts';
 import {chalkSteps} from './ChalkSteps.ts';
@@ -54,7 +54,7 @@ export class BriarHollowArt {
  private warningKey='';
  private lastSwing=0;
  private landedAt:number|null=null;
- private counter=false;
+ private counter:ReturnType<typeof hollowAnswer>='none';
  private beat=0;
  private beatsLeft=0;
  private stride=0;
@@ -224,7 +224,7 @@ export class BriarHollowArt {
  private posts(scene:Phaser.Scene){
   briarBoundary(scene.add.graphics().setDepth(-1));
  }
- private paintEnemy(foe:Foe,counter:boolean){
+ private paintEnemy(foe:Foe,counter:ReturnType<typeof hollowAnswer>){
   const ink=this.enemy;
   ink.clear();
   if(foe.phase==='cleared'){
@@ -257,11 +257,22 @@ export class BriarHollowArt {
   }else{
    paintBailiff(ink,foe.phase,this.stride,this.look,foe.warning?.kind==='sweep',this.beat);
   }
-  if(counter){
-   // The paired corners show reachable counter space without hiding the feet.
+  if(counter!=='none'){
+   // Halves of a seal rise into corners. A gold notch accepts an
+   // early press. The inlaid diamond means the rod can strike now.
+   const ready=counter==='ready',queue=counter==='queue';
+   const rise=ready?14:queue?10:counter==='lift'?6:2;
    for(const side of [-1,1]){
-    ink.lineStyle(5,0x38503c,1).lineBetween(side*25,-4,side*32,-4).lineBetween(side*32,-4,side*32,-14);
-    ink.lineStyle(2,0xffefbf,1).lineBetween(side*25,-4,side*32,-4).lineBetween(side*32,-4,side*32,-14);
+    const x=side*33;
+    for(const [weight,color] of [[6,0x253634],[3,ready?0x95ffe1:queue?0xffc555:0xe8d4aa]] as const){
+     ink.lineStyle(weight,color).lineBetween(side*24,-4,x,-4).lineBetween(x,-4,x,-4-rise);
+    }
+    if(ready||queue){
+     const y=-6-rise;
+     ink.fillStyle(0x253634).fillTriangle(x-6,y,x,y-7,x+6,y).fillTriangle(x-6,y,x,y+6,x+6,y);
+     ink.fillStyle(ready?0xffffd8:0xffc555).fillTriangle(x-4,y,x,y-4,x+4,y);
+     if(ready)ink.fillTriangle(x-4,y,x,y+4,x+4,y);
+    }
    }
   }
   const barWidth=39;
@@ -283,8 +294,7 @@ export class BriarHollowArt {
   this.beatsLeft=count;
   this.beat=beat;
   const same=this.previous?.encounter===value.encounter;
-  const counter=foe.phase==='opening'&&now<foe.until&&now>=(value.field.readyAt??0)&&
-   value.field.health>0&&briarStrikeInReach(value.field.player,foe.position);
+  const counter=hollowAnswer(value,now,reduced);
   if(!same||value.sequence>this.sequence){
    const first=!same||!this.view||this.view.variant!==foe.variant;
    if(first){this.hurtAt=-Infinity;this.dodgeVisible=false;this.recoilAt=-Infinity;this.dodgedAt=-Infinity;this.residentHit.clear();this.enemyHit.clear();}
@@ -477,7 +487,7 @@ export class BriarHollowArt {
    const f=hollowFinish(now-this.landedAt,moss,reduced);
    const ink=this.enemy,{x,y}=pixel(foe.position);
    ink.clear().setPosition(x,y-f.lift).setDepth(y).setRotation(f.tilt).setScale(1+.09*f.dip,1-.24*f.dip);
-   if(f.fallen)this.paintEnemy(foe,false);
+   if(f.fallen)this.paintEnemy(foe,'none');
    else if(moss)paintMossward(ink,'opening',0,0);
    else paintBailiff(ink,'opening',0,0);
    if(f.done)this.landedAt=null;

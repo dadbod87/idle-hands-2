@@ -223,3 +223,22 @@ test('one late second press waits for recovery and never extends the opening',()
   assert.equal(queueFollowUp(state,state.field.readyAt-50),null);
  }
 });
+
+import {hollowAnswer} from '../src/art/hollow-count.ts';
+test('the paw marks show a viable follow-up, distinguish buffered and ready, and leave with the opening',()=>{
+ const recovery={...open,field:{...open.field,readyAt:1470}};
+ assert.equal(hollowAnswer(recovery,1010,false),'rest');
+ assert.equal(hollowAnswer(recovery,1329,false),'lift');
+ assert.equal(hollowAnswer(recovery,1329,true),'rest');
+ for(const reduced of [false,true]){
+  for(let at=1010;at<1470;at+=5){
+   assert.equal(hollowAnswer(recovery,at,reduced)==='queue',!!queueFollowUp(recovery,at));
+  }
+  assert.equal(hollowAnswer(recovery,1470,reduced),'ready');
+  assert.equal(hollowAnswer(recovery,2650,reduced),'none');
+  assert.equal(hollowAnswer(warning,970,reduced),'none');
+  for(const change of [{rematch:true as const},{readyAt:2650},{health:0},{player:{x:18,y:10}}]){
+   assert.equal(hollowAnswer({...recovery,field:{...recovery.field,...change}},1420,reduced),'none');
+  }
+ }
+});

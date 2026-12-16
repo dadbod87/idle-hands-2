@@ -41,6 +41,7 @@ async function walk(page:Page,name:string,stop:string){
 
 test('browser orchard: pick along real paths, pack, explicitly collect and taste into the journal', async ({page}) => {
  mkdirSync(output,{recursive:true});
+ const cart=()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.packingCart);
  const api:string[]=[],errors:string[]=[];
  page.on('pageerror',error=>errors.push(error.message));
  page.on('request',request=>{if(new URL(request.url()).pathname.startsWith('/api/'))api.push(request.url());});
@@ -65,6 +66,7 @@ test('browser orchard: pick along real paths, pack, explicitly collect and taste
  await expect(page.getByRole('dialog')).not.toBeVisible();
  expect((await pantry(page)).apples).toBe(2);
  await walk(page,'Orchard walk','commons-orchard');
+ await expect.poll(cart).toEqual({apples:2,step:'idle',text:'Pack snack'});
  await page.screenshot({path:output+'/desktop-at-table.png'});
  const table=await page.evaluate(()=>(window as any).__pilot.screenPoint(105.7,44));
  await page.locator('canvas').click({position:table});
@@ -77,6 +79,7 @@ test('browser orchard: pick along real paths, pack, explicitly collect and taste
  expect(savedPosition).toEqual({version:1,room:'square',position:atTable.position});
  const cooking=await pantry(page);
  expect(cooking.apples).toBe(0);
+ await expect.poll(cart).toEqual({apples:0,step:'packing',text:'Wrapping…'});
  await expect(page.getByRole('button',{name:'Collect snack'})).toBeDisabled();
  await page.clock.setFixedTime(new Date(at+PACK_SNACK_MS-1));
  await expect(page.getByRole('button',{name:'Collect snack'})).toBeDisabled();
@@ -86,6 +89,8 @@ test('browser orchard: pick along real paths, pack, explicitly collect and taste
  await expect(page.getByText('Ready to collect',{exact:true})).toBeVisible();
  await expect(page.locator('.orchard-confirmation')).toHaveText('');
  await page.getByRole('button',{name:'Close panel'}).click();
+ await expect.poll(cart).toEqual({apples:0,step:'ready',text:'Parcel ready'});
+ await page.screenshot({path:output+'/cart-ready.png'});
  await page.locator('#journal').click();
  await expect(page.getByText('Packed snack ready to collect.',{exact:true})).toBeVisible();
  await page.getByRole('button',{name:'Walk to the packing table'}).click();
@@ -94,6 +99,7 @@ test('browser orchard: pick along real paths, pack, explicitly collect and taste
  await page.screenshot({path:output+'/desktop-ready.png'});
  await page.getByRole('button',{name:'Collect snack'}).click();
  await expect.poll(async()=>(await pantry(page)).snacks).toBe(1);
+ await expect.poll(cart).toEqual({apples:0,step:'idle',text:'Packing table'});
  await page.getByRole('button',{name:'Close panel'}).click();
 
  await page.locator('#bag').click();

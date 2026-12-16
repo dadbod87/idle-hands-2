@@ -22,7 +22,7 @@ export class OrchardTag{
  private mark?:Mark;
  private readonly x:number;
  private readonly y:number;
- private readonly name:string;
+ private name:string;
  constructor(scene:Phaser.Scene,x:number,y:number,name:string,mark:Mark){
   this.x=x;this.y=y;this.name=name;
   this.label=scene.add.text(x,y,'',{fontFamily:'Georgia,serif',fontSize:12,fontStyle:'bold',
@@ -30,8 +30,9 @@ export class OrchardTag{
   this.board=scene.add.graphics({x,y}).setDepth(y);
   this.set(mark);
  }
- set(mark:Mark){
-  if(this.mark===mark)return;
+ set(mark:Mark,name=this.name){
+  if(this.mark===mark&&this.name===name)return;
+  this.name=name;
   this.mark=mark;
   const fruit=mark==='ripe'||mark==='ripening';
   this.label.setText(this.name+(fruit?' · '+mark:''));

@@ -31,7 +31,7 @@ function adapt(code,from,to){
 }
 function resolveSvg(code){
  const count=code.split('this.load.svg(').length-1;
- assert.equal(count,23); // Glasshouse fronts now share the Inkwood queue.
+ assert.equal(count,22); // OrchardCart draws the packing station without a separate SVG request.
  return code.replaceAll('this.load.svg(','portableSvg(this.load,');
 }
 const transform={

@@ -142,6 +142,7 @@ import {finishHouse,finishIllustration} from './HouseFront.ts';
 import {gardenTrim,planterRim} from './GardenTrim.ts';
 import {wayplate} from './Wayplate.ts';
 import {OrchardTag} from './OrchardTag.ts';
+import {OrchardCart,cartDisplay} from './OrchardCart.ts';
 import {TownCommonsLife} from './TownCommonsLife.ts';
 import {commonsFrame,type CommonsSign} from '../art/commons-life.ts';
 import {drawMarketBunting,drawTownCommons} from './TownCommons.ts';
@@ -829,7 +830,7 @@ export class WorldScene extends Phaser.Scene {
   private lastCarpentryAction:{action:CarpentryAnimation;renderedFrames:number;frames:number[]}|null=null;
   orchardState?:()=>OrchardPantry|null|undefined;
   orchardNow:()=>number=Date.now;
-  private orchardTable?:Phaser.GameObjects.Image;
+  private orchardTable?:OrchardCart;
   private orchardTableLabel?:OrchardTag;
   private orchardMotion:{started:number;facing:Facing}|null=null;
   private orchardLabels:Array<{stop:typeof ORCHARD_STOPS[number];tag:OrchardTag}>=[];
@@ -855,23 +856,26 @@ export class WorldScene extends Phaser.Scene {
       }
       const stand=COMMONS_STOPS.find(stop=>stop.id==='commons-orchard')!.point;
       const depth=(stand.y+.08)*TILE;
-      const x=(stand.x+2.2)*TILE,y=(stand.y+.62)*TILE;
-      this.orchardTable=this.add.image(x,depth,'orchard-packing-table').setScale(.72).setOrigin(.5,.93).setDepth(depth);
+      const x=(stand.x+2.2)*TILE,y=(stand.y+1.62)*TILE;
+      this.orchardTable=new OrchardCart(this,x,depth);
       this.orchardTableLabel=new OrchardTag(this,x,y,'Packing table','table');
     }
-    const tick=performance.now();
-    if(tick>=this.orchardLabelTick&&this.closeToOrchard()){
+    const tick=performance.now(),view=this.cameras.main.worldView;
+    if(tick>=this.orchardLabelTick&&view.right>=94*TILE&&view.bottom>=32*TILE&&view.top<=54*TILE){
       this.orchardLabelTick=tick+1000;
       const now=this.orchardNow();
+      const display=cartDisplay(state,now);
+      this.orchardTable?.show(display);
+      this.orchardTableLabel?.set('table',display.text);
       for(const {stop,tag} of this.orchardLabels){
         const id=orchardBranchFromStop(stop.id)!;
         tag.set(state?(state.ripeAt[id]<=now?'ripe':'ripening'):'unknown');
       }
     }
-    const view=this.cameras.main.worldView;
     const x=(this.session.position.x+.5)*TILE,y=(this.session.position.y+.5)*TILE;
     for(const {tag} of this.orchardLabels)tag.follow(view,x,y);
     this.orchardTableLabel?.follow(view,x,y);
+    this.orchardTable?.pose(x,y,this.ambientMs,this.ambientEnabled);
   }
   private closeToOrchard(){
     return this.session.room==='square'&&this.session.position.x>85&&this.session.position.y>25&&
@@ -2113,7 +2117,6 @@ export class WorldScene extends Phaser.Scene {
     const rig=residentArt(this.residentId);
     if(this.session.hasLodging&&this.session.room==='square')this.load.svg('lodging-boarding-front','/art/lodging/boarding-front.svg');
     if(room==='lodging')for(const [key,url] of boardingArt)loadRoomArt(key,url);
-    if(this.orchardState)this.load.svg('orchard-packing-table','/art/orchard/packing-table.svg');
     if(this.closeToOrchard()){
       this.activityLoading.add('orchard-picking-'+rig);
       this.loadTraveler('orchard-picking-'+rig,rig+'-picking');
@@ -2990,7 +2993,7 @@ export class WorldScene extends Phaser.Scene {
         const sign=this.room==='square'?this.commonsSigns.find(s=>pos.x>=s.hit.x&&pos.x<=s.hit.x+s.hit.width&&pos.y>=s.hit.y&&pos.y<=s.hit.y+s.hit.height):undefined;
         const woodland=this.woodlandSigns.find(({label})=>label.alpha>.5&&this.gardenLabelHit(label).contains(pos.x,pos.y));
         const branch=this.orchardLabels.find(({tag})=>tag.label.alpha>.5&&this.gardenLabelHit(tag.label).contains(pos.x,pos.y));
-        const table=this.orchardTable?.getBounds().contains(pos.x,pos.y)||
+        const table=this.orchardTable?.contains(pos.x,pos.y)||
           this.orchardTableLabel&&this.orchardTableLabel.label.alpha>.5&&this.gardenLabelHit(this.orchardTableLabel.label).contains(pos.x,pos.y);
         const depot=this.depotViews.find(({label,marker})=>label.alpha>.5&&(this.gardenLabelHit(label).contains(pos.x,pos.y)||
           marker.visible&&Phaser.Math.Distance.Squared(pos.x,pos.y,marker.x,marker.y)<9**2));
@@ -3167,6 +3170,7 @@ export class WorldScene extends Phaser.Scene {
     cafeFront:this.cafeFront?.metrics()??null,
     paperDuck:!!this.paperDuckView?.visible,
     pavilion:{harmony:this.harmony.held,active:this.picnicSong.active,played:this.picnicSong.played,perched:!!this.printGuest?.visible},
+    packingCart:this.orchardTable?.stage,
     orchardKeeper:this.orchardKeeper?{x:this.orchardKeeper.actor.x,y:this.orchardKeeper.actor.y,frame:this.orchardKeeper.actor.frame.name}:null,
     fieldLantern:this.lantern?.visible===true&&this.lanternGlow?.visible===true,
     homeOpening:{active:!!this.homeKey,count:this.homeOpeningCount,motion:!!this.homeKey&&!this.reducedMotion.matches},

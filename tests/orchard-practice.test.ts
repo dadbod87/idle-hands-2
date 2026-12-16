@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {cartDisplay} from '../src/phaser/OrchardCart.ts';
 import assert from 'node:assert/strict';
 import {
  APPLE_REGROW_MS, PACK_SNACK_MS, BROWSER_ORCHARD_KEY, ORCHARD_BRANCHES, ORCHARD_STOPS,
@@ -80,4 +81,24 @@ test('strict orchard storage preserves unrelated bytes and refuses stale, failed
  assert.equal(readOrchard(storage).status,'unreadable');
  assert.equal(writeOrchard(storage,bad,action,at).status,'unreadable');
  assert.equal(data.get(BROWSER_ORCHARD_KEY),bad);
+});
+
+test('the cart displays only this pantry and never auto-collects at the deadline',()=>{
+ const atRest={apples:0,step:'idle',text:'Packing table'};
+ assert.deepEqual(cartDisplay(null,at),atRest);
+ const other=newOrchard();
+ let state=newOrchard();
+ for(const branch of ORCHARD_BRANCHES.slice(0,2))state=apply(state,{kind:'pick',branch:branch.id},at);
+ assert.deepEqual(cartDisplay(state,at),{apples:2,step:'idle',text:'Pack snack'});
+ const waiting=apply(state,{kind:'pack'},at),due=at+PACK_SNACK_MS;
+ const preserved=JSON.stringify(waiting);
+ assert.deepEqual(cartDisplay(waiting,due-1),{apples:0,step:'packing',text:'Wrapping…'});
+ assert.deepEqual(cartDisplay(waiting,due),{apples:0,step:'ready',text:'Parcel ready'});
+ assert.equal(cartDisplay({...waiting,snacks:3},due).text,'Pouch full');
+ assert.deepEqual(cartDisplay(other,due),atRest);
+ assert.equal(JSON.stringify(waiting),preserved);
+ const collected=apply(waiting,{kind:'collect'},due);
+ assert.deepEqual(cartDisplay(collected,due),atRest);
+ assert.equal(collected.snacks,1);
+ assert.equal(orchardAction(collected,{kind:'collect'},due+1).ok,false);
 });

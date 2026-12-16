@@ -168,3 +168,40 @@ test('the pocket bestiary turns from clues to portraits without spending supplie
   expect(await inventory()).toEqual(before);expect(errors).toEqual([]);
  }finally{await p.close();}
 });
+
+test('Sew a leaf at the press, walk back to the fox and keep the print on reload',async({browser,baseURL},info)=>{
+ const page=await browser.newPage({viewport:{width:320,height:640},hasTouch:true,reducedMotion:'reduce'});
+ const tap=(name:string)=>page.getByRole('button',{name,exact:true}).tap({timeout:7500});
+ const ink=()=>page.evaluate(()=>(window as any).__pilot?.metrics().visual?.guideInk);
+ try{
+  await page.addInitScript(key=>{
+   if(sessionStorage.getItem('leaf-test'))return;
+   sessionStorage.setItem('leaf-test','1');
+   localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'trail',position:{x:13.4,y:17.05}}));
+   localStorage.setItem('ih2:solo:briar:v1:won','1');
+   for(const id of ['pass','trailhead','lookout','delivered','receipt'])localStorage.setItem('ih2:solo:unclaimed:v1:'+id,'1');
+   localStorage.setItem(key,JSON.stringify({active:'fox',pages:[]}));
+  },wildlifeKey);
+  await page.goto(baseURL+'/');
+  await tap('Inspect Briar Hollow');await tap('Enter the safe clearing');
+  await page.locator('#journal').tap();await tap('Walk to the leaf press');await tap('Pull woodland print');
+  await tap('Bind a tracking guide');await tap('Eyelet 1');await tap('Close panel');
+  expect(await page.evaluate(()=>localStorage.getItem('ih2:solo:leaf-binding:v1'))).toBeNull();
+  await tap('Preview woodland print');await tap('Bind a tracking guide');
+  for(const i of [1,5,3,6,2,4]){
+   if(i===6)await page.screenshot({path:info.outputPath('sewing.png')});
+   await tap('Eyelet '+i);
+  }
+  await page.screenshot({path:info.outputPath('bound.png')});
+  await tap('Walk to the Inkwood exit');await tap('Return to Inkwood');
+  await expect.poll(ink).toBe('fox');
+  await page.screenshot({path:info.outputPath('paws.png')});
+  await page.reload();await expect.poll(ink).toBe('fox');
+  expect(await page.evaluate(()=>localStorage.getItem('ih2:solo:briar:v1:print'))).toBe('1');
+  await page.locator('#journal').tap();await tap('Inkwood sketchbook · 0 / 3');
+  await page.getByRole('button',{name:/Walk to .*stump/i}).tap();
+  await tap(sightings.fox.action);await tap('Close panel');
+  await expect.poll(ink).toBe('leaf');
+  await page.screenshot({path:info.outputPath('leaves.png')});
+ }finally{await page.close();}
+});

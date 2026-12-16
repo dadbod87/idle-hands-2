@@ -74,3 +74,37 @@ test('the bestiary derives six records without mutating the sketchbook or rollin
  assert.equal(bestiary(store),null);
  assert.equal(data.get(wildlifeKey),'broken');
 });
+
+import {binding,bindingKey,sewLeaf,stitches,trailInk} from '../src/game/leaf-binding.ts';
+
+test('binding copies one earned leaf and follows the actual next clue across reloads',()=>{
+ const {store,data,sign}=fixture();
+ assert.equal(binding(store),null);
+ data.set('ih2:solo:briar:v1:won','1');
+ assert.equal(sewLeaf(store,stitches),false);
+ data.set('ih2:solo:briar:v1:print','1');
+ assert.equal(binding(store),'loose');
+ assert.equal(sewLeaf(store,stitches.slice(0,5)),false);
+ assert.equal(sewLeaf(store,[...stitches].reverse()),false);
+ assert.equal(sewLeaf({...store,setItem:()=>{throw Error('full');}},stitches),false);
+ assert.equal(sewLeaf(store,stitches),true);
+ assert.equal(sewLeaf(store,stitches),false);
+ assert.equal(data.get('ih2:solo:briar:v1:print'),'1');
+ assert.equal(trailInk(store),'home');
+ for(const [i,expected] of ['stump','leaf','post','home','leaf'].entries()){
+  data.set('ih2:solo:unclaimed:v1:'+parcelMarks[i],'1');
+  assert.equal(trailInk({...store}),expected);
+ }
+ sign();
+ for(const id of animals){
+  assert.equal(markSketch(store,readSketches(store)!,id,'lookout'),true);
+  assert.equal(trailInk(store),id);
+  assert.equal(markSketch(store,readSketches(store)!,id,sightings[id].site),true);
+ }
+ assert.equal(trailInk(store),'home');
+ data.set(wildlifeKey,'broken');
+ assert.equal(trailInk(store),null);
+ data.set(bindingKey,'unknown');assert.equal(binding(store),null);
+ assert.equal(sewLeaf(store,stitches),false);
+ assert.equal(data.get(bindingKey),'unknown');
+});

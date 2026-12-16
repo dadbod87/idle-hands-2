@@ -19,6 +19,8 @@ import {RUG_COUNTER} from './game/market-shelter.ts';
 import {RUGS,rugLock} from './game/workshop-rugs.ts';
 import {moleLink} from './ui/toll-mole.ts';
 import {bestiaryLink} from './ui/inkwood-bestiary.ts';
+import {bindAtPress} from './ui/leaf-binding.ts';
+import {binding,bindingKey,trailInk,inkHint} from './game/leaf-binding.ts';
 import {sketchLink} from './ui/inkwood-wildlife.ts';
 import {readSketches,wildlifeKey,type Site} from './game/inkwood-wildlife.ts';
 import {lampLink} from './ui/moon-lamp.ts';
@@ -401,6 +403,7 @@ function refreshTracks(){
  scene.moleAtStump=!!readParcel(morningStorage)?.has('receipt');
  scene.gardenVisitor=!townMode&&scene.moleAtStump;
  scene.setInkwoodClock(readClock(morningStorage));
+ scene.guideInk=townMode?null:trailInk(morningStorage);
  scene.trackedAnimal=readSketches(morningStorage)?.active??null;
 }
 function showSketchLink(place:Site|'journal'){
@@ -462,7 +465,7 @@ if(!townMode){
  refreshMoonpool();refreshTracks();
  window.addEventListener('storage',event=>{
   if(!event.key||event.key.startsWith('ih2:solo:loom:')||event.key===rootglassKey||event.key.startsWith('ih2:solo:unclaimed:')){refreshSash();wakeRender();}
-  if(!event.key||event.key===clockKey||event.key===wildlifeKey||event.key.startsWith('ih2:solo:unclaimed:')){refreshTracks();wakeRender();}
+  if(!event.key||event.key===clockKey||event.key===wildlifeKey||event.key===bindingKey||event.key.startsWith('ih2:solo:briar:')||event.key.startsWith('ih2:solo:unclaimed:')){refreshTracks();wakeRender();}
  });
  window.addEventListener('storage',event=>{if(!event.key||event.key===teaKey||event.key.startsWith(lightKey)){refreshMoonpool();wakeRender();}});
 }
@@ -1428,6 +1431,12 @@ function localBriarPress(){
   display.onclick=()=>goNamedDestination('workshop','workshop-print');
  };
  body.append(art,paragraph(BRIAR_PRINT.story),status,display);
+ bindAtPress({store:morningStorage,body,open:openPanel,
+  atPress:()=>session.room===BRIAR_HOLLOW&&session.nearby()?.id===BRIAR_PRINT_STOP.id,
+  stitch:()=>music.cue('shuttle-pass'),
+  finish:()=>{refreshTracks();music.cue('trade-rank');wakeRender();},
+  leave:()=>goNamedDestination(BRIAR_HOLLOW,HOLLOW_EXIT.id,()=>{feedback.textContent='Choose Return to Inkwood. Look for the trail on the ground.';}),
+  hint:()=>scene.guideInk?inkHint[scene.guideInk]:'Check your parcel record in the Journal.'});
 }
 async function pullBriarPrint(){
  if(localHollow){localBriarPress();return;}
@@ -1919,6 +1928,15 @@ const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,rugs:townMode?undefined
  }):goNamedDestination('trail',INKWOOD_BRIAR_PATH.id);
  entry.append(title,paragraph(localHollow.printed?'Officially Outdoors · filed in Workshop prints.':'A leaf awaits your stamp at the woodland print press. No second duel required.'),
   paragraph(localHollow.mossward?'Mossward drill passed. The hedge has applied for desk duty.':'Optional drill · visit the wide-sweep post and dodge the Mossward’s fan.'),next);
+ if(scene.guideInk)entry.append(paragraph('Loose-leaf guide · '+inkHint[scene.guideInk]));
+ else if(binding(morningStorage)==='loose'){
+  entry.append(paragraph('Bind a tracking guide at the woodland press. Your original print stays at home.'));
+  if(inside){
+   const press=document.createElement('button');press.type='button';press.className='destination';
+   press.textContent='Walk to the leaf press';press.onclick=()=>goNamedDestination(BRIAR_HOLLOW,BRIAR_PRINT_STOP.id,localBriarPress);
+   entry.append(press);
+  }
+ }
  body.append(entry);
 },
  parcelBench:()=>{cleft?.bench(atWorkshopBench());showWorkshopDecor(false);},fieldJournal:body=>{
@@ -3708,7 +3726,7 @@ function activate(stop: Stop) {
      (scene.stampFollows?'Stamp is on duty. The post may now arrive slightly nibbled.':'Back at Echo Cleft. The night post is open.'):
      stop.id==='trail-gate'&&readParcel(morningStorage)?.has('receipt')?
       lampDirection()??inkwoodNote(readParcel(morningStorage),hasRootglass(morningStorage),readSash(morningStorage)):
-     stop.transition==='trail'?'Inkwood trail. Check the stump for tracks or head uphill to the bird sign. Your Journal keeps the clues.':stop.id===MOSSBANK_VALLEY_ROAD.id?'Hidden Valley. Follow the road up to the orchard or down to the cider court.':stop.id==='valley-mossbank-road'?'Back above the Mossbank sawmill.':stop.id==='pumpworks-door'?'Gear up at the locker. The hopper guards the far bank.':stop.id==='mossbank-road'?'Mossbank outskirts. See Wren at the sawmill.':stop.id==='mossbank-return'?'Back by the Ledgerwick orchard.':stop.id==='pumpworks-exit'?'Back in Willow meadow.':stop.id==='lodging-exit'?'Follow the path east to Marlow.':stop.id==='trail-exit'?'Back in Ledgerwick. Pip’s footbridge still holds. No committee required.':stop.transition==='lodging'?'One room, two adequate blankets. Look for the note by the bed.':stop.transition==='garden'?'Your allotment. Inspect the beds or visit the attendant.':stop.transition === 'workshop' ? workshopArrivalNote() : (scene.bridgeRestored?'Back in the square. The bridge is repaired; the committee has finally earned its name.':'Back in the square. The committee has made no measurable progress.');
+     stop.transition==='trail'?scene.guideInk?inkHint[scene.guideInk]:'Inkwood trail. Check the stump for tracks or head uphill to the bird sign. Your Journal keeps the clues.':stop.id===MOSSBANK_VALLEY_ROAD.id?'Hidden Valley. Follow the road up to the orchard or down to the cider court.':stop.id==='valley-mossbank-road'?'Back above the Mossbank sawmill.':stop.id==='pumpworks-door'?'Gear up at the locker. The hopper guards the far bank.':stop.id==='mossbank-road'?'Mossbank outskirts. See Wren at the sawmill.':stop.id==='mossbank-return'?'Back by the Ledgerwick orchard.':stop.id==='pumpworks-exit'?'Back in Willow meadow.':stop.id==='lodging-exit'?'Follow the path east to Marlow.':stop.id==='trail-exit'?'Back in Ledgerwick. Pip’s footbridge still holds. No committee required.':stop.transition==='lodging'?'One room, two adequate blankets. Look for the note by the bed.':stop.transition==='garden'?'Your allotment. Inspect the beds or visit the attendant.':stop.transition === 'workshop' ? workshopArrivalNote() : (scene.bridgeRestored?'Back in the square. The bridge is repaired; the committee has finally earned its name.':'Back in the square. The committee has made no measurable progress.');
   if(session.room==='workshop')offerPlanterWalk();
   } else {
     openPanel(stop.name); body.append(paragraph(stop.text));

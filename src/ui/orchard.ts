@@ -4,6 +4,7 @@ import {APPLE_CAP, APPLES_PER_SNACK, BROWSER_ORCHARD_KEY, ORCHARD_STOPS, SNACK_C
 import type {Stop} from '../game/world.ts';
 import {RUGS} from '../game/workshop-rugs.ts';
 import {duration} from './workshop.ts';
+import {finishVolley,type Rally} from '../game/orchard-volley.ts';
 import './orchard.css';
 
 const storage = {getItem:(key:string)=>localStorage.getItem(key),setItem:(key:string,value:string)=>localStorage.setItem(key,value)};
@@ -13,6 +14,7 @@ type Host = {
  open:(title:string)=>void; close:()=>void; body:HTMLElement; feedback:(text:string)=>void;
  walk:(stop:Stop)=>void; at:(stop:Stop)=>boolean; pick:(branch:BranchId)=>void;
  packed?:()=>void;
+ volley?:(raw:string)=>void;
  lesson?:()=>string|undefined;
  visitLoom?:()=>void;
 };
@@ -45,6 +47,17 @@ export class OrchardUI {
 
  private read(){return this.shared?this.shared.read():readOrchard(storage);}
  get state(){return this.shared?this.shared.state():this.current.status==='ready'?this.current.state:null;}
+
+ async collectRally(raw:string,r:Rally){
+  if(this.shared||!navigator.locks)return false;
+  try{
+   return await navigator.locks.request(BROWSER_ORCHARD_KEY,()=>{
+    const ok=finishVolley(storage,raw,r,Date.now());
+    this.current=this.read();
+    return ok;
+   });
+  }catch{return false;}
+ }
 
  closed(){
   if (this.clock!==undefined) window.clearInterval(this.clock);
@@ -117,6 +130,16 @@ export class OrchardUI {
   retry.hidden=true;
   if(shared)actions.append(retry);
   section.append(stage,actions,status);
+  const rally=button('Challenge Bramley · Finish packing now',()=>{
+   if(saving||rally.hidden||!rally.isConnected||!owner.host.at(stop)||ready.status!=='ready'||!ready.raw)return;
+   const latest=owner.read();
+   if(latest.status!=='ready'||latest.raw!==ready.raw){status.textContent='The cart has changed. Check the table again.';return;}
+   owner.host.volley?.(ready.raw);
+  });
+  const how=document.createElement('p');
+  how.className='orchard-note';
+  how.textContent='Run under the apple. Swing when it shines. Return three before two drops. The timer keeps going either way.';
+  if(!branch&&!shared&&this.host.volley)section.append(rally,how);
   const lesson=button('',()=>{
    if(lesson.hidden||saving||!lesson.isConnected||!owner.host.at(stop)||!owner.host.lesson?.())return;
    owner.host.visitLoom?.();
@@ -149,6 +172,8 @@ export class OrchardUI {
    primary.hidden=recovering;
    taste.hidden=recovering;
    const state=ready.status==='ready'?ready.state:null;
+   rally.hidden=how.hidden=!state?.parcel||state.parcel.readyAt<=Date.now()||state.snacks>=SNACK_CAP;
+   rally.disabled=saving||!canWrite;
    const route=!branch&&!shared&&state&&(state.parcel||state.packed)?owner.host.lesson?.():undefined;
    lesson.hidden=!route;
    lesson.disabled=saving||!canWrite;

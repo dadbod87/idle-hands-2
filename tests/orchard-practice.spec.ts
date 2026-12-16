@@ -313,3 +313,65 @@ test('the paid wrapper leads a new weaver to Nell and a fine Windfall while the 
   expect(errors).toEqual([]);
  }finally{await page.close();}
 });
+
+for(const [width,height] of [[320,660],[667,375],[1280,800]]){
+ test('Bramley · lose, retry, move and return three apples · '+width,async({browser},info)=>{
+  const touch=width!==1280;
+  const page=await browser.newPage({viewport:{width,height},hasTouch:touch});
+  const errors:string[]=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.addInitScript(({key,feetKey,at})=>{
+   if(localStorage.getItem(key))return;
+   localStorage.setItem(key,JSON.stringify({version:1,observedAt:at,picked:2,apples:2,snacks:0,tasted:0,packed:0,parcel:null,
+    ripeAt:{'low-branch':at+50000,'two-forks':at+50000,'over-the-path':0}}));
+   localStorage.setItem(feetKey,JSON.stringify({version:1,room:'square',position:{x:104,y:45}}));
+  },{key:BROWSER_ORCHARD_KEY,feetKey,at});
+  await boot(page);
+  const shot=(name:string)=>page.screenshot({path:info.outputPath(name+'.png')});
+  const rally=()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.volley);
+  await inspect(page);
+  await page.getByRole('button',{name:'Pack snack',exact:true}).click();
+  const play=page.getByRole('button',{name:/Challenge Bramley/});
+  await expect(play).toBeVisible();
+  await shot('offer');
+  const packed=await pantry(page);
+  await play.click();
+  await expect.poll(rally).toBeTruthy();
+  await expect.poll(rally,{timeout:10000}).toBeNull();
+  expect(await pantry(page)).toEqual(packed);
+  await inspect(page);
+  await play.click();
+  for(let i=0;i<3;i++){
+   await page.waitForFunction(i=>{
+    const r=(window as any).__pilot.metrics().visual.volley;
+    return r?.phase==='lift'&&r.hits===i;
+   },i,{timeout:5000});
+   const {target}=await rally();
+   if(touch){
+    const pos=await page.evaluate(t=>{
+     const c=document.querySelector('canvas')!.getBoundingClientRect(),p=(window as any).__pilot.screenPoint(t.x,t.y);
+     return [c.left+p.x,c.top+p.y];
+    },target);
+    await page.touchscreen.tap(pos[0],pos[1]);
+   }else{
+    const key=target.x<104?'ArrowLeft':'ArrowRight';
+    await page.keyboard.down(key);
+    await page.waitForFunction(x=>Math.abs((window as any).__pilot.snapshot().position.x-x)<.15,target.x,{timeout:2000});
+    await page.keyboard.up(key);
+   }
+   await page.waitForFunction(()=>document.querySelector('#interact')?.getAttribute('aria-label')==='Swing!',null,{timeout:3000});
+   if(!i)await shot('aim');
+   if(touch)await page.locator('#interact').tap();
+   else await page.keyboard.press('Space');
+   if(!i)await shot('hit');
+   expect((await rally()).hits).toBe(i+1);
+  }
+  await expect.poll(async()=>(await pantry(page)).snacks).toBe(1);
+  await shot('win');
+  await page.reload();
+  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot?.metrics().ready)).toBe(true);
+  expect(await pantry(page)).toEqual({...packed,parcel:null,snacks:1,packed:1});
+  expect(errors).toEqual([]);
+  await page.close();
+ });
+}

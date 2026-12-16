@@ -1,3 +1,4 @@
+import {advanceRally,inReach,serve,swing,winner} from './game/orchard-volley.ts';
 import {planterTenant} from './ui/mouse-hearing.ts';
 import {roomSample} from './ui/workshop-plan.ts';
 import {canPauseBank,sealPrompt,sealStride} from './game/bank-footwork.ts';
@@ -1603,7 +1604,12 @@ const riverPort:SharedRiverPort|undefined=town?{
  canMakeRunner:()=>town.snapshot?.workshop.stats.planterPlacedAfterCraft===true,
 }:undefined;
 const orchardPort=town?sharedOrchard(town,()=>!needResync&&!transitionBusy&&contextKey(session.room,homePlotId)===confirmedContext):undefined;
+let currentParcel='',lastServe=0;
 const orchardUI=new OrchardUI({
+ volley:townMode?undefined:raw=>{
+  closePanel();session.stop();currentParcel=raw;
+  scene.volley=serve(session.position);lastServe=performance.now();wakeRender();
+ },
  open:openPanel,close:closePanel,body,feedback:message=>feedback.textContent=message,walk:walkToPlace,
  at:stop=>session.room==='square'&&session.nearby()?.id===stop.id,
  packed:save,
@@ -3956,6 +3962,7 @@ function returnToSeal(){
 }
 function interact() {
   if (!scene.roomReady) return;
+  if(scene.volley){swingBasket();return;}
   if(scene.moleRun){stompHere();return;}
   if(scene.bankRun&&!canPauseBank(scene.bankRun,session.nearby()?.id)){returnToSeal();return;}
   if (resting()&&!panel.open){void changeMorning('wake');return;}
@@ -4180,6 +4187,51 @@ function updateDig(now:number){
  if(feedback.textContent!==note)feedback.textContent=note;
  return next.phase==='listen'?(lineUp(next,session.position)>=0?'Stomp!':'Stomp'):next.phase==='surface'?'Surfacing':'Digging';
 }
+function swingBasket(){
+ const r=scene.volley;
+ if(!r||session.locked||panel.open||document.hidden||!scene.roomReady)return;
+ const next=swing(r,session.position);
+ if(next===r)return;
+ scene.volley=next;wakeRender();
+ music.cue(next.phase==='return'?'basket-pop':'slice-fruit');
+}
+scene.onApple=swingBasket;
+window.addEventListener('keydown',event=>{
+ if(!scene.volley||event.code!=='Space'||event.repeat||panel.open||session.locked)return;
+ event.preventDefault();swingBasket();
+});
+function updateRally(now:number){
+ const r=scene.volley;
+ if(!r)return '';
+ const dt=now-lastServe;lastServe=now;
+ const feet=session.position;
+ if(session.room!=='square'||Math.abs(feet.x-104)>4||Math.abs(feet.y-45)>3){
+  scene.volley=undefined;feedback.textContent='Bramley keeps packing.';return '';
+ }
+ if(panel.open||document.hidden||session.locked||!scene.roomReady)return 'Paused';
+ const next=advanceRally(r,feet,dt);
+ if(!next){
+  scene.volley=undefined;
+  if(winner(r)){
+   feedback.textContent='Bramley ties the string…';
+   void orchardUI.collectRally(currentParcel,r).then(ok=>{
+    if(ok)music.cue('jar-lid');
+    if(session.room==='square'&&!panel.open)feedback.textContent=ok?'Packed snack +1 · Bramley has waived the bat tax.':'Check the cart. No extra snack taken.';
+   });
+  }else feedback.textContent='Two drops! Try again at the cart. Still packing.';
+  return '';
+ }
+ scene.volley=next;
+ if(next.phase!==r.phase){
+  if(next.phase==='fall')music.cue('bat-toss');
+  if(next.phase==='drop')music.cue('crush-fruit');
+ }
+ const hot=inReach(next,feet)&&!next.cooldown;
+ const hint=next.phase==='return'?'Returned!':next.phase==='drop'?'Windfall!':hot?'Swing now!':next.target.x<104?'← Chase left':'Chase right →';
+ const message=next.hits+'/3 · '+next.missed+' drops · '+hint;
+ if(feedback.textContent!==message)feedback.textContent=message;
+ return next.phase==='fall'?(next.cooldown?'Recover':hot?'Swing!':'Swing'):'Watch';
+}
 function tickBank(now:number){
  const run=scene.bankRun;
  if(!run)return;
@@ -4225,11 +4277,11 @@ scene.onFrame = () => {
   if(town)paintJournalReady();
   const briarPhase=session.room===BRIAR_HOLLOW?briarView()?.field.foe.phase:undefined;
   const thunder=town&&nearStorm(session)?meadowCue(performance.now()):'none';
-  music.battle(!!scene.moleRun||!!scene.bankRun||thunder==='clear'||thunder==='warning'||thunder==='surge'||
+  music.battle(!!scene.volley||!!scene.moleRun||!!scene.bankRun||thunder==='clear'||thunder==='warning'||thunder==='surge'||
     session.room==='pumpworks'&&!!pumpworks?.encounterActive()||
     isLowerRoom(session.room)&&town?.depthsView?.room===session.room&&!!town.depthsView.enemy||
     !!briarPhase&&briarPhase!=='patrol'&&briarPhase!=='cleared',now);
-  frameLimit(!ready||!!scene.moleRun||!!scene.bankRun||panel.open||now<wakeRenderUntil||scene.needsFullRate()||pumpworks?.encounterActive()||session.room===BRIAR_HOLLOW&&!!briarView()?.field.health&&briarPhase!=='cleared'||isLowerRoom(session.room)&&!!town?.depthsView?.enemy?0:10);
+  frameLimit(!ready||!!scene.volley||!!scene.moleRun||!!scene.bankRun||panel.open||now<wakeRenderUntil||scene.needsFullRate()||pumpworks?.encounterActive()||session.room===BRIAR_HOLLOW&&!!briarView()?.field.health&&briarPhase!=='cleared'||isLowerRoom(session.room)&&!!town?.depthsView?.enemy?0:10);
   if(panel.open){const second=Math.floor((town?.serverNow()??Date.now())/1000);if(second!==guidanceSecond){guidanceSecond=second;paintGuideObjective();paintHousingJournal();}}
   if(town&&!document.hidden)void flushMovement().catch(()=>{});
   else if(!town)music.setLocation(session.room,session.position);
@@ -4304,8 +4356,8 @@ scene.onFrame = () => {
   tickBank(now);
   const pauseBank=scene.bankRun&&canPauseBank(scene.bankRun,stop?.id);
   const dig=updateDig(now);
-  const stamp=dig||(scene.bankRun?(pauseBank?'Pause run':sealPrompt(scene.bankRun,session.position)):'');
-  const readyToReturn=scene.moleRun?.phase==='listen'||stamp==='Return stamp'||stamp==='Parry';
+  const stamp=updateRally(now)||dig||(scene.bankRun?(pauseBank?'Pause run':sealPrompt(scene.bankRun,session.position)):'');
+  const readyToReturn=stamp==='Swing!'||scene.moleRun?.phase==='listen'||stamp==='Return stamp'||stamp==='Parry';
   const errand=!stop&&firstErrand();
   const nearbyPrint=!stop&&canPreviewPost();
   const harvest=stop?.id==='allotment'?scene.harvestNotice:'';
@@ -4387,7 +4439,7 @@ scene.onFrame = () => {
   }
   // A named stop can be visible while its restored shared position is still syncing.
   // Keep Inspect unavailable until the same input guard would accept its click.
-  const disabled = (stamp ? !readyToReturn&&!pauseBank : !stop&&!errand&&!nearbyPrint) || trayChecking || !!chestClaimed || session.locked&&!recoveringInBed || !scene.roomReady;
+  const disabled = (stamp ? stamp!=='Swing'&&!readyToReturn&&!pauseBank : !stop&&!errand&&!nearbyPrint) || trayChecking || !!chestClaimed || session.locked&&!recoveringInBed || !scene.roomReady;
   if (interactButton.disabled !== disabled) interactButton.disabled = disabled;
   const climate = scene.climateState();
   music.setOutdoorDrizzle(!!climate && !climate.interior && climate.weather === 'drizzle');

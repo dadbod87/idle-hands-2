@@ -5,7 +5,7 @@ import {boundInk,nearbyInk,streetDetail} from './StreetDetail.ts';
 import {postRoad} from './PostRoad.ts';
 import {picnicShelter} from './PondPavilion.ts';
 import {commonsGrass} from './CommonsGrass.ts';
-import {townLettering,townWayplate} from './Wayplate.ts';
+import {signVisibility,townLettering,townWayplate} from './Wayplate.ts';
 import {meadowStones} from './StormScenery.ts';
 import {center} from '../art/storm-weather.ts';
 import {marketHall,marketInside,wildflowers} from './MarketArt.ts';
@@ -19,7 +19,7 @@ import {marketPaving} from './MarketPaving.ts';
 import {drawTownRoads,plaza} from './TownRoads.ts';
 import {townWaterLayers} from './TownWater.ts';
 /** Original world-space scenery; no scaled-up town bitmap or viewport wash. */
-export function drawTownCommons(scene:Phaser.Scene,signs:CommonsSign[]=[],pondWatch=false,resident?:()=>{x:number;y:number}){
+export function drawTownCommons(scene:Phaser.Scene,signs:CommonsSign[]=[],pondWatch=false,resident?:()=>{x:number;y:number},playingCatch?:()=>boolean){
  const polygon=(g:Phaser.GameObjects.Graphics,points:Array<{x:number;y:number}>)=>{g.beginPath().moveTo(points[0].x,points[0].y);for(let i=1;i<points.length;i++)g.lineTo(points[i].x,points[i].y);g.closePath().fillPath();};
  const brush=(g:Phaser.GameObjects.Graphics,x:number,y:number,rx:number,ry:number,seed:number)=>polygon(g,brushContour(x,y,rx,ry,seed));
  const occluders:Array<{image:Phaser.GameObjects.Graphics|Phaser.GameObjects.Image;x:number;y:number;width:number;height:number;stall?:import('../game/walk-in.ts').WalkIn}>=[];
@@ -99,7 +99,17 @@ export function drawTownCommons(scene:Phaser.Scene,signs:CommonsSign[]=[],pondWa
   const layout=commonsSignLayout(stop.id,stop.name,post),b=layout.board;signs.push(layout);
   const sign=scene.add.graphics().setDepth(layout.baseY-36);sign.fillStyle(0x967b56).fillRect(layout.x-3,b.y+b.height-2,6,layout.baseY-b.y-b.height+2);sign.fillStyle(0x193f37).fillRoundedRect(b.x,b.y,b.width,b.height,4).lineStyle(2,0xbd9559).strokeRoundedRect(b.x,b.y,b.width,b.height,4);
   boundInk(sign,b.x-3,b.y-3,b.x+b.width+3,layout.baseY+2);
-  townLettering(scene,layout.x,b.y+b.height/2,layout.title,'commons').setOrigin(.5).setDepth(layout.baseY-35);
+  const words=townLettering(scene,layout.x,b.y+b.height/2,layout.title,'commons').setOrigin(.5).setDepth(layout.baseY-35);
+  if(resident){
+   const clear=()=>{
+    const actor=resident();
+    const alpha=stop.id==='commons-orchard'&&playingCatch?.()?0:actor?
+     signVisibility(actor.x-layout.x,actor.y-b.y-b.height/2,b.width,b.height):1;
+    if(sign.alpha!==alpha){sign.setAlpha(alpha);words.setAlpha(alpha);}
+   };
+   scene.events.on('postupdate',clear);
+   sign.once('destroy',()=>scene.events.off('postupdate',clear));
+  }
  }
  for(const [x,y,text]of [[40,25,'East Commons →'],[69,20,'Riverwalk ↑'],[71,46,'Orchard →'],[49,76,'Old square ↑']] as const)townWayplate(scene,x*TILE,y*TILE+12,text,true,y*TILE+12,resident);
  return occluders;

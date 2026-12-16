@@ -1,3 +1,8 @@
+## December 16 · River and workshop
+
+- [x] Desktop browser automation from a clean solo opening to a worn vest, displayed seal, lamp, clock and pond visitor. Test later mailbag, bell, lid, mouse and fishing changes separately.
+- [ ] Check physical phones and a real pad. Watch an uncoached player find the next story in a full Journal. Check shared line recovery before considering consolidation.
+
 ## December 16 · The jam trade
 
 - [x] Check solo lures on both sides, a spent snack, collision, timing, reduced motion and the ordinary heal option.

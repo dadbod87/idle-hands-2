@@ -1,3 +1,7 @@
+## December 16 · Return to Riverwalk
+
+Keep feat/stormhart-footwork b10c367a or newer, inspect local and remote and leave active suites intact. See [the fresh route and follow-through](../evidence/IH2-248/DEC16.md#first-half-hour). From a completed hearing, try a tap beside a placed planter. Leave the workshop and tap the tackle tin. Return to the ready float and check the Museum. In the field try the side-on practice swing and aim for an exposed fin. IH2-248 awaits uncoached review. Preserve older saves and extracted kits. No merge, portfolio or deployment.
+
 ## December 16 · Follow the fruit
 
 Keep a9a18342 or newer on feat/stormhart-footwork. Check local changes, running tests and remote first. [December 16 evidence](../evidence/IH2-248/DEC16.md#picnic) separates the builds. From the normal solo clearing, forage on both banks and cook a batch at the bench. Return with jam. Try either basket as the bear winds up a charge, then move in behind him. Compare keeping lunch to heal. Confirm the choice reads with no coaching. Keep IH2-248 open for human play. No portfolio, deployment or merge.

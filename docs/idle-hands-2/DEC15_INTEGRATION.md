@@ -1,5 +1,9 @@
 # December 15 · A trip worth making
 
+## December 16 · Follow a reward out of the menu
+
+A held tea order can lead to another without a return errand. A hearing ruling appears at a furnished planter. The Riverwalk landing joins the survey, museum, print and runner routes. Do not duplicate notebook actions, private findings or local hearing data across players.
+
 ## December 16 · A choice for Preserving
 
 A batch supplies a jam oatcake for the regular solo bout. Toss it or eat it. The picnic changes the physical charge and recovery using the same collision rules. Keep the ordinary recipe, appeal, practice, shared bout and hearing available. The picnic has no shared authority yet.

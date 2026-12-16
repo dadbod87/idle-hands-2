@@ -1,5 +1,9 @@
 # Decision log
 
+## December 16 · Separate the approach from the point of contact
+
+The optional standing point is for directed movement. Keep strike coordinates and interaction range on the object. Reuse the existing survey action for a direct reel. The captured spot and ready time must match at the bank, with ordinary storage locks or shared command checks.
+
 ## December 16 · Pay for the feint with lunch
 
 Use a single encounter ration. Retarget the real enemy, leave a readable warning and pay no direct damage or extra loot for a throw. The player must still move into reach. A private visual cue must never redirect a shared enemy.

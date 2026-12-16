@@ -1,5 +1,9 @@
 # A living world • permanent direction, December 15
 
+## December 16 · Local details at walking speed
+
+Draw the timber landing only when its bounds enter view. Keep private casts separate from shared water. Keep a single workshop tenant tied to the first placed planter and a valid ruling. Clear the view on room change and reconsideration. See [square and crossing measurements](../evidence/IH2-248/DEC16.md#timing-at-the-square).
+
 ## December 16 · A trail that changes the next fight
 
 Keep the foraging path, pan and return trip continuous where possible. The hamper is a temporary target in the clearing. Discard it on retreat, exit and restart. Never serialize the transient flight or create a second item.

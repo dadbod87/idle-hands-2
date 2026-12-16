@@ -1,3 +1,7 @@
+## December 16 · Take the river route
+
+At Riverwalk tap the green box to borrow a rod. Walk away or watch for movement, then touch the float to reel. Fit a mailbag to let Stamp bring the next local ticket. A furnished planter can host the mouse after a ruling. The practice bell leaves room to swing and a finished jar now leads straight to the next useful action.
+
 ## December 16 · Lunch is adjourned
 
 Preservers can throw their jam oatcake to either basket during a charge in a regular solo Hollow bout. Keep the cake to heal, or draw the bear off course and chase those sticky paws for a longer counter. A mastered pot buys a little more time. The judge has declined to comment with his mouth full.

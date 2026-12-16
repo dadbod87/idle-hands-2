@@ -3755,6 +3755,13 @@ function activate(stop: Stop,hook?:NonNullable<RiverSurvey['cast']>) {
     if(stop.id==='courier')parcel?.link('courier');
     if(['courier','clerk','caretaker'].includes(stop.id))commissionUI?.addNpcLink(stop.id as RecipientId|'courier');
     if(greeting?.visit)greeting.note.after(followNews(greeting.visit,id=>{
+     if(id==='wax'){
+      goNamedDestination('workshop','bench',()=>{
+       if(atWorkshopBench()){openPanel('Wild beeswax');showWorkshopDecor(false);}
+      });
+      return;
+     }
+     if(id==='hollow'){goNamedDestination('trail',INKWOOD_BRIAR_PATH.id);return;}
      if(id==='post-boat'){workshop.showJournal('post-boat');return;}
      if(id==='bridge'){
       walkToPostBank();

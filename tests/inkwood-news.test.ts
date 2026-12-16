@@ -80,3 +80,24 @@ test('Jun recognizes the worn brass animal over a later sketch, without inventin
  assert.equal(townNews('caretaker','Fern',store)?.picture,'owl');
  assert.deepEqual([...values],before);
 });
+
+import {wildComb} from '../src/game/hollow-hive.ts';
+import {taperKey} from '../src/game/hive-candle.ts';
+import {gatherFruit} from '../src/game/hollow-preserves.ts';
+test('Jun follows the actual wick and last ripe fruit, then goes back to wildlife gossip',()=>{
+ const {values,store}=setup();
+ const news=()=>townNews('caretaker','Nell',store);
+ values.set(wildComb,'1');
+ assert.equal(news()?.visit,'wax');
+ values.set(taperKey,'cool');
+ assert.match(news()!.line,/WHY/);
+ values.set(taperKey,'lit');
+ assert.equal(news()?.visit,'hollow');
+ assert.match(news()!.line,/both paths/);
+ assert.equal(gatherFruit(store,'berry'),true);
+ assert.match(news()!.line,/gold plums on the right/);
+ assert.equal(gatherFruit(store,'plum'),true);
+ assert.equal(news()?.picture,'nest');
+ values.set(taperKey,'unknown');
+ assert.equal(news()?.picture,'nest');
+});

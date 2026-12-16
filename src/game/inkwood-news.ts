@@ -1,3 +1,4 @@
+import {pantry} from './hollow-preserves.ts';
 import {postmarked} from './return-post.ts';
 import {travelLens,lampwright} from './lampwright.ts';
 import {WORKSHOP_PRINT_KEY} from './workshop-print.ts';
@@ -8,8 +9,8 @@ import {readRound} from './tiny-tea.ts';
 import {readParcel} from './unclaimed-parcel.ts';
 
 type Store=Pick<Storage,'getItem'|'setItem'>;
-export type NewsStop='clerk'|'caretaker'|'lookout'|'cafe'|'post-boat'|'bridge';
-type News={visit?:NewsStop;picture:Animal|'stamp'|'nest'|'pearl'|'postcard';line:string};
+export type NewsStop='clerk'|'caretaker'|'lookout'|'cafe'|'post-boat'|'bridge'|'wax'|'hollow';
+type News={visit?:NewsStop;picture:Animal|'stamp'|'nest'|'pearl'|'postcard'|'honey';line:string};
 
 // Read the same milestones as the Journal. Nobody needs a second save or
 // an interaction counter to remember a story the player already finished.
@@ -47,6 +48,13 @@ export function townNews(id:string,name:string|undefined,store:Store,die?:Animal
     snail:'your brass spiral made it back before its model. I’ll leave the gate open another week.',
    };
    return {picture:die,line:who+', '+brass[die]};
+  }
+  const {candle,berry,plum}=pantry(store);
+  if(candle==='comb')return {picture:'honey',visit:'wax',line:who+', that’s wild comb. Roll it round a wick at your bench. Mind the little fellow in the third cell. He’s on his lunch break.'};
+  if(candle==='cool')return {picture:'honey',visit:'wax',line:who+', the moths are outside with tiny placards. Would you relight that candle? They’ve only spelled “WHY” so far.'};
+  if(candle==='lit'&&(!berry||!plum)){
+   const fruit=berry?'gold plums on the right':plum?'blackberries on the left':'fruit on both paths';
+   return {picture:'honey',visit:'hollow',line:who+', your candle drew the honey moths. Follow the gold wings at the Hollow gate for '+fruit+'. They accept tips in pollen.'};
   }
   const last=pages?.at(-1);
   if(last){

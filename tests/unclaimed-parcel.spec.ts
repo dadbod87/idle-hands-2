@@ -667,3 +667,27 @@ for(const [width,height] of [[320,640],[667,375],[1280,800]])test('Stump lure ·
   expect(errors).toEqual([]);
  }finally{await page.close();}
 });
+
+for(const state of ['comb','lit'] as const)test('Jun notices wild wax and sends a resident to the right stop · '+state,async({browser},info)=>{
+ const p=await browser.newPage({viewport:{width:360,height:740},hasTouch:true});
+ try{
+  await p.addInitScript(state=>{
+   localStorage.setItem('ih2:browser-resident:v1',JSON.stringify({version:1,name:'Nell',look:'bea'}));
+   for(const key of ['pass','trailhead','lookout','delivered','receipt'])localStorage.setItem('ih2:solo:unclaimed:v1:'+key,'1');
+   localStorage.setItem('ih2:solo:briar:v1:comb','1');
+   if(state==='lit')localStorage.setItem('ih2:solo:preserves:v1:wax','lit');
+   localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'square',position:{x:32,y:25}}));
+  },state);
+  await p.goto('/');
+  await p.waitForFunction(()=>(window as any).__pilot?.snapshot().nearby==='caretaker');
+  await p.locator('#interact').tap();
+  const note=p.locator('.inkwood-news');
+  await expect(note).toContainText('Nell,');
+  await expect(note).toContainText(state==='lit'?'both paths':'third cell');
+  await p.screenshot({path:info.outputPath('jun.png')});
+  await p.getByRole('button',{name:state==='lit'?'Walk to the Hollow for honey moths':'Walk home to the candle bench'}).tap();
+  await expect(p.getByRole('button',{name:state==='lit'?'Enter the safe clearing':'Roll a beeswax candle'})).toBeVisible({timeout:34000});
+  expect(await p.evaluate(()=>localStorage.getItem('ih2:solo:preserves:v1:wax'))).toBe(state==='lit'?'lit':null);
+  await p.screenshot({path:info.outputPath('there.png')});
+ }finally{await p.close();}
+});

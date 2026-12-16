@@ -1,3 +1,4 @@
+import {honeyVisitor} from '../art/honey-visitor.ts';
 import {townNews,type NewsStop} from '../game/inkwood-news.ts';
 import {inkwoodNest} from '../art/inkwood-nest.ts';
 import {illustrate} from '../art/inkwood-wildlife.ts';
@@ -21,6 +22,7 @@ export function localGreeting(id:string,name:string|undefined,store:Pick<Storage
   const c=art.getContext('2d');
   if(c){
    switch(news.picture){
+    case 'honey':honeyVisitor(c);break;
     case 'nest':c.scale(192/112,192/112);inkwoodNest(c,true);break;
     case 'pearl':c.translate(-174,-132);c.scale(540/192,276/160);pearlPrize(c);break;
     case 'stamp':art.width=300;art.height=154;stampPortrait(c,readRound(store)?.bag??null,capState(store)==='worn');break;
@@ -37,6 +39,8 @@ export function followNews(visit:NewsStop,walk:(id:NewsStop)=>void){
  const button=document.createElement('button');
  button.type='button';button.className='destination';
  button.textContent={
+  wax:'Walk home to the candle bench',
+  hollow:'Walk to the Hollow for honey moths',
   clerk:'Ask Marlow about the worm',
   caretaker:'Visit Jun about the nest',
   lookout:'Walk to the birdwatching sign',

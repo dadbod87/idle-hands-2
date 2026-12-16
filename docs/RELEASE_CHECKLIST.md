@@ -1,3 +1,9 @@
+## December 15 · The garden survey
+
+- [x] Record a wrong answer, all three inspections, assembly, explicit display, reload and withdrawal in an offline browser. Verify sound order and the shared resident’s display.
+- [x] Repeat the ford release check with position captured at key release and rerun the indoor doubled-text case.
+- [ ] Reconcile the full run on 0672716d with newer work and measure a final long crossing series. Leave physical devices, human play and consolidation open.
+
 ## December 15 · Yard and clearing
 
 - [x] Check the paid solo pattern, a real half-hour collection, ten returning residents, timed touch counters and common pine visibility. [Evidence by revision](evidence/IH2-248/DEC15-PM.md#return-visits-and-the-wrapping-paper).

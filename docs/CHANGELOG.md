@@ -1,3 +1,7 @@
+## December 15 · Officially almost straight
+
+Follow the stepping stones to the garden. Each survey post trades its red ribbon for a brass check when you identify the useful cut. The attendant will accept three inspections as evidence of straightness. Choose a finished design to stand beside the desk. Putting it away keeps the design. The square draws distant water and verges on approach, and the guide stays on screen with doubled text in the workshop.
+
 ## December 15 · A pattern in the wrapping paper
 
 Packing an orchard snack gives solo players a reason to find Nell before the timer ends. The workshop walk stops where you can see your rug. A weathered paw seal marks the Bailiff’s court. Watch his feet for a second swing. Nella has a new apron and a covered board. Look for corded logs near any pine to see if there’s still wood to gather.

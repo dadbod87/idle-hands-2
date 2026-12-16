@@ -4,6 +4,10 @@ Follow the [permanent world direction](CONTINUOUS_WORLD.md) for crafting, explor
 
 The owner’s morning direction applies across IH2-248 and the remaining roadmap. Keep the active task open until its combat acceptance evidence is complete. Treat the following work as planned until a dated checkpoint identifies a playable build. Keep the solo save, practice town and stand-alone demonstrations distinct in every report.
 
+## Three inspections and a sign · 8d6e129a
+
+The route from the attendant leads through the sawyard and the two other survey posts. Private inspection tags follow the existing errand ledger. Hand-made and quest designs use the same explicit display choice in the garden and in the registry. Preview, withdrawal and rejected guesses give no completion cue. Keep tap bounds attached to the visible caption after camera movement.
+
 ## The paw seal and the sawyard · 1dc4fe07
 
 A paid wrapper teaches a solo player a pattern through Nell’s existing shuttle lesson. Nella, the carpenter, shares a single sign with her board. Check that all three deadfalls agree when the pine supply empties. Reach the old millstone through Inkwood. The cutaway, combat timing and unlocks belong to each player. Keep checking the earliest repeatable trip using the [evidence by revision](../evidence/IH2-248/DEC15-PM.md#return-visits-and-the-wrapping-paper).

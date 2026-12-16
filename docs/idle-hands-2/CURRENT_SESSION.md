@@ -1,3 +1,9 @@
+## December 15 · Three cuts and a public marker
+
+Continue IH2-248 on feat/stormhart-footwork from b192f65d or newer. Preserve newer local and remote work and inspect running checks. See the [evening evidence](../evidence/IH2-248/DEC15-PM.md#dusk-at-the-allotment) for the route, confirmed sounds, measured performance and outstanding checks. Keep saves and earlier narrated builds intact. No merge, deployment or portfolio work.
+
+At the allotment attendant accept the survey, follow all three red ribbons and return. Preview the finished marker, explicitly display it and walk past it. Recheck on reload. Keep all four designs personal until selection. Resume with an actual walk to danger and back, and check that an earned reward changes the next outing. Keep longer mobile and multiplayer testing open.
+
 ## December 15 · The paw seal and Nella’s yard
 
 Resume IH2-248 from 1dc4fe07 or newer on feat/stormhart-footwork. Verify the local and remote tips and inspect the running tests before launching another. Preserve the narrated offline builds and test saves on copies. The latest [walkthrough and checks](../evidence/IH2-248/DEC15-PM.md#return-visits-and-the-wrapping-paper) separate performance, visual and multiplayer evidence by revision.

@@ -277,3 +277,34 @@ afe542e5 shows recovery, a queueable gold notch and a ready diamond by the paws.
 47cb1495 passed a ten-context presence run, eleventh-seat refusal and paired Stormhart with restart. The separate longer run stalled after Chrome exited on a return. 5b6bca6d closes the presence streams before the browser. A clean local PostgreSQL run on 56b810e0 with that harness change passed new and returning groups of ten, story, early and duplicate harvest refusal, workshop sync, mill cargo and cooldown, 20 decoded voice clips, word timing and Atlas cancellation. Some concurrent last seats took over eight seconds to show a canvas in the first attempt. Retest under controlled load.
 
 d475c5ae passed 1,379 disposable server checks. Browser batches one and two recorded 239/242 and 141/142. See the guestbook follow-up at 33153b2b and the valley reload predicate at 1cfd2c8d. The graft check passed eight focused repeats. A new clean run started on 1dc4fe07. Do not attribute an older suite to newer artwork.
+
+## Dusk at the allotment
+
+At a0d96eca follow the stones from the main road to the allotment. The field now has small banks of flowers and the posts have distinct cuts, fastenings and ground contact. At the attendant, accept the free survey. An unrecorded piece wears a red ribbon. A successful inspection leaves a brass-edged check there for that character. Incorrect answers leave the ribbon and all supplies intact. On a second look at the 390 px capture the gate sign still lost its last letter to the painted post. It now sits to the left. The directory also yields outer signs as they approach their neighbours.
+
+At eca862d5 choose Display after making a marker. All four designs can stand beside the attendant. The game uses the existing confirmed display selection, including removal, with one local view that yields to the player. Ownership alone shares nothing. The first attempt put the marker across the room and it was half off the phone screen after the conversation. The final position is beside the desk, with the bed caption and its tap region kept together when walking left. At 8d6e129a listen for the click on a correct cut, the binding and pin, then the post seating. These use the existing activity level and confirmation path. No new save field, purchase, timer or server command.
+
+- From blank Play.html, automated offline touch in desktop Chrome at 390 × 844 walked the three stops from the Journal, tried a wrong answer and returned to the attendant between each. Confirmed one assembled marker, preview without selection, display, reload and withdrawal without losing ownership. Earlier attempt with the marker farther right also passed logic checks. Only the later capture shows the whole post on returning from the conversation.
+- Local browser runs included the 16 garden cases with a disposable shared town, 10 framing and scenery cases on the adjusted label, and eight audio cases on 8d6e129a. The latter recorded exactly three cut buffers, one binding and one post in order, including the wrong answer, preview and removal. Automated checks do not establish subjective mix quality or human enjoyment.
+- b192f65d strengthens the northbound ford test. One check read the last movement tick immediately after key release. Twelve original repeats passed. Twelve more captured the position on key release, waited for walking to clear and asserted the position did not change. Room, preload count, distance and panel checks remain.
+
+## Shorelines, path edges and toolbar
+
+1acc9002 delays shoreline brushwork until the camera can see the whole feature’s bounds. 50fcd199 applies the same rule to 512 px groups of verge marks, with a full tile of overlap. Each group keeps the original contour seeds. Both changes separately matched all pixels in 14 paired reduced-motion 667 × 375 playfields, 166,413 pixels per pair. The culling is local, with no change to obstacles or simulation. 0672716d and fc7f64d9 keep sound and guide controls reachable at 320 px with doubled text inside and outside. A preview without the shared service and an attempted café fixture lacked the requested resident. The correct disposable town passed all four toolbar and lamp cases.
+
+Repeated workshop returns from offline desktop Chrome at 540 × 840, dusk, clear. Alternating build order, 20 returns each. Milliseconds show median / p95.
+
+| Build | Total | Scene creation | Paint | Worst frame per trip |
+|---|---|---|---|---|
+| 0672716d | 41.6 / 53.4 | 11.4 / 16.2 | 14.4 / 23.4 | 29.5 / 40.3 |
+| 50fcd199 | 30.8 / 39.2 | 6.3 / 10.5 | 8.5 / 13.5 | 16.2 / 26.4 |
+
+Six three-second walks per viewport and build. Median animation callbacks went from 174 to 176 at 390 px and from 136 to 142 at 1280 px. Intervals over 25 ms fell from 7 to 5 and 45 to 39 respectively. Desktop Chrome with concurrent checks still falls short of a sustained 60 FPS here. Fresh-page offline readiness was mixed. The first series of 12 per build went from 603 to 639 ms median. With fewer concurrent checks, 24 per build gave 525 to 517 ms median and 621 to 590 ms p95. No clear startup win.
+
+A separate instrumented renderer probe across the opening frame and ten reentries measured mean CPU time inside the renderer of 16.18, 14.40 and 13.26 ms for the earlier yard, deferred shoreline and experimental verge versions. The ground layer at depth -990 took 7.34, 5.91 and 3.88 ms. These are local diagnostic timings and exclude GPU completion and most of page load.
+
+The second real-time 32-minute series at 47cb1495 predates the shoreline change. Both series completed 192 offline transitions at 390 × 844 with no retries or hidden crossings. Workshop returns went from 71.1 / 108.4 / 272.8 to 54.1 / 79.9 / 237.1 ms median / p95 / max. Ford returns went from 55.3 / 85.3 / 126.1 to 40.8 / 63.7 / 100.4. The second series ended with 116 art releases, 24.99 MB JS heap, 481 listeners and 20,226 nodes. Keep measuring long frames and native memory separately.
+
+## Earlier checks reconciled
+
+d475c5ae ended with 594 of 601 browser cases passing. Later fixes addressed three guestbook cases, Mossbank, the doubled phone toolbar and two effects expectations beside the gull flight. The clean 0672716d browser run is separate. PostgreSQL passed 1,386 cases at 1dc4fe07 and 1,387 at 0672716d with no skips. At the earlier yard build an eight-minute blank narrated offline trip through the cellar, appeal, loom and garden passed. A copied December 14 solo save retained its planter, mute and zero levels while harvesting one radish. A separate real-time half-hour wrapper run earned Windfall and collected once after reload.

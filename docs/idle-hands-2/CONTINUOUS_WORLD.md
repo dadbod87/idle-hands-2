@@ -99,3 +99,7 @@ At 6c31b693 the footpath under the orchard uses a single curve for drawing and f
 ## December 15 · Fixed art and personal sightlines
 
 Keep lettering and reusable woodwork in bounded textures. Cache the artwork separately from player visibility, mastery, supply and progress. Use the current camera and local feet to resolve occlusion even during a reveal, as at Nella’s noticeboard. Keep the old feet, sign clearance and interaction rectangles when improving the silhouettes. Time creation and first paint separately. The [8ec29915 workshop comparison](../evidence/IH2-248/DEC15-PM.md#return-visits-and-the-wrapping-paper) improved repeat creation while the cold measurements worsened. Verify cold and warm paths again before widening the map.
+
+## December 15 · Delayed brushwork
+
+The camera now requests complete shores and groups of stamped bank and verge contours on first sight. Keep overlap large enough for the widest individual mark, preserve its original seed and release the groups with the scene. Keep shared discovery and collision independent of camera visibility. The marker beside the garden desk and the three survey ribbons read confirmed local state. Never infer ownership from cached art. Compare cold start and direction reversals separately before scaling any region.

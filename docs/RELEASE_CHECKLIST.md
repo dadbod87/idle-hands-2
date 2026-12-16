@@ -1,3 +1,10 @@
+## December 15 · Over the gate
+
+- [x] Reverse at the rose gate and verify a single sound both ways and silence on saved mute.
+- [x] Check one of three harvests on return, and the sixth mixed request after reload.
+- [x] Check the clerk's pause, cover feedback, lose a heart and return three stamps. Check the Bailiff's signed paper in shared and solo play.
+- [ ] Complete the full browser run and compare against subsequent revisions. Keep physical devices, human play and consolidation open.
+
 ## December 15 · The garden survey
 
 - [x] Record a wrong answer, all three inspections, assembly, explicit display, reload and withdrawal in an offline browser. Verify sound order and the shared resident’s display.

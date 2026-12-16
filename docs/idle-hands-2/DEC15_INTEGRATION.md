@@ -4,6 +4,10 @@ Follow the [permanent world direction](CONTINUOUS_WORLD.md) for crafting, explor
 
 The owner’s morning direction applies across IH2-248 and the remaining roadmap. Keep the active task open until its combat acceptance evidence is complete. Treat the following work as planned until a dated checkpoint identifies a playable build. Keep the solo save, practice town and stand-alone demonstrations distinct in every report.
 
+## One flower per request · a85dbbb1
+
+Use only the current resident's accepted garden state for the arch. Shared flowers come from confirmed town credits. Solo flowers come from local requests. Preserve rolling cooldowns, full-stack safeguards and the easel-goal warning. Keep the gate's outdoor lighting and single activity cue on confirmed crossings.
+
 ## Three inspections and a sign · 8d6e129a
 
 The route from the attendant leads through the sawyard and the two other survey posts. Private inspection tags follow the existing errand ledger. Hand-made and quest designs use the same explicit display choice in the garden and in the registry. Preview, withdrawal and rejected guesses give no completion cue. Keep tap bounds attached to the visible caption after camera movement.

@@ -103,3 +103,7 @@ Keep lettering and reusable woodwork in bounded textures. Cache the artwork sepa
 ## December 15 · Delayed brushwork
 
 The camera now requests complete shores and groups of stamped bank and verge contours on first sight. Keep overlap large enough for the widest individual mark, preserve its original seed and release the groups with the scene. Keep shared discovery and collision independent of camera visibility. The marker beside the garden desk and the three survey ribbons read confirmed local state. Never infer ownership from cached art. Compare cold start and direction reversals separately before scaling any region.
+
+## December 15 · The rose gate
+
+The allotment remains a separate scene. Movement near the gate starts two background images. The two leaves reverse on the current approach. Restoring a save at the gate starts no garden requests. Room loading reuses decoded textures and remains responsible for missing ones. The last stride is a display offset that stops on input or correction. The outdoor light and latch belong to confirmation. Preserve the ford's separate treatment and local handling of cutaways. Keep distant bee movement out of the update loop.

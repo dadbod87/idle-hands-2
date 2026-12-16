@@ -1,3 +1,7 @@
+## December 15 · The bee reports for work
+
+Read the Counterclerk’s reach in his elbows. Pause between attacks and watch the Bailiff send your signed proof to the press. The rose gate swings back as you approach. A charm over each ripe bed shows what to harvest. Every confirmed mixed produce request opens a welcome flower until all six are in bloom.
+
 ## December 15 · Officially almost straight
 
 Follow the stepping stones to the garden. Each survey post trades its red ribbon for a brass check when you identify the useful cut. The attendant will accept three inspections as evidence of straightness. Choose a finished design to stand beside the desk. Putting it away keeps the design. The square draws distant water and verges on approach, and the guide stays on screen with doubled text in the workshop.

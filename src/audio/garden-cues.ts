@@ -1,5 +1,5 @@
 // Original mono accents. Render once when the player enables effects.
-export const GARDEN_CUES=['garden-sow','garden-pick','garden-wren'] as const;
+export const GARDEN_CUES=['garden-sow','garden-pick','garden-wren','stake-cut','marker-bind','marker-set'] as const;
 export type GardenCue=typeof GARDEN_CUES[number];
 
 export function renderGardenCue(cue:GardenCue,rate:number){
@@ -12,6 +12,32 @@ export function renderGardenCue(cue:GardenCue,rate:number){
     const phase=2*Math.PI*time*(hz+.5*u*slide)+.65*Math.sin(time*142);
     out[i]=.065*Math.sin(Math.PI*u)**2*(Math.sin(phase)+.16*Math.sin(2*phase));
    }
+  }
+  return out;
+ }
+ if(cue==='stake-cut'||cue==='marker-bind'||cue==='marker-set'){
+  // One voice per receipt. A dry measuring click, two knots and a brass
+  // pin, or a low knock with a brief flutter as the post seats.
+  const cut=cue==='stake-cut',bind=cue==='marker-bind';
+  const out=new Float32Array(Math.round(rate*(cut?.207:bind?.487:.351)));
+  const notes=cut?[[0,628,.083,39],[.042,944,.045,29]]:
+    bind?[[0,348,.075,33],[.098,435,.08,32],[.188,872,.072,14]]:
+         [[0,183,.105,19],[.04,370,.047,23]];
+  let seed=421,grain=0;
+  for(let i=0;i<out.length;i++){
+   const t=i/rate;
+   seed=(Math.imul(1664525,seed)+1013904223)>>>0;
+   grain+=.29*(seed/2147483648-1-grain);
+   let sound=0;
+   for(const [start,hz,gain,decay] of notes){
+    const u=t-start;
+    if(u<=0)continue;
+    const phase=2*Math.PI*hz*u;
+    sound+=gain*Math.min(1,u/.0025)*Math.exp(-u*decay)*
+      (Math.sin(phase)+.28*Math.sin(phase*2.63)+grain*.68);
+   }
+   if(!cut&&!bind)sound+=grain*.06*Math.sin(34*t)**2*Math.exp(-7*t);
+   out[i]=sound*Math.min(1,(out.length-i-1)/(.014*rate));
   }
   return out;
  }

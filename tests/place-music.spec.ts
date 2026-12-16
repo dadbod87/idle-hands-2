@@ -1027,3 +1027,47 @@ for(const mode of ['live','still','muted'])test('two quay gulls, one flight · '
  else expect(await birds()).toBe('feeding');
  expect(await calls()).toBe(mode==='live'?1:0);
 });
+
+import {renderGardenCue} from '../src/audio/garden-cues.ts';
+import {STAKE_IDS,STAKE_STUDIES} from '../src/game/garden.ts';
+test('a saved survey sounds each cut, knot and posted design once, leaving mistakes and previews quiet',async({page})=>{
+  test.setTimeout(120000);
+  await instrument(page,false);
+  await ready(page);
+  const button=(name:string)=>page.getByRole('button',{name,exact:true}).click();
+  const cut=renderGardenCue('stake-cut',AUDIO_RATE).length;
+  const bind=renderGardenCue('marker-bind',AUDIO_RATE).length;
+  const set=renderGardenCue('marker-set',AUDIO_RATE).length;
+  const heard=async()=>((await evidence(page)).effects as number[]).filter(n=>[cut,bind,set].includes(n));
+  await page.locator('#journal').click();
+  await button('Your allotment · crops, markers & quests');
+  await button('Visit the allotment attendant');
+  await page.locator('[data-garden-action=accept-errand]').click();
+  const wanted:number[]=[];
+  for(const id of STAKE_IDS){
+    await button('Find '+STAKE_STUDIES[id].name.toLowerCase());
+    if(id==='forked'){
+      await page.locator('[data-stake-choice=paint-mark]').click();
+      await expect(page.locator('.garden-status')).toContainText('unbroken');
+      expect(await heard()).toEqual([]);
+    }
+    await page.locator('[data-stake-choice="'+STAKE_STUDIES[id].answer+'"]').click();
+    wanted.push(cut);
+    await expect.poll(heard).toEqual(wanted);
+    await button('Return to the allotment attendant');
+  }
+  await page.locator('[data-garden-action=assemble-marker]').click();
+  wanted.push(bind);
+  await expect.poll(heard).toEqual(wanted);
+  await button('Preview owned markers');
+  await page.locator('[data-marker-preview=almost-straight]').click();
+  expect(await heard()).toEqual(wanted);
+  await page.locator('[data-garden-action=display-marker]').click();
+  wanted.push(set);
+  await expect.poll(heard).toEqual(wanted);
+  const marker=()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.plotMarker);
+  await expect.poll(marker).toBe('garden-marker-almost-straight');
+  await page.locator('[data-garden-action=remove-marker]').click();
+  await expect.poll(marker).toBeNull();
+  expect(await heard()).toEqual(wanted);
+});

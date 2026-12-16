@@ -57,6 +57,9 @@ export function rewardCue(command: Record<string, unknown>): WorldCue | undefine
       if (action(command.gardenAction) === 'plant') return 'garden-sow';
       if (action(command.gardenAction) === 'harvest') return 'garden-pick';
       if (action(command.gardenAction) === 'submit-request') return 'craft';
+      if (action(command.gardenAction) === 'inspect-stake') return 'stake-cut';
+      if (action(command.gardenAction) === 'make-marker'||action(command.gardenAction) === 'assemble-marker') return 'marker-bind';
+      if (action(command.gardenAction) === 'display-marker'&&(command.gardenAction as {marker?:string}).marker) return 'marker-set';
       break;
     case 'carpentry':
       if (action(command.carpentryAction) === 'gather-pine') return 'gather';

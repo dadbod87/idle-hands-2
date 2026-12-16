@@ -16,6 +16,13 @@ test('garden taps and harvest pop have clean edges and use the activity volume',
  const sound=(action:string)=>rewardCue({kind:'garden',gardenAction:{action}});
  assert.equal(sound('plant'),'garden-sow');
  assert.equal(sound('harvest'),'garden-pick');
+ assert.equal(sound('inspect-stake'),'stake-cut');
+ assert.equal(sound('make-marker'),'marker-bind');
+ assert.equal(sound('assemble-marker'),'marker-bind');
+ assert.equal(sound('preview-marker'),undefined);
+ const display=(marker:string|null)=>rewardCue({kind:'garden',gardenAction:{action:'display-marker',marker}});
+ assert.equal(display(null),undefined);
+ assert.equal(display('almost-straight'),'marker-set');
  assert.equal(sound('observe'),undefined);
  assert.equal(sound('preview-plant'),undefined);
 });

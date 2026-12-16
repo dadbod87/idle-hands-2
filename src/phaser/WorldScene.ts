@@ -2125,7 +2125,27 @@ export class WorldScene extends Phaser.Scene {
     const handedness=this.facing==='west'?-1:1;
     const sweep=encounter?.sweep;
     const sweepProgress=sweep?1-Math.max(0,sweep.until-performance.now())/ROD_SWEEP_MS:0;
-    this.soundingRod?.setRotation(encounter?.wound?-.85*handedness:!reduced&&sweep?handedness*(sweepProgress*1.2-.4):0);
+    const rod=this.soundingRod;
+    if(rod&&state?.rod==='equipped'){
+      if(sweep||encounter?.wound){
+        // Pivot the painted grip (11,59) in the actual hand, even while
+        // footwork carries the player past the side they struck from.
+        const from=this.session.position,to=sweep?.to??encounter!.hopper.feet;
+        const dx=to.x-from.x,dy=to.y-from.y;
+        const side=Math.abs(dx)<.05?handedness:Math.sign(dx);
+        const t=Math.max(0,Math.min(1,sweepProgress));
+        const turn=!sweep?-1.18:reduced?0:t<.28?-.58*(1-t/.28)**2:.64*(t-.28)/.72;
+        const angle=Math.atan2(dy,dx)+side*turn;
+        const reach=sweep?Math.min(13,Math.hypot(dx,dy)*TILE*.23):5;
+        const handX=(from.x+.5)*TILE+side*5+Math.cos(angle)*reach;
+        const handY=(from.y+.5)*TILE-16+Math.sin(angle)*reach*.52;
+        // The brass cap sits 29px right and 50px above the grip in the source.
+        rod.setFlipX(false).setOrigin(11/56,59/68).setPosition(handX,handY)
+          .setRotation(angle+Math.atan2(50,29)).setDepth((from.y+.5)*TILE+(dy<-.2?-.25:2));
+      }else if(rod.originY!==1){
+        rod.setOrigin(.5,1).setRotation(0);
+      }
+    }
     this.fieldBow?.setVisible(state?.bow==='equipped');
     this.fieldStaff?.setVisible(state?.staff==='equipped');
     this.fieldBlade?.setVisible(state?.blade==='equipped').setRotation(!reduced&&sweep?handedness*(sweepProgress*1.4-.5):0);
@@ -2199,7 +2219,17 @@ export class WorldScene extends Phaser.Scene {
         warning.lineBetween(ax-10,ay,ax+10,ay).lineBetween(ax,ay-10,ax,ay+10);
       }
     }
-    if(sweep){
+    if(sweep&&rod&&state?.rod==='equipped'){
+      // Follow the cap instead of drawing a disconnected arc at the feet.
+      const tip=rod.rotation-Math.atan2(50,29);
+      const sign=sweep.to.x<sweep.from.x?-1:1;
+      const trail=reduced?.38:.68*(1-sweepProgress*.68);
+      const opacity=reduced?.83:Math.max(0,1-sweepProgress**3);
+      const start=sign>0?tip-trail:tip,end=sign>0?tip:tip+trail;
+      ink.lineStyle(5,0x684932,.58*opacity).beginPath().arc(rod.x,rod.y,32,start,end).strokePath();
+      ink.lineStyle(3,0xffedb6,opacity).beginPath().arc(rod.x,rod.y,32,start,end).strokePath();
+      ink.fillStyle(0xfff3ba,opacity).fillCircle(rod.x+32*Math.cos(tip),rod.y+32*Math.sin(tip),3);
+    }else if(sweep){
       const angle=Math.atan2(sweep.to.y-sweep.from.y,sweep.to.x-sweep.from.x);
       const px=(sweep.from.x+.5)*TILE,py=(sweep.from.y+.5)*TILE-15;
       const radius=reduced?32:26+sweepProgress*12;

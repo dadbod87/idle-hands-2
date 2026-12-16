@@ -787,6 +787,7 @@ export class WorkshopUI {
    const office=()=>titleOffice(owner,()=>residentDeeds(owner(),this.state,this.host.paperDoll?.().deeds,!this.remote));
    let titles=office();
    b.append(titles,mouseHearing(owner,()=>this.state,()=>{
+    this.host.changed();
     const next=office();
     next.open=titles.open;
     titles.replaceWith(next);

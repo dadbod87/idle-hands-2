@@ -12,6 +12,10 @@ import './mouse-hearing.css';
 function votes(owner:string){
  try{return localStorage.getItem(hearingKey(owner));}catch{return null;}
 }
+export function planterTenant(owner:string,s:WorkshopState){
+ const ruling=hearing(s,votes(owner));
+ return ruling.award?{record:ruling.record,story:ruling.award.story}:null;
+}
 export function residentDeeds(owner:string,s:WorkshopState,field?:FieldDeeds,solo=false){
  const rows=titleDeeds(s,field);
  rows.push(...workshopHonors(s));

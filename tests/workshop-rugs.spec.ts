@@ -232,6 +232,7 @@ for(const [width,height] of [[320,640],[667,375],[1280,800]]){
    },state);
    await page.goto('/');
    const hearing=page.locator('.mouse-hearing');
+   const mouse=()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.planterTenant);
    const open=async()=>{
     await expect.poll(()=>page.evaluate(()=>(window as any).__pilot?.metrics().ready)).toBe(true);
     await page.locator('#journal').tap();
@@ -243,6 +244,7 @@ for(const [width,height] of [[320,640],[667,375],[1280,800]]){
    await press('Put it in writing');
    await page.reload();
    await open();
+   await expect.poll(mouse).toBeNull();
    await press('Demand a ruling');
    await expect(hearing.locator('h3')).toHaveText('Tenant of the Year');
    await expect(hearing).toContainText('sublets');
@@ -253,8 +255,21 @@ for(const [width,height] of [[320,640],[667,375],[1280,800]]){
    await office.locator('select').selectOption('hearing-111');
    await office.getByRole('button',{name:'Wear this title'}).tap();
    await expect(office.locator('summary')).toContainText('Tenant of the Year');
+   await page.getByRole('button',{name:'Close panel'}).tap();
+   await page.addInitScript(()=>localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'workshop',position:{x:8,y:10}})));
+   await page.reload();
+   await expect.poll(async()=>page.evaluate(()=>(window as any).__pilot?.metrics()?.visual?.planterTenant?.record)).toBe('111');
+   await page.waitForTimeout(450);
+   const spot=await mouse();
+   const at=await page.evaluate(({x,y})=>(window as any).__pilot.screenPoint(x/32-.5,y/32-.5),spot);
+   await page.locator('canvas').first().tap({position:at});
+   await expect(page.locator('#feedback')).toContainText('sublets');
+   await page.screenshot({path:info.outputPath('tenant.png')});
+   await open();
    await press('Reconsider the last ruling');
+   await expect.poll(mouse).toBeNull();
    await press('Settle over lunch');
+   await expect.poll(async()=>(await mouse())?.record).toBe('110');
    await expect(hearing.locator('h3')).toHaveText('Toll Collector');
    await expect(office.locator('summary')).not.toContainText('Tenant of the Year');
   }finally{await page.close();}

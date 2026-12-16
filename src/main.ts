@@ -1,3 +1,4 @@
+import {planterTenant} from './ui/mouse-hearing.ts';
 import {roomSample} from './ui/workshop-plan.ts';
 import {canPauseBank,sealPrompt,sealStride} from './game/bank-footwork.ts';
 import {worldPad} from './ui/world-pad.ts';
@@ -2667,6 +2668,13 @@ if(town){townUI=new TownUI({room:()=>session.room,
   residentButton.addEventListener('click',()=>atlas());
  }else residentButton.addEventListener('click',()=>void townUI!.showLogin(()=>closePanel()));}
 scene.letterboxMotif=()=>session.room.startsWith('home')?town?.snapshot?.plots.find(plot=>plot.id===homePlotId)?.letterboxMotif??null:workshop.state.commission.motif;
+scene.tenantRuling=()=>planterTenant(town?.snapshot?.playerId??'local',workshop.state);
+scene.tenantGreeting=()=>{
+ const ruling=scene.tenantRuling?.();
+ if(!ruling)return;
+ feedback.textContent=ruling.story;
+ music.cue('paper-wings');wakeRender();
+};
 scene.decorations=()=>{if(!session.room.startsWith('home'))return workshop.state.placements;const plot=town?.snapshot?.plots.find(plot=>plot.id===homePlotId);return plot?homeDisplay(plot):{};};
 function openWardrobe(tub=false){
  const id=townMode?town?.snapshot?.playerId:scene.residentId;

@@ -771,3 +771,55 @@ test('The dry address can be put down or resumed at Pip on a new character',asyn
  await page.getByRole('button',{name:'Walk to Pip for the parcel'}).click();
  await expect(page.getByRole('button',{name:/Take the parcel · follow/})).toBeVisible({timeout:12000});
 });
+
+for(const [width,height] of [[320,640],[667,375],[1280,800]]){
+ test('Hydraulic Ram · grab and pull in the meadow · '+width,async({browser},info)=>{
+  const p=await browser.newPage({viewport:{width,height},hasTouch:width<1000,reducedMotion:width===320?'reduce':'no-preference'});
+  const errors:string[]=[];p.on('pageerror',e=>errors.push(e.message));
+  const key='ih2:solo:willow-spring:v1';
+  const shot=(name:string)=>p.screenshot({path:info.outputPath(name+'.png')});
+  await p.addInitScript(k=>{
+   if(localStorage.getItem(k))return;
+   localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'square',position:{x:39.5,y:70.15}}));
+   localStorage.setItem(k,'flow');localStorage.setItem(k+':roof','lantern');
+  },key);
+  const mark=()=>p.evaluate(k=>localStorage.getItem(k+':fleece'),key);
+  const ram=()=>p.evaluate(()=>(window as any).__pilot.metrics().visual.ram);
+  const start=async()=>{
+   await p.click('#interact');await p.getByRole('button',{name:'Untangle the Hydraulic Ram'}).click({timeout:5000});
+   await expect.poll(ram).toBeTruthy();
+  };
+  const phase=async(name:string)=>p.waitForFunction(n=>(window as any).__pilot.metrics().visual.ram?.phase===n,name,{timeout:6000});
+  try{
+   await p.goto('/');
+   await expect.poll(()=>p.evaluate(()=>(window as any).__pilot?.metrics().ready)).toBe(true);
+   if(width===1280){
+    await start();await expect.poll(ram,{timeout:22000}).toBeNull();
+    expect(await mark()).toBeNull();
+   }
+   await start();
+   for(let i=0;i<2;i++){
+    await phase('paw');await shot('paw'+i);
+    await p.waitForFunction(()=>document.querySelector('#interact')?.getAttribute('aria-label')==='Grab!',null,{timeout:3500});
+    if(width===1280)await p.keyboard.press('Space');else await p.tap('#interact',{timeout:1100});
+    await phase('hold');await shot('hold'+i);
+    if(width===1280){
+     const k=i?'ArrowLeft':'ArrowRight';
+     await p.keyboard.down(k);await phase('pluck');await p.keyboard.up(k);
+    }else{
+     const pos=await p.evaluate(x=>{
+      const c=document.querySelector('canvas')!.getBoundingClientRect(),pt=(window as any).__pilot.screenPoint(x,70.23);
+      return [c.left+pt.x,c.top+pt.y];
+     },i?39.5:41.36);
+     await p.touchscreen.tap(pos[0],pos[1]-8);await phase('pluck');
+    }
+    await shot('burr'+i);
+   }
+   await expect.poll(mark).toBe('free');await expect.poll(ram).toBeNull();
+   await p.reload();await expect.poll(()=>p.evaluate(()=>(window as any).__pilot?.metrics()?.visual?.ramFree)).toBe(true);
+   await shot('free');await p.click('#interact');
+   await expect(p.getByRole('button',{name:'Play with Hydraulic again'})).toBeVisible({timeout:3000});
+   expect(errors).toEqual([]);
+  }finally{await p.close();}
+ });
+}

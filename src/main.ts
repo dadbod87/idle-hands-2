@@ -1,3 +1,4 @@
+import {freeRam,inYard,ramMark,ramReady,ramStart,ramStep,snag} from './game/hydraulic-ram.ts';
 import {SPRING,springState,springKey} from './game/willow-spring.ts';
 import {openSpring,storyBookmark} from './ui/willow-spring.ts';
 import {advanceRally,inReach,serve,swing,winner} from './game/orchard-volley.ts';
@@ -1758,10 +1759,22 @@ const pumpworks=createPumpworks({
 }:undefined);
 if(!townMode)scene.consumeStep=pumpworks.consumeStep;
 scene.pumpworksState=pumpworks.current;
+function refreshSpring(){
+ scene.spring=springState(morningStorage);
+ scene.ramFree=ramMark(morningStorage)==='free';wakeRender();
+}
 function springHost(){
  return {
   body,storage:morningStorage,open:openPanel,close:closePanel,
   here:()=>session.room==='square'&&session.nearby()?.id===SPRING.id,
+  ram:()=>{
+   if(townMode||scene.ram||session.room!=='square'||!ramMark(morningStorage)||session.nearby()?.id!==SPRING.id)return;
+   closePanel();
+   if(!inYard(session.position)){
+    feedback.textContent='Stand on the path in front of Miri to call Hydraulic.';return;
+   }
+   scene.ram=ramStart();lastRam=performance.now();wakeRender();
+  },
   walk:goNamedDestination,
   post:()=>goNamedDestination('square','courier',()=>parcel?.show('courier')),
   recover:()=>{
@@ -1773,14 +1786,14 @@ function springHost(){
     goNamedDestination('trail',INKWOOD_BRIAR_PATH.id),
   sound:music.cue,
   changed:(message:string)=>{
-   scene.spring=springState(morningStorage);wakeRender();feedback.textContent=message;
+   refreshSpring();feedback.textContent=message;
   },
  };
 }
 if(!townMode){
- scene.spring=springState(morningStorage);
+ refreshSpring();
  window.addEventListener('storage',e=>{
-  if(!e.key||e.key.startsWith(springKey)){scene.spring=springState(morningStorage);wakeRender();}
+  if(!e.key||e.key.startsWith(springKey)){refreshSpring();}
  });
 }
 scene.pumpworksEncounter=pumpworks.encounter;
@@ -4003,6 +4016,7 @@ function returnToSeal(){
 }
 function interact() {
   if (!scene.roomReady) return;
+  if(scene.ram){grabRam();return;}
   if(scene.volley){swingBasket();return;}
   if(scene.moleRun){stompHere();return;}
   if(scene.bankRun&&!canPauseBank(scene.bankRun,session.nearby()?.id)){returnToSeal();return;}
@@ -4228,6 +4242,54 @@ function updateDig(now:number){
  if(feedback.textContent!==note)feedback.textContent=note;
  return next.phase==='listen'?(lineUp(next,session.position)>=0?'Stomp!':'Stomp'):next.phase==='surface'?'Surfacing':'Digging';
 }
+let lastRam=0;
+function grabRam(){
+ const r=scene.ram;
+ if(!r||session.locked||panel.open||document.hidden||!scene.roomReady)return;
+ const next=snag(r,session.position);
+ if(next===r)return;
+ scene.ram=next;wakeRender();
+ music.cue(next.phase==='hold'?'ram-pull':'slice-fruit');
+}
+scene.onSnag=grabRam;
+function updateRam(now:number){
+ const r=scene.ram;
+ if(!r)return '';
+ const dt=now-lastRam;lastRam=now;
+ if(session.room!=='square'||!inYard(session.position)){
+  scene.ram=undefined;feedback.textContent='Hydraulic heads back to pasture.';return '';
+ }
+ if(panel.open||document.hidden||session.locked||!scene.roomReady)return 'Paused';
+ const n=ramStep(r,session.position,dt);
+ if(!n){
+  scene.ram=undefined;
+  if(r.caught===2){
+   feedback.textContent=scene.ramFree?'Both burrs free. Hydraulic can hear himself think.':'Check the stall. Try again if the bells are missing.';
+  }else feedback.textContent='Three bumps! Miri offers a rematch and a comb.';
+  return '';
+ }
+ scene.ram=n;
+ if(n.phase!==r.phase){
+  if(n.phase==='paw')music.cue('ram-stamp');
+  if(n.phase==='pluck'){
+   music.cue('fleece-bell');
+   // Commit at the second pluck, even if the player walks off mid-celebration.
+   if(n.caught===2&&!scene.ramFree&&navigator.locks){
+    void navigator.locks.request(springKey,()=>freeRam(morningStorage,n))
+     .then(refreshSpring).catch(()=>{/* No bells on an unconfirmed write. */});
+   }
+  }
+  if(n.phase==='bump')music.cue('skep-thump');
+  if(n.phase==='miss'||n.phase==='slip')music.cue('snuff');
+ }
+ const ready=ramReady(n,session.position);
+ const hint=n.phase==='hold'?(Math.abs(n.dir.y)>=Math.abs(n.dir.x)?'Pull ← or →':'Pull ↑ or ↓'):
+  n.phase==='pluck'?'Burr free!':n.phase==='bump'?'Ouch!':n.phase==='slip'?'Slipped!':ready?'Grab!':
+  n.phase==='miss'?'Close in!':n.cool?'Too early':n.phase==='paw'?'Watch the brass':'Face him or sidestep';
+ const message=n.caught+'/2 · '+n.bumps+' bumps · '+hint;
+ if(feedback.textContent!==message)feedback.textContent=message;
+ return ready?'Grab!':n.phase==='hold'?'Move sideways':n.cool?'Recover':'Watch';
+}
 function swingBasket(){
  const r=scene.volley;
  if(!r||session.locked||panel.open||document.hidden||!scene.roomReady)return;
@@ -4238,6 +4300,9 @@ function swingBasket(){
 }
 scene.onApple=swingBasket;
 window.addEventListener('keydown',event=>{
+ if(scene.ram&&event.code==='Space'&&!event.repeat&&!panel.open&&!session.locked){
+  event.preventDefault();grabRam();return;
+ }
  if(!scene.volley||event.code!=='Space'||event.repeat||panel.open||session.locked)return;
  event.preventDefault();swingBasket();
 });
@@ -4318,11 +4383,11 @@ scene.onFrame = () => {
   if(town)paintJournalReady();
   const briarPhase=session.room===BRIAR_HOLLOW?briarView()?.field.foe.phase:undefined;
   const thunder=town&&nearStorm(session)?meadowCue(performance.now()):'none';
-  music.battle(!!scene.volley||!!scene.moleRun||!!scene.bankRun||thunder==='clear'||thunder==='warning'||thunder==='surge'||
+  music.battle(!!scene.ram||!!scene.volley||!!scene.moleRun||!!scene.bankRun||thunder==='clear'||thunder==='warning'||thunder==='surge'||
     session.room==='pumpworks'&&!!pumpworks?.encounterActive()||
     isLowerRoom(session.room)&&town?.depthsView?.room===session.room&&!!town.depthsView.enemy||
     !!briarPhase&&briarPhase!=='patrol'&&briarPhase!=='cleared',now);
-  frameLimit(!ready||!!scene.volley||!!scene.moleRun||!!scene.bankRun||panel.open||now<wakeRenderUntil||scene.needsFullRate()||pumpworks?.encounterActive()||session.room===BRIAR_HOLLOW&&!!briarView()?.field.health&&briarPhase!=='cleared'||isLowerRoom(session.room)&&!!town?.depthsView?.enemy?0:10);
+  frameLimit(!ready||!!scene.ram||!!scene.volley||!!scene.moleRun||!!scene.bankRun||panel.open||now<wakeRenderUntil||scene.needsFullRate()||pumpworks?.encounterActive()||session.room===BRIAR_HOLLOW&&!!briarView()?.field.health&&briarPhase!=='cleared'||isLowerRoom(session.room)&&!!town?.depthsView?.enemy?0:10);
   if(panel.open){const second=Math.floor((town?.serverNow()??Date.now())/1000);if(second!==guidanceSecond){guidanceSecond=second;paintGuideObjective();paintHousingJournal();}}
   if(town&&!document.hidden)void flushMovement().catch(()=>{});
   else if(!town)music.setLocation(session.room,session.position);
@@ -4397,8 +4462,8 @@ scene.onFrame = () => {
   tickBank(now);
   const pauseBank=scene.bankRun&&canPauseBank(scene.bankRun,stop?.id);
   const dig=updateDig(now);
-  const stamp=updateRally(now)||dig||(scene.bankRun?(pauseBank?'Pause run':sealPrompt(scene.bankRun,session.position)):'');
-  const readyToReturn=stamp==='Swing!'||scene.moleRun?.phase==='listen'||stamp==='Return stamp'||stamp==='Parry';
+  const stamp=updateRam(now)||updateRally(now)||dig||(scene.bankRun?(pauseBank?'Pause run':sealPrompt(scene.bankRun,session.position)):'');
+  const readyToReturn=stamp==='Grab!'||stamp==='Swing!'||scene.moleRun?.phase==='listen'||stamp==='Return stamp'||stamp==='Parry';
   const errand=!stop&&firstErrand();
   const nearbyPrint=!stop&&canPreviewPost();
   const harvest=stop?.id==='allotment'?scene.harvestNotice:'';

@@ -90,12 +90,12 @@ export class WillowSpring{
   this.base=scene.add.graphics().setPosition(this.x,this.y).setDepth(this.y);
   this.turn=scene.add.graphics().setPosition(this.x,this.y).setDepth(this.y+.1);
  }
- paint(stage:SpringState,primed:boolean,time:number,motion:boolean,feet:{x:number;y:number}){
+ paint(stage:SpringState,primed:boolean,time:number,motion:boolean,feet:{x:number;y:number},free:boolean){
   const view=this.scene.cameras.main.worldView;
   if(view.right<this.x-72||view.left>this.x+72||view.bottom<this.y-106||view.top>this.y+25)return;
   const fade=Math.abs(feet.x-SPRING.point.x)<1.93&&feet.y<SPRING.point.y-.66&&feet.y>SPRING.point.y-3.6;
   this.base.setAlpha(fade?.28:1);this.turn.setAlpha(fade?.28:1);
-  const key=stage+String(primed)+(motion?'m':'s');
+  const key=stage+String(primed)+String(free)+(motion?'m':'s');
   const wet=stage==='flow'||working(stage);
   if(this.last===key&&(!wet||!motion))return;
   if(this.last!==key){fixture(this.base,stage,primed);this.last=key;}
@@ -119,6 +119,15 @@ export class WillowSpring{
     circle(g,35,-34+wave*3,4,0xf1b880);
    }
    if(time%3500<130)g.lineStyle(2,0xf1b880).lineBetween(3,-42,23,-42);
+  }
+  if(free&&working(stage)){
+   for(const x of [-37,29]){
+    const i=x+(motion?Math.sin(time/510)*2:0);
+    g.lineStyle(2,edge).lineBetween(x,-80,i,-69);
+    circle(g,i,-68,6,brass);
+    g.lineStyle(2,edge).lineBetween(i-5,-65,i+5,-65);
+    g.fillStyle(0xffffc6).fillCircle(i-2,-70,2);
+   }
   }
   const cx=-27,cy=-34;
   circle(g,cx,cy,18,0x693f30);

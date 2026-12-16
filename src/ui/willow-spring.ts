@@ -1,3 +1,4 @@
+import {ramMark} from '../game/hydraulic-ram.ts';
 import {balanced,craftOptions,lead,restoreSpring,spokes,SPRING,springKey,springState,type Peg,type Style} from '../game/willow-spring.ts';
 import {pantry} from '../game/hollow-preserves.ts';
 import {knowsGlaze,learnGlaze,type Pour} from '../game/willow-spring.ts';
@@ -5,6 +6,7 @@ import {readParcel} from '../game/unclaimed-parcel.ts';
 import './willow-spring.css';
 
 type Host={
+ ram:()=>void;
  body:HTMLElement;storage:Pick<Storage,'getItem'|'setItem'>;
  open:(title:string)=>void;close:()=>void;here:()=>boolean;
  walk:(room:'square'|'pumpworks'|'trail',id:string)=>void;
@@ -66,6 +68,14 @@ export function openSpring(h:Host){
    const thanks=document.createElement('p');
    thanks.textContent=springState(s)==='sail'?'“Your sail keeps my tea cool. Unfortunately it also keeps my soup cool.”':'“I can work all night by your lantern. I won’t, obviously.”';
    card.append(thanks);
+   const fleece=ramMark(s);
+   if(fleece){
+    const wool=document.createElement('p');
+    wool.textContent=fleece==='free'?'“We named him Hydraulic. He’s a very good ram, but a terrible plumber.” His two brass burrs now ring over the stall.':
+     'Two brass burrs in one furious fleece. Grab when they glow or sidestep and catch him resting. Move sideways to pull one free. Three bumps end the bout. Walk away any time.';
+    card.append(wool);
+    add(fleece==='free'?'Play with Hydraulic again':'Untangle the Hydraulic Ram',h.ram);
+   }
    service(h,card);
    go('Visit the dry-side forge','pumpworks','pumpworks-forge');
   }else repair(h,card,chapter);

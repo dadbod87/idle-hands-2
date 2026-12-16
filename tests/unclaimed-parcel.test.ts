@@ -113,3 +113,46 @@ test('Willow spring and hatch keep independent approaches',()=>{
   assert.equal(a.nearby()?.id,stop.id);
  }
 });
+
+import {ramMark,ramStart,ramStep,snag,freeRam,ramKey,type Ram} from '../src/game/hydraulic-ram.ts';
+import {springKey as wellKey} from '../src/game/willow-spring.ts';
+test('Hydraulic Ram needs actual side travel, accepts either hand and frees just once',()=>{
+ const s=post(),p={x:39.5,y:70.15};
+ let r=ramStart();
+ function until(phase:Ram['phase']){
+  for(let i=0;i<150&&r.phase!==phase;i++)r=ramStep(r,p,55)!;
+  assert.equal(r.phase,phase);
+ }
+ assert.equal(ramMark(s),null);
+ s.setItem(wellKey,'flow');s.setItem(wellKey+':roof','sail');
+ until('paw');
+ const early=snag(r,p);
+ assert.equal(snag(early,p),early);
+ until('run');r=snag(r,p);
+ assert.equal(r.phase,'hold');
+ assert.equal(ramStep(r,{...p,y:71.6},40)?.phase,'hold');
+ assert.equal(ramStep({...r,ms:2440},p,51)?.phase,'slip');
+ p.x+=1.42;until('pluck');
+ assert.equal(freeRam(s,r),false);
+ until('paw');p.x-=1.6;until('miss');p.x=r.feet.x-.94;p.y=r.feet.y;
+ r=snag(r,p);
+ assert.equal(r.phase,'hold');
+ p.x+=1.59;until('pluck');
+ assert.equal(r.caught,2);
+ assert.equal(freeRam(s,r),true);assert.equal(freeRam(s,r),false);
+ s.setItem(ramKey,'future');
+ assert.equal(freeRam(s,r),false);assert.equal(s.getItem(ramKey),'future');
+});
+test('Three bumps, withdrawal and a failed save have no effect on the stall',()=>{
+ const p={x:39.5,y:70.15};
+ let r:Ram|null=ramStart();
+ assert.equal(ramStep(r,{...p,x:48},55),null);
+ let bumps=0;
+ for(let i=0;i<500&&r;i++){
+  bumps=r.bumps;r=ramStep(r,p,65);
+ }
+ assert.equal(bumps,3);assert.equal(r,null);
+ const s=post();s.setItem(wellKey,'flow');s.setItem(wellKey+':roof','lantern');
+ assert.equal(freeRam({...s,setItem(){throw Error('full');}},{...ramStart(),caught:2,phase:'pluck'}),false);
+ assert.equal(ramMark(s),'tangled');
+});

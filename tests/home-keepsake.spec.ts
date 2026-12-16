@@ -645,9 +645,23 @@ test('an opted-in guestbook lets a phone visitor leave and withdraw a preset not
   await action(otherTab,'Places').tap();
   await otherTab.locator('[data-destination=home-door]').tap();
   await expect.poll(()=>otherTab.evaluate(()=>(window as any).__pilot.snapshot().nearby)).toBe('home-door');
-  await action(otherTab,'Enter town square').tap();
-  await expect(otherTab.locator('#location')).toHaveAttribute('data-room','square',{timeout:20000});
-  await expect(guestNotes).toHaveCount(0);
+  // A scope event must remove the notes immediately. Hold the new
+  // position until the other tab has shown its pending access state.
+  let releaseExit!:()=>void;
+  const exitGate=new Promise<void>(resolve=>releaseExit=resolve);
+  const holdExit=async(route:import('@playwright/test').Route)=>{
+   const response=await route.fetch();
+   if((await response.json()).snapshot?.position?.room==='square')await exitGate;
+   await route.fulfill({response});
+  };
+  await guest.route('**/api/town/snapshot',holdExit);
+  try{
+   await action(otherTab,'Enter town square').tap();
+   await expect(otherTab.locator('#location')).toHaveAttribute('data-room','square',{timeout:20000});
+   await expect(guestNotes).toHaveCount(0);
+   await expect(guest.locator('.home-guestbook')).toContainText('Checking guestbook access');
+  }finally{releaseExit();}
+  await guest.unroute('**/api/town/snapshot',holdExit);
   await expect(guest.locator('.home-guestbook')).toContainText('Enter this home');
   const response=await guest.request.get(game+'/api/town/snapshot',{headers:{'X-IH2-Schema':TOWN_SCHEMA}});
   expect(response.ok()).toBe(true);

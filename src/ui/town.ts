@@ -517,7 +517,11 @@ export class TownUI {
   this.notice();
  }
  private guestbookVersion(snapshot:TownSnapshot|null){
-  return JSON.stringify([snapshot?.homeGuestbook??null,snapshot?.workshop.revision]);
+  // A revoked book inside and a confirmed exit both have no notes.
+  // Other tabs can change rooms without changing the workshop revision.
+  const location=snapshot?.position;
+  return JSON.stringify([snapshot?.playerId,location?.room,location?.homePlotId,
+   snapshot?.homeGuestbook??null,snapshot?.workshop.revision]);
  }
  revokeGuestbook(message='Checking guestbook access…'){
   this.bookStamp='';

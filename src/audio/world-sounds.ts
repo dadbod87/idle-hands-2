@@ -94,6 +94,7 @@ export class WorldSounds {
   enabled = false;
   error = false;
   private context?: AudioContext;
+  private firstAction?:{cue:WorldCue;at:number};
   private gain?: GainNode;
   private readonly voices=new Map<ReturnType<typeof cueLane>,AudioBufferSourceNode>();
   private readonly channels=new Map<EffectChannel,GainNode>();
@@ -103,6 +104,7 @@ export class WorldSounds {
 
   setLevel(channel:EffectChannel,value:number){
     if(!Number.isFinite(value)||value<0||value>1)return;
+    if(channel==='activity'&&!value)this.firstAction=undefined;
     this.levels[channel]=value;
     const bus=this.channels.get(channel);
     if(bus&&this.context)bus.gain.setTargetAtTime(value,this.context.currentTime,.015);
@@ -121,6 +123,7 @@ export class WorldSounds {
 
   setVolume(value: number) {
     if (!Number.isFinite(value) || value < 0 || value > 1) return;
+    if(!value)this.firstAction=undefined;
     this.volume = value;
     if (this.gain) this.gain.gain.value = value;
     this.syncEnvironment();
@@ -189,6 +192,9 @@ export class WorldSounds {
         if (this.context === context && context?.state !== 'running') this.disable();
       };
       this.enabled = true;
+      const first=this.firstAction;
+      this.firstAction=undefined;
+      if(first&&performance.now()-first.at<=240)this.play(first.cue);
       this.syncEnvironment();
       this.changed();
     } catch {
@@ -201,6 +207,14 @@ export class WorldSounds {
 
   play(cue: WorldCue) {
     const context = this.context;
+    // A tap can both unlock the context and finish a nearby interaction.
+    // Keep only its latest activity while the buffers are being prepared.
+    // Never replay footsteps, combat timing or background simulation.
+    if(context&&!this.enabled&&this.volume&&this.levels.activity&&
+       !document.hidden&&cueLane(cue)==='activity'){
+      this.firstAction={cue,at:performance.now()};
+      return;
+    }
     const clip = this.clips.get(cue);
     if (!this.enabled || !this.volume || document.hidden || context?.state !== 'running' || !clip || !this.gain) return;
     try {
@@ -333,6 +347,7 @@ export class WorldSounds {
   }
 
   disable() {
+    this.firstAction=undefined;
     this.enabled = false;
     for(const lane of this.voices.keys())this.stopVoice(lane);
     if(this.context)this.brook.stop(this.context,true);

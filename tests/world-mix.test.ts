@@ -15,15 +15,34 @@ test('combat warnings survive a swing, contact and an unrelated pickup',async t=
   state='running';currentTime=0;
   async resume(){} async close(){}
   createBufferSource(){return new Source();}
-  createBuffer(_n:number,length:number){return {copyToChannel(){},getChannelData:()=>new Float32Array(length)};}
+  createBuffer(_n:number,length:number){return {length,copyToChannel(){},getChannelData:()=>new Float32Array(length)};}
   createGain(){return {gain:{setTargetAtTime(){},setValueAtTime(){},linearRampToValueAtTime(){},cancelScheduledValues(){}},connect(){},disconnect(){}};}
  }
- for(const [key,value] of Object.entries({document:{hidden:false},AudioContext:Context})){
+ let clock=0;
+ for(const [key,value] of Object.entries({document:{hidden:false},AudioContext:Context,performance:{now:()=>clock}})){
   const prior=Object.getOwnPropertyDescriptor(globalThis,key);
   Object.defineProperty(globalThis,key,{value,configurable:true});
   t.after(()=>{if(prior)Object.defineProperty(globalThis,key,prior);else Reflect.deleteProperty(globalThis,key);});
  }
- await Promise.all([sounds.enable(),sounds.enable(),sounds.enable()]);
+ const enabling=Promise.all([sounds.enable(),sounds.enable(),sounds.enable()]);
+ sounds.play('door');sounds.play('snuff');sounds.play('lunge');
+ await enabling;
+ assert.equal(active.size,1);
+ assert.equal(([...active][0] as {buffer:{length:number}}).buffer.length,actionSound('snuff',AUDIO_RATE).length);
+ sounds.disable();
+ const expired=sounds.enable();
+ sounds.play('door');clock+=241;
+ await expired;
+ assert.equal(active.size,0);
+ sounds.disable();
+ const cancelled=sounds.enable();
+ sounds.play('snuff');sounds.disable();
+ await cancelled;
+ assert.equal(active.size,0);
+ const muted=sounds.enable();
+ sounds.play('snuff');sounds.setVolume(0);sounds.setVolume(.5);
+ await muted;
+ assert.equal(active.size,0);
  assert(sounds.enabled);
  sounds.play('lunge');
  const warning=[...active][0];

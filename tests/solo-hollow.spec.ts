@@ -1,8 +1,18 @@
-import {kitchen,actionSound} from '../src/audio/pan-and-counters.ts';
+import {actionSound} from '../src/audio/pan-and-counters.ts';
 import {AUDIO_RATE} from '../src/design/audio-sketch.ts';
 import {test,expect} from '@playwright/test';
 import {revealPlace} from './helpers/places.ts';
 import {INKWOOD_BRIAR_PATH} from '../src/game/briar-hollow-room.ts';
+
+function recordWorkshopSounds(){
+   const played:number[]=[];
+   (window as any).preserveSounds=played;
+   const start=AudioBufferSourceNode.prototype.start;
+   AudioBufferSourceNode.prototype.start=function(...args:Parameters<typeof start>){
+    if(!this.loop&&this.buffer)played.push(this.buffer.length);
+    start.apply(this,args);
+   };
+}
 
 test('Solo Inkwood sparring earns one leaf and returns to the same workshop without a town',async({browser,baseURL},info)=>{
  const page=await browser.newPage({viewport:{width:360,height:740},hasTouch:true,reducedMotion:'reduce'});
@@ -321,14 +331,8 @@ for(const [width,height] of [[360,740],[667,375],[1280,800]])test('Preserving ·
  const shot=(name:string)=>page.screenshot({path:info.outputPath(name+'.png')});
  const journal=()=>page.locator('#journal').tap({timeout:4000});
  try{
+  await page.addInitScript(recordWorkshopSounds);
   await page.addInitScript(position=>{
-   const played:number[]=[];
-   (window as any).preserveSounds=played;
-   const start=AudioBufferSourceNode.prototype.start;
-   AudioBufferSourceNode.prototype.start=function(...args:Parameters<typeof start>){
-    if(!this.loop&&this.buffer)played.push(this.buffer.length);
-    start.apply(this,args);
-   };
    if(sessionStorage.getItem('berry-trip'))return;
    sessionStorage.setItem('berry-trip','1');
    localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'trail',position}));
@@ -371,7 +375,7 @@ for(const [width,height] of [[360,740],[667,375],[1280,800]])test('Preserving ·
   await page.keyboard.press('Tab');
   await expect(button('Take preserves to the Hollow sign')).toBeFocused();
   const heard=await page.evaluate(()=>(window as any).preserveSounds as number[]);
-  for(const id of kitchen)expect(heard,id).toContain(actionSound(id,AUDIO_RATE).length);
+  for(const id of ['pluck-fruit','crush-fruit','slice-fruit','wooden-spoon','jar-lid'] as const)expect(heard,id).toContain(actionSound(id,AUDIO_RATE).length);
   await shot('finished');await tap('Close panel');
   await page.reload();
   await page.waitForFunction(()=>(window as any).__pilot?.metrics().presentation?.presentedRoom==='workshop',null,{timeout:9000});
@@ -624,6 +628,7 @@ for(const [width,height] of [[320,640],[667,375],[1280,800]])test('Roll wild wax
  const shot=async(name:string)=>page.screenshot({path:info.outputPath(name+'.png')});
  const status=()=>page.evaluate(()=>localStorage.getItem('ih2:solo:preserves:v1:wax'));
  try{
+  await page.addInitScript(recordWorkshopSounds);
   await page.addInitScript(()=>{
    localStorage.setItem('ih2:solo:briar:v1:comb','1');
    localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'workshop',position:{x:5,y:5}}));
@@ -651,6 +656,8 @@ for(const [width,height] of [[320,640],[667,375],[1280,800]])test('Roll wild wax
   }
   await button('Light the wick').tap({timeout:2500});
   expect(await status()).toBe('lit');
+  const heard=()=>page.evaluate(()=>(window as any).preserveSounds as number[]);
+  expect(await heard()).toContain(actionSound('strike-match',AUDIO_RATE).length);
   await shot('lit');
   await button('Close panel').tap();
   await page.reload();
@@ -669,6 +676,10 @@ for(const [width,height] of [[320,640],[667,375],[1280,800]])test('Roll wild wax
   await shot('cool');
   await wick();
   await expect.poll(status,{timeout:2200}).toBe('lit');
+  const played=await heard();
+  for(const id of ['strike-match','snuff'] as const){
+   expect(played.filter(n=>n===actionSound(id,AUDIO_RATE).length),id).toHaveLength(1);
+  }
   for(const name of ['Snuff beeswax candle','Relight beeswax candle']){
    await page.locator('#journal').tap();
    await button(name).tap();

@@ -1,5 +1,5 @@
 import {clearSegment,type Point} from './world.ts';
-import {CAVE,MOONPOOL} from './moonpool.ts';
+import {CAVE,MICA_SEAM,MOONPOOL} from './moonpool.ts';
 import {onBank,clearOfClaw,radius,type BankRun} from './bank-run.ts';
 import {drySteps} from './bank-steps.ts';
 
@@ -34,6 +34,12 @@ export function sealStride(run:BankRun,feet:Point){
  if(!canTurnBack(run)||!onBank(feet)||!onBank(run.target))return;
  if(!clearSegment(MOONPOOL,feet,run.target,CAVE))return;
  return run.target;
+}
+
+// A prompt near the mica seam may pause the run between attacks. A
+// press during the tell must never open the inspection over a live claw.
+export function canPauseBank(run:BankRun,nearby?:string){
+ return nearby===MICA_SEAM.id&&(run.phase==='aim'||run.phase==='recover');
 }
 
 export function sealPrompt(run:BankRun,feet:Point){

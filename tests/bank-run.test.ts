@@ -292,3 +292,17 @@ test('a gold return asks for a reachable stride and still needs feet on the seal
  const sent=advanceRun(open,here,15);
  assert.equal(sent.counters,1);assert.equal(sealStride(sent,here),undefined);
 });
+
+test('the mica seam can pause a bank run between swings but never covers a live attack',async()=>{
+ const {canPauseBank}=await import('../src/game/bank-footwork.ts');
+ const aim=startRun(here),tell=finish(aim),pinched=finish(tell,here);
+ const recover=finish(pinched,here),splash=finish(tell,safe),open=finish(splash,safe);
+ for(const r of [aim,recover]){
+  assert.equal(canPauseBank(r,'mica-seam'),true);
+  assert.equal(canPauseBank(r),false);
+  assert.equal(canPauseBank(r,'lost-post'),false);
+ }
+ for(const r of [tell,pinched,splash,open,advanceRun(open,here,16)]){
+  assert.equal(canPauseBank(r,'mica-seam'),false);
+ }
+});

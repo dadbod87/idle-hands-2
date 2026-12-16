@@ -1,5 +1,5 @@
 import {roomSample} from './ui/workshop-plan.ts';
-import {canTurnBack,sealPrompt,sealStride} from './game/bank-footwork.ts';
+import {canPauseBank,sealPrompt,sealStride} from './game/bank-footwork.ts';
 import {worldPad} from './ui/world-pad.ts';
 import {picnicStop,boardNames,knowsChorus,rememberChorus,chorusKey} from './game/pond-pavilion.ts';
 import {POND_NOTES} from './audio/pond-bells.ts';
@@ -2598,7 +2598,7 @@ const fieldPad=worldPad({
  allowed:()=>ready&&scene.roomReady&&!panel.open&&!transitionBusy&&(!townMode||!needResync),
  steer:()=>scene.onSteer?.(),
  use:()=>{
-  if(scene.bankRun){returnToSeal();return;}
+  if(scene.bankRun){interact();return;}
   if(session.room===BRIAR_HOLLOW&&inHollow(session.position)&&briarView()?.field.foe.phase!=='cleared'){
    briarControls.press('strike');return;
   }
@@ -3716,7 +3716,7 @@ function returnToSeal(){
 }
 function interact() {
   if (!scene.roomReady) return;
-  if(scene.bankRun&&canTurnBack(scene.bankRun)){returnToSeal();return;}
+  if(scene.bankRun&&!canPauseBank(scene.bankRun,session.nearby()?.id)){returnToSeal();return;}
   if (resting()&&!panel.open){void changeMorning('wake');return;}
   if (sharedBedResting()&&!panel.open){pumpworks.show('bed');return;}
   if (session.locked) return;
@@ -3994,9 +3994,8 @@ scene.onFrame = () => {
   const compass=survey===undefined?'':surveyCompass(survey,session.position);
   // The first frame of a clean splash must already accept the return.
   tickBank(now);
-  // Keep the seam's withdrawal option between counters. Away from it,
-  // the same space shows the next physical beat instead of an empty stop.
-  const stamp=scene.bankRun&&(canTurnBack(scene.bankRun)||!stop)?sealPrompt(scene.bankRun,session.position):'';
+  const pauseBank=scene.bankRun&&canPauseBank(scene.bankRun,stop?.id);
+  const stamp=scene.bankRun?(pauseBank?'Pause run':sealPrompt(scene.bankRun,session.position)):'';
   const readyToReturn=stamp==='Return stamp';
   const errand=!stop&&firstErrand();
   const state = (errand||'')+':'+stamp+':'+(meadowNote??'')+':'+compass+':'+String(mosswardReady)+':'+(lowerArea??district?.name??'')+':'+contextKey(session.room,homePlotId)+':'+(stop?.id??'')+':'+(scene.bridgePhase??String(scene.bridgeRestored))+':'+String(resting()||recoveringInBed)+':'+(stop?.transition??'')+':'+String(pullValleyPrint)+':'+String(!!chestClaimed)+':'+(bellAction??'')+':'+(trayAction??'')+':'+(briarPress??'');
@@ -4063,7 +4062,7 @@ scene.onFrame = () => {
   }
   // A named stop can be visible while its restored shared position is still syncing.
   // Keep Inspect unavailable until the same input guard would accept its click.
-  const disabled = (stamp ? !readyToReturn : !stop&&!errand) || trayChecking || !!chestClaimed || session.locked&&!recoveringInBed || !scene.roomReady;
+  const disabled = (stamp ? !readyToReturn&&!pauseBank : !stop&&!errand) || trayChecking || !!chestClaimed || session.locked&&!recoveringInBed || !scene.roomReady;
   if (interactButton.disabled !== disabled) interactButton.disabled = disabled;
   const climate = scene.climateState();
   music.setOutdoorDrizzle(!!climate && !climate.interior && climate.weather === 'drizzle');

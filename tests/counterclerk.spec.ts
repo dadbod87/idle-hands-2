@@ -219,7 +219,13 @@ for(const width of [390,1120])test('Moonpool bank run · dodge and return on foo
   await page.locator('#interact').tap();
   await expect(page.getByText(/complaint about traction/)).toHaveCount(width===390?1:0);
   await tap('Bank run · Dodge the stamp');
+  await expect(page.locator('#interact')).toHaveAccessibleName('Pause run');
   await phase('tell');
+  await expect(page.locator('#interact')).toHaveAccessibleName('Dodge');
+  await expect(page.locator('#interact')).toBeDisabled();
+  await page.locator('canvas').focus();
+  await page.keyboard.press('e');
+  await expect(page.locator('#panel')).not.toBeVisible();
   await page.locator('#places').tap();
   const age=()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.bankRun.age);
   expect(await page.evaluate(()=>(window as any).__pilot.metrics().visual.bankRun.boots)).toBe(width===390);

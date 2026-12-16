@@ -1,3 +1,8 @@
+## December 15 · Afternoon solo checkpoint
+
+- [x] Run the [fresh route, save upgrade, controller simulation and isolated database restart](evidence/IH2-248/DEC15-PM.md) with revision-specific evidence.
+- [ ] Reproduce the intermittent loaded ford reversal. Repeat all browser groups against the same final candidate, verify shared authority and test physical controls and minimum phone hardware. Keep manual release review open.
+
 ## December 15 · River checkpoint
 
 - [x] Verify the [fresh solo route and three-reward return](evidence/IH2-248/DEC15-PM.md), stored mute, re-entry and controller inputs on the described builds.

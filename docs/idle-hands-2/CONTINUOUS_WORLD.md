@@ -85,3 +85,9 @@ Use the square → ford → Inkwood → Hollow walk as a repeatable performance 
 ### December 15 · Beacon load boundary
 
 The far bank is a painted landmark on the existing square, visible across the same ford. Prepare it as it approaches the viewport, retain it through short reversals and dispose of the surface once the square has been absent for six seconds. Test arrival with the destination camera, resize, return after disposal and immediate reversal. The [alternating measurements](../evidence/IH2-248/DEC15-PM.md) show the first canvas allocation can be avoided, while startup wall times vary. No approval to expand the map follows from that result.
+
+## Returning under load · December 15
+
+Use the [measured workshop and ford crossings](../evidence/IH2-248/DEC15-PM.md) as the small-world comparison for any wilderness experiment. Street detail is partitioned for drawing. This does not stream terrain or expand the map. Keep the main road continuous across partitions, verify boundaries with pixel comparisons and clear scenery on leaving the retention radius. Roof, cloth and rain cutaways belong to each camera. Keep learned quality and placed rewards independent of visibility.
+
+Test rapid reversal both by walking over the seam and by stopping short and interacting. Record room, feet, nearest target, pending movement and the requested exit at input time. Count actual transitions and report stalls including outliers, old hardware and memory pressure. A repeated run timed out once under heavy concurrent load. Resolve ambiguity before relying on longer journeys or mounted travel.

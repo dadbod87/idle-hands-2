@@ -1,3 +1,10 @@
+## December 15 · Nell has been busy
+
+- Each fine weave now has brass corners. Finish all three and Nell hangs your colors over the market.
+- You can see the sash catch a claw in Moonpool. Answer both claws to earn a star finish.
+- Preview the Floor of appeals at the verdict. Keep your current rug or walk your objection home.
+- Rain stays outside the market and pavilion. The ferry captions soften into the narration.
+
 ## December 15 · A letter from the river
 
 - Grind a travel lens, clip it to your belt and earn lampworking titles by mastering different cuts. Precision spreads the light farther.

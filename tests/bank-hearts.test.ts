@@ -24,3 +24,22 @@ test('the broken heart outlasts the pinch but never appears for a lost counter o
  assert.equal(missed.hearts,2);
  assert.equal(bankDamage(missed),false);
 });
+
+import {bankLedger} from '../src/phaser/BankSeal.ts';
+import {stampFlightMs} from '../src/game/bank-run.ts';
+test('star credit in Double entry follows the returning seal and clears on a rematch',()=>{
+ const feet={x:12,y:3},second={x:14,y:3};
+ const start=startRun(feet,true,false,true,{double:true,star:true});
+ assert.deepEqual(bankLedger(start),{seals:0,star:'empty'});
+ assert.equal(bankLedger({...start,double:false}).star,'hidden');
+ const one={...start,counters:1,strikes:1,phase:'aim' as const};
+ assert.deepEqual(bankLedger(one),{seals:1,star:'empty'});
+ const pair={...one,second,phase:'tell' as const};
+ assert.equal(bankLedger(pair).star,'offered');
+ assert.equal(bankLedger({...pair,phase:'impact',guard:'caught'}).star,'empty');
+ const sent=advanceRun({...pair,phase:'return',dodged:true},feet,10);
+ assert.deepEqual(bankLedger({...sent,age:stampFlightMs-1}),{seals:1,star:'offered'});
+ assert.deepEqual(bankLedger({...sent,age:stampFlightMs}),{seals:2,star:'lit'});
+ assert.equal(bankLedger({...sent,second:undefined,counters:3}).star,'lit');
+ assert.equal(bankLedger(start).star,'empty');
+});

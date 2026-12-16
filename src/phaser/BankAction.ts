@@ -1,3 +1,4 @@
+import {bankLedgerArt} from './BankSeal.ts';
 import {bankHearts} from './BankHearts.ts';
 import {drawClerk,drawPincer} from '../art/counterclerk.ts';
 import type Phaser from 'phaser';
@@ -239,12 +240,7 @@ export class BankAction{
    }
   }
   bankHearts(f,r,(p.x+.5)*TILE,(p.y+.5)*TILE,t,reduced);
-  // Light the next pip when the returned seal actually hits the clerk.
-  const confirmed=r.counters-Number(counter&&!stung);
-  for(let i=0;i<3;i++){
-   const sx=cx+(i-1)*17;
-   f.fillStyle(ink).fillCircle(sx,cy+25,7).fillStyle(i<confirmed?gold:0x646e85).fillCircle(sx,cy+25,4.5);
-  }
+  bankLedgerArt(f,r,cx,cy);
  }
  private reach(claw:Phaser.GameObjects.Image,side:number,cx:number,cy:number,x:number,y:number,thrust:number,reduced:boolean,wind:number){
   const f=this.front;

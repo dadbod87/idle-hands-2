@@ -28,6 +28,7 @@ export function bankHearts(f:Graphics,r:BankRun,x:number,y:number,t:number,reduc
    f.lineStyle(2,coral).beginPath().moveTo(px+2,row-6).lineTo(px-2,row).lineTo(px+1,row+1).lineTo(px-2,row+6).strokePath();
   }
  }
+ if(r.guard==='ready')sashKnot(f,x-29,row);
  if(!hurt)return;
  const fade=struck?1:1-t*t;
  // A sharp, broken contour at the shoulders. Keep the face, feet and
@@ -45,4 +46,15 @@ export function bankHearts(f:Graphics,r:BankRun,x:number,y:number,t:number,reduc
    f.lineStyle(3,i===1?cream:coral,1-t).lineBetween(sx,sy,sx+sign*7,sy+(i-1)*5);
   }
  }
+}
+
+// A tied knot means the cloth still has one catch. Untie it immediately
+// on contact, even though the green threads linger through recovery.
+function sashKnot(f:Graphics,x:number,y:number){
+ f.fillStyle(ink).fillCircle(x,y,11);
+ for(const side of [-1,1]){
+  f.lineStyle(4,0x71dca6).beginPath().moveTo(x,y).lineTo(x+side*6,y-4)
+   .lineTo(x+side*6,y+1).lineTo(x,y).lineTo(x+side*4,y+6).strokePath();
+ }
+ f.fillStyle(0xf6bc55).fillCircle(x,y,3).fillStyle(cream).fillCircle(x-1,y-1,1.5);
 }

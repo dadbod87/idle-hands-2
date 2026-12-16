@@ -285,12 +285,16 @@ export class MoonpoolArt{
 type FlightSign=Pick<Phaser.GameObjects.Text,'visible'|'alpha'|'x'|'y'|'displayWidth'|'displayHeight'|'originX'|'originY'>;
 // Positions and dimensions are in world pixels, including phone sign scaling.
 // Allow for the wing tips, the deputy cap and the full idle bob.
-export function blockedPerches(x:number,y:number,signs:readonly FlightSign[]){
+export function blockedPerches(x:number,y:number,signs:readonly FlightSign[],facing?:Facing){
+ // On the northbound approach the moth rises by 30 px as it crosses
+ // the hat. Start the turn before that arc would cut through a label.
+ // Keep the clearance on the way out so it cannot dive back through.
+ const below=facing?90:22,above=facing==='south'?56:18;
  let blocked=0;
  for(const sign of signs){
-  if(!sign.visible||sign.alpha<.5||Math.abs(y-68-sign.y)>100)continue;
+  if(!sign.visible||sign.alpha<.5||Math.abs(y-68-sign.y)>150)continue;
   const top=sign.y-sign.displayHeight*sign.originY;
-  if(y-68<top-18||y-68>top+sign.displayHeight+22)continue;
+  if(y-68<top-above||y-68>top+sign.displayHeight+below)continue;
   const left=sign.x-sign.displayWidth*sign.originX-18,right=left+sign.displayWidth+36;
   if(x-42>left&&x-42<right)blocked|=1;
   if(x+42>left&&x+42<right)blocked|=2;
@@ -387,7 +391,7 @@ export class PostMoth{
       .fillStyle(ink).fillCircle(0,9,2.6).fillStyle(0xffda6c).fillCircle(0,9,1.5);
    }
   }
-  const pose=this.flight.step(facing,delta,reduced,target?0:blockedPerches(x,y,signs));
+  const pose=this.flight.step(facing,delta,reduced,target?0:blockedPerches(x,y,signs,facing));
   const next=this.scout.step(x+pose.x,y+pose.y,target,delta,reduced);
   this.indicator.setVisible(next.perched);
   this.body.setPosition(next.x,next.y).setDepth(Math.max(y,next.y+55)+1);

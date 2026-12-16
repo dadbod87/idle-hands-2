@@ -117,3 +117,14 @@ test('Stamp changes shoulders to leave visible captions clear and keeps the orig
  assert.equal(at(sign).x,-42);
  assert.equal(at().x,42);
 });
+
+test('Northbound Stamp begins the shoulder turn early enough to clear the bed label',()=>{
+ const sign={x:371,y:386,displayWidth:115,displayHeight:23,visible:true,alpha:1,originX:.5,originY:.5};
+ for(const delta of [16,33,50]){
+  const flight=new MothFlight();
+  for(let y=580;y>=400;y-=delta*.16){
+   const pose=flight.step('north',delta,false,blockedPerches(288,y,[sign],'north'));
+   assert.ok(288+pose.x+15<313.5||Math.abs(y+pose.y-sign.y)>26.5);
+  }
+ }
+});

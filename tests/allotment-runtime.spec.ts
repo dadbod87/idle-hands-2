@@ -172,3 +172,33 @@ test('Stamp leaves the bed sign legible after entry and rotation',async({page})=
   }).toBe(true);
  }
 });
+
+test('Stamp clears the bed sign mid-flight on the way to harvest',async({page},info)=>{
+ await page.addInitScript(()=>{
+  localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'garden',position:{x:9,y:15.6}}));
+  for(const id of ['letter','follow'])localStorage.setItem('ih2:solo:moonpool:v1:'+id,'1');
+ });
+ await page.setViewportSize({width:360,height:740});
+ await page.goto('/');
+ await page.waitForFunction(()=>(window as any).__pilot?.metrics().visual?.postPerch);
+ await settledGardenViewport(page);
+ const flight=page.evaluate(async()=>{
+  const samples=[];
+  const end=performance.now()+1800;
+  while(performance.now()<end){
+   const v=(window as any).__pilot.metrics().visual;
+   const b=v.garden.labels[0].bounds,p=v.postPerch;
+   samples.push({x:p.x-b.x,y:p.y-b.y,w:b.width,h:b.height});
+   await new Promise(requestAnimationFrame);
+  }
+  return samples;
+ });
+ await page.keyboard.down('ArrowUp');
+ await page.waitForTimeout(470);
+ await page.keyboard.up('ArrowUp');
+ await page.screenshot({path:info.outputPath('stamp.png')});
+ const samples=await flight;
+ expect(samples.length).toBeGreaterThan(5);
+ expect(samples.some(s=>s.y>s.h+15)).toBe(true);
+ expect(samples.filter(s=>s.x>-15&&s.x<s.w+15&&s.y>-15&&s.y<s.h+15)).toEqual([]);
+});

@@ -35,3 +35,38 @@ test('a crossing resident stays visible under the timber tag and the tag returns
  await page.keyboard.down('ArrowUp');
  try{await expect.poll(opacity).toEqual([1,1,1]);}finally{await page.keyboard.up('ArrowUp');}
 });
+
+test('Depot piles follow real collection and the settled four-hour stock without spending a second unit',async({page},info)=>{
+ const now=Date.UTC(2026,11,16,17);
+ await page.clock.setFixedTime(now);
+ await page.setViewportSize({width:390,height:760});
+ await page.goto('/?sky-study=1&phase=day&weather=clear');
+ const heaps=()=>page.evaluate(()=>(window as any).__pilot?.metrics().visual?.depots.map((d:any)=>[d.stock,d.needed]));
+ const saved=()=>page.evaluate(()=>(window as any).__pilot.workshop().inventory);
+ await expect.poll(heaps).toEqual([[6,true],[6,true],[6,true]]);
+ const {revealPlace}=await import('./helpers/places.ts');
+ for(const id of ['scrap','timber','supplies']){
+  await page.locator('#places').click();
+  await (await revealPlace(page,'[data-destination="'+id+'"]')).click();
+  await page.waitForFunction(id=>{
+   const s=(window as any).__pilot.snapshot();
+   return s.nearby===id&&!s.walking;
+  },id,{timeout:12000});
+  await page.locator('#interact').click();
+  await page.getByRole('button',{name:'Collect available '+id,exact:true}).click();
+  await expect.poll(async()=>(await saved())[id]).toBe(6);
+  await page.getByRole('button',{name:'Close panel'}).click();
+ }
+ const all=(n:number)=>[[n,false],[n,false],[n,false]];
+ await expect.poll(heaps).toEqual(all(0));
+ await page.screenshot({path:info.outputPath('empty.png')});
+ await page.reload();
+ await expect.poll(heaps).toEqual(all(0));
+ const interval=4*3600000;
+ for(const units of [1,3,5,6]){
+  await page.clock.setFixedTime(now+interval*units);
+  await expect.poll(heaps,{timeout:4000}).toEqual(all(units));
+  expect(await saved()).toEqual({scrap:6,timber:6,supplies:6});
+  await page.screenshot({path:info.outputPath('stock-'+units+'.png')});
+ }
+});

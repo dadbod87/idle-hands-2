@@ -35,3 +35,9 @@ At Moon mica start a bank run. Take a short step toward the lifted claw. When th
 The rules accept a wrist 0.75 tiles toward the claw with 0.4 tolerance in the last 480 ms of a single warning. Both bounds and sides, retreat, spending the volley, late hits, grip and the sash were checked. Production build, 32 focused Node tests and 12 Chromium cases passed, covering the hearing, Night Court, normal and double entries, the sash, a silent retry and controller emulation. The first script walked to the wrong side and was pinched. A second issue was slow assertion polling that skipped the controller opening. The corrected version waits for the displayed command on animation frames. No human or hardware verdict.
 
 Private recording Moonpool-parry.webm plays from a qualified solo save through a parry, two walking returns and a worn pin with game audio. Offline Chrome decoded 14.04 s of audio with 13.98 s of video. The separate eight-minute fresh-start trip and December 15 crop upgrade passed on 0948e10f before this change. Those scripted walks do not measure human learning time.
+
+## Supplies you can see
+
+The three square depots now reflect the same personal stock as the collection panel. Empty racks, loose straps, individual pieces and brass nail heads give way to the original full piles as they refill. No new save data. The private Depots captures compare the same stopped position (25, 30) after collecting all three loads at 320, 667 and 1280 px.
+
+All three depot art cases passed in Chromium, including partial stock with a controlled clock. On disposable local PostgreSQL the shared phone route through all three receipts and first craft passed with the stock assertions. In a separate two-context check Aster collected scrap and reloaded at zero while Bea still saw six. The complete regression running separately is on 01c7f132, before these changes.

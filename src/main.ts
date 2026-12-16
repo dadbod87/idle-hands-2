@@ -1674,6 +1674,7 @@ const pumpworks=createPumpworks({
  },
  body,hud:document.querySelector('#pump-health')!,controls:document.querySelector('#pump-controls')!,
  open:openPanel,atStation:atFieldStation,wakeFrame:wakeRender,cue:music.cue,
+ findSatchel:findSoloSatchel,
  walkToBedExit:()=>{const exit=session.stops.find(stop=>stop.id==='lodging-exit');if(exit)walkToPlace(exit);},
  combat:()=>({
   inRoom:session.room==='pumpworks',
@@ -2231,6 +2232,7 @@ const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,rugs:townMode?undefined
   if(isLowerRoom(session.room)){showPlaces();return;}
   const lost=state?.satchel==='at-pump';
   const expired=lost&&satchelExpired(state,town?.serverNow()??Date.now());
+  if(!town&&lost){findSoloSatchel();return;}
   if(town&&lost){
    if(expired){goNamedDestination('pumpworks','pumpworks-bench');return;}
    if(session.room==='pumpworks')walkToSatchelShelf();
@@ -2593,6 +2595,9 @@ function offerInterruptedWalk(stop:Stop){
  feedback.replaceChildren(button);
 }
 function placeArrival(stop:Stop){
+ if(!townMode&&stop.id===LOST_PROPERTY_SHELF.id&&pumpworks.current()?.satchel==='at-pump'){
+  pumpworks.show('cache');return;
+ }
  if(stop.id===LOWER_RECOVERY_STOP){feedback.textContent='At your pickup. Choose Recover '+recoveryName(currentLowerRecovery()?.item??'oatcake')+'.';return;}
  stop=resolvedStop(stop);if(stop.id==='home-door'&&stop.transition==='neighborhood'){feedback.textContent='At the front door. Choose Enter street.';return;}
  if(stop.id==='lodging-door'){feedback.textContent='At the boarding house. Choose Enter lodging.';return;}
@@ -2619,6 +2624,13 @@ function placeArrival(stop:Stop){
  if(stop.id===picnicStop.id){feedback.textContent='Picnic orchestra · Stand on the gold board to play.';return;}
  const next=stop.id==='trail-gate'&&!scene.bridgeRestored?'Inspect the bridge committee':stop.transition?'Enter':'Inspect';
  feedback.textContent='At '+stop.name+'. Choose '+next+'.';
+}
+function findSoloSatchel(){
+ const state=pumpworks.current();
+ if(townMode||state?.recovering||state?.satchel!=='at-pump')return;
+ if(satchelExpired(state,Date.now())){goNamedDestination('pumpworks','pumpworks-bench');return;}
+ if(session.room==='pumpworks')walkToSatchelShelf();
+ else goNamedDestination('pumpworks',null,walkToSatchelShelf);
 }
 function walkToSatchelShelf(){
  if(!routeAvailable())return;
@@ -3627,7 +3639,7 @@ function activate(stop: Stop,hook?:NonNullable<RiverSurvey['cast']>) {
     const field=pumpworks.current();
     feedback.textContent=field?.pike==='equipped'?'Stand between the two floor marks, then Thrust at the bell.':
      field?.repeater==='equipped'?'Shoot at the bell, then try reloading while you walk.':
-     field?.bow==='equipped'?'Hold still and Shoot at the bell.':field?.staff==='equipped'||field?.stormglass==='equipped'?'Try Pulse on the bell.':
+     field?.bow==='equipped'?pumpworks.bowHandling()+' Shoot at the bell.':field?.staff==='equipped'||field?.stormglass==='equipped'?'Try Pulse on the bell.':
      field?.rod==='equipped'||field?.blade==='equipped'||field?.maul==='equipped'?'Try Strike on the bell.':'Equip a weapon to ring the bell.';
     return;
   }

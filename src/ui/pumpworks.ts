@@ -98,6 +98,7 @@ type Host={
  forgeReminder:(ready:boolean)=>void;
  moveToBed:()=>void;
  walkToBedExit:()=>void;
+ findSatchel:()=>void;
  update:(state:ReturnType<typeof readPumpworks>)=>void;
  feedback:(message:string)=>void;
 };
@@ -653,7 +654,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   const pair=state?.overtime&&state.fight&&windowCue&&windowCue.kind!=='counter'?
    beat+(windowCue.kind==='clear'?(firstRush?'Rush next':hopper.pattern==='lunge'?'Splash next':'Stay clear'):windowCue.kind==='guard'?'Braced':hopper.pattern==='lunge'?'Sidestep':'Run out'):null;
   const status=unavailable?'Confirming field':queued?'Hit queued':reed?'Snap the reed':draw?.reed?(draw.radius&&draw.radius>BOW_STILL_RADIUS?'Keep in line':'Hold still'):vent?'Pop the cheek':pair?pair:flank?'Strike the fin':canQueue?'Queue hit':windowCue&&windowCue.kind!=='counter'?windowCue.text:
-   draw?'Drawing bow':bonusBand?'Extra reach · +'+bonusBand:practice?(weapon==='bow'||weapon==='repeater'?'Try a shot':defensiveCast(weapon)?'Try a pulse':weapon==='pike'?'Practice band · thrust':'Try a swing'):
+   draw?(draw.radius&&draw.radius>BOW_STILL_RADIUS?'Mobile draw':'Drawing bow'):bonusBand?'Extra reach · +'+bonusBand:practice?(weapon==='bow'||weapon==='repeater'?'Try a shot':defensiveCast(weapon)?'Try a pulse':weapon==='pike'?'Practice band · thrust':'Try a swing'):
    bellReach==='too-close'?'Practice bell · step back':bellReach==='out-of-range'?'Practice bell · move closer':
    windowCue?.kind==='counter'?counter:hopper.guard>0?'Braced':text;
   const hint=reed||!!vent||flank||!!canQueue||!busy&&windowCue?.kind==='counter'&&counter==='Counter now'&&!draw;
@@ -767,6 +768,8 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
     const reminder=paragraph('Collect it before lost property clears the shelf.');
     reminder.hidden=state.satchelRecoverBy===undefined;
     panel.append(reminder);
+    const route=!remote&&!state.recovering&&!atShelf?button('Walk to lost property',host.findSatchel):null;
+    if(route)panel.append(route);
     const control=atShelf?add('Recover your field satchel','recover'):
       atBench&&!state.recovering?add('Take replacement satchel','replace-satchel'):null;
     const update=()=>{
@@ -780,6 +783,11 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
        shortCountdown(left)+' left';
      if(timing.textContent!==label)timing.textContent=label;
      reminder.hidden=expired||left===null;
+     if(route){
+      route.hidden=expired&&atBench;
+      const label=expired?'Walk to the dry bench':'Walk to lost property';
+      if(route.textContent!==label)route.textContent=label;
+     }
      if(control){
       control.hidden=!atShelf&&!expired;
       control.disabled=busy||(atShelf?expired:!expired);
@@ -1897,6 +1905,6 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
   const message=await change(action,'training',()=>host.atStation('training'),token());
   return {message:message||'Return to the workshop bench when ready.'};
  }
- return {current,train,show,gear,journal,paintHealth,tick,encounter,encounterActive,strike,brace,eat,reload,syncRemote,
+ return {current,bowHandling,train,show,gear,journal,paintHealth,tick,encounter,encounterActive,strike,brace,eat,reload,syncRemote,
   step:()=>stepButton.click(),consumeStep:(ms:number)=>stride.consume(ms)};
 }

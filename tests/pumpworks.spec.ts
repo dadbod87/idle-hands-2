@@ -267,17 +267,20 @@ for(const shape of [{name:'desktop',width:1440,height:900,text:100,touch:false},
     await capture('bed');
     await press('Get up and recover');
     await expect(page.locator('[data-pumpworks=bed]')).toContainText('Health restored');
-    await close(page).click();
-    await station('lodging-exit');
-    await ready('square');
-    await page.locator('#journal').click();
-    await expect(button('Find the lost satchel')).toBeVisible();
-    await press('Find the lost satchel');
+    await expect(button('Walk to lost property')).toBeVisible();
+    if(shape.name==='desktop'){
+     await close(page).click();
+     await station('lodging-exit');
+     await ready('square');
+     await page.locator('#journal').click();
+     await press('Find the lost satchel');
+    }else await press('Walk to lost property');
     await expect(page.locator('#location')).toHaveAttribute('data-room','pumpworks',{timeout:45000});
     await ready('pumpworks');
-    await page.locator('#journal').click();
-    await press('Find the lost satchel');
     await expect(page.locator('[data-pumpworks=cache]')).toBeVisible({timeout:23000});
+    expect((await read(page))!.state.fight).toBeNull();
+    expect((await read(page))!.state.satchel).toBe('at-pump');
+    await capture('safe-shelf');
     await press('Recover your field satchel');
     await expect(page.locator('[data-pumpworks=cache]')).toContainText('Field satchel recovered');
     await close(page).click();
@@ -2044,4 +2047,31 @@ for(const mode of ['touch','keyboard','cancel','stride','swift'])test('Spring re
   await page.waitForTimeout(250);
   expect((await read(page))!.combat.enemyHealth).toBe(6);
  }finally{await page.close();}
+});
+
+test('The practice bell teaches the equipped walking stitch and rings after moving',async({page},info)=>{
+ await page.addInitScript(()=>{
+  localStorage.setItem('ih2:solo:loom:v1:shuttle:2','1');
+  localStorage.setItem('ih2:solo:briar:v1:comb','1');
+  localStorage.setItem('ih2:solo:preserves:v1:wax','cool');
+  localStorage.setItem('ih2:solo:loom:v1:waxed-cuff','stride/worn');
+  localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'pumpworks',position:{x:4.38,y:7.35}}));
+  localStorage.setItem('ih2:pumpworks:v1',JSON.stringify({
+   version:1,revision:1,health:8,rod:'packed',bow:'equipped',oatcake:'packed',satchel:'carried',
+   fight:null,recovering:false,cleared:false,reported:false,rematch:false,
+  }));
+ });
+ await page.goto('/');
+ await page.locator('#interact').click();
+ await expect(page.locator('#feedback')).toContainText('Move up to 2.2 tiles');
+ const at=await page.evaluate(()=>{
+  const c=document.querySelector('canvas')!.getBoundingClientRect();
+  const p=(window as Window&{__pilot:Pilot}).__pilot.screenPoint(6.3,8.15);
+  return {x:p.x+c.left,y:p.y+c.top};
+ });
+ await page.getByRole('button',{name:'Shoot',exact:true}).click();
+ await page.mouse.click(at.x,at.y);
+ await expect.poll(async()=>(await read(page))?.position.x,{intervals:[16],timeout:900}).toBeGreaterThan(4.65);
+ await expect.poll(async()=>(await read(page))?.combat.impact?.kind,{intervals:[15],timeout:1400}).toBe('bell');
+ await page.screenshot({path:info.outputPath('mobile-bell.png')});
 });

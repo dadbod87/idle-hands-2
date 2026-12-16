@@ -202,6 +202,8 @@ for(const shape of [{name:'desktop',width:1440,height:900,text:100,touch:false},
    expect((await read(page))!.state).toEqual(beforePractice);
    await expect.poll(()=>page.evaluate(()=>(window as Window&{__pilot?:Pilot}).__pilot?.metrics().visual.facing)).toBe('west');
    await expect(page.locator('dialog')).toBeHidden();
+   await expect(page.locator('#feedback')).toContainText('brass studs');
+   await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.brassStuds)).toBe(true);
    await capture('practice');
    // Accepted hits train the weapon; this dry-side swing left all marks alone.
    expect(beforePractice.weaponPractice).toBeUndefined();
@@ -212,6 +214,7 @@ for(const shape of [{name:'desktop',width:1440,height:900,text:100,touch:false},
    expect(first.combat.hopper.feet).not.toEqual(HOPPER_FEET);
    await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.practiceBandWeapon)).toBeNull();
    await expect(page.locator('dialog')).toBeHidden();
+   await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.brassStuds)).toBe(false);
    await capture('lunge');
    if(shape.name==='short200'){
     for(const name of ['Strike','Brace','Eat oatcake · +3 health','Places','Bag','Journal'])await expect(button(name)).toBeInViewport({ratio:1});
@@ -2074,4 +2077,31 @@ test('The practice bell teaches the equipped walking stitch and rings after movi
  await expect.poll(async()=>(await read(page))?.position.x,{intervals:[16],timeout:900}).toBeGreaterThan(4.65);
  await expect.poll(async()=>(await read(page))?.combat.impact?.kind,{intervals:[15],timeout:1400}).toBe('bell');
  await page.screenshot({path:info.outputPath('mobile-bell.png')});
+});
+
+for(const fighting of [false,true])test('The dry address keeps the far bank after '+(fighting?'the Hopper spots you':'satchel recovery'),async({page},info)=>{
+ await page.setViewportSize({width:360,height:740});
+ await page.addInitScript(active=>{
+  const position=active?{x:15,y:9}:{x:16.6,y:13.8};
+  localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'pumpworks',position}));
+  localStorage.setItem('ih2:pumpworks:v1',JSON.stringify({
+   version:1,revision:1,health:8,rod:'equipped',oatcake:'packed',satchel:'carried',
+   fight:active?{health:9}:null,recovering:false,cleared:false,reported:false,rematch:false,
+  }));
+  for(const mark of ['pass','trailhead','lookout','delivered','receipt'])localStorage.setItem('ih2:solo:unclaimed:v1:'+mark,'1');
+ },fighting);
+ await page.goto('/');
+ await page.locator('#journal').click();
+ await page.getByRole('button',{name:'Story · The dry address',exact:true}).click();
+ await expect(page.locator('[data-spring=hopper]')).toContainText(fighting?'The fight is paused':'The far bank');
+ await expect(page.getByRole('button',{name:'Walk to the practice bell'})).toHaveCount(0);
+ await page.screenshot({path:info.outputPath('lead.png')});
+ const paused=await read(page);
+ await page.waitForTimeout(1700);
+ expect((await read(page))!.state.health).toBe(paused!.state.health);
+ await page.getByRole('button',{name:fighting?'Resume the fight':'Keep exploring'}).click();
+ const active=(await read(page))!;
+ expect(active.position.x).toBeGreaterThan(12.35);
+ expect(active.walking).toBe(false);
+ expect(!!active.state.fight).toBe(fighting);
 });

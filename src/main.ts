@@ -1774,6 +1774,8 @@ function springHost(){
   body,storage:morningStorage,open:openPanel,close:closePanel,
   here:()=>session.room==='square'&&session.nearby()?.id===SPRING.id,
   below:()=>session.room===MOONPOOL,
+  fieldSide:()=>session.room!=='pumpworks'?'away' as const:pumpworks.current()?.fight?'fighting' as const:
+   session.position.x>=12.35?'east' as const:session.position.x>=7.8?'crossing' as const:'west' as const,
   note:(i:number)=>music.cue(POND_NOTES[i]),
   preview:(notes:string)=>music.chime(notes),
   ram:()=>{

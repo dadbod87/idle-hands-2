@@ -449,6 +449,8 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    practiceReadyAt=now+weaponRecovery(profile.cooldown,current()?.training);
    impact={kind:'bell',point:PRACTICE_BELL,until:now+FIELD_IMPACT_MS};
    host.cue('bell');
+   host.feedback(current()?.cleared?'The bell rings. The pipes decline an encore.':
+    'Ding! Follow the brass studs down to the bridge. The Hopper waits across the water.');
    return;
   }
   if(reedSeconds&&weapon==='bow'&&!remote&&!current()?.overtime){

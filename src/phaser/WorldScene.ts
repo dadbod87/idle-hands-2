@@ -1561,6 +1561,9 @@ export class WorldScene extends Phaser.Scene {
   private fieldNumbers?:{player:HitLabel;enemy:HitLabel;last:number};
   private combatInk?:Phaser.GameObjects.Graphics;
   private hopperName?:Phaser.GameObjects.Text;
+  private bridgeStuds?:Phaser.GameObjects.Graphics;
+  private guideUntil=0;
+  private litStud=-2;
   private practiceSign?:Phaser.GameObjects.Text;
   private lostPropertySign?:Phaser.GameObjects.Text;
   private soundingRod?:Phaser.GameObjects.Image;
@@ -1920,6 +1923,26 @@ export class WorldScene extends Phaser.Scene {
     this.pumpDrive?.paint(!!state?.cleared,!!state?.reported,this.reducedMotion.matches,performance.now());
     const weapon=state&&!state.fight&&!state.recovering?equippedFieldWeapon(state):null;
     const marks=weapon?state?.weaponPractice?.[weapon]:0;
+    if(this.bridgeStuds){
+      const hit=encounter?.impact;
+      if(hit?.kind==='bell'&&!state?.cleared)this.guideUntil=hit.until+6500;
+      if(state?.fight||this.session.position.x>=12.4)this.guideUntil=0;
+      const life=this.guideUntil-performance.now();
+      const step=life<=0?-2:this.reducedMotion.matches?-1:Math.floor((7000-life)/135)%16;
+      if(step!==this.litStud){
+        const g=this.bridgeStuds.clear();this.litStud=step;
+        if(step!==-2){
+          for(let i=0;i<14;i++){
+            const x=(6.55+Math.max(0,i-6)*.73)*TILE,y=(8.42+Math.min(i,6)*.66)*TILE;
+            const lit=step===i||step===i+1;
+            if(lit)g.fillStyle(0xffd375,.38).fillCircle(x,y,10);
+            g.fillStyle(0x684225).fillCircle(x,y,5);
+            g.fillStyle(lit?0xfffbc7:0xedb245).fillCircle(x,y,3.5);
+            g.fillStyle(0xfff3c4).fillCircle(x-1,y-1,1.3);
+          }
+        }
+      }
+    }
     this.paintPracticeRange(weapon&&practiceReachHint(this.session.position,weapon,marks)?weapon:null,marks);
     // The shelf is behind the last safe sidestep on the bridge.
     // Its label can obscure a moving resident, but is needed after recovery.
@@ -2422,7 +2445,7 @@ export class WorldScene extends Phaser.Scene {
     this.mossbankWren=undefined;this.mossbankValleySign=undefined;this.mossbankRipples=[];
     this.steam=undefined;
     this.depthsArt=undefined;this.lantern=undefined;this.lanternGlow=undefined;this.requestedLanternArt.clear();
-    this.hopperFall=undefined;this.hopper=undefined;this.pumpDrive=undefined;this.hopperGills=undefined;this.finSide=0;this.hopperShadow=undefined;this.hopperWarning=undefined;this.hopperName=undefined;this.lostPropertySign=undefined;this.practiceSign=undefined;
+    this.hopperFall=undefined;this.hopper=undefined;this.pumpDrive=undefined;this.hopperGills=undefined;this.finSide=0;this.hopperShadow=undefined;this.hopperWarning=undefined;this.hopperName=undefined;this.lostPropertySign=undefined;this.practiceSign=undefined;this.bridgeStuds=undefined;
     this.fieldNumbers=undefined;this.combatInk=undefined;this.soundingRod=undefined;this.fieldBow=undefined;this.fieldStaff=undefined;this.fieldBlade=undefined;this.fieldVest=undefined;this.engraving=undefined;this.vestWear=undefined;this.vestWearKey='';this.forgeGlow=undefined;this.fieldKerchief=undefined;this.peerLocalKerchief=undefined;this.localWorkshopCoat=undefined;this.localRainCape=undefined;this.localBuckler=undefined;this.localMaul=undefined;this.localPike=undefined;this.localRepeater=undefined;this.localStormglass=undefined;this.localPin=undefined;this.practiceBand=undefined;this.practiceBandWeapon=null;this.practiceBandReach=0;this.bootLayer=undefined;this.shirtLayer=undefined;this.trousersLayer=undefined;this.gloveLayer=undefined;
     this.tenant=undefined;
     this.decorationKey='';
@@ -2904,6 +2927,8 @@ export class WorldScene extends Phaser.Scene {
       bracket.fillStyle(0xb69562).fillRect(bellX+25,plaqueY-24,76,2);
       for(const hook of [-22,22])bracket.fillStyle(0x4b4032).fillRect(plaqueX+hook,plaqueY-20,3,8);
       bracket.fillStyle(0x4b4032).fillRoundedRect(plaqueX-33,plaqueY-16,66,42,3);
+      this.guideUntil=0;this.litStud=-2;
+      this.bridgeStuds=this.session.hasLodging?this.add.graphics().setDepth(2):undefined;
       this.practiceSign=label(plaqueX/TILE,(plaqueY+5)/TILE,'Practice\nbell')
        .setFontSize(13).setAlign('center').setPadding(6,3).setDepth(bellY+1);
       // Mark the turn on the floor, then mount the sign above the shelf so
@@ -3499,6 +3524,7 @@ export class WorldScene extends Phaser.Scene {
     depthsMitePose:this.depthsArt?.miteAppearance()??null,
     depthsStrikeMark:this.depthsArt?.strikeMarkVisible()??false,
     depthsWaterLight:this.depthsArt?.waterLightState()??null,
+    brassStuds:!!this.bridgeStuds&&this.litStud!==-2,
     practiceSign:this.practiceSign&&this.actor?{
       sign:this.practiceSign.getBounds(),resident:this.actor.getBounds(),
     }:null,

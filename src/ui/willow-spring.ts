@@ -8,6 +8,7 @@ import {readParcel} from '../game/unclaimed-parcel.ts';
 import './willow-spring.css';
 
 type Host=CupHost&{
+ fieldSide:()=>'fighting'|'east'|'west'|'crossing'|'away';
  body:HTMLElement;storage:Pick<Storage,'getItem'|'setItem'>;
  open:(title:string)=>void;close:()=>void;here:()=>boolean;
  walk:(room:'square'|'pumpworks'|'trail'|'moonpool'|'workshop',id:string|null)=>void;
@@ -61,7 +62,20 @@ export function openSpring(h:Host){
  }
  if(chapter==='recover')add('Find my satchel',h.recover);
  if(chapter==='kit')go('Walk to the survey locker','pumpworks','pumpworks-locker');
- if(chapter==='hopper')go('Walk to the practice bell','pumpworks','pumpworks-bell');
+ if(chapter==='hopper'){
+  const where=h.fieldSide();
+  if(where==='fighting'){
+   heading.textContent='The Hopper has noticed you';
+   note.textContent='The fight is paused. Step across its rush, then close in while the fins fall. A short step toward an open side lets you strike early. Brace if you’re cornered.';
+   add('Resume the fight',h.close);
+   return;
+  }
+  if(where==='east'||where==='crossing'){
+   heading.textContent='The far bank';
+   note.textContent=where==='crossing'?'Keep going right across the boards. The Hopper patrols just above the far end.':
+    'You’re across. The Hopper patrols above the lost property shelf. Step off its line when it crouches, then get close to counter. The lower walk is safe.';
+  }else go('Walk to the practice bell','pumpworks','pumpworks-bell');
+ }
  if(chapter==='seal')go('Walk to the inspection desk','pumpworks','pumpworks-report');
  if(chapter==='roof'||chapter==='wheel'||chapter==='return'){
   const cup=chapter==='return'?cupState(s):null;

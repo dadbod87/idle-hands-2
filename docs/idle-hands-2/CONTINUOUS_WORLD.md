@@ -95,3 +95,7 @@ Test rapid reversal both by walking over the seam and by stopping short and inte
 ## December 15 · Ground and personal state
 
 At 6c31b693 the footpath under the orchard uses a single curve for drawing and foot contact. Reuse that approach across the first wilderness boundary. At 11bc2658 the cropped tree uses a second shared texture and each local view selects its own crown from confirmed pantry data. Keep textures free of player state, including when a region is retained for a reversal. Returning to a region must never collect an item or advance a timer twice.
+
+## December 15 · Fixed art and personal sightlines
+
+Keep lettering and reusable woodwork in bounded textures. Cache the artwork separately from player visibility, mastery, supply and progress. Use the current camera and local feet to resolve occlusion even during a reveal, as at Nella’s noticeboard. Keep the old feet, sign clearance and interaction rectangles when improving the silhouettes. Time creation and first paint separately. The [8ec29915 workshop comparison](../evidence/IH2-248/DEC15-PM.md#return-visits-and-the-wrapping-paper) improved repeat creation while the cold measurements worsened. Verify cold and warm paths again before widening the map.

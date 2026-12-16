@@ -1,3 +1,9 @@
+## December 15 · The paw seal and Nella’s yard
+
+Resume IH2-248 from 1dc4fe07 or newer on feat/stormhart-footwork. Verify the local and remote tips and inspect the running tests before launching another. Preserve the narrated offline builds and test saves on copies. The latest [walkthrough and checks](evidence/IH2-248/DEC15-PM.md#return-visits-and-the-wrapping-paper) separate performance, visual and multiplayer evidence by revision.
+
+Walk from the orchard cart to Nell after packing a snack. Learn the shuttle and fit Windfall in time to see the sealed snack again. At Briar Hollow watch the marks beside the paws after striking. Check Nella’s board west of the allotment, including the view from behind it. Keep the solo shortcut separate from shared inventory. Follow up cold paint, the remaining field art and the fresh regression results. No consolidation, release or portfolio work.
+
 ## December 15 · East of the market
 
 Continue IH2-248 on feat/stormhart-footwork from 7aaede8c or newer. Compare the local and GitHub tips, preserve existing saves and check active runs first. Read [the dated evidence](evidence/IH2-248/DEC15-PM.md). Keep the previous offline kit and use disposable profiles for upgrades.

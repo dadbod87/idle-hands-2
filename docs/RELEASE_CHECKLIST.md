@@ -1,3 +1,8 @@
+## December 15 · Yard and clearing
+
+- [x] Check the paid solo pattern, a real half-hour collection, ten returning residents, timed touch counters and common pine visibility. [Evidence by revision](evidence/IH2-248/DEC15-PM.md#return-visits-and-the-wrapping-paper).
+- [ ] Reconcile the clean database and browser runs against the actual build. Record physical devices, long sessions and human combat readability separately. Keep IH2-248 open.
+
 ## December 15 · Evening checkpoint
 
 - [x] Verify independent orchard crowns and guestbook access with local PostgreSQL. Repeat Moonpool input tests with the new impact cue.

@@ -1,3 +1,7 @@
+## December 15 · A pattern in the wrapping paper
+
+Packing an orchard snack gives solo players a reason to find Nell before the timer ends. The workshop walk stops where you can see your rug. A weathered paw seal marks the Bailiff’s court. Watch his feet for a second swing. Nella has a new apron and a covered board. Look for corded logs near any pine to see if there’s still wood to gather.
+
 ## December 15 · A turn for the better
 
 - Walk from the market to the orchard over earth and flagstones. Picked branches flower. Two apples point to the cart, where your parcel waits until collected.

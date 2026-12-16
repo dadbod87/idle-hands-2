@@ -4,6 +4,10 @@ Follow the [permanent world direction](CONTINUOUS_WORLD.md) for crafting, explor
 
 The owner’s morning direction applies across IH2-248 and the remaining roadmap. Keep the active task open until its combat acceptance evidence is complete. Treat the following work as planned until a dated checkpoint identifies a playable build. Keep the solo save, practice town and stand-alone demonstrations distinct in every report.
 
+## The paw seal and the sawyard · 1dc4fe07
+
+A paid wrapper teaches a solo player a pattern through Nell’s existing shuttle lesson. Nella, the carpenter, shares a single sign with her board. Check that all three deadfalls agree when the pine supply empties. Reach the old millstone through Inkwood. The cutaway, combat timing and unlocks belong to each player. Keep checking the earliest repeatable trip using the [evidence by revision](../evidence/IH2-248/DEC15-PM.md#return-visits-and-the-wrapping-paper).
+
 ## Follow the cart · 7aaede8c
 
 At Nell’s market follow the path through the two apple trees. The cart shows personal progress and the branch art comes from the same pantry as the action. A packed snack can be tasted or kept. Check the shared shelf separately in practice town. After a clean dodge at Moonpool, pressing the action when the claw splashes starts a return step. Inspect [the evidence](../evidence/IH2-248/DEC15-PM.md) for the difference between a click and an earned counter.

@@ -243,3 +243,37 @@ The starting point was a view east of Nell’s market where signs were cut off, 
 Players could walk back when the claw missed, but an action press in the first 240 ms was lost. At clean contact the danger circle now gives way to a shrinking brass rim with inward marks, or a still rim with reduced motion. The button, E and a standard pad can start the same ordinary walk at contact. Only a foot within 0.78 tiles during the gold window scores. No free point on impact, a hit or a sash catch.
 
 An intermediate run failed both newly timed cases. The HUD was one frame behind the fight. After moving the combat update ahead of the controls, the build, 16 bank tests and three repetitions of six browser cases passed. The command used counterclerk.spec.ts and field-controller.spec.ts filtered to Moonpool, Double entry and Rootglass sash. The inputs were emulated. The separate offline capture with sound and text covered lost once on the third dodge. A timed run with earlier movement completed all three. A separate direct DOM click probe on impact at age zero observed three changes from standing to walking, unchanged scores of zero, one and two at click time, then three counters and the worn pin. No claim of physical pad latency or unaided player comprehension.
+
+## Return visits and the wrapping paper
+
+At 8ec29915 the square keeps fixed lettering between visits. A route arrow moves clear of approaching feet. Short instrumented comparisons alternated the previous 7aaede8c and this change in offline desktop Chrome, 540 × 840, clear dusk, two batches of ten returns per revision. Rows give median / p95 milliseconds except for counts. Labels are inside creation time. Do not sum columns.
+
+| Workshop to square | 7aaede8c | 8ec29915 |
+| --- | --- | --- |
+| New text objects | 51 / 51 | 15 / 15 |
+| Text construction | 17.1 / 24.0 | 6.4 / 8.6 |
+| Roads | 1.7 / 3.6 | 1.8 / 2.5 |
+| Scene creation | 21.6 / 31.0 | 13.1 / 15.5 |
+| Paint | 15.5 / 23.2 | 17.1 / 25.4 |
+| Transition | 52.9 / 67.3 | 46.6 / 53.9 |
+| Worst frame | 39.3 / 54.1 | 32.4 / 40.9 |
+
+32 lettering textures held steady at 268,388 logical RGBA bytes. Actual process and device memory differ. Cold ready time across 12 uninstrumented entries per build at 390 × 844 and 1280 × 800 was 737.7 / 848.9 → 760.4 / 951.5. Next frame was 769.5 / 874.1 → 786.6 / 979.5. Concurrent work varied. The measured gain concerns repeat creation. Cold entry and paint still need attention. 25 unit and 38 browser cases passed. Compared 14 fixed landscape positions.
+
+At 90048ec5 a separate 32-minute 390 × 844 offline exercise alternated walking and explicit bridge reversals. All 192 transitions completed without a hidden sample or retry. Post-collection JS heap moved from 24.05 MB on lap 2 to 24.90 MB on lap 32. One canvas, 481 event listeners after warmup and 116 art releases. Worst workshop return was 272.8 ms. This earlier soak includes other running workloads.
+
+At 8ec29915 an existing local character packed a snack, left for Inkwood, reloaded, went away and returned before the actual half hour expired. One snack survived collection and another reload. No second collection. At 47cb1495 the paid wrapper now opens a solo walk to Nell. Learn the shuttle first. A fine Windfall can be fitted and seen from the workshop threshold before the parcel opens. No new save keys, free apple grants or bypass of the later weaving requirements. The planter route stays available. 18 unit and 11 browser cases passed including the 320 × 650 round trip. A fresh offline recording kept the sealed parcel through the fit.
+
+## The paw seal and the sawyard
+
+56b810e0 adds a worn millstone in the clearing and extra room above a rush on short screens. Five matched views, plus muted defeat and retry at 667 × 375 and 540 × 840. Repeated locator waits missed the second touch in two of ten timed traces under load. The test now reads the visible target rectangle each frame, taps the touchscreen and checks the first health change before trying the second counter. Ten repeats passed without changing combat time.
+
+afe542e5 shows recovery, a queueable gold notch and a ready diamond by the paws. The cue uses the existing 140 ms follow-up window and actual reach. 8c85d258 keeps the initial guidance current without replacing reward or walk messages. 114 unit and five browser cases including simulated controller input passed. Offline touch with the feedback and health panel masked and sound muted reached the print without damage. Floating labels were still visible. A separate 540 × 840 recording includes the actual game mix. No physical-controller or human readability verdict.
+
+1dc4fe07 gives Nella an apron and a covered board. One sign replaces two overlapping labels. The board yields to the local character even while installation is being revealed. The three stacks use the existing common pine supply. Checked 16 views per build, depleted and available stacks and all three board phases using local command fixtures with elapsed time. 27 focused unit and three browser cases passed. Keep the original interaction rectangles, source pivots and local cutaway.
+
+## Company and pending regression
+
+47cb1495 passed a ten-context presence run, eleventh-seat refusal and paired Stormhart with restart. The separate longer run stalled after Chrome exited on a return. 5b6bca6d closes the presence streams before the browser. A clean local PostgreSQL run on 56b810e0 with that harness change passed new and returning groups of ten, story, early and duplicate harvest refusal, workshop sync, mill cargo and cooldown, 20 decoded voice clips, word timing and Atlas cancellation. Some concurrent last seats took over eight seconds to show a canvas in the first attempt. Retest under controlled load.
+
+d475c5ae passed 1,379 disposable server checks. Browser batches one and two recorded 239/242 and 141/142. See the guestbook follow-up at 33153b2b and the valley reload predicate at 1cfd2c8d. The graft check passed eight focused repeats. A new clean run started on 1dc4fe07. Do not attribute an older suite to newer artwork.

@@ -6,8 +6,9 @@ import {MOSSBANK_ROAD} from '../src/game/mossbank-room.ts';
 import {ORCHARD_STOPS} from '../src/game/orchard.ts';
 import {POND_WATCH_STOPS} from '../src/game/pond-watch.ts';
 import {PUMPWORKS_DOOR} from '../src/game/pumpworks-room.ts';
+import {SPRING} from '../src/game/willow-spring.ts';
 
-const expectedPlaces=[...worlds.square.stops,LODGING_DOOR,...ORCHARD_STOPS,...POND_WATCH_STOPS,PUMPWORKS_DOOR,MOSSBANK_ROAD]
+const expectedPlaces=[...worlds.square.stops,LODGING_DOOR,...ORCHARD_STOPS,...POND_WATCH_STOPS,PUMPWORKS_DOOR,MOSSBANK_ROAD,SPRING]
  .map(stop=>stop.id).sort();
 
 const out='test-results/browser',state=(p:Page)=>p.evaluate(()=>(window as any).__pilot.workshop()),scene=(p:Page)=>p.evaluate(()=>(window as any).__pilot.snapshot());

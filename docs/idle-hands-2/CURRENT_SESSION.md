@@ -1,3 +1,7 @@
+## December 16 · December 16 verification
+
+Use the newest verified feat/stormhart-footwork tip. Playable 5686697b, later verification 86d64949. Read [the final checks](../evidence/IH2-248/DEC16-PM.md#verification-and-safe-resume--5686697b). Next reproduce a second tap at the western bee after 180–250 ms of camera movement, keep free ground steering, and check save acknowledgment before a reload. Watch an uncoached player before growing the route. No ongoing time authorization past 14:40 Pacific on December 16.
+
 ## December 16 · Walk home with Hydraulic
 
 Resume feat/stormhart-footwork from the newest verified tip containing 5686697b. Read [the afternoon record](../evidence/IH2-248/DEC16-PM.md), STORY_AND_RESTORATION and the latest handoff. The solo spring arc now has a playable ending and a personal song afterward. Shared Atlas movement gets a guarded recovery. Keep IH2-248 open for uncoached and physical checks. Next, let a restored service visibly change an existing route home. Play both branches with a returning save before extending terrain. Keep the town, saves, fast controls, narration and remembered sound choices intact. No merge, deployment or portfolio work.

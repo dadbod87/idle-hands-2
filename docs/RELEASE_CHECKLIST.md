@@ -1,3 +1,8 @@
+## December 16 · Keep the exact-tip gate open
+
+- [x] Exercise 5686697b in disposable PostgreSQL, including a ten-seat town, storm restart and controlled meadow correction. Compare extracted solo files and verify older saves in isolation.
+- [ ] Repeat the entire browser suite on one proposed merge commit. Resolve the scout double tap and verify save confirmation, first exit frame time and real phone controls. No production changes.
+
 ## December 16 · A walk after the ending
 
 - [x] Walk a fresh offline character through the spring story, reload, retune and continue from a copy of that save at the pavilion. Check the mill paintings on reversal and release.

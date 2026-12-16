@@ -1,3 +1,7 @@
+## December 16 · Delivery checks
+
+Playable 5686697b. [Evidence](evidence/IH2-248/DEC16-PM.md) covers the ten-client host restart, 1,451 tests, 84 repeated crossings and the three browser failures from the noon baseline that passed focused reruns. Scout double taps remain timing-sensitive. No merge recommendation.
+
 ## December 16 · A walk after the ending
 
 [December 16 evidence](evidence/IH2-248/DEC16-PM.md) covers the solo spring ending, companion, moving rod, high windows and one shared route recovery. Playable source 5686697b. The two spring chapters are a local arc. A complete campaign, whole-town liberation and shared restoration remain planned.

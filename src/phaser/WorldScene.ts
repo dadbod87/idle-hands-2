@@ -140,7 +140,7 @@ import{yardAnchors,contractPlan,residentialFrame,YARD_ART,isYardProp}from'../des
 import {paintRoom} from './HomeLight.ts';
 import {finishHouse,finishIllustration} from './HouseFront.ts';
 import {gardenTrim,planterRim} from './GardenTrim.ts';
-import {wayplate} from './Wayplate.ts';
+import {wayplate,townWayplate,townLettering} from './Wayplate.ts';
 import {OrchardTag} from './OrchardTag.ts';
 import {OrchardCart,cartDisplay} from './OrchardCart.ts';
 import {TownCommonsLife} from './TownCommonsLife.ts';
@@ -823,7 +823,7 @@ export class WorldScene extends Phaser.Scene {
   private lastGardenAction:{action:GardenAnimation;renderedFrames:number;frames:number[]}|null=null;
   carpentryState?:()=>CarpentryState|undefined;
   noticeboardState?:()=>NoticeboardState|undefined;
-  private woodlandSigns:Array<{id:string;label:Phaser.GameObjects.Text}>=[];
+  private woodlandSigns:Array<{id:string;label:Phaser.GameObjects.Text|Phaser.GameObjects.Image}>=[];
   private pineViews:Array<{station:string;image:Phaser.GameObjects.Image}>=[];
   private rackView?:Phaser.GameObjects.Image;private noticeboardView?:Phaser.GameObjects.Image;
   private carpentryNextDraw=0;private carpentryKey='';private noticeReveal=0;
@@ -1038,7 +1038,7 @@ export class WorldScene extends Phaser.Scene {
     const caption=phase==='working'?'\nOrder in progress':phase==='ready'?'\nReady to collect':'';
     this.sewingTableTag.setText(SEWING_TABLE.name+caption).setBackgroundColor(phase==='ready'?'#dfebcd':'#f3e6c5');
   }
-  private surveyLabels:Array<{label:Phaser.GameObjects.Text;x:number;y:number}>=[];
+  private surveyLabels:Array<{label:Phaser.GameObjects.Text|Phaser.GameObjects.Image;x:number;y:number}>=[];
   starterDepot?: (resource:ResourceId)=>boolean;
   private depotViews:Array<{
     resource:ResourceId;image:Phaser.GameObjects.Image;label:Phaser.GameObjects.Text;marker:Phaser.GameObjects.Graphics;
@@ -2296,7 +2296,7 @@ export class WorldScene extends Phaser.Scene {
       this.gulls=new QuayGulls(this);
       const currentActor=()=>this.actor;
       const waySign=(x:number,y:number,value:string,aboveCanopy=false)=>
-        wayplate(this,x*TILE,y*TILE,value,false,false,aboveCanopy?(worlds.square.height+1)*TILE:y*TILE,currentActor);
+        townWayplate(this,x*TILE,y*TILE,value,false,aboveCanopy?(worlds.square.height+1)*TILE:y*TILE,currentActor);
       if(this.session.hasLodging){
         const sign=MOSSBANK_ROAD.point;
         this.add.image((sign.x+.5)*TILE,sign.y*TILE,'mossbank-road-sign').setOrigin(.5,.93).setDepth(sign.y*TILE);
@@ -2307,7 +2307,7 @@ export class WorldScene extends Phaser.Scene {
         this.add.image((x+.5)*TILE,y*TILE,'pumpworks-hatch').setOrigin(.5,.96).setDepth(y*TILE);
         waySign(x+.5,y+.85,'The Pumpworks');
       }
-      this.occluders.push(...drawTownCommons(this,this.commonsSigns,this.pondWatchEnabled));
+      this.occluders.push(...drawTownCommons(this,this.commonsSigns,this.pondWatchEnabled,currentActor));
       this.shelters=this.occluders.filter(o=>o.stall);
       this.commonsLife=new TownCommonsLife(this,this.session.position);this.recital=new PicnicPerformance(this);this.footfalls=new Footfalls(this);
       this.riverCrewArt=new RiverCrewArt(this);
@@ -2415,7 +2415,7 @@ export class WorldScene extends Phaser.Scene {
       }
       for(const id of SURVEY_IDS){
         const {x,y}=SURVEYS[id].point;
-        this.surveyLabels.push({label:label(x+.5,y+.8,'Sketch study').setVisible(false),x:(x+.5)*TILE,y:(y+.5)*TILE});
+        this.surveyLabels.push({label:townLettering(this,(x+.5)*TILE,(y+.8)*TILE,'Sketch study','survey').setOrigin(.5).setDepth((y+.8)*TILE).setVisible(false),x:(x+.5)*TILE,y:(y+.5)*TILE});
       }
       if(this.showTownfolk)for(const person of TOWN_PEOPLE){const py=(person.point.y+.5)*TILE,px=(person.point.x+.5)*TILE;this.residentShade()?.setPosition(px,py).setDepth(py-1);const view=this.add.image(px,py,'variety-resident-'+person.rig,0).setOrigin(ART.actorAnchor.x,ART.actorAnchor.y).setScale(ART.actorScale/this.travelerDensity).setDepth(py);const tag=this.add.text(px,py-62,person.name+' · '+person.role.split(' · ')[0],{fontFamily:'Georgia',fontSize:11,color:'#fff4d7',backgroundColor:'#1b4138',padding:{x:3,y:2}}).setOrigin(.5,1).setDepth(py+1);this.townfolk.push({id:person.id,image:view,label:tag});}
     } else if(this.room==='neighborhood') {
@@ -3102,7 +3102,7 @@ export class WorldScene extends Phaser.Scene {
     this.revealRoom();
     this.events.once('shutdown', () => { this.clearHomeOpening();this.reducedMotion.removeEventListener('change',motionChanged);document.removeEventListener('focusin',readingFocus);document.removeEventListener('keydown', onDown); document.removeEventListener('keyup', onUp); window.removeEventListener('blur', clear); document.removeEventListener('visibilitychange', clear);document.removeEventListener('freeze', clear);window.removeEventListener('pagehide', clear); });
   }
-  private gardenLabelHit(text:Phaser.GameObjects.Text){
+  private gardenLabelHit(text:Phaser.GameObjects.Text|Phaser.GameObjects.Image){
     const b=text.getBounds(),minimum=44/this.cameras.main.zoom;
     return new Phaser.Geom.Rectangle(b.centerX-Math.max(b.width,minimum)/2,b.centerY-Math.max(b.height,minimum)/2,Math.max(b.width,minimum),Math.max(b.height,minimum));
   }

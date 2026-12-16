@@ -17,12 +17,44 @@ export function signVisibility(dx:number,dy:number,width:number,height:number){
   return Math.min(1,Math.max(0,margin/14));
 }
 
-/** Fixed world signs. Moving labels and hideable prompts keep a single text object. */
-export function wayplate(scene:Phaser.Scene,x:number,y:number,title:string,route=false,keepInView:boolean|{seal?:Phaser.GameObjects.Graphics;hidden?:()=>boolean}=false,depth=y,resident?:()=>{x:number;y:number}){
-  const text=scene.add.text(x,y,title,{
-    fontFamily:'Georgia,serif',fontStyle:'bold',fontSize:13,
-    color:route?'#382914':'#fff3d1',padding:{x:8,y:4}
-  }).setOrigin(route?0:.5,.5).setDepth(depth);
+type Follow=boolean|{seal?:Phaser.GameObjects.Graphics;hidden?:()=>boolean};
+type Sign=Phaser.GameObjects.Image|Phaser.GameObjects.Text;
+const style=(route:boolean)=>({
+  fontFamily:'Georgia,serif',fontStyle:'bold',fontSize:13,
+  color:route?'#382914':'#fff3d1',padding:{x:8,y:4}
+});
+
+// Keep only raster lettering from the finite town map. The image, board,
+// occlusion, hit bounds and camera listeners still belong to the new scene.
+// Never pass player strings, progress labels or inventory here.
+export function townLettering(scene:Phaser.Scene,x:number,y:number,title:string,kind:'route'|'landmark'|'commons'|'survey'){
+  const key='town-ink-'+kind+'-'+title;
+  if(!scene.textures.exists(key)){
+    const font=kind==='commons'?{fontFamily:'Georgia',fontSize:12,color:'#fff2c7',align:'center'}:
+      kind==='survey'?{fontFamily:'Georgia,serif',fontSize:13,color:'#343c36',backgroundColor:'#f3e6c5',padding:{x:9,y:5}}:
+      style(kind==='route');
+    const original=scene.add.text(x,y,title,font);
+    const canvas=original.canvas;
+    const cached=scene.textures.createCanvas(key,canvas.width,canvas.height);
+    if(!cached)return original;
+    cached.context.drawImage(canvas,0,0);
+    cached.refresh();
+    original.destroy();
+  }
+  return scene.add.image(x,y,key);
+}
+
+export function townWayplate(scene:Phaser.Scene,x:number,y:number,title:string,route:boolean,depth=y,resident?:()=>{x:number;y:number}){
+  const text=townLettering(scene,x,y,title,route?'route':'landmark');
+  return mount(scene,x,y,text,route,route,depth,resident);
+}
+
+export function wayplate(scene:Phaser.Scene,x:number,y:number,title:string,route=false,keepInView:Follow=false,depth=y,resident?:()=>{x:number;y:number}){
+  return mount(scene,x,y,scene.add.text(x,y,title,style(route)),route,keepInView,depth,resident);
+}
+
+function mount<T extends Sign>(scene:Phaser.Scene,x:number,y:number,text:T,route:boolean,keepInView:Follow,depth:number,resident?:()=>{x:number;y:number}){
+  text.setOrigin(route?0:.5,.5).setDepth(depth);
   const w=text.width,h=text.height,left=-w/2,top=-h/2;
   const plate=scene.add.graphics().setPosition(x+(route?w/2:0),y).setDepth(depth-.01);
   plate.fillStyle(0x182e29,.24).fillRoundedRect(left+1,top+3,w,h,4);

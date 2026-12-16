@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {orchardTagPose} from '../src/phaser/OrchardTag.ts';
-import {fitTrailSign,signVisibility} from '../src/phaser/Wayplate.ts';
+import {fitTrailSign,signVisibility,townLettering} from '../src/phaser/Wayplate.ts';
 
 test('Inkwood labels and their seals stay whole at either edge as the camera moves',()=>{
  for(const w of [75,111,143])for(const seal of [false,true]){
@@ -53,4 +53,33 @@ test('harvest signs keep the whole label in frame and clear the resident and bot
   assert.equal(pose(view.right+10,135).alpha,0);
   assert.equal(pose(view.left+width/2,135).alpha,1);
  }
+});
+
+test('town lettering shares only painted glyphs across signs and returns',()=>{
+ const keys=new Set<string>();
+ let draws=0,disposals=0;
+ const scene={
+  textures:{
+   exists:(key:string)=>keys.has(key),
+   createCanvas(key:string){
+    keys.add(key);
+    return {context:{drawImage(){draws++;}},refresh(){}};
+   },
+  },
+  add:{
+   text:()=>({canvas:{width:112,height:24},destroy(){disposals++;}}),
+   image:(x:number,y:number,key:string)=>({x,y,key,alpha:1}),
+  }
+ } as unknown as Parameters<typeof townLettering>[0];
+ const first=townLettering(scene,10,20,'Pine deadfall','landmark');
+ first.alpha=0;
+ for(let visit=0;visit<25;visit++){
+  const second=townLettering(scene,30,40,'Pine deadfall','landmark');
+  assert.notEqual(first,second);
+  assert.deepEqual([second.x,second.y,second.alpha],[30,40,1]);
+ }
+ assert.deepEqual([keys.size,draws,disposals],[1,1,1]);
+ townLettering(scene,10,20,'Pine deadfall','route');
+ townLettering(scene,10,20,'Allotment','landmark');
+ assert.deepEqual([keys.size,draws,disposals],[3,3,3]);
 });

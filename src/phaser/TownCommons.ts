@@ -4,7 +4,7 @@ import {streetDetail} from './StreetDetail.ts';
 import {postRoad} from './PostRoad.ts';
 import {picnicShelter} from './PondPavilion.ts';
 import {commonsGrass} from './CommonsGrass.ts';
-import {wayplate} from './Wayplate.ts';
+import {townLettering,townWayplate} from './Wayplate.ts';
 import {meadowStones} from './StormScenery.ts';
 import {center} from '../art/storm-weather.ts';
 import {marketHall,marketInside,wildflowers} from './MarketArt.ts';
@@ -18,7 +18,7 @@ import {marketPaving} from './MarketPaving.ts';
 import {drawTownRoads,plaza} from './TownRoads.ts';
 import {drawTownWater} from './TownWater.ts';
 /** Original world-space scenery; no scaled-up town bitmap or viewport wash. */
-export function drawTownCommons(scene:Phaser.Scene,signs:CommonsSign[]=[],pondWatch=false){
+export function drawTownCommons(scene:Phaser.Scene,signs:CommonsSign[]=[],pondWatch=false,resident?:()=>{x:number;y:number}){
  const polygon=(g:Phaser.GameObjects.Graphics,points:Array<{x:number;y:number}>)=>{g.beginPath().moveTo(points[0].x,points[0].y);for(let i=1;i<points.length;i++)g.lineTo(points[i].x,points[i].y);g.closePath().fillPath();};
  const brush=(g:Phaser.GameObjects.Graphics,x:number,y:number,rx:number,ry:number,seed:number)=>polygon(g,brushContour(x,y,rx,ry,seed));
  const occluders:Array<{image:Phaser.GameObjects.Graphics|Phaser.GameObjects.Image;x:number;y:number;width:number;height:number;stall?:import('../game/walk-in.ts').WalkIn}>=[];
@@ -85,9 +85,9 @@ export function drawTownCommons(scene:Phaser.Scene,signs:CommonsSign[]=[],pondWa
    stop.id==='commons-orchard'?{x:stop.point.x-1.95,y:stop.point.y}:stop.point;
   const layout=commonsSignLayout(stop.id,stop.name,post),b=layout.board;signs.push(layout);
   const sign=scene.add.graphics().setDepth(layout.baseY-36);sign.fillStyle(0x967b56).fillRect(layout.x-3,b.y+b.height-2,6,layout.baseY-b.y-b.height+2);sign.fillStyle(0x193f37).fillRoundedRect(b.x,b.y,b.width,b.height,4).lineStyle(2,0xbd9559).strokeRoundedRect(b.x,b.y,b.width,b.height,4);
-  scene.add.text(layout.x,b.y+b.height/2,layout.title,{fontFamily:'Georgia',fontSize:12,color:'#fff2c7',align:'center'}).setOrigin(.5).setDepth(layout.baseY-35);
+  townLettering(scene,layout.x,b.y+b.height/2,layout.title,'commons').setOrigin(.5).setDepth(layout.baseY-35);
  }
- for(const [x,y,text]of [[40,25,'East Commons →'],[69,20,'Riverwalk ↑'],[71,46,'Orchard →'],[49,76,'Old square ↑']] as const)wayplate(scene,x*TILE,y*TILE+12,text,true,true);
+ for(const [x,y,text]of [[40,25,'East Commons →'],[69,20,'Riverwalk ↑'],[71,46,'Orchard →'],[49,76,'Old square ↑']] as const)townWayplate(scene,x*TILE,y*TILE+12,text,true,y*TILE+12,resident);
  return occluders;
 }
 

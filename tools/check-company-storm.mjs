@@ -56,6 +56,12 @@ async function enter(name,phone=false){
   await p.screenshot({path:folder+'/arrival-failure-'+name+'.png'});
   throw error;
  }
+ // Follow the thunder can carry a caster across the entire warning
+ // between cast and reveal. Start both deliberate dodges at rest.
+ await p.waitForFunction(()=>{
+  const player=window.__pilot.snapshot();
+  return !player.walking&&!player.locked;
+ },null,{timeout:10000});
  let location=(await read(p)).location;
  for(let retry=0;retry<12&&!nearStorm(location);retry++){
   await p.waitForTimeout(300);

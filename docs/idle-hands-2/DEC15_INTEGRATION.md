@@ -1,5 +1,7 @@
 # December 15 · A trip worth making
 
+[Verified private build and timings](../evidence/IH2-248/DEC15-PM.md#verified-evening-package) · cae8d6cd. A clean build matched the extracted ZIP. All 1,395 local tests passed. The full 600/602 browser result belongs to an earlier revision. Both misses passed on this build. The first workshop exit still takes about 200 ms. Record a hardware baseline before expanding the route.
+
 Follow the [permanent world direction](CONTINUOUS_WORLD.md) for crafting, exploration, combat, walk-in buildings, streaming and performance. Start with the Market Shelter and an isolated wilderness boundary. Keep existing maps and saves intact.
 
 The owner’s morning direction applies across IH2-248 and the remaining roadmap. Keep the active task open until its combat acceptance evidence is complete. Treat the following work as planned until a dated checkpoint identifies a playable build. Keep the solo save, practice town and stand-alone demonstrations distinct in every report.

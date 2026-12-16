@@ -2,7 +2,8 @@
 
 - [x] Confirm preview leaves the displayed print alone, visit the stand, reframe and reload at 108aa963. Check the old standing point.
 - [x] Rehearse ten local seats on 108aa963, then verify two Stormhart participants after a restart.
-- [ ] Preserve saves and the previous narrated package. Compare a clean candidate with the approved target in an isolated checkout before considering consolidation. Rerun the entire browser suite on one revision and resolve every failure.
+- [x] Preserve the previous narrated package, verify the new ZIP against a clean rebuild and rehearse the save upgrade on a disposable copy.
+- [ ] Compare a clean candidate with the approved target in an isolated checkout before considering consolidation. Rerun the entire browser suite on one revision and resolve every failure.
 - [ ] Check the first half hour with an uncoached player. Verify physical controls, battery, long-session graphics memory, real phone frame pacing and workshop return spikes before expanding terrain. No release approval.
 
 ## December 15 · Over the gate

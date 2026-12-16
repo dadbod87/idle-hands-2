@@ -355,3 +355,32 @@ At 108aa963 ten independent browser contexts each saw nine peers. First canvas t
 The first full server run on 108aa963 could not load the trail sign tests. New garden classes used parameter properties which the native Node runner cannot strip. At cae8d6cd both classes use explicit fields without changing their artwork or save format. All 18 focused local checks passed. Eight browser cases on this revision covered the arch, the sixth flower and bee, all four post return sizes, the northward turn and the indoor lamps. The last two address the earlier 0672716d misses.
 
 Final arrival screenshots show the square header entirely above the canvas at 667 × 375, 1280 × 800, 320 × 640 and 390 × 844. The resident starts at (24, 25) in all four. Marlow and the boarding house sign are clear at the originally reported sizes. These matched captures use a controlled clear daytime sky.
+
+## Verified evening package
+
+Playable source on feat/stormhart-footwork is `cae8d6cdac7c779c0bd0dd8834feb8441b459d04`. The private ZIP `Idle-Hands-2-solo-cae8d6cd.zip` has SHA-256 `936270b0cb3e00ed5cf1eb613928025f3f8e9a6fa5db1af014a600d5695eceef`. A clean clone rebuilt every extracted file byte for byte. The earlier e67869ee ZIP remains separate and its checksum is unchanged. Packages, browser profiles and recordings remain local.
+
+- Node 24 and disposable PostgreSQL 16 completed 1,395 tests, zero failed, skipped or canceled. Actual database restart checks preserved housing, receipts, deadlines, active outing, journal, signed session and a decorated workshop with a job. Plan validation covered 195 tasks, 10 tracker tests and 48 design candidates. This does not close IH2-248.
+- On the packaged build, offline Chrome at 320 and 1440 completed the chart, pocket, garden and reload checks. The crossing, fitting room and saved dye passed at 320, 844 and 1440. The crossing check exercised progressive word opacity, pause and immediate visibility under reduced motion.
+- A fresh 360 × 740 automated touch run from the ferry used normal controls for eight minutes. Plant a radish, take Pip’s parcel, complete the hearing, fit the pearl and lens, follow the moths, escape the Bailiff and press the signed leaf. Return via the boat, hang the sunset, earn Rootglass, weave and equip the sash. Survive both physical crab patterns, wear the pin, earn star enamel, lay the rug and harvest. The final reload showed one planter and one radish. No external requests or page errors were recorded. This is scripted routing with known answers. A human first half hour remains unobserved.
+- The earlier trip checker stopped on a bad assertion in the script at the preview. With that corrected, fresh trips completed on both 108aa963 and cae8d6cd. A separate in-place upgrade from the older solo ZIP on a disposable profile preserved the garden, inventory, mute and zero levels. One harvest survived restart. In two offline tabs the saved stand followed switching, removal and repeated display. Canceling a preview kept the previous print and frame.
+- The clean local company run on cae8d6cd admitted ten independent Chromium contexts with nine peers each. First canvas ranged from 359 to 1,501 ms on this host. Wrong password, fixture login and seat 11 were refused. The separate Stormhart pair confirmed keyboard and emulated touch movement, a late Spark without mutation, victory and persistence after host restart. This was a local rehearsal.
+- The follow-up browser group on 108aa963 passed 46 music, scenery and town cases. The Briar case failed to connect to its dedicated fixture. A subsequent general town had no Briar Rowan. On cae8d6cd the dedicated Briar town and both solo return cases passed. Keep these targeted reruns separate from the 600/602 full snapshot above.
+- The private gallery checked 121 matched pairs, 31 stills and 20 clips. Each recording played and had a non-silent decoded audio track. Maximum duration difference was 63 ms. A separate 20-image record follows just the fresh character. No portfolio change.
+
+### First visit and warm returns
+
+Desktop Chrome offline, alternating e67869ee and cae8d6cd. Each build had ten fresh pages per viewport at 390 × 844 and 1280 × 800. Six three-second eastward walks per build and viewport used clear daytime light. Times below are medians. Walking counts are animation callback intervals over approximately three seconds. Script time is the browser counter delta per interval. These short samples cannot certify a device frame rate.
+
+| View | Ready ms | Next frame ms | Walk intervals | Script ms per interval |
+|---|---:|---:|---:|---:|
+| e67869ee · 390 | 489.4 | 509.3 | 181 | 9.18 |
+| cae8d6cd · 390 | 491.6 | 509.3 | 181 | 5.05 |
+| e67869ee · 1280 | 495.5 | 515.0 | 177.5 | 10.43 |
+| cae8d6cd · 1280 | 503.2 | 515.6 | 178.5 | 5.91 |
+
+A separate clear dusk test loaded the same progressed workshop save and walked out once per new page. Widths 390 and 1280, height 800, immediate walk and two-second dwell, alternating order, 16 exits per build. Median first exit was 199.9 → 203.4 ms. Median creation was 84.2 → 89.6 ms and paint was 45.8 → 39.0 ms. Worst individual exit was 244.0 → 218.6 ms. The first square still takes roughly a fifth of a second. Profile first-use work in scene creation and painting separately before enlarging terrain.
+
+At 108aa963 a 16-minute follow-up to the earlier 32-minute run recorded 96 transitions, zero hidden landings or retries. First workshop return took 221.8 ms. The next 15 ranged from 38.3 to 58.5 ms. Median trail return was 35.6 ms. At laps 1 and 16, sampled JavaScript heap after collection was 23.55 and 24.56 MB. Both had 20,233 nodes, 481 handlers, one canvas and 50.45 MB of backing storage. No claim about physical phone battery, graphics memory or leak freedom follows from these samples.
+
+Keep the branch intact. Before consolidation, record both tips and recovery packages, review the cumulative diff by shared authority, save format and client changes, then validate a separate candidate with clean migration copies, the full browser suite, multiplayer and physical devices. Compare the same first trip before requesting a merge decision.

@@ -71,7 +71,7 @@ test('Clockwork and moth cues use the activity mix and return quietly to silence
  }
 });
 
-import {MothFlight} from '../src/phaser/Moonpool.ts';
+import {blockedPerches,MothFlight} from '../src/phaser/Moonpool.ts';
 test('Stamp flies above the hat on a turn, keeps the side on stairs and settles without motion',()=>{
  const flight=new MothFlight();
  assert.equal(flight.step('east',16,false).x,-42);
@@ -101,4 +101,19 @@ test('duel cues have distinct lengths, bounded peaks and silent edges on the com
   }
   assert.equal(lengths.size,HEARING_CUES.length);
  }
+});
+
+test('Stamp changes shoulders to leave visible captions clear and keeps the original preference',()=>{
+ const sign={x:142,y:32,displayWidth:54,displayHeight:23,visible:true,alpha:1,originX:.5,originY:.5};
+ const left={...sign,x:58};
+ const flight=new MothFlight();
+ const at=(...signs:typeof sign[])=>flight.step('north',16,true,blockedPerches(100,100,signs));
+ assert.equal(at(sign).x,-42);
+ assert.equal(at(left).x,42);
+ assert.equal(at(left,sign).y,-98);
+ assert.equal(at({...sign,visible:false}).x,42);
+ assert.equal(at({...sign,alpha:.1}).x,42);
+ assert.equal(at({...sign,y:105}).x,42);
+ assert.equal(at(sign).x,-42);
+ assert.equal(at().x,42);
 });

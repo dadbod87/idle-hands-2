@@ -281,19 +281,37 @@ export class MoonpoolArt{
 // Stamp keeps a little distance from the resident. The wings hinge separately
 // so the satchel and antennae stay steady during each downstroke.
 // Fly above trailing pets and swing over the hat rather than across the face.
+type FlightSign=Pick<Phaser.GameObjects.Text,'visible'|'alpha'|'x'|'y'|'displayWidth'|'displayHeight'|'originX'|'originY'>;
+// Positions and dimensions are in world pixels, including phone sign scaling.
+// Allow for the wing tips, the deputy cap and the full idle bob.
+export function blockedPerches(x:number,y:number,signs:readonly FlightSign[]){
+ let blocked=0;
+ for(const sign of signs){
+  if(!sign.visible||sign.alpha<.5||Math.abs(y-68-sign.y)>100)continue;
+  const top=sign.y-sign.displayHeight*sign.originY;
+  if(y-68<top-18||y-68>top+sign.displayHeight+22)continue;
+  const left=sign.x-sign.displayWidth*sign.originX-18,right=left+sign.displayWidth+36;
+  if(x-42>left&&x-42<right)blocked|=1;
+  if(x+42>left&&x+42<right)blocked|=2;
+  if(blocked===3)break;
+ }
+ return blocked;
+}
 // East and west change shoulders. Keep the last side while walking vertically.
 export class MothFlight{
  private side=1;
  private target=1;
  private time=0;
  private started=false;
- step(facing:Facing,delta:number,reduced:boolean){
+ step(facing:Facing,delta:number,reduced:boolean,blocked=0){
   if(facing==='east')this.target=-1;
   if(facing==='west')this.target=1;
-  if(!this.started||reduced||delta>400)this.side=this.target;
+  // If both sides are occupied hold the crest of the normal flight arc.
+  const dest=blocked===3?0:blocked===1?1:blocked===2?-1:this.target;
+  if(!this.started||reduced||delta>400)this.side=dest;
   else{
    const travel=Math.min(delta,75)/180;
-   this.side+=Math.max(-travel,Math.min(travel,this.target-this.side));
+   this.side+=Math.max(-travel,Math.min(travel,dest-this.side));
   }
   this.started=true;
   if(!reduced)this.time+=Math.min(delta,60);
@@ -323,6 +341,7 @@ export class PostMoth{
  private indicator:Ink;
  private cap:Ink;
  get scouting(){return this.indicator.visible;}
+ get perch(){return {x:this.body.x,y:this.body.y};}
  private bag:Ink;
  private finish='';
  constructor(scene:Phaser.Scene,x:number,y:number){
@@ -354,7 +373,7 @@ export class PostMoth{
   body.fillStyle(ink).fillRect(-6,3,12,9).fillStyle(0xffecc4).fillRect(-5,4,10,7);
   body.lineStyle(1,0x8c543e).lineBetween(-5,4,0,8).lineBetween(0,8,5,4);
  }
- move(x:number,y:number,facing:Facing,delta:number,reduced:boolean,bag:{color:string;trim:string}|null=null,target:{x:number;y:number}|null=null,deputy=false){
+ move(x:number,y:number,facing:Facing,delta:number,reduced:boolean,bag:{color:string;trim:string}|null=null,target:{x:number;y:number}|null=null,deputy=false,signs:readonly FlightSign[]=[]){
   if(this.cap.visible!==deputy)this.cap.setVisible(deputy);
   const finish=bag?.color??'';
   if(finish!==this.finish){
@@ -367,7 +386,7 @@ export class PostMoth{
       .fillStyle(ink).fillCircle(0,9,2.6).fillStyle(0xffda6c).fillCircle(0,9,1.5);
    }
   }
-  const pose=this.flight.step(facing,delta,reduced);
+  const pose=this.flight.step(facing,delta,reduced,target?0:blockedPerches(x,y,signs));
   const next=this.scout.step(x+pose.x,y+pose.y,target,delta,reduced);
   this.indicator.setVisible(next.perched);
   this.body.setPosition(next.x,next.y).setDepth(Math.max(y,next.y+55)+1);

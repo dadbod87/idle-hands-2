@@ -153,3 +153,22 @@ test('the rose gate opens, reverses and reuses the garden approach without enter
  expect(count()).toBe(1);
  expect(errors).toEqual([]);
 });
+
+test('Stamp leaves the bed sign legible after entry and rotation',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.addInitScript(()=>{
+  localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'garden',position:{x:9,y:14}}));
+  for(const id of ['letter','follow'])localStorage.setItem('ih2:solo:moonpool:v1:'+id,'1');
+ });
+ await page.setViewportSize({width:360,height:740});
+ await page.goto('/');
+ await expect.poll(()=>page.evaluate(()=>(window as any).__pilot?.metrics().ready)).toBe(true);
+ for(const [width,height] of [[360,740],[667,375],[320,640],[1120,760]]){
+  await page.setViewportSize({width,height});
+  await settledGardenViewport(page);
+  await expect.poll(async()=>{
+   const v=await visual(page),mark=v.garden.labels.find((l:any)=>l.target==='garden-beds').hitBounds;
+   return v.postMoth&&v.postPerch.x+15<mark.x;
+  }).toBe(true);
+ }
+});

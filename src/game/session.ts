@@ -1,3 +1,4 @@
+import {hollowVerge} from './hollow-verge.ts';
 import {picnicStop,pavilion} from './pond-pavilion.ts';
 import {insideStall} from './walk-in.ts';
 import {MOONPOOL,CAVE_START} from './moonpool.ts';
@@ -6,7 +7,7 @@ import {meadowArrival} from './meadow-arrival.ts';
 import {MEADOW} from './stormhart.ts';
 import {LOWER_RECOVERY_STOP} from './lower-recovery.ts';
 import {patches} from './hollow-preserves.ts';
-import {BRIAR_HOLLOW,HOLLOW_START,HOLLOW_NORTH,HOLLOW_POSTS} from './briar-hollow-room.ts';
+import {BRIAR_HOLLOW,HOLLOW_START} from './briar-hollow-room.ts';
 import {DEPTHS_HATCH, START, LOWER_START, isLowerRoom} from './lower-pumpworks-room.ts';
 import {MOSSBANK_VALLEY_ROAD,VALLEY_ENTRY} from './hidden-valley-room.ts';
 import {SEWING_TABLE} from './tailoring.ts';
@@ -56,6 +57,10 @@ export class Session {
   private permitsPracticeRoom(room:Room){
     if(room==='hidden-valley')return this.hasLodging||!!this.mossbankValleyStops;
     return isLowerRoom(room) ? this.sharedPumpworks : this.hasLodging || (room==='pumpworks'||room==='lodging')&&this.sharedPumpworks;
+  }
+  walkingTo(point:Point){
+    const goal=this.path.at(-1);
+    return !!goal&&goal.x===point.x&&goal.y===point.y;
   }
   get hasLodging(): boolean { return !!this.squareLayout; }
   private roomGeometry(room: Room = this.room): World | undefined {
@@ -166,9 +171,7 @@ export class Session {
       const goal=(s:Stop)=>s.point.x===to.x&&s.point.y===to.y;
       const inReach=patches.some(p=>Math.hypot(p.point.x-this.position.x,p.point.y-this.position.y)<1.5);
       if(patches.some(goal)||inReach&&this.fruitStops.some(goal)){
-        const {left,right,y}=HOLLOW_POSTS,hollow=worlds[BRIAR_HOLLOW];
-        const outer:World={...hollow,blocked:[...hollow.blocked,[left+.5,HOLLOW_NORTH+.5,right-left,y-HOLLOW_NORTH]]};
-        if(canStand(this.room,this.position,outer)&&canStand(this.room,to,outer))geometry=outer;
+        if(canStand(this.room,this.position,hollowVerge)&&canStand(this.room,to,hollowVerge))geometry=hollowVerge;
       }
     }
     this.path = routeTo(this.room, this.position, to,geometry);

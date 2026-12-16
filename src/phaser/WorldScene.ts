@@ -1,6 +1,7 @@
 import {exposedCheek} from '../game/overtime.ts';
 import {onTackleTin} from './RiverLanding.ts';
 import {PlanterTenant} from './PlanterTenant.ts';
+import {hiveLookout} from '../game/hollow-verge.ts';
 import {HollowPicnic} from './HollowPicnic.ts';
 import type {SoloHollow} from '../game/solo-hollow.ts';
 import {DepotStock} from './DepotStock.ts';
@@ -1693,6 +1694,7 @@ export class WorldScene extends Phaser.Scene {
   briarWon?:()=>boolean;
   briarChalk=true;
   briarPrintReady?:()=>boolean;
+  onScoutFlight?:()=>void;
   onBailiffStrike?:()=>boolean;
   briarNow=Date.now;
   briarAtmosphere(){return this.briarArt?.atmosphere()??null;}
@@ -3176,6 +3178,14 @@ export class WorldScene extends Phaser.Scene {
         }
         if(this.room===BRIAR_HOLLOW&&this.briarArt?.hitsBailiff(pos)&&this.onBailiffStrike?.())return;
         if(this.room===BRIAR_HOLLOW&&this.picnicArt&&this.picnicRound){
+          const verge=this.picnicArt.scout.path(pos,this.session.position);
+          if(verge){
+            if(verge.length){
+              if(this.session.walkPath(verge))this.onScoutFlight?.();
+              else this.onWalkFailure?.();
+            }
+            return;
+          }
           const apron=this.picnicArt.skep.approach(pos,this.picnicRound);
           if(apron){
             if(!this.session.walk(apron))this.onWalkFailure?.();
@@ -3986,7 +3996,7 @@ export class WorldScene extends Phaser.Scene {
     this.tenant?.pose(x,y,this.time.now,this.ambientEnabled);
     if(this.briarArt){
       this.briarArt.paint(duel??null,duelNow,delta,this.reducedMotion.matches,this.briarPrintReady?.()??false,this.briarChalk,this.session.position,this.mossLight,!!this.picnicRound?.picnic?.stuck);
-      if(this.picnicArt&&this.picnicRound)this.picnicArt.paint(this.picnicRound,this.reducedMotion.matches);
+      if(this.picnicArt&&this.picnicRound)this.picnicArt.paint(this.picnicRound,this.reducedMotion.matches,this.session.walkingTo(hiveLookout));
       this.briarArt.paintFireflies(this.sky?.calmNight()??false,this.ambientEnabled,delta);
     }
     if(this.houseView)this.houseView.setVisible(true);this.drawNeighborhood();

@@ -1,3 +1,4 @@
+import {HollowScout} from './HollowScout.ts';
 import {HollowHive} from './HollowHive.ts';
 import type Phaser from 'phaser';
 import type {Point} from '../game/world.ts';
@@ -24,6 +25,7 @@ function hamper(scene:Phaser.Scene,p:Point){
 
 export class HollowPicnic{
  readonly skep;
+ readonly scout;
  private baskets;
  private glints;
  private cake;
@@ -31,6 +33,7 @@ export class HollowPicnic{
  private crumbs;
  constructor(scene:Phaser.Scene){
   this.skep=new HollowHive(scene);
+  this.scout=new HollowScout(scene);
   this.baskets=hampers.map(p=>hamper(scene,p));
   this.glints=this.baskets.map(g=>{
    const glow=scene.add.graphics().setPosition(g.x,g.y-34).setDepth(g.depth+.5).setVisible(false);
@@ -60,7 +63,8 @@ export class HollowPicnic{
    if(g.visible&&round.offer(i)&&Math.abs(point.x-g.x)<=24&&Math.abs(point.y-g.y+15)<=22)return i;
   }
  }
- paint(round:SoloHollow,reduced:boolean){
+ paint(round:SoloHollow,reduced:boolean,following:boolean){
+  this.scout.paint(round,reduced,following);
   this.skep.paint(round,reduced);
   const v=round.view,bait=round.picnic,t=v?.serverAt??0;
   const live=v&&v.field.health>0&&!v.field.rematch&&!v.field.foe.variant&&round.healing>2&&v.field.snack;

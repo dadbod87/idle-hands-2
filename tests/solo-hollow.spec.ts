@@ -548,7 +548,7 @@ for(const [width,height] of [[360,740],[667,375],[1280,800]])test('Spend one jam
  }finally{await page.close();}
 });
 
-for(const [width,height] of [[360,740],[667,375],[1280,800]])test('Lure a rush into the western hive without jam or chalk · '+width,async({browser,baseURL},info)=>{
+for(const [width,height] of [[320,640],[360,740],[667,375],[1280,800]])test('Lure a rush into the western hive without jam or chalk · '+width,async({browser,baseURL},info)=>{
  const page=await browser.newPage({hasTouch:true,viewport:{width,height},reducedMotion:width===667?'reduce':'no-preference'});
  const faults:string[]=[];
  page.on('pageerror',e=>faults.push(e.message));
@@ -583,15 +583,37 @@ for(const [width,height] of [[360,740],[667,375],[1280,800]])test('Lure a rush i
     await page.screenshot({path:info.outputPath('miss.png')});throw e;
    });
   };
-  await walk(9.58,15.35);
-  await walk(7.28,15.26);
-  await walk(7.22,14.6);
-  await walk(7.22,12.8);
-  await walk(7.22,10.8);
   if(width===1280){
+   // Still free to ignore the scout and walk every step.
+   await walk(9.58,15.35);
+   await walk(7.28,15.26);
+   await walk(7.22,14.6);
+   await walk(7.22,12.8);
+   await walk(7.22,10.8);
    await walk(7.22,8.72);
    await walk(8.36,8.72);
   }else{
+   await page.screenshot({path:info.outputPath('scout-gate.png')});
+   if(width===320){
+    await tap(8.48,15.12);
+    await page.waitForFunction(()=>(window as any).__pilot.snapshot().position.x<11.8,null,{timeout:1600});
+    await page.keyboard.down('ArrowRight');
+    await page.waitForTimeout(230);
+    await page.keyboard.up('ArrowRight');
+    await page.waitForTimeout(250);
+    expect((await field()).player.x).toBeGreaterThan(11);
+    expect(await page.evaluate(()=>(window as any).__pilot.snapshot().walking)).toBe(false);
+   }
+   await tap(8.48,15.12);
+   if(width===360)await tap(8.48,15.12);
+   await page.waitForFunction(()=>{
+    const s=(window as any).__pilot.snapshot();
+    return Math.hypot(s.position.x-7.22,s.position.y-10.8)<.08&&!s.walking;
+   },null,{timeout:4300});
+   await page.waitForTimeout(300);
+   expect((await field()).foe.phase).toBe('patrol');
+   expect(await page.evaluate(()=>localStorage.getItem('ih2:solo:briar:v1:comb'))).toBeNull();
+   await page.screenshot({path:info.outputPath('scout-near.png')});
    await page.waitForTimeout(65);
    await tap(7.04,7.29); // aim at the straw, not the walkable stones
    await page.waitForFunction(()=>{

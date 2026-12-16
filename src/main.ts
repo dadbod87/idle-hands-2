@@ -2794,6 +2794,7 @@ const chalkKey='ih2:briar-chalk:v1';
 try{scene.briarChalk=localStorage.getItem(chalkKey)!=='off';}catch{/* Keep the default. */}
 scene.briarPrintReady=()=>briarPrintAvailable()&&!hasLeaf();
 scene.briarNow=briarClock;
+scene.onScoutFlight=()=>music.cue('scout-flight');
 scene.onBailiffStrike=()=>briarControls.strikeBody();
 window.addEventListener('keydown',event=>briarControls.keyPress(event));
 function currentObjective(){return town?.snapshot?sharedObjective(town.snapshot,town.serverNow()):questStep(workshop.state);}

@@ -277,3 +277,22 @@ test('The candle needs earned comb and a complete roll. Stale lighting controls 
  assert.equal(lightTaper(s,'comb',6),false);
  assert.equal(candleState(s),'comb');
 });
+
+import {hiveLookout,scoutPath} from '../src/game/hollow-verge.ts';
+test('The gate scout can be followed from either fruit patch without enrolling in a bout',()=>{
+ for(const start of [HOLLOW_START,...patches.map(p=>p.point)]){
+  const s=new Session(undefined,undefined,true);
+  s.enter(BRIAR_HOLLOW);
+  s.position={...start};
+  assert.ok(s.walkPath(scoutPath(start)));
+  assert.ok(s.walkingTo(hiveLookout));
+  for(let i=0;i<1000&&s.path.length;i++){
+   s.tick(24);
+   assert.equal(inHollow(s.position),false,JSON.stringify(s.position));
+  }
+  assert.deepEqual(s.position,hiveLookout);
+  assert.equal(s.walkingTo(hiveLookout),false);
+  assert.equal(s.takeArrival(),undefined);
+ }
+ assert.deepEqual(scoutPath({x:10,y:9}),[]);
+});

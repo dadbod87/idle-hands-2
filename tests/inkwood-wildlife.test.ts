@@ -114,7 +114,7 @@ import {cueLane,effectChannel} from '../src/audio/world-sounds.ts';
 import {AUDIO_RATE} from '../src/design/audio-sketch.ts';
 test('each woodland visitor has its own quiet call away from footsteps and rewards',()=>{
  const lengths=new Set<number>();
- for(const cue of Object.values(calls)){
+ for(const cue of [...Object.values(calls),'scout-flight'] as const){
   const wave=woodlandCall(cue,AUDIO_RATE);
   const peak=wave.reduce((a,b)=>Math.max(a,Math.abs(b)),0);
   lengths.add(wave.length);
@@ -124,5 +124,5 @@ test('each woodland visitor has its own quiet call away from footsteps and rewar
   assert.notEqual(cueLane(cue),cueLane('gather'));
   assert.notEqual(cueLane(cue),'footfall');
  }
- assert.equal(lengths.size,3);
+ assert.equal(lengths.size,4);
 });

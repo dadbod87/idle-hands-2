@@ -1,5 +1,5 @@
 import {kitchen,counters,actionSound,type KitchenCue,type CounterCue} from './pan-and-counters.ts';
-import {calls,woodlandCall,type Call} from './inkwood-calls.ts';
+import {calls,takeoff,woodlandCall,type Call} from './inkwood-calls.ts';
 import {gullFlight} from './quay-gulls.ts';
 import {lampCrossing} from './lamp-crossing.ts';
 import {refrain} from '../game/pond-pavilion.ts';
@@ -25,7 +25,7 @@ export function effectChannel(cue:WorldCue):EffectChannel{
   return cue!=='equip'&&FIELD_CUES.some(c=>c===cue)?'combat':'activity';
 }
 export function cueLane(cue:WorldCue){
-  if(cue==='gull-flight'||cue===calls.fox||cue===calls.owl||cue===calls.snail)return 'street';
+  if(cue===takeoff||cue==='gull-flight'||cue===calls.fox||cue===calls.owl||cue===calls.snail)return 'street';
   if(steps.some(step=>step===cue))return 'footfall';
   if(cue==='field-rank')return 'field-promotion';
   if(cue==='trade-rank'||cue==='trade-mastery')return 'promotion';
@@ -178,7 +178,7 @@ export class WorldSounds {
       for(const cue of [...kitchen,...counters])add(cue,actionSound(cue,AUDIO_RATE));
       for(const cue of FIELD_CUES)add(cue,renderFieldCue(cue,AUDIO_RATE));
       for(const cue of shuttleCues)add(cue,shuttleSound(cue,AUDIO_RATE));
-      for(const call of Object.values(calls))add(call,woodlandCall(call,AUDIO_RATE));
+      for(const call of [...Object.values(calls),takeoff] as const)add(call,woodlandCall(call,AUDIO_RATE));
       add('gull-flight',gullFlight(AUDIO_RATE));
       add('lamp-crossing',lampCrossing(AUDIO_RATE));
       for(const step of steps)add(step,renderStep(step,AUDIO_RATE));

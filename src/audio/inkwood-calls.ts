@@ -1,11 +1,25 @@
 import type {Animal} from '../game/inkwood-wildlife.ts';
 
 export const calls={fox:'fox-chuff',owl:'owl-answer',snail:'snail-pop'} as const satisfies Record<Animal,string>;
-export type Call=typeof calls[Animal];
+export const takeoff='scout-flight';
+export type Call=typeof calls[Animal]|typeof takeoff;
 
 // A breath through leaves, two soft falling hoots, or a pair of wet pops.
 // Keep the woodland calls well below combat warnings.
 export function woodlandCall(id:Call,rate:number){
+ if(id===takeoff){
+  // One short lift and a quieter turn. Wind down before the next footfall.
+  const pcm=new Float32Array(Math.ceil(rate*.349));
+  let phase=0;
+  for(let i=0;i<pcm.length;i++){
+   const u=i/(pcm.length-1);
+   const beat=Math.sin(Math.PI*u);
+   phase+=2*Math.PI*(186+89*beat+6*Math.sin(28*u))/rate;
+   pcm[i]=beat*beat*(.64+.36*Math.cos(11*u-2))*
+    (.049*Math.sin(phase)+.024*Math.sin(phase*2)+.012*Math.sin(phase*4));
+  }
+  return pcm;
+ }
  const owl=id==='owl-answer',fox=id==='fox-chuff';
  const pcm=new Float32Array(Math.ceil(rate*(owl?.813:fox?.437:.293)));
  let seed=169,air=0,low=0;

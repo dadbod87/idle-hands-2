@@ -361,24 +361,28 @@ for(const width of [360,960])test('Double entry · outwit two claws and return w
   await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.snapshot().nearby),{timeout:16000}).toBe('mica-seam');
   await page.locator('#interact').tap();
   await tap('Double entry · Face both claws');
+  // Sample both claws, cue and canvas in one frame. A separate locator
+  // round trip for each can spend the tell measuring instead of dodging.
   const step=async(dx:number)=>{
    const at=await page.evaluate(x=>{
-    const p=(window as any).__pilot,t=p.metrics().visual.bankRun.target;
-    return p.screenPoint(t.x+x,t.y);
+    const p=(window as any).__pilot,lock=p.metrics().visual.bankRun;
+    const t=lock.target,point=p.screenPoint(t.x+x,t.y);
+    const rect=document.querySelector('canvas')!.getBoundingClientRect();
+    return {x:rect.x+point.x,y:rect.y+point.y,lock,cue:document.querySelector('#feedback')?.textContent};
    },dx);
-   const rect=(await page.locator('canvas').boundingBox())!;
-   await page.touchscreen.tap(rect.x+at.x,rect.y+at.y);
+   await page.touchscreen.tap(at.x,at.y);
+   return at;
   };
   for(const i of [0,1,2]){
    await phase('tell');
-   const lock=(await visual()).bankRun;
    const direction=i===1?-1:1;
+   const {lock,cue}=await step(direction*2.45);
+   expect(lock.phase).toBe('tell');
    if(i){
     expect(Math.sign(lock.second.x-lock.target.x)).toBe(-direction);
-    await expect(page.locator('#feedback')).toContainText(i===1?'Dodge left':'Dodge right');
-    await shot('warning'+i);
+    expect(cue).toContain(i===1?'Dodge left':'Dodge right');
    }else expect(lock.second).toBeUndefined();
-   await step(direction*2.45);
+   if(i)await shot('warning'+i);
    await phase('impact');
    if(i===1)await shot('both');
    await phase('return');

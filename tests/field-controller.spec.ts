@@ -28,20 +28,26 @@ async function controller(page:Page,baseURL:string,area:'square'|'clearing'|'cav
  const ready=()=>page.waitForFunction(()=>(window as any).__pilot?.metrics()?.ready);
  await ready();
  const set=(x=0,button=-1,connected=true)=>page.evaluate(s=>{(window as any).pad=s;},{x,button,connected});
- const press=async(id:number)=>{
-  const sampled=async()=>{
-   const before=await page.evaluate(()=>(window as any).samples);
-   await page.waitForFunction(count=>(window as any).samples>count,before,{timeout:2500});
+ // Use the browser's input polling clock. IPC and trace snapshots
+ // between neutral, press and release can cost an entire opening.
+ const press=(id:number,counter=false)=>page.evaluate(async({id,counter})=>{
+  const w=window as any;
+  async function until(read:()=>boolean,ms:number){
+   const deadline=performance.now()+ms;
+   while(!read()){
+    if(performance.now()>=deadline)throw Error('No controller poll or visible counter opening');
+    await new Promise(requestAnimationFrame);
+   }
+  }
+  const sampled=async(button:number)=>{
+   const start=w.samples;
+   w.pad={x:0,button,connected:true};
+   await until(()=>w.samples>start,2500);
   };
-  // Wait for an actual neutral poll and hold for a sampled edge, even if
-  // the browser is busy drawing the first scene.
-  await set();await sampled();
-  const before=await page.evaluate(id=>{
-   const w=window as any;w.pad.button=id;return w.samples;
-  },id);
-  try{await page.waitForFunction(count=>(window as any).samples>count,before,{timeout:2500});}
-  finally{await set();}
- };
+  await sampled(-1);
+  if(counter)await until(()=>!!document.querySelector('[data-counter]:enabled')?.getClientRects().length,6500);
+  try{await sampled(id);}finally{w.pad.button=-1;}
+ },{id,counter});
  const tap=(name:string)=>page.getByRole('button',{name,exact:true}).click();
  const x=()=>page.evaluate(()=>(window as any).__pilot.snapshot().position.x);
  return {errors,ready,press,tap,set,x};
@@ -95,7 +101,7 @@ test('Standard controller · survive a silent Moonpool retry with three physical
 });
 
 test('Standard controller · dodge and answer the Bailiff twice with the feedback covered',async({page,baseURL},info)=>{
- const {errors,tap,press,set,x}=await controller(page,baseURL!,'clearing');
+ const {errors,tap,press}=await controller(page,baseURL!,'clearing');
  await tap('Inspect Briar Hollow');await tap('Enter the safe clearing');
  await expect(page.locator('.briar-phase')).toHaveText('Safe trail');
  await page.addStyleTag({content:'#feedback{visibility:hidden!important}'});
@@ -106,13 +112,23 @@ test('Standard controller · dodge and answer the Bailiff twice with the feedbac
  await step(13.35);await page.waitForFunction(()=>(window as any).__pilot.snapshot().position.y<13.6);
  await step(10.9);
  const phase=(key:string)=>page.waitForFunction(key=>(window as any).__pilot.briarPractice()?.field.foe.phase===key,key,{timeout:6500});
- await phase('warning');const start=await x();await set(1);
- await page.waitForFunction(a=>(window as any).__pilot.snapshot().position.x>a+1.06,start,{timeout:1500});
- await set();
- for(let i=0;i<2;i++){
-  await page.locator('[data-counter]:enabled').waitFor({timeout:3500});
-  await press(i?5:0);
- }
+ await phase('warning');
+ // Release the stick in the browser. A round trip to the trace writer
+ // between seeing the landing and releasing can run past counter range.
+ const stride=await page.evaluate(async()=>{
+  const w=window as any,start=w.__pilot.snapshot().position.x,until=performance.now()+1500;
+  w.pad.x=1;
+  try{
+   while(performance.now()<until){
+    await new Promise(requestAnimationFrame);
+    const dx=w.__pilot.snapshot().position.x-start;
+    if(dx>1.06)return dx;
+   }
+   return 0;
+  }finally{w.pad.x=0;}
+ });
+ expect(stride).toBeGreaterThan(1.06);
+ await press(0,true);await press(5,true);
  await phase('cleared');await page.screenshot({path:info.outputPath('controller-briar.png')});
  expect(await page.evaluate(()=>(window as any).__pilot.briarPractice().field.health)).toBe(6);
  expect(errors).toEqual([]);

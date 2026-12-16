@@ -260,3 +260,32 @@ test('the final appeal unlocks on a rematch win and reverses two full warnings w
  assert.equal(writes,3);
  assert.equal(view.field.pairStep,1);
 });
+
+test('the Bailiff gives ground only to confirmed forward feet and cannot pay twice',async()=>{
+ const practice=new BriarHollowPractice();
+ const rush=drawRush(practice),other=drawRush(practice,'b');
+ const {from,target}=rush.field.foe.warning!;
+ const forward=feet({x:(target.x+from.x)/2,y:(target.y+from.y)/2});
+ const now=rush.field.foe.until-610;
+ const swing={id:randomUUID(),action:'strike',encounter:rush.encounter};
+ let writes=0;
+ const win=async()=>{writes++};
+ const held=await practice.submit('b',feet(other.field.player),now,{...swing,encounter:other.encounter},win);
+ assert.equal(held.view?.field.foe.health,7);
+ const broken=await practice.submit('a',forward,now,swing,win);
+ const field=briarPracticeViewSchema.parse(broken.view).field;
+ assert.equal(field.foe.phase,'opening');
+ assert.equal(field.foe.health,3);
+ assert.equal(field.health,6);
+ const end=field.foe.position;
+ const pursue=feet({x:(end.x+forward.position.x)/2,y:(end.y+forward.position.y)/2});
+ const replay=await practice.submit('a',pursue,now+600,swing,win);
+ assert.equal(replay.view?.field.foe.health,3);
+ assert.equal(writes,0);
+ const finish={...swing,id:randomUUID()};
+ const cleared=await practice.submit('a',pursue,now+650,finish,win);
+ assert.equal(cleared.view?.field.foe.phase,'cleared');
+ await practice.submit('a',pursue,now+700,finish,win);
+ assert.equal(writes,1);
+ assert.equal(practice.snapshot('b',feet(other.field.player),now+700)?.field.health,4);
+});

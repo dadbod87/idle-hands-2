@@ -34,3 +34,26 @@ for(const rematch of [undefined,'sweep'] as const){
   }
  });
 }
+
+test('driving into the lowered guard breaks the rush but demands a second approach',()=>{
+ const from={x:12,y:8},target={x:12,y:10.5};
+ const initial=startHollow();
+ const stance:BriarState={...initial,player:{x:12,y:9.45},at:600,
+  foe:{...initial.foe,phase:'warning',position:from,until:1160,warning:{kind:'lunge',from,target}}};
+ const broken=strikeHollow(stance);
+ assert.equal(broken.foe.health,3);
+ assert.equal(broken.foe.phase,'opening');
+ assert.equal(broken.foe.warning,null);
+ assert.equal(broken.health,6);
+ assert.equal(broken.foe.position.y,stance.player.y-2.35);
+ assert.equal(briarStrikeInReach(broken.player,broken.foe.position),false);
+ assert.equal(strikeHollow(broken),broken);
+ const finish=walk(broken,1150,{x:0,y:-.45},16);
+ assert.equal(strikeHollow(finish).wins,1);
+ for(const at of [260,950])assert.equal(strikeHollow({...stance,at}).foe.health,3);
+ for(const outside of [{at:259},{at:951},{player:target},{player:{x:13,y:9}},
+   {player:{x:12,y:7.4}},{attackAt:650},{health:0},{rematch:'lunge' as const},
+   {pairStep:1 as const},{foe:{...stance.foe,variant:'mossward' as const}}]){
+  assert.equal(strikeHollow({...stance,...outside}).foe.health,7,JSON.stringify(outside));
+ }
+});

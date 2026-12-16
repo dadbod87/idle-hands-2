@@ -41,3 +41,11 @@ Private recording Moonpool-parry.webm plays from a qualified solo save through a
 The three square depots now reflect the same personal stock as the collection panel. Empty racks, loose straps, individual pieces and brass nail heads give way to the original full piles as they refill. No new save data. The private Depots captures compare the same stopped position (25, 30) after collecting all three loads at 320, 667 and 1280 px.
 
 All three depot art cases passed in Chromium, including partial stock with a controlled clock. On disposable local PostgreSQL the shared phone route through all three receipts and first craft passed with the stock assertions. In a separate two-context check Aster collected scrap and reloaded at zero while Bea still saw six. The complete regression running separately is on 01c7f132, before these changes.
+
+## Meet the Bailiff
+
+In the first bout, cut at least 0.6 tiles toward the lowered shoulders. Meet the green clasps from the front with 210–900 ms left. Tap the body or use the regular swing. A successful hit cancels the rush, takes four health and pushes him back to 2.35 tiles if clear. Pursue before he gets his guard back. His feet remain a walk target. Mossward and the appeals keep their own rules. The guard break does not count as a dodge.
+
+A behind-the-bear test initially broke the guard and led to a facing check. A recording revealed stale dodge advice. The contextual line now changes with the clasps. In paired server practice the stationary resident took the hit and the attacking resident earned one write despite replaying both strikes. The unit suite passed 1,179 with 86 skipped. The first browser group passed 8 of 9. One check measured the gap while the traveler was still walking. After waiting for the approach to settle, all nine repeats passed across direct touch on the bear with reduced motion, Space, and a simulated stick with RB then A under mute and hidden controls. The stick script reads the game state. Only a human can judge discoverability.
+
+Bailiff-guard-break.webm shows the portable solo game from a seeded Inkwood entrance, including both body taps and actual sound. Chrome read 8.042 s video and 8.1 s audio offline. No seed of combat damage or victory.

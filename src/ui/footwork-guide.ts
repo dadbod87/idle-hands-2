@@ -1,12 +1,13 @@
 import {FIELD_WEAPONS} from '../game/field-weapons.ts';
 import {BRIAR_HOLLOW,BRIAR_PRACTICE_POST,INKWOOD_BRIAR_PATH} from '../game/briar-hollow-room.ts';
 import type {BriarPracticeView} from '../game/briar-practice-protocol.ts';
-import {briarStrikeInReach} from '../game/briar-hollow.ts';
+import {briarStrikeInReach,canDriveBailiff} from '../game/briar-hollow.ts';
 import type {Room} from '../game/world.ts';
 
 export const safeTrailHint='You’re on the safe side. Cross the posts to spar with the Bailiff.';
 export const ringHint='Dodge onto the footprints. Step close to counter.';
 
+const guardBreak='Hit the green clasps. Follow him in for the finish.';
 const firstHit='Diamonds by the paws. Hit now, then follow up.';
 const lastHit='One more. A gold notch queues it. Diamonds strike now.';
 const singleHit='Diamonds by the paws. Land one counter.';
@@ -14,7 +15,7 @@ const closed='Guard returning. Get ready to dodge.';
 const closer='Step closer before the guard comes up.';
 const retry='Walk to the practice post to try again.';
 const retrySweep='Walk to the wide-sweep post to try again.';
-const orientation=new Set([safeTrailHint,ringHint,firstHit,lastHit,singleHit,closed,closer,retry,retrySweep]);
+const orientation=new Set([safeTrailHint,ringHint,guardBreak,firstHit,lastHit,singleHit,closed,closer,retry,retrySweep]);
 
 // Never take the feedback line back from a print, reward or a guided walk.
 export function hollowHint(current:string,inside:boolean,view:BriarPracticeView|null,now:number){
@@ -22,6 +23,7 @@ export function hollowHint(current:string,inside:boolean,view:BriarPracticeView|
  const field=view?.field;
  if(field&&!field.health)return field.foe.variant?retrySweep:retry;
  if(!inside)return safeTrailHint;
+ if(field&&now>=(field.readyAt??0)&&canDriveBailiff(field.player,field.foe,now,!!field.rematch||!!field.pairStep))return guardBreak;
  if(!field||field.foe.phase!=='opening'||now>=field.foe.until)return ringHint;
  if((field.readyAt??0)>=field.foe.until)return closed;
  if(!briarStrikeInReach(field.player,field.foe.position))return closer;
@@ -42,7 +44,7 @@ export function footworkEntries(access:Access):Entry[]{
    entries.push({
     title:won?'Briar Hollow · The appeal':'Briar Hollow · The Bailiff',
     tip:won?'Win a bout and use the practice post for a rematch. Circle the raised paw, then sidestep the rush. One counter per dodge. Win again for the final appeal, where you dodge twice per counter. The judge is also the defendant.':
-     'Cross the posts when ready. When the bear lowers his shoulders, sidestep and wait for the rush to pass. Move close and hit. The safe side is exempt from jury duty.',
+     'Cross the posts when ready. When the bear lowers his shoulders, sidestep and wait for the rush to pass. Move close and hit. Or walk into his crouch, strike the green clasps and chase him down. The safe side is exempt from jury duty.',
     walk:fromTown&&!shared?{room:'trail',id:INKWOOD_BRIAR_PATH.id,label:'Walk to the Briar Hollow sign',
      arrival:'Inspect the sign to enter. Your first win earns a leaf for the workshop.'}:fromTown?{room:BRIAR_HOLLOW,id:BRIAR_PRACTICE_POST.id,label:'Walk to the safe posts',
      arrival:safeTrailHint}:undefined

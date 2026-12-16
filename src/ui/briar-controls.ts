@@ -2,7 +2,7 @@ import {queueCounter,queueFollowUp,pollCounter,type PendingCounter} from '../gam
 import {allowSecondaryTouch} from './secondary-touch.ts';
 import type {FieldCue} from '../audio/combat-cues.ts';
 import {HOLLOW_HEALTH} from '../game/briar-hollow-room.ts';
-import {sweepHasRoom,briarOpeningMs,warningPercent,briarThreat,briarStrikeInReach,inHollow} from '../game/briar-hollow.ts';
+import {canDriveBailiff,sweepHasRoom,briarOpeningMs,warningPercent,briarThreat,briarStrikeInReach,inHollow} from '../game/briar-hollow.ts';
 import type {BriarIntent,BriarPracticeView} from '../game/briar-practice-protocol.ts';
 
 export type BriarWalk='post'|'press'|'drill'|'exit';
@@ -143,10 +143,11 @@ export class BriarControls {
   const pair=view?.pairStep;
   const step=pair?(warning?.kind==='sweep'?'Sweep':'Rush')+' · '+pair+'/2':dodge;
   const canAct=!!view&&view.health>0&&this.hooks.canAct()&&!this.busy;
-  const swing=canAct&&!this.pending&&(follow||ready&&(phase==='opening'?open&&counter:canQueue));
+  const drive=!!view&&ready&&canDriveBailiff(view.player,view.foe,now,!!view.rematch||!!pair);
+  const swing=canAct&&!this.pending&&(follow||ready&&(phase==='opening'?open&&counter:drive||canQueue));
   const safe=pair===1?'Clear · hold':swing?'Queue hit':'Clear · wait';
   const label=this.pending?'Hit queued':this.busy?'Sent':!view?'Joining':!view.health?(mossward?'Retry at drill':'Retry at post'):
-   phase==='warning'?(!briarThreat(view.player,view.foe.warning)?safe:step):phase==='opening'?(!open?'Watch closely':!counter?'Step closer':ready?'Open · hit':follow?'Queue hit':'Recovering'):
+   phase==='warning'?(drive?'Break guard':!briarThreat(view.player,view.foe.warning)?safe:step):phase==='opening'?(!open?'Watch closely':!counter?'Step closer':ready?'Open · hit':follow?'Queue hit':'Recovering'):
    phase==='returning'?(inHollow(view.player)?'Move to center':'Heading home'):phase==='chase'?(pair===2?'One more!':'Guard up'):phase==='cleared'?'Cleared':inHollow(view.player)?(mossward?'Mossward · shell shut':'Bailiff’s patch'):'Safe trail';
   const eat=canAct&&view.health<HOLLOW_HEALTH&&view.snack;
   const text=view?view.health+' / '+HOLLOW_HEALTH+' HP':'– HP';
@@ -162,9 +163,9 @@ export class BriarControls {
   this.root.dataset.phase=phase==='warning'?'windup':phase==='opening'?'recover':'';
   this.state.style.setProperty('--opening',remaining+'%');
   this.attack.disabled=!swing;
-  this.attack.toggleAttribute('data-counter',counter&&swing&&ready);
+  this.attack.toggleAttribute('data-counter',(counter||drive)&&swing&&ready);
   this.attack.toggleAttribute('data-follow-up',follow&&swing);
-  this.attack.textContent=swing&&(counter||canQueue)?'Hit!':'Hit';
+  this.attack.textContent=drive?'Drive':swing&&(counter||canQueue)?'Hit!':'Hit';
   this.snack.disabled=!eat;
   this.rationCount.textContent=view?.snack?'1':'0';
   this.snack.setAttribute('aria-label',view?.snack?'Eat oatcake, one left':'Eat oatcake, none left');
@@ -204,6 +205,11 @@ export class BriarControls {
   if(event.target instanceof HTMLElement&&event.target.closest('button,input,select,textarea,dialog,[contenteditable]'))return;
   event.preventDefault();
   void this.act(action);
+ }
+ strikeBody(){
+  if(this.attack.disabled||!this.attack.hasAttribute('data-counter')||!this.hooks.canAct())return false;
+  this.press('strike');
+  return true;
  }
  press(action:'strike'|'eat'){void this.act(action);}
  private async act(action:'strike'|'eat',confirmed=false){

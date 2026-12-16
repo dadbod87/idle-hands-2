@@ -178,6 +178,25 @@ export function briarStrikeInReach(player:Point,foe:Point){
   clearSegment('trail',player,foe,HOLLOW_WORLD);
 }
 
+// Meet the lowered shoulders before takeoff. Derive the step from the
+// locked aim and confirmed feet, never from a client-reported direction.
+// The appeal and Mossward drills still require their full sequences.
+export function canDriveBailiff(player:Point,foe:Pick<HollowFoe,'phase'|'warning'|'until'|'position'|'variant'>,
+ now:number,drill=false){
+ const tell=foe.warning,left=foe.until-now;
+ if(drill||foe.variant||foe.phase!=='warning'||tell?.kind!=='lunge'||!(left>=210&&left<=900))return false;
+ const gap=distance(player,foe.position),aim=distance(tell.target,foe.position);
+ const facing=(player.x-tell.from.x)*(tell.target.x-tell.from.x)+(player.y-tell.from.y)*(tell.target.y-tell.from.y);
+ return gap>=.48&&gap<=1.65&&aim-gap>=.6&&facing>=.75*gap*aim&&
+  briarThreat(player,tell)&&briarStrikeInReach(player,foe.position);
+}
+
+function driveBack(player:Point,from:Point){
+ const scale=2.35/distance(player,from);
+ const end={x:player.x+(from.x-player.x)*scale,y:player.y+(from.y-player.y)*scale};
+ return inHollow(end)&&clearSegment('trail',from,end,HOLLOW_WORLD)?end:from;
+}
+
 export function strikeHollow(state:BriarState):BriarState{
  const {foe,player,at,attackAt}=state;
  if(!state.health||foe.phase==='cleared'||foe.phase==='returning'||at<attackAt)return state;
@@ -187,8 +206,12 @@ export function strikeHollow(state:BriarState):BriarState{
  if(!contact)return {...swing,message:'Too far. Move closer to reach.'};
  const opening=foe.phase==='opening';
  if(foe.variant==='mossward'&&!opening)return {...swing,message:'The shell is closed. Wait out the sweep.'};
- if(!opening)return {...swing,message:state.rematch?'Guarded. Dodge the sweep or rush to counter.':'Guarded. Sidestep the rush first.'};
+ const drive=canDriveBailiff(player,foe,at,!!state.rematch||!!state.pairStep);
+ if(!opening&&!drive)return {...swing,message:state.rematch?'Guarded. Dodge the sweep or rush to counter.':'Guarded. Sidestep the rush first.'};
  const health=Math.max(0,foe.health-readyWeapon.counter);
+ if(health&&drive)return {...swing,foe:{...foe,health,position:driveBack(player,foe.position),
+  phase:'opening',warning:null,until:at+briarOpeningMs(false)},
+  message:'Guard broken! Close in for the last hit. The court is in recess.'};
  if(health&&state.pairStep)return {...swing,rematch:state.rematch==='lunge'?'sweep':'lunge',pairStep:1,
   foe:{...foe,health,phase:'chase',until:at+460,warning:null},message:'Counter landed. Same two moves in reverse. The bear has been rehearsing.'};
  if(health&&state.rematch)return {...swing,foe:{...foe,health,phase:'chase',until:0,warning:null},

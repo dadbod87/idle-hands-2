@@ -2627,6 +2627,7 @@ scene.briarView=briarView;
 scene.briarWon=()=>localHollow?.victory??wonBriarBout(town?.snapshot?.quest.awarded);
 scene.briarPrintReady=()=>briarPrintAvailable()&&!hasLeaf();
 scene.briarNow=briarClock;
+scene.onBailiffStrike=()=>briarControls.strikeBody();
 window.addEventListener('keydown',event=>briarControls.keyPress(event));
 function currentObjective(){return town?.snapshot?sharedObjective(town.snapshot,town.serverNow()):questStep(workshop.state);}
 function workshopArrivalNote(state=workshop.state):string {
@@ -3253,7 +3254,7 @@ function activate(stop: Stop) {
   if(stop.id===INKWOOD_BRIAR_PATH.id&&!town){
     openPanel('Briar Hollow');
     body.append(paragraph('A bear with a brass badge has issued a summons. Attendance is entirely optional.'),
-     paragraph('Step past the posts to spar. Dodge toward the chalk footprints, then counter twice. A win earns a pressed leaf for your workshop.'));
+     paragraph('Dodge to the chalk and counter twice. Or step into his crouch, hit at the green clasps and follow him in. A win earns a pressed leaf for your workshop.'));
     const enter=document.createElement('button');
     enter.type='button';enter.className='destination';enter.textContent='Enter the safe clearing';
     enter.onclick=()=>{

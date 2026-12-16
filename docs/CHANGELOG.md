@@ -1,3 +1,7 @@
+## December 16 · An objection in person
+
+Step into the Bailiff’s crouch and strike the green clasps. Chase him down before court resumes. At Moonpool, meet one raised claw to return its stamp early. Back in town, the loads on the depot racks change as you collect and they refill.
+
 ## December 16 · Catch a fin
 
 The signed inspection powers the solo water press. Set the collar, breastplate and belt to wear the vest on this trip, or leave the same blank with the smith.

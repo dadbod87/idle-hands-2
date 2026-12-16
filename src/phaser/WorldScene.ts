@@ -1633,6 +1633,7 @@ export class WorldScene extends Phaser.Scene {
   private briarGate?:Phaser.GameObjects.Image;
   briarWon?:()=>boolean;
   briarPrintReady?:()=>boolean;
+  onBailiffStrike?:()=>boolean;
   briarNow=Date.now;
   briarAtmosphere(){return this.briarArt?.atmosphere()??null;}
   private practiceBand?:Phaser.GameObjects.Graphics;
@@ -3067,6 +3068,7 @@ export class WorldScene extends Phaser.Scene {
           if(!this.session.walk(target))this.onWalkFailure?.();
           return;
         }
+        if(this.room===BRIAR_HOLLOW&&this.briarArt?.hitsBailiff(pos)&&this.onBailiffStrike?.())return;
         // A release on the moving shell uses the same strike as Space.
         // Leave the ground under its feet and all drag steering available.
         if(this.room==='pumpworks'&&this.hopper?.visible&&this.onHopperStrike&&this.pumpworksState?.()?.fight){

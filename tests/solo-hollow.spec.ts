@@ -122,3 +122,50 @@ test('A returning winner can find the press through the Journal without another 
   await expect.poll(proof).toBe('empty');
  }finally{await page.close();}
 });
+
+for(const touch of [true,false])test('Break the Bailiff guard and pursue on '+(touch?'touch':'keyboard'),async({browser,baseURL},info)=>{
+ const page=await browser.newPage({viewport:{width:touch?360:1000,height:740},hasTouch:touch,reducedMotion:touch?'reduce':'no-preference'});
+ try{
+  await page.addInitScript(position=>{
+   localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'trail',position}));
+   localStorage.setItem('ih2:solo:unclaimed:v1:pass','1');
+  },INKWOOD_BRIAR_PATH.point);
+  await page.goto(baseURL+'/');
+  const button=(name:string)=>page.getByRole('button',{name,exact:true});
+  await button('Inspect Briar Hollow').click({timeout:9000});
+  await button('Enter the safe clearing').click();
+  await expect(page.locator('.briar-phase')).toHaveText('Safe trail');
+  const walk=async(x:number,y:number)=>{
+   const position=await page.evaluate(p=>(window as any).__pilot.screenPoint(p.x,p.y),{x,y});
+   const canvas=page.locator('canvas').first();
+   if(touch)await canvas.tap({position});else await canvas.click({position});
+  };
+  const state=()=>page.evaluate(()=>(window as any).__pilot.briarPractice().field);
+  await walk(12.5,13.35);
+  await expect.poll(async()=>(await state()).player.y).toBeLessThan(13.6);
+  await walk(12.5,10.8);
+  await page.waitForFunction(()=>(window as any).__pilot.briarPractice().field.foe.phase==='warning',null,{timeout:4500});
+  const {from,target}=(await state()).foe.warning;
+  await walk(from.x+.52*(target.x-from.x),from.y+.52*(target.y-from.y));
+  const hit=async()=>{
+   await page.waitForFunction(()=>!!document.querySelector('#briar-controls [data-counter]:enabled'),null,{timeout:2400});
+   if(touch){
+    const bear=(await state()).foe.position;
+    await walk(bear.x,bear.y-.85);
+   }else await page.keyboard.press('Space');
+  };
+  // The rod does not cancel a walk. Finish the approach before measuring knockback.
+  await page.waitForFunction(()=>!(window as any).__pilot.snapshot().walking&&document.querySelector('#briar-controls [data-counter]')?.textContent==='Drive',null,{timeout:1400});
+  await hit();
+  await expect.poll(async()=>(await state()).foe.health,{timeout:1000}).toBe(3);
+  const field=await state();
+  expect(field.health).toBe(6);
+  const end=field.foe.position;
+  expect(Math.hypot(end.x-field.player.x,end.y-field.player.y)).toBeCloseTo(2.35,1);
+  await page.screenshot({path:info.outputPath('guard-broken.png')});
+  await walk((field.player.x+end.x)/2,(field.player.y+end.y)/2);
+  await hit();
+  await expect.poll(async()=>(await state()).foe.phase).toBe('cleared');
+  expect((await state()).health).toBe(6);
+ }finally{await page.close();}
+});

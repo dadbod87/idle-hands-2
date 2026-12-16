@@ -1,5 +1,7 @@
 ## December 16 · The water is running
 
+The first Briar bout accepts a forward guard break with a pursuing finish. Appeals still require footwork. The Moonpool parry is once per bank run. Square depot art follows personal stock in both modes.
+
 Solo players can finish the riveted vest with water pressure on the return trip. The shared forge remains timed. Preserve old profiles independently because early completion uses a new optional order field.
 
 [Upper Pumpworks checks](evidence/IH2-248/DEC16.md) cover the flank counter at 01c7f132. The drive and desk use existing outing progress. Test a normal clear, a rematch and a saved visit after reporting. The shared town keeps each visitor’s progress separate.

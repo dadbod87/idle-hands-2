@@ -10,7 +10,7 @@ import {paintBailiff} from './Bailiff.ts';
 import {HitLabel} from './HitLabel.ts';
 import {hollowDepth,bailiffRush,combatReadout,contactLabels,confirmedSwing,swingPose} from '../art/combat-readout.ts';
 import {SWEEP_HALF_ANGLE,SWEEP_RADIUS,sweepHeading} from '../game/lower-pumpworks.ts';
-import {RUSH_RADIUS,briarStrikeInReach,counterSteps} from '../game/briar-hollow.ts';
+import {RUSH_RADIUS,canDriveBailiff,briarStrikeInReach,counterSteps} from '../game/briar-hollow.ts';
 import Phaser from 'phaser';
 import {cosmeticStep} from '../art/variety.ts';
 import {BRIAR_PRINT_STOP,HOLLOW_WORLD} from '../game/briar-hollow-room.ts';
@@ -27,6 +27,8 @@ const fireflyAnchors=[
 export class BriarHollowArt {
  private readonly enemy:Phaser.GameObjects.Graphics;
  private readonly sweep:Phaser.GameObjects.Graphics;
+ private readonly shoulders:Phaser.GameObjects.Graphics;
+ private shove?:{start:number;from:Point};
  private recoilAt=-Infinity;
  private recoilSide=0;
  private readonly footing:Phaser.GameObjects.Graphics;
@@ -126,6 +128,16 @@ export class BriarHollowArt {
    this.dust.fillStyle(0xffdfa4,.8).fillEllipse(side*12,-5,4,2).fillEllipse(side*22,3,3,2);
   }
   this.impact=scene.add.graphics().setVisible(false);
+  this.shoulders=scene.add.graphics().setVisible(false);
+  // Paired brass clasps split away from the shoulders when the guard can break.
+  for(const side of [-1,1]){
+   const g=this.shoulders;
+   for(const width of [7,3]){
+    g.lineStyle(width,width===7?0x153632:0x89ffda)
+     .lineBetween(side*26,-33,side*34,-25).lineBetween(side*34,-25,side*26,-17);
+   }
+   g.fillStyle(0x372f28).fillCircle(22*side,-25,5).fillStyle(0xffdc87).fillCircle(22*side,-25,3);
+  }
   this.stamp=scene.add.graphics().setVisible(false);
   this.swing=scene.add.graphics().setVisible(false);
  }
@@ -295,6 +307,13 @@ export class BriarHollowArt {
   ink.fillStyle(0x534b33,1).fillRoundedRect(-barWidth/2,-55,barWidth,7,2);
   ink.fillStyle(0xd5ad6d,1).fillRect(-barWidth/2+2,-53,(barWidth-4)*foe.health/7,3);
  }
+ // Aim at the painted body. Leave the ground under the paws for walking.
+ hitsBailiff(point:Point){
+  if(!this.enemy.visible||this.view?.variant)return false;
+  const x=point.x-this.enemy.x,y=point.y-this.enemy.y;
+  return Math.hypot(x/27,(y+28)/22)<=1||
+   (this.shoulders.visible&&Math.hypot((Math.abs(x)-29)/13,(y+25)/15)<=1);
+ }
  // Inward teeth close on a threatened pair of boots. Open teal
  // brackets track a sidestep even between server updates.
  private paintFooting(foe:Foe,point:Point,now:number,reduced:boolean){
@@ -340,6 +359,8 @@ export class BriarHollowArt {
    if(!left)this.proof=undefined;
   }
   if(!value){
+   this.shoulders.setVisible(false);
+   this.shove=undefined;
    this.footing.setVisible(false);
    this.impact.setVisible(false);
    if(this.sweep.visible)this.sweep.setVisible(false);
@@ -368,6 +389,9 @@ export class BriarHollowArt {
    }
    const result=combatReadout(this.previous,snapshot);
    const freshSwing=value.field.effectUntil!==this.lastSwing&&value.field.effectUntil>now;
+   if(first||foe.phase!=='opening'||reduced)this.shove=undefined;
+   else if(freshSwing&&this.view?.phase==='warning'&&foe.health<this.view.health)
+    this.shove={start:now,from:pixel(this.view.position)};
    const contact=freshSwing?confirmedSwing(this.previous,snapshot,briarStrikeInReach(value.field.player,foe.position),
     foe.phase!=='opening'):undefined;
    if(!first&&!reduced&&contact==='counter'&&foe.health>0){
@@ -411,7 +435,7 @@ export class BriarHollowArt {
    if(first||changed||pose||foe.phase!==this.phase||foe.health!==this.health||counter!==this.counter){
     this.phase=foe.phase;this.health=foe.health;this.counter=counter;this.paintEnemy(foe,counter);
    }
-   if(first||reduced||foe.phase==='opening'){
+   if(first||reduced||foe.phase==='opening'&&!this.shove){
     const {x,y}=pixel(foe.position);
     this.enemy.setPosition(x,y).setDepth(y);
    }
@@ -506,6 +530,17 @@ export class BriarHollowArt {
    const x=Phaser.Math.Linear(this.enemy.x,target.x,fraction),y=Phaser.Math.Linear(this.enemy.y,target.y,fraction);
    if(x!==this.enemy.x||y!==this.enemy.y)this.enemy.setPosition(x,y).setDepth(y);
   }
+  if(this.shove){
+   const {start,from}=this.shove,end=pixel(foe.position);
+   const t=reduced?1:Phaser.Math.Clamp((now-start)/230,0,1);
+   const x=end.x+(from.x-end.x)*(1-t)**3,y=end.y+(from.y-end.y)*(1-t)**3;
+   this.enemy.setPosition(x,y-Math.sin(t*Math.PI)*9).setDepth(y);
+   if(t>=1)this.shove=undefined;
+  }
+  const field=value.field;
+  const drive=field.health>0&&now>=(field.readyAt??0)&&canDriveBailiff(field.player,foe,now,!!field.rematch||!!field.pairStep);
+  if(drive)this.shoulders.setVisible(true).setPosition(this.enemy.x,this.enemy.y).setDepth(this.enemy.y+2);
+  else if(this.shoulders.visible)this.shoulders.setVisible(false);
   this.paintFooting(foe,traveler??value.field.player,now,reduced);
   const feet=pixel(traveler??value.field.player);
   const layer=hollowDepth(this.enemy.x,this.enemy.y,feet.x,feet.y,foe.phase==='cleared');

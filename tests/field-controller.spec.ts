@@ -11,8 +11,8 @@ async function controller(page:Page,baseURL:string,area:'square'|'clearing'|'cav
   host.samples=0;host.pad={x:0,button:-1,connected:true};
   Object.defineProperty(navigator,'getGamepads',{value:()=>{
    host.samples++;
-   const {x,button,connected}=host.pad;
-   return connected?[{index:0,mapping:'standard',connected,axes:[x,0],
+   const {x,y=0,button,connected}=host.pad;
+   return connected?[{index:0,mapping:'standard',connected,axes:[x,y],
     buttons:Array.from({length:16},(_,i)=>({pressed:i===button,value:Number(i===button)}))}]:[];
   }});
   if(sessionStorage.getItem('started'))return;
@@ -186,5 +186,36 @@ test('Standard controller · answer one clasp at Moonpool and walk back twice',a
  await expect(page.getByRole('dialog',{name:'Return to sender'})).toBeVisible();
  await page.screenshot({path:info.outputPath('controller-return.png')});
  expect(await page.evaluate(k=>localStorage.getItem(k),bankKey)).toBe('stored');
+ expect(errors).toEqual([]);
+});
+
+test('Standard controller · meet the charge and run down the Bailiff with no feedback text or sound',async({page,baseURL})=>{
+ const {errors,tap,press}=await controller(page,baseURL!,'clearing');
+ await tap('Inspect Briar Hollow');await tap('Enter the safe clearing');
+ await expect(page.locator('.briar-phase')).toHaveText('Safe trail');
+ await page.addStyleTag({content:'#feedback,#briar-controls{visibility:hidden!important}'});
+ // Aim the stick at the shoulders and release as the clasp opens.
+ const advance=()=>page.evaluate(async()=>{
+  const w=window as any,deadline=performance.now()+5000;
+  try{
+   while(performance.now()<deadline){
+    const field=w.__pilot.briarPractice().field;
+    if(document.querySelector('[data-counter]:enabled'))return field.foe.phase;
+    const dx=field.foe.position.x-field.player.x,dy=field.foe.position.y-field.player.y;
+    const length=Math.hypot(dx,dy);
+    if(length>1.25){w.pad.x=dx/length;w.pad.y=dy/length;}
+    else w.pad.x=w.pad.y=0;
+    await new Promise(requestAnimationFrame);
+   }
+   return 'timeout';
+  }finally{w.pad.x=w.pad.y=0;}
+ });
+ expect(await advance()).toBe('warning');
+ await press(5);
+ await page.waitForFunction(()=>(window as any).__pilot.briarPractice().field.foe.health===3,null,{timeout:1000});
+ expect(await advance()).toBe('opening');
+ await press(0);
+ await page.waitForFunction(()=>(window as any).__pilot.briarPractice().field.foe.phase==='cleared',null,{timeout:1200});
+ expect(await page.evaluate(()=>(window as any).__pilot.briarPractice().field.health)).toBe(6);
  expect(errors).toEqual([]);
 });

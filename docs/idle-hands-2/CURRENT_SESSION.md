@@ -1,6 +1,6 @@
 ## December 16 · West of the fox
 
-Continue feat/stormhart-footwork from 705af696 or newer. Inspect git, local processes and the [noon evidence](../evidence/IH2-248/DEC16.md#the-western-approach) before any reruns. Keep the prior game folder and saves. No deployment, merge or portfolio changes. Confirm the new session’s authorized period.
+Continue feat/stormhart-footwork from 705af696 or newer. Inspect git and local processes, then read the [noon handoff](../evidence/IH2-248/DEC16.md#noon-handoff) and [playable routes](../evidence/IH2-248/DEC16.md#the-western-approach) before any reruns. Keep the prior game folder and saves. No deployment, merge or portfolio changes. Confirm the new session’s authorized period.
 
 Before expanding maps, reproduce [uneven shared startup](../evidence/IH2-248/DEC16.md#arrival-and-ten-local-seats). Log the first usable letter and successful dismissal alongside the visible canvas. The last three local contexts sometimes stalled together. Test staggered and separate-device joins before changing rendering.
 

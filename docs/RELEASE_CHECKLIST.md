@@ -1,5 +1,6 @@
 ## December 16 · Follow the bee and read the rake
 
+- [x] Verify [the final solo ZIP, competing upgrades, narrated entry and 30 crossings](evidence/IH2-248/DEC16.md#noon-handoff) at 705af696.
 - [x] Verify the straw approach on touch, preserve the manual route and check wick sounds after reload.
 - [x] Check direct counters on all three Lower Pumpworks enemies and make a bound crawler skip its sweep.
 - [ ] Observe uncoached play on a small phone. Repeat the complete browser suite on the consolidated candidate. Verify ten residents on separate machines, including controller rejoin and audio. Keep older saves and kits isolated.

@@ -724,6 +724,9 @@ for(const [width,height] of [[320,640],[667,375],[1280,800]]){
    const before=await p.evaluate(()=>localStorage.getItem('ih2:pumpworks:v1'));
    await shot('before');
    await journal();await shot('lead');await tap('Walk to Willow spring');
+   await expect(p.locator('[data-spring=wheel]')).toBeVisible();
+   const at=await p.evaluate(()=>(window as any).__pilot.snapshot().position);
+   expect(at.x).toBeCloseTo(39.5,1);expect(at.y).toBeCloseTo(70.15,1);
    await tap('Fit left');await tap('Fit top');
    await expect(p.getByText(/tips the axle/)).toBeVisible();
    await tap('Keep exploring');await shot('dry');

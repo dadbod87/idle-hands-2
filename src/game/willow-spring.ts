@@ -6,7 +6,7 @@ import {threadQuality} from './loom.ts';
 import type {Stop} from './world.ts';
 
 export const SPRING:Stop={
- id:'willow-spring',name:'Willow spring',point:{x:39.5,y:69.5},doorArea:[38,66.8,3,2.85],
+ id:'willow-spring',name:'Willow spring',point:{x:39.5,y:69.5},standAt:{x:39.5,y:70.15},doorArea:[38,66.8,3,2.85],
  text:'A row of cups and a sign reading “Please bring your own water.”',
 };
 type Store=Pick<Storage,'getItem'|'setItem'>;

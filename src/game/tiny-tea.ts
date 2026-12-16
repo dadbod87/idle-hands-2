@@ -49,13 +49,21 @@ export function teaTin(round:Round|null):Stop|null{
  return {id:tinId,name:'Mossy tea tin',point:{x,y},doorArea:[x-.43,y-.86,1.86,1.76],
   text:'A brass handle pokes out of the moss.'};
 }
+// Each delivery ends where another search begins. A fitted mailbag
+// can carry that customer's next ticket, but never the tea itself.
+export function trailOrder(round:Round,at:(stop:string)=>boolean){
+ if(round.active)return;
+ return blends.find(id=>!round.served.includes(id)&&at(teaMenu[id].from)&&
+  round.served.some(done=>teaMenu[done].to===teaMenu[id].from));
+}
 export type TeaAction={kind:'order';id:Blend}|{kind:'lift'}|{kind:'serve'}|{kind:'wear';id:Blend|null};
 export function teaStep(store:Store,prior:Round,action:TeaAction,at:(stop:string)=>boolean){
  const state=readRound(store);
  if(!state||JSON.stringify(prior)!==JSON.stringify(state))return false;
  switch(action.kind){
   case 'order':
-   if(state.active||!blend(action.id)||state.served.includes(action.id)||!at('cafe'))return false;
+   if(state.active||!blend(action.id)||state.served.includes(action.id))return false;
+   if(!at('cafe')&&(!state.bag||postMoth(store)!=='following'||trailOrder(state,at)!==action.id))return false;
    state.active=action.id;break;
   case 'lift':
    if(!teaTin(state)||!at(tinId))return false;

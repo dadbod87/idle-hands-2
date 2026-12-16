@@ -110,3 +110,29 @@ test('the café offers a keyboard route while Stamp rests and refuses a stale te
   expect(errors).toEqual([]);
  }finally{await context.close();}
 });
+
+test('A fitted mailbag takes the next order in the same clearing, even after reload',async({page:p},info)=>{
+ await p.setViewportSize({width:360,height:740});
+ await p.addInitScript(({lightKey,teaKey})=>{
+  if(sessionStorage.getItem('posted'))return;
+  sessionStorage.setItem('posted','1');
+  for(const k of ['pass','trailhead','lookout','delivered','receipt','plate'])localStorage.setItem('ih2:solo:unclaimed:v1:'+k,'1');
+  localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'trail',position:{x:11.5,y:13}}));
+  localStorage.setItem(lightKey+'letter','1');localStorage.setItem(lightKey+'follow','1');
+  localStorage.setItem(teaKey,JSON.stringify({served:['blueberry'],active:null,bag:null,carrying:false}));
+ },{teaKey,lightKey});
+ const press=(name:string)=>p.getByRole('button',{name,exact:true}).click({timeout:5000});
+ const open=async()=>{await p.locator('#journal').click();await press('Tiny tea round · 1 / 3');};
+ await p.goto('/');await open();
+ const ticket='Stamp’s next order · Quince cordial';
+ await expect(p.getByText(/Fit a mailbag/)).toBeVisible();
+ await press('Midnight blue mailbag');
+ await expect(p.getByRole('button',{name:ticket})).toBeVisible();
+ await p.reload();await open();
+ await p.screenshot({path:info.outputPath('next.png')});
+ await press(ticket);
+ await press('Send Stamp to scout');
+ await expect(p.locator('#feedback')).toContainText('red lid');
+ expect(await p.evaluate(key=>JSON.parse(localStorage.getItem(key)!),teaKey)).toEqual({served:['blueberry'],bag:'blueberry',active:'quince',carrying:false});
+ expect(await p.evaluate(()=>(window as any).__pilot.snapshot().room)).toBe('trail');
+});

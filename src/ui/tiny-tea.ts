@@ -1,4 +1,4 @@
-import {blends,readRound,teaMenu,teaStep,teaStops,tinId,type Blend,type TeaAction} from '../game/tiny-tea.ts';
+import {blends,readRound,trailOrder,teaMenu,teaStep,teaStops,tinId,type Blend,type TeaAction} from '../game/tiny-tea.ts';
 import {postMoth,setPostMoth} from '../game/moonpool.ts';
 import {capState} from '../game/counterclerk.ts';
 import {teaArt,teaMap,stampPortrait} from '../art/tiny-tea.ts';
@@ -99,6 +99,11 @@ export function teaRound(h:Host){
     if(setPostMoth(h.storage,true)){h.changed('paper-wings');show();}
     else{status.textContent='Stamp could not join. Check your local storage.';h.body.prepend(status);}
    });
+   const ticket=trailOrder(round,h.at);
+   if(ticket&&postMoth(h.storage)==='following'){
+    if(round.bag)button('Stamp’s next order · '+teaMenu[ticket].name,()=>commit({kind:'order',id:ticket}));
+    else say('Fit a mailbag. Stamp has another order for this clearing, folded very small.');
+   }
    for(const id of [...served,null]){
     const b=button(id?teaMenu[id].bag+' mailbag':'Original envelope',()=>commit({kind:'wear',id}));
     b.setAttribute('aria-pressed',String(round.bag===id));

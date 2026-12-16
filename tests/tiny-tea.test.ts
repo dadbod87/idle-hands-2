@@ -84,3 +84,27 @@ test('Stamp flies an arc, reverses without snapping and holds still for reduced 
  assert.deepEqual(flight.step(16,45,tin,0,true),{x:156,y:100,perched:true});
  assert.deepEqual(flight.step(16,45,null,0,true),{x:16,y:45,perched:false});
 });
+
+test('Stamp can take a local continuation only with an earned mailbag and a completed delivery here',()=>{
+ for(const [i,id] of blends.entries()){
+  const {store,data,current,act}=setup();
+  const next=blends[(i+1)%3],site=teaMenu[id].to;
+  const order={kind:'order',id:next} as const;
+  data.set(lightKey+'follow','1');
+  assert(!act(order,site));
+  assert(act({kind:'order',id},'cafe')&&act({kind:'lift'},tinId)&&act({kind:'serve'},site));
+  assert(!act(order,site));
+  assert(act({kind:'wear',id}));
+  const ready=current();
+  data.set(lightKey+'follow','0');
+  assert(!act(order,site));
+  data.set(lightKey+'follow','1');
+  assert(!act(order,teaMenu[id].from));
+  assert(!act({kind:'order',id:blends[(i+2)%3]},site));
+  assert.deepEqual(current(),ready);
+  assert(act(order,site));
+  assert(!teaStep(store,ready,order,()=>true));
+  assert.deepEqual(current(),{...ready,active:next});
+  assert(!act({kind:'serve'},teaMenu[next].to));
+ }
+});

@@ -384,3 +384,11 @@ A separate clear dusk test loaded the same progressed workshop save and walked o
 At 108aa963 a 16-minute follow-up to the earlier 32-minute run recorded 96 transitions, zero hidden landings or retries. First workshop return took 221.8 ms. The next 15 ranged from 38.3 to 58.5 ms. Median trail return was 35.6 ms. At laps 1 and 16, sampled JavaScript heap after collection was 23.55 and 24.56 MB. Both had 20,233 nodes, 481 handlers, one canvas and 50.45 MB of backing storage. No claim about physical phone battery, graphics memory or leak freedom follows from these samples.
 
 Keep the branch intact. Before consolidation, record both tips and recovery packages, review the cumulative diff by shared authority, save format and client changes, then validate a separate candidate with clean migration copies, the full browser suite, multiplayer and physical devices. Compare the same first trip before requesting a merge decision.
+
+## Art catalog recovery
+
+Verification at cae8d6cd used an isolated archive of the game source. The 434 paths already recorded in `licenses/asset-provenance.json` matched their SHA-256 hashes. Each of the 395 unique runtime manifest paths and IDs had a provenance match. All 395 files matched the unpacked game byte for byte. The other 39 recorded paths cover joinery, Pumpworks and square artwork.
+
+Running `tools/record-art-provenance.py` on that source copy wrote only 264 entries in each catalog. Comparing path sets showed 171 omitted provenance paths and 132 omitted runtime paths. It also added `public/art/homes/makers-ribbon.svg` from 45fde5bc, which is used by the market shelter but absent from these two checked-in catalogs. Four existing IDs changed for the pressed marigold, guestbook paper duck, river crew card and waterline pin. No regenerated output was copied into the worktree or deliverable.
+
+Before consolidation, reconcile the ribbon’s authorship record, preserve the additional provenance-only entries and make the generator retain the existing runtime IDs. Verify it on a disposable copy, comparing path sets, IDs and hashes and running a second pass to confirm identical output. Keep this separate from game packaging. The portable builder reproduced the verified package using the checked-in catalogs.

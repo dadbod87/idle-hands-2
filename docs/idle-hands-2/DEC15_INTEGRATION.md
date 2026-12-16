@@ -100,6 +100,10 @@ Refresh Athena’s handoff from the strongest real game captures. Include Moonpo
 
 ## Consolidation before any merge recommendation
 
+December 15 evening audit. The verified game cae8d6cd is 858 commits ahead and zero behind the remote main tip ffd41f50. There are 1,186 changed files, including 13 server files and one migration. From b37feb8a to the game tip there are 85 commits and 175 changed files with no server or migration changes. The wider comparison still includes the transition from schema 87 to 88. Review that boundary separately from the December 15 gameplay changes. The handoff commits after the package are documentation only. Refresh both tips at review time.
+
+**Art catalog recovery.** Preserve the checked-in catalogs. The [isolated regeneration audit](../evidence/IH2-248/DEC15-PM.md#art-catalog-recovery) exposed dropped records and changed IDs in the legacy writer. Repair and test that writer on a copy before taking any regenerated catalog into the game. Include the market ribbon in the review.
+
 A fresh fetch at 0304fcf3 put the gameplay branch 770 commits ahead of ffd41f50 and zero behind, with 1,125 files changed. Recount including documentation at review time.
 
 At gameplay revision dea20fe0 on December 15, a fresh fetch put origin/main at ffd41f50, the merge base. The branch was 766 commits ahead and zero behind. Its 1,122 changed files included 353 in src, 204 tests, 226 documentation files, 13 server files and one SQL migration. The open pull request list was empty. Recount at review time. Preserve the remote branch and local changes. Do not rewrite history or merge during this session.

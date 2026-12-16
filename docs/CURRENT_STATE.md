@@ -1,6 +1,6 @@
 ## December 15 evening · A sunset for the stand
 
-[Verified private build and timings](evidence/IH2-248/DEC15-PM.md#verified-evening-package) · cae8d6cd. A clean build matched the extracted ZIP. All 1,395 local tests passed. The full 600/602 browser result belongs to an earlier revision. Both misses passed on this build. The first workshop exit still takes about 200 ms. Record a hardware baseline before expanding the route.
+[Verified private build and timings](evidence/IH2-248/DEC15-PM.md#verified-evening-package) · cae8d6cd. A clean build matched the extracted ZIP. All 1,395 local tests passed. The full 600/602 browser result belongs to an earlier revision. Both misses passed on this build. The first workshop exit still takes about 200 ms. Record a hardware baseline before expanding the route. Preserve the existing art catalogs. Review the isolated regeneration findings in DEC15-PM.md before using the legacy writer.
 
 Resume IH2-248 on feat/stormhart-footwork from game cae8d6cd or newer. Inspect the remote, local work and pending checks first. Keep previous offline builds and player data. The December 15 work window ends at 20:00 Pacific. No merge, deployment, release or portfolio change.
 

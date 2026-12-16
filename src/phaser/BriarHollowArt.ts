@@ -1,6 +1,6 @@
 import {hollowCanopy} from './HollowCanopy.ts';
 import {hollowAnswer,hollowCount} from '../art/hollow-count.ts';
-import {hollowGait,mosswardBeat,bailiffBeat,counterRecoil,sweepTrail} from '../art/hollow-motion.ts';
+import {proofFlight,hollowGait,mosswardBeat,bailiffBeat,counterRecoil,sweepTrail} from '../art/hollow-motion.ts';
 import {briarBoundary} from './BriarBoundary.ts';
 import {chalkSteps} from './ChalkSteps.ts';
 import {chargeLane} from './ChargeLane.ts';
@@ -39,6 +39,8 @@ export class BriarHollowArt {
  private readonly stamp:Phaser.GameObjects.Graphics;
  private stampHeading=0;
  private readonly swing:Phaser.GameObjects.Graphics;
+ private proof?:{x:number;y:number;start:number};
+ private readonly roller=pixel(BRIAR_PRINT_STOP.point);
  private readonly pressMark:Phaser.GameObjects.Graphics;
  private readonly fireflies:Phaser.GameObjects.Graphics;
  private fireflyElapsed=0;
@@ -98,9 +100,19 @@ export class BriarHollowArt {
    stand.fillStyle(0x573827).fillCircle(x,-21,2.6);
    stand.fillStyle(0xf7ca73).fillCircle(x,-22,1.8);
   }
-  this.pressMark=scene.add.graphics().setPosition(press.x,press.y-47).setDepth(press.y+1).setVisible(false);
-  this.pressMark.fillStyle(0xf2cb7d,1).fillTriangle(-7,-7,7,-7,0,0);
-  this.pressMark.lineStyle(2,0x705435,1).strokeTriangle(-7,-7,7,-7,0,0);
+  // The certificate is an unclaimed proof, not a pickup or a second hit target.
+  const sheet=this.pressMark=scene.add.graphics().setDepth(press.y+1).setVisible(false);
+  sheet.fillStyle(0x342c2a,.3).fillRoundedRect(-15,-10,34,26,3);
+  sheet.fillStyle(0x433127).fillRoundedRect(-17,-12,34,25,3);
+  sheet.fillStyle(0xffe5a8).fillRoundedRect(-15,-10,30,21,2);
+  sheet.fillStyle(0xfff4c5).fillRect(-14,-9,28,12);
+  sheet.lineStyle(1,0xb88445).strokeRect(-13,-8,26,17);
+  sheet.fillStyle(0x45644a).beginPath().moveTo(-9,4).lineTo(-7,-2).lineTo(3,-6).lineTo(0,2).closePath().fillPath();
+  sheet.lineStyle(1.5,0x91ad59).lineBetween(-10,6,1,-4);
+  sheet.fillStyle(0x74332d).fillCircle(9,6,6).fillStyle(0xc74b34).fillCircle(9,5,5);
+  sheet.lineStyle(1.6,0xffe0a1).lineBetween(6,5,8,7).lineBetween(8,7,12,3);
+  sheet.fillStyle(0x453025).fillTriangle(-6,13,6,13,0,20);
+  sheet.fillStyle(0xffce69).fillTriangle(-4,13,4,13,0,17);
   this.highChalk=scene.add.graphics().setDepth(495);
   this.lane=scene.add.graphics().setDepth(0);
   this.sweep=scene.add.graphics().setDepth(.1).setVisible(false);
@@ -132,6 +144,7 @@ export class BriarHollowArt {
    ink.fillStyle(0xf0efa6,glow).fillCircle(x,y,2);
   }
  }
+ get proofState(){return this.proof?'traveling':this.pressMark.visible?'waiting':'empty';}
  atmosphere(){return {fireflies:this.fireflies.visible,frame:this.lastFireflyFrame};}
  private ground(scene:Phaser.Scene){
   const ink=scene.add.graphics().setDepth(-3);
@@ -280,7 +293,21 @@ export class BriarHollowArt {
   ink.fillStyle(0xd5ad6d,1).fillRect(-barWidth/2+2,-53,(barWidth-4)*foe.health/7,3);
  }
  paint(value:BriarPracticeView|null,now:number,delta:number,reduced:boolean,printReady:boolean,showSteps=true,traveler?:Point){
-  if(this.pressMark.visible!==printReady)this.pressMark.setVisible(printReady);
+  if(!printReady){
+   if(this.pressMark.visible)this.pressMark.setVisible(false);
+   this.proof=undefined;
+  }else if(!this.pressMark.visible||this.proof){
+   if(!this.pressMark.visible&&!reduced&&value&&value.encounter===this.previous?.encounter&&
+      this.phase!=='cleared'&&value.field.foe.phase==='cleared'){
+    this.proof={...pixel(value.field.foe.position),start:now};
+   }
+   const {x,y}=this.roller,from=this.proof;
+   const pose=proofFlight(from?now-from.start:Infinity,reduced);
+   const left=1-pose.travel;
+   this.pressMark.setVisible(true).setRotation(pose.turn).setScale(pose.scale)
+    .setPosition(x+((from?.x??x)-x)*left,y-55+((from?.y??y)-y+48)*left-pose.lift);
+   if(!left)this.proof=undefined;
+  }
   if(!value){
    this.impact.setVisible(false);
    if(this.sweep.visible)this.sweep.setVisible(false);

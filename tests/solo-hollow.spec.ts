@@ -66,10 +66,13 @@ test('Solo Inkwood sparring earns one leaf and returns to the same workshop with
   await expect.poll(async()=>(await field())?.foe.phase).toBe('cleared');
   expect((await field()).health).toBe(6);
   await expect(page.locator('#feedback')).not.toContainText('Dodge onto the footprints');
+  const proof=()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.briarProof);
+  await expect.poll(proof).toBe('waiting');
   await page.screenshot({path:info.outputPath('won.png')});
   await button('Walk to the woodland print press').tap();
   await button('Pull woodland print').tap({timeout:10000});
   await expect(button('Display Officially Outdoors')).toBeVisible();
+  await expect.poll(proof).toBe('empty');
   await page.screenshot({path:info.outputPath('press.png')});
   await button('Display Officially Outdoors').tap();
   await button('Walk home to the print stand').tap();
@@ -106,9 +109,16 @@ test('A returning winner can find the press through the Journal without another 
   await tap('Enter the safe clearing');
   await expect(page.locator('.briar-phase')).toHaveText('Safe trail');
   await page.locator('#journal').tap();
+  const proof=()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.briarProof);
+  expect(await proof()).toBe('waiting');
   await tap('Walk to the leaf press');
   await tap('Pull woodland print');
   await expect(page.getByText('Display Officially Outdoors',{exact:true})).toBeVisible();
   expect(await page.evaluate(()=>(window as any).__pilot.briarPractice().field.foe.phase)).toBe('patrol');
+  await expect.poll(proof).toBe('empty');
+  await page.reload();
+  await tap('Inspect Briar Hollow');
+  await tap('Enter the safe clearing');
+  await expect.poll(proof).toBe('empty');
  }finally{await page.close();}
 });

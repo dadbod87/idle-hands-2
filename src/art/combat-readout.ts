@@ -77,7 +77,11 @@ export function clearOpeningCorner(edge:number,top:number,side:number,row:number
 // positions because a rushing bear can still be between server snapshots.
 export function hollowDepth(foeX:number,foeY:number,feetX:number,feetY:number,seated:boolean){
  const dx=Math.abs(foeX-feetX),dy=Math.abs(foeY-feetY);
- if(seated&&dx<40&&dy<48)return {depth:foeY,alpha:.42};
+ if(seated&&dx<36&&dy<48){
+  // Keep the report legible beside the traveler, yielding at actual overlap.
+  const edge=Math.max(0,(dx-19)/17,(dy-32)/16);
+  return {depth:Math.min(foeY,feetY),alpha:.42+.58*edge};
+ }
  if(dx>=35||dy>=60)return {depth:foeY,alpha:1};
  return {depth:Math.min(foeY,feetY-2),alpha:1};
 }

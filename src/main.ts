@@ -1404,9 +1404,11 @@ function localBriarPress(){
   body.append(paragraph('One win earns one official leaf. The Bailiff has already stamped his paw on the wrong side.'));
   return;
  }
+ const firstPrint=!localHollow.printed;
  if(!localHollow.press()){
   body.append(paragraph('The press could not save your print. Check storage and try again.'));return;
  }
+ if(firstPrint)music.cue('craft');
  refreshWorkshopPrint();
  const art=document.createElement('img');
  art.className='night-shift-art';art.src=BRIAR_PRINT.art;art.alt=BRIAR_PRINT.alt;

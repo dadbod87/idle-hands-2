@@ -52,3 +52,19 @@ test('the pursuit gait follows distance across frame rates and stops during a pl
  assert.equal(retreat.stride,2);
  assert.equal(hollowGait(foot(1),foot(.75),0,true).stride,0);
 });
+
+import {proofFlight} from '../src/art/hollow-motion.ts';
+test('the signed proof takes one arc to the roller and settles immediately with reduced motion',()=>{
+ const atPress={travel:1,lift:0,turn:0,scale:1};
+ assert.deepEqual(proofFlight(300,false),{travel:0,lift:0,turn:0,scale:.48});
+ assert.equal(proofFlight(790,false).lift,77);
+ let last=0;
+ for(let ms=0;ms<1300;ms+=10){
+  const pose=proofFlight(ms,false);
+  assert(pose.travel>=last&&pose.travel<=1);
+  last=pose.travel;
+  assert.deepEqual(proofFlight(ms,true),atPress);
+ }
+ assert.deepEqual(proofFlight(1170,false),atPress);
+ assert.deepEqual(proofFlight(Infinity,false),atPress);
+});

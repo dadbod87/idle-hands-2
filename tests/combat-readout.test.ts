@@ -135,3 +135,15 @@ test('a stopped sidestep faces the opening, including the last contact, without 
   assert.equal(hollowFacing('east',false,{...field,foe:{...field.foe,phase}},1100),'east');
  }
 });
+
+test('the seated Bailiff stays legible beside the player and fades smoothly into an overlap',()=>{
+ assert.equal(hollowDepth(277,330,240,310,true).alpha,1);
+ let last=1;
+ for(let offset=36;offset>=0;offset--){
+  const layer=hollowDepth(240+offset,330,240,310,true);
+  assert(layer.alpha<=last&&last-layer.alpha<.04);
+  if(offset<36)assert(layer.depth<=310);
+  last=layer.alpha;
+ }
+ assert.equal(last,.42);
+});

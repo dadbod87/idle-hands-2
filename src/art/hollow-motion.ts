@@ -56,3 +56,11 @@ export function hollowGait(previous:Footing|null,next:Footing,cycle:number,reduc
  return {cycle:progress,stride:reduced?0:Math.round(2*Math.sin(2*Math.PI*progress)),
   look:Math.abs(dx)<distance*.22?0:Math.sign(dx)};
 }
+
+// Allow a moment for the Bailiff to sign, then follow the paper to the
+// roller. Never move a restored award or wait to enable the press.
+export function proofFlight(ms:number,reduced:boolean){
+ if(reduced||!Number.isFinite(ms)||ms>=1170)return {travel:1,lift:0,turn:0,scale:1};
+ const t=Math.max(0,(ms-410)/760),arc=Math.sin(t*Math.PI);
+ return {travel:t*t*(3-2*t),lift:arc*77,turn:arc*(.45-t),scale:.48+.52*t+arc*.43};
+}

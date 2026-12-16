@@ -39,3 +39,42 @@ test('partitioning retains all brush commands in both market seal states',()=>{
   assert(original.length>6000);assert.deepEqual(paint(seal,true),original);
  }
 });
+
+import {townWaterLayers} from '../src/phaser/TownWater.ts';
+import {COMMONS_PONDS} from '../src/game/town-expansion.ts';
+import {TILE} from '../src/game/world.ts';
+test('each shore paints once at the first visible camera, survives reversals and respects native visibility',()=>{
+ const layers:Array<{calls:number;willRender:(camera:unknown)=>boolean}>=[];
+ const scene={add:{graphics(){
+  const ink=new Proxy({calls:0,setDepth(){return this},willRender(camera:{enabled:boolean}){return camera.enabled}},{
+   get(target,key,receiver){
+    if(key in target)return Reflect.get(target,key,receiver);
+    return ()=>{target.calls++;return receiver;};
+   }
+  });
+  layers.push(ink);return ink;
+ }}};
+ townWaterLayers(scene as unknown as Phaser.Scene,4096,-990);
+ assert.equal(layers.length,1+COMMONS_PONDS.length);
+ const draw=(left:number,top:number,enabled=true)=>layers.map(layer=>layer.willRender({enabled,
+   worldView:{left,top,right:left+390,bottom:top+600}}));
+ assert.deepEqual(draw(620,520),[false,false,false]);
+ assert.deepEqual(draw(230,128,false),[false,false,false]);
+ assert(layers.every(g=>g.calls===0));
+ assert.deepEqual(draw(230,128),[true,false,false]);
+ const river=layers[0].calls;
+ assert(river>0);
+ for(const [i,[x,y,w,h]]of COMMONS_PONDS.entries()){
+  const ink=layers[i+1];
+  assert.equal(ink.calls,0);
+  assert(draw(x*TILE,y*TILE)[i+1]);
+  const count=ink.calls;
+  assert(count>0);
+  assert(draw((x+w)*TILE+16,(y+h)*TILE+16)[i+1]);
+  assert(!draw((x+w)*TILE+100,(y+h)*TILE+100)[i+1]);
+  assert(draw(x*TILE,y*TILE)[i+1]);
+  assert.equal(ink.calls,count);
+ }
+ assert(draw(0,400)[0]);
+ assert.equal(layers[0].calls,river);
+});

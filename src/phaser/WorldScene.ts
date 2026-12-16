@@ -1,6 +1,7 @@
 import {binTag,binClarity} from '../art/depot-plates.ts';
 import {QuayGulls} from './QuayGulls.ts';
-import {marketTap} from '../game/market-shelter.ts';
+import {guildCloths} from './MarketArt.ts';
+import {marketTap,marketBuilding} from '../game/market-shelter.ts';
 import {hangLens} from './TravelLens.ts';
 import type {Lens} from '../game/lampwright.ts';
 import {lampMoths} from './LampMoths.ts';
@@ -1493,6 +1494,8 @@ export class WorldScene extends Phaser.Scene {
     return image;
   }
   private forgeGlow?:Phaser.GameObjects.Ellipse;
+  masterWeaver=false;
+  private guildCloth?:Phaser.GameObjects.Image;
   private marketBunting?:Phaser.GameObjects.Graphics;
   private marketBuntingOpen=false;
   setMarketBunting(open:boolean,reveal=false){
@@ -2272,7 +2275,7 @@ export class WorldScene extends Phaser.Scene {
     this.briarArt=undefined;
     this.lensView=undefined;
     this.moths=undefined;
-    this.briarGate=undefined;this.briarGarland=undefined;
+    this.briarGate=undefined;this.briarGarland=undefined;this.guildCloth=undefined;
     this.gulls=undefined;
     this.ford=undefined;this.scouting=false;this.teaCase=undefined;this.visitorAnimal=undefined;this.stumpMole=undefined;this.trailSeals.clear();this.parcelNest=undefined;this.nightCourier=undefined;this.caveArt=undefined;this.bankRun=undefined;this.tideBrooch=undefined;this.sashView=undefined;this.sashDesign='';this.stamp=undefined;
     if(this.room!==MOONPOOL&&!isLowerRoom(this.room)&&this.room!==BRIAR_HOLLOW)image(this.room==='neighborhood'?'connected-streets':this.room==='square'?'variety-town-terrain':this.room==='garden'?'garden-ground':this.room==='lodging'?'lodging-rented-room':this.room==='trail'?TRAIL_ART.ground:this.room==='glasshouse'?'glasshouse-interior':this.room==='pumpworks'?'pumpworks-floor':this.room==='mossbank'?'mossbank-ground':this.room==='hidden-valley'?'valley-ground':this.room.startsWith('home')?homeGround:'ground-workshop',0,0,-1000);
@@ -3157,7 +3160,7 @@ export class WorldScene extends Phaser.Scene {
     valleyCanopy:!!this.valleyCanopy?.visible,
     companion:this.follower?.snapshot()??null,
     borrowedTool:this.pack?.carriedTool??null,footfalls:this.footfalls?.snapshot(),ciderTray:this.ciderTray?.metrics()??null,
-    marketBunting:!!this.marketBunting?.visible,
+    marketBunting:!!this.marketBunting?.visible,guildCloth:!!this.guildCloth?.visible&&this.guildCloth.alpha>0,
     cafeFront:this.cafeFront?.metrics()??null,
     paperDuck:!!this.paperDuckView?.visible,
     pavilion:{harmony:this.harmony.held,active:this.picnicSong.active,played:this.picnicSong.played,perched:!!this.printGuest?.visible},
@@ -3650,6 +3653,15 @@ export class WorldScene extends Phaser.Scene {
       if(inside)shelter=item.stall;
       const alpha=item.stall?coverOpacity(item.image.alpha,!!inside,hidden,delta,reduced):hidden?.55:1;
       if(item.image.alpha!==alpha)item.image.setAlpha(alpha);
+      if(item.stall===marketBuilding){
+       if(this.masterWeaver&&!this.guildCloth){
+        this.guildCloth=guildCloths(this).setPosition(item.image.x,item.image.y).setDepth(item.image.depth+.1);
+       }
+       if(this.guildCloth){
+        if(this.guildCloth.visible!==this.masterWeaver)this.guildCloth.setVisible(this.masterWeaver);
+        if(this.guildCloth.alpha!==alpha)this.guildCloth.setAlpha(alpha);
+       }
+      }
     }
     this.sky?.shelter(shelter);
     const arch=this.briarGate;

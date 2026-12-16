@@ -42,7 +42,7 @@ export function drawTownCommons(scene:Phaser.Scene,signs:CommonsSign[]=[],pondWa
   if(s.kind==='market'){
    marketInside(scene,x,y).setDepth(y+32);
    const image=marketHall(scene,x,y).setDepth(y+h);
-   occluders.push({image,stall:s,x:x-16,y:y+h,width:w+32,height:h+46});
+   occluders.push({image,stall:s,x:x-16,y:y+h,width:w+32,height:h+74});
    continue;
   }
   const image=picnicShelter(scene,x,y);

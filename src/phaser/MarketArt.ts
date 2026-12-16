@@ -69,7 +69,8 @@ function sampleLoom(c:CanvasRenderingContext2D,x:number,y:number){
 // The market occupies the existing nine by four tile footprint. Leave the
 // center of the counter quiet behind the traveler and the fair ribbon.
 export function marketHall(scene:Phaser.Scene,x:number,y:number){
- return illustration(scene,'market-hall-v1',320,192,c=>{
+ return illustration(scene,'market-hall-v1',320,220,c=>{
+  c.translate(0,28);
   const {box,path,oval}=brushes(c);
   const ink='#413b34',dark='#593e32',wood='#986044',light='#dd9d60';
   oval(160,177,149,13,'#48432d47');
@@ -166,7 +167,56 @@ export function marketHall(scene:Phaser.Scene,x:number,y:number){
    oval(u+9,102,2,3,'#b24936');
   }
   for(const u of [106,208])box(u,135,7,48,wood,ink,2);
- }).setPosition(x-16,y-46);
+ // A wheel gable in the roof, spindle finials and a deep tiled return.
+ for(const sign of [-1,1]){
+  c.save();c.translate(160,0);c.scale(sign,1);
+  path([102,4,160,74,153,75,95,6],'#623937',ink,2);
+  path([99,6,154,72],'','#ffb070',2);
+  for(let i=1;i<5;i++){
+   const u=100+i*10.8,v=6+i*13;
+   path([u-4,v+1,u+2,v-3],'','#51343a',2);
+  }
+  box(97,-8,9,18,wood,ink,3);box(96,-6,11,4,light,ink,2);
+  oval(101.5,-10,6,7,ink);oval(101.5,-11,4.5,5.5,'#d8893c');oval(100,-13,2,2,'#ffda83');
+  c.restore();
+ }
+ path([107,39,160,-4,218,41,203,52,116,51],'#4b302687');
+ path([118,48,118,24,160,-11,202,24,202,48],'#573529',ink,2);
+ path([122,47,122,27,160,-6,198,27,198,47],'#d59964');
+ for(let i=-3;i<=3;i++){
+  const u=160+i*10;
+  path([u,Math.abs(i)*8+2,u,46],'','#9f5c3e',1.5);
+ }
+ path([106,33,160,-16,214,33],'','#342e32',10);
+ path([106,32,160,-17,214,32],'','#853d37',6);
+ path([106,30,160,-19,214,30],'','#fa9c63',2);
+ oval(160,26,22,22,ink);oval(160,26,20,20,'#c17a49');oval(160,26,17,17,'#184548');
+ for(let i=0;i<8;i++){
+  c.save();c.translate(160,26);c.rotate(i*Math.PI/4);
+  path([0,0,0,-16],'','#d89552',2);oval(0,-16,2,2,'#ffdd85');c.restore();
+ }
+ oval(160,26,7,7,ink);oval(160,26,5,5,'#f8c95d');oval(159,24,2,2,'#ffecab');
+ // Dye herbs spill over the corners, clear of the central aisle.
+ for(const side of [0,1]){
+  c.save();c.translate(side?320:0,0);if(side)c.scale(-1,1);
+  oval(42,181,39,6,'#38272161');
+  box(16,158,53,23,'#6c4339',ink,5);
+  for(let i=0;i<5;i++)box(18+i*10,160,8,19,i%2?'#a86644':'#bc8052');
+  box(14,157,57,5,'#e0a15f',ink,2);box(17,174,51,4,'#47615d',ink);
+  for(let i=0;i<16;i++){
+   const x=16+i*3.4,y=152+Math.sin(i*7+side)*5;
+   oval(x,y,7,10,'#304637',i);
+   oval(x-1,y-2,5,8,i%2?'#62834b':'#4f7953',i);
+   oval(x-2,y-4,2,4,'#a1ab54',i);
+  }
+  for(let i=0;i<5;i++){
+    const x=16+i*12,y=149+Math.sin(i*3.6+side)*5;
+    for(let k=0;k<5;k++)oval(x+Math.cos(k*1.257)*3,y+Math.sin(k*1.257)*3,2.7,2.7,side?'#f7aa61':'#ded1ed');
+    oval(x,y,2.3,2.3,'#854031');
+  }
+  c.restore();
+ }
+ }).setPosition(x-16,y-74);
 }
 
 export function wildflowers(scene:Phaser.Scene,x:number,y:number,seed:number){
@@ -272,4 +322,46 @@ export function marketInside(scene:Phaser.Scene,x:number,y:number){
    box(209+i*2,66-i*5,3,4,brass);
   }
  }).setPosition(x-16,y-46);
+}
+
+// The two award cloths are a local view of existing fine-weave marks.
+// Both are attached to the roof and leave with the cutaway.
+export function guildCloths(scene:Phaser.Scene){
+ return illustration(scene,'market-fine-cloth',320,220,c=>{
+  c.translate(0,28);
+  const {path,oval,box}=brushes(c);
+  for(const u of [71,249]){
+   c.save();c.translate(u,23);
+   const ink='#3f3036';
+   path([-17,3,20,3,20,36,13,54,3,47,-8,54,-15,38],'#1d22245e');
+   path([-17,0,17,0,17,32,10,48,0,42,-10,48,-17,32],'#163c45',ink,2);
+   path([-14,3,14,3,14,31,9,43,0,38,-9,43,-14,31],'#22635c','#ffd276',1.5);
+   for(const d of [-1,1]){
+    path([0,6,11*d,19,0,34],'','#f8ca66',2);
+    path([0,10,7*d,19,0,29],'','#85ded0',2);
+    oval(d*10,47,2.5,3,'#ffc859');
+   }
+   path([0,11,4,19,0,26,-4,19],'#eab34b',ink);
+   oval(-1,17,1.7,2,'#fff6bf');
+   box(-20,-2,40,5,'#ffcd74',ink,2);
+   c.restore();
+  }
+  // A closer pair at the door is readable on short screens where the
+  // ridge rises above the camera. Keep the entrance itself clear.
+  for(const x of [91,229]){
+   path([x-9,145,x+9,145,x+9,165,x,175,x-9,165],'#13454b','#ffd582',1.4);
+   path([x,149,x+6,159,x,169,x-6,159],'#7bd5b2','#e7bb6d');
+   oval(x,159,2,4,'#285361');
+  }
+  // A spool and crossed shuttles over the wheel.
+  oval(160,26,14,14,'#214645');
+  for(const dir of [-1,1]){
+   c.save();c.translate(160,26);c.rotate(dir*.79);
+   path([0,-15,3,0,0,15,-3,0],'#f9ca63','#604137',1);
+   c.restore();
+  }
+  box(154,19,12,14,'#65d3b2','#503035',2);
+  for(const y of [17,32])box(152,y,16,4,'#ffce69','#553630',2);
+  for(let i=0;i<3;i++)path([156,24+i*3,164,21+i*3],'','#d7ffb9',1.4);
+ });
 }

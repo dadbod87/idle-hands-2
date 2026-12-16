@@ -418,6 +418,7 @@ function refreshTea(){
  session.setTeaTin(teaTin(round));scene.setTeaRound(round);
 }
 function refreshSash(){
+ scene.masterWeaver=!townMode&&weaving(morningStorage).perfect===3;
  const sash=townMode?null:readSash(morningStorage);
  scene.sash=sash?.state==='worn'?sash.quality:0;
 }

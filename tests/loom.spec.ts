@@ -43,6 +43,7 @@ for(const [width,height] of [[320,640],[667,375],[1160,800]]){
     if(weave.id!=='burrow')await tap('Back to Nell');
    }
    await expect(page.locator('.loom-frame')).toContainText('Master of Loose Ends');
+   await expect(page.locator('.loom-frame')).toContainText('your colors over the market');
    await shot('master');
    await tap('Wear the Rootglass sash');
    await expect(page.locator('.loom-frame')).toContainText('Sash worn');
@@ -76,3 +77,31 @@ for(const [width,height] of [[320,640],[667,375],[1160,800]]){
   }finally{await page.close();}
  });
 }
+
+
+test('Nell hangs the two cloths for three fine patterns only and folds them with the roof',async({page},info)=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.addInitScript(()=>{
+  if(localStorage.getItem('ih2:pilot-position:v1'))return;
+  localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'square',position:{x:89,y:28}}));
+  for(const weave of ['shuttle','burrow'])localStorage.setItem('ih2:solo:loom:v1:'+weave+':2','1');
+  localStorage.setItem('ih2:solo:loom:v1:orchard:1','1');
+ });
+ const shown=()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.guildCloth);
+ const ready=()=>page.waitForFunction(()=>(window as any).__pilot?.metrics()?.ready);
+ await page.goto('/?sky-study=1&phase=dusk&weather=clear');await ready();
+ expect(await shown()).toBe(false);
+ await page.evaluate(()=>localStorage.setItem('ih2:solo:loom:v1:orchard:2','1'));
+ await page.reload();await ready();await expect.poll(shown).toBe(true);
+ await page.screenshot({path:info.outputPath('guild.png')});
+ await page.locator('canvas').focus();
+ for(const [key,outside] of [['ArrowUp',false],['ArrowDown',true]] as const){
+  await page.keyboard.down(key);
+  await page.waitForFunction(outside=>{
+   const y=(window as any).__pilot.snapshot().position.y;
+   return outside?y>27.5:y<25.3;
+  },outside);
+  await page.keyboard.up(key);
+  await expect.poll(shown).toBe(outside);
+ }
+});

@@ -111,8 +111,9 @@ export function play(h:LoomHost,pattern:Pattern){
    fit.replaceWith(button('Visit workshop',h.visit));status.textContent='Fitted · '+pattern.name+' · '+skill.title;
   });
   frame.replaceChildren(sample,status,line('“'+pattern.story+'”'),fit,reset,back);
+  h.refreshSash();
+  if(skill.perfect===3)frame.insertBefore(line('“Look up on your way out. I hung your colors over the market.”'),fit);
   if(pattern.id==='burrow'){
-   h.refreshSash();
    const sash=readSash(h.store);
    if(sash){
     const note=line(sash.quality===2?'Fine Rootglass sash · Blocks one pinch per Bank run.':'Rootglass sash · Reweave in eight moves to block one pinch per Bank run.');

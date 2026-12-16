@@ -1,5 +1,9 @@
 # Decision log
 
+## December 16 · Two routes to one arrival
+
+Allow a returning player to use a prior achievement on either route. Save the chosen messenger once, independently of a pet’s later location. Keep the door tune editable and preserve the original if an editor is stale.
+
 ## December 16 · Restoration without a second quest save
 
 Derive the Journal lead from outcomes. Let prior victories count. Store only the new repairs, permanent choice and taught technique. Keep the pump running during optional rematches. Shared restoration still needs server authority and a policy for different personal story progress.

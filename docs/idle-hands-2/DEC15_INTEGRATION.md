@@ -1,5 +1,9 @@
 # December 15 · A trip worth making
 
+## December 16 · A craft you can hear
+
+The first homecoming ends at a real front door. Keep the player’s choice of messenger, awning and notes when adding new work after the story. Preserve the quiet route and both ongoing services.
+
 ## December 16 · Miri returns
 
 The Dry Address connects mail, combat, craft and a persistent service at Willow spring in solo play. The next restoration should show who moved back, how to help them and what they can do for a returning player.

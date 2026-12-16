@@ -1,3 +1,7 @@
+## December 16 · A personal homecoming
+
+[Fresh offline journey](evidence/IH2-248/DEC16-PM.md) from the narrated ferry to the recovered spring, Ivo and a workshop chime. The solo story resolves without resetting a character. Full campaign, shared recovery and settlement liberation remain future work.
+
 ## December 16 · Willow spring
 
 One optional chapter now ties the mail route and Pumpworks to a permanent solo restoration. See [afternoon checks](evidence/IH2-248/DEC16-PM.md). Town liberation and a complete campaign remain future work.

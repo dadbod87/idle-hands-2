@@ -1,3 +1,7 @@
+## December 16 · Two cups at Willow spring
+
+Help Hydraulic in the meadow or take a quieter route into Moonpool. Bring Ivo home, compose four notes and hang them by your workshop door. The practice bell points across the bridge and the story remembers which bank you reached.
+
 ## December 16 · An address for running water
 
 Open the solo Journal to pick up Miri’s letter. Restore Willow spring at the Pumpworks, choose the stall you want in the meadow and ask her for a cooking lesson. Try the glaze on a jam lure in Briar Hollow.

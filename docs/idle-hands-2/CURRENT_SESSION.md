@@ -1,3 +1,7 @@
+## December 16 · The second cup
+
+Resume feat/stormhart-footwork at a203299d or newer. See [afternoon evidence](../evidence/IH2-248/DEC16-PM.md). Read STORY_AND_RESTORATION before extending the campaign. Test a free detour and a later return. The two messengers are alternatives. Keep the whole site optional. Preserve the Atlas ending and local profiles. IH2-248 stays open.
+
 ## December 16 · A spring in the meadow
 
 Resume feat/stormhart-footwork at c38704d6 or newer. Read [afternoon evidence](../evidence/IH2-248/DEC16-PM.md) and [story direction](STORY_AND_RESTORATION.md). Try Journal → Story after a detour. Preserve the option to walk away, the player’s chosen stall and the shared Atlas ending. IH2-248 stays open. No merge or release.

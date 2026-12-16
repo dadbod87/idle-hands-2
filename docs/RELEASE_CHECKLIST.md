@@ -1,3 +1,8 @@
+## December 16 · The second cup
+
+- [x] Verify both messengers, a real return trip with the chime, saved mute, reload, packing and retuning. Check the dry bank with doubled text.
+- [ ] Try the whole route without coaching. Recheck on actual devices. Test late joins before considering district persistence in company.
+
 ## December 16 · The dry address
 
 - [x] Reopen a pre-chapter offline save, restore the wheel, meet Miri and test the learned glaze in the Hollow. Check three sizes in Chromium.

@@ -1,5 +1,9 @@
 # A living world • permanent direction, December 15
 
+## December 16 · Walking home
+
+Start the door chime only on confirmed workshop entry. Render the chime from the stored phrase. Walking off or closing the tab never owes the player a second reward. A returning resident must have a settled pose on room rebuild, without repeating the first arrival.
+
 ## December 16 · Willow spring
 
 The approach stays on the square map. Rebuild the wheel, awning, resident and water from durable local state when returning. The Pumpworks entrance shares that approach and retains its separate underground room. Respect per-player visibility and never use whether a sprite exists to award progress.

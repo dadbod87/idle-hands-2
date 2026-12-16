@@ -3945,11 +3945,14 @@ scene.onFrame = () => {
   if (state !== lastContext) {
     lastContext = state;
     const atMarket=stop?.id===MARKET_SHELTER.id&&session.room==='square';
+    const counterName=stop?.id===RUG_COUNTER.id?'Nell’s loom':stop?.id===picnicStop.id?picnicStop.name:undefined;
     const cafeApproach=stop?.id==='cafe'&&session.room==='square';
     const roomName=session.room===MOONPOOL?'Moonpool':atMarket?MARKET_SHELTER.name:cafeApproach?'The café':lowerFloor?(lowerArea??'Connecting passage'):session.room==='square'?district!.name:session.room==='neighborhood'?'Neighborhood '+districtId:session.room===BRIAR_HOLLOW?'Briar Hollow':session.room==='trail'?'Inkwood trail':session.room==='glasshouse'?'Inkwood Glasshouse':session.room==='garden'?'Your allotment':session.room==='mossbank'?'Mossbank outskirts':session.room==='hidden-valley'?'Hidden Valley':session.room==='pumpworks'?'The Pumpworks':session.room==='lodging'?(townMode?'First-aid room':'Boarding house'):session.room.startsWith('home')?scene.homeOwnerName+'’s home':'Your workshop';
     const hint=session.room===MOONPOOL?(scene.clerkStatus==='away'?'Guide the light to the brass slot.':'Hearings at Moon mica.'):atMarket?'Makers’ board and town fair.':cafeApproach?'Tastings and the parcel shelf.':lowerFloor??(session.room==='square'?district!.hint:session.room==='neighborhood'?'Homes, not cubicles.':session.room===BRIAR_HOLLOW?'The trail is safe below the posts.':session.room==='trail'?'A path worth the paperwork.':session.room==='glasshouse'?'A warm aisle and five things to inspect.':session.room==='garden'?'Ready plants wait safely.':session.room==='mossbank'?'The sawmill is up the road.':session.room==='hidden-valley'?'Terraces, orchard paths and a covered press.':session.room==='pumpworks'?(matchMedia('(pointer:coarse)').matches?'Tap or drag to steer.':'Mind the water.'):session.room==='lodging'?(townMode?'Upstairs at the workshop.':'Your rented room. Nothing due today.'):session.room.startsWith('home')?(session.room==='home-expanded'?'Workroom expansion · saved':'Starter house · saved'):'Great things take time.');
     if(district&&district.name!=='Town square'){
-      const note=meadowNote??district.hint;
+      const nearbyHint=stop?.id===RUG_COUNTER.id?'Tap the loom to weave or Nell to see her rugs.':
+       stop?.id===picnicStop.id?'Step on the boards to play a tune.':undefined;
+      const note=meadowNote??nearbyHint??district.hint;
       const current=feedback.textContent;
       // Only replace generic directions. Keep receipts, errors and quest prompts.
       if(current===FIRST_DEPOT_HINT||current===lastDistrictHint||current===district.hint){
@@ -3966,7 +3969,7 @@ scene.onFrame = () => {
       else if(location.parentElement===townHeading)locationAnchor.after(location);
     }
     location.toggleAttribute('data-compact-landmark',atMarket||cafeApproach||session.room===BRIAR_HOLLOW||session.room.startsWith('home'));
-    const label=compass||roomName;
+    const label=compass||counterName||roomName;
     if (locationTitle.data !== label) locationTitle.data = label;
     if (locationHint.textContent !== hint) locationHint.textContent = hint;
     if (practiceLabel) {

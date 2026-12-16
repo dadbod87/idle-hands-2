@@ -3643,11 +3643,15 @@ export class WorldScene extends Phaser.Scene {
     this.updateAmbient(delta);
     if(this.forestClock?.visible)this.paintInkwoodClock();
     this.sky?.update(this.skyNow(),delta,this.room===MOONPOOL||this.room==='workshop'||this.room==='lodging'||this.room==='glasshouse'||isFieldRoute(this.room)||this.room.startsWith('home'),this.ambientEnabled,this.skyFixture);
+    let shelter:WalkIn|undefined;
     for(const item of this.occluders){
       const hidden=x>item.x&&x<item.x+item.width&&y<item.y&&y>item.y-item.height;
-      const alpha=item.stall?coverOpacity(item.image.alpha,insideStall(item.stall,this.session.position),hidden,delta,reduced):hidden?.55:1;
+      const inside=item.stall&&insideStall(item.stall,this.session.position);
+      if(inside)shelter=item.stall;
+      const alpha=item.stall?coverOpacity(item.image.alpha,!!inside,hidden,delta,reduced):hidden?.55:1;
       if(item.image.alpha!==alpha)item.image.setAlpha(alpha);
     }
+    this.sky?.shelter(shelter);
     const arch=this.briarGate;
     if(arch){
       const won=this.briarWon?.()??false;

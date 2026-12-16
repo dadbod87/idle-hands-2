@@ -53,6 +53,8 @@ test('the open market muffles a single running drizzle loop through rapid revers
     return inside?p.y<25.5:p.y>27;
    },inside,{timeout:2500});
    await page.keyboard.up(key);
+   await expect.poll(()=>page.locator('[data-weather-rain]').evaluate(el=>
+    !!el.parentElement!.style.clipPath)).toBe(inside);
   }
  }
  expect(await levels()).toEqual([.075,.022,.075,.022,.075,.022,.075]);
@@ -87,3 +89,27 @@ for(const width of [360,1160])test('weave straight from the exposed loom at '+wi
   await expect(page.locator('.loom-desk')).toContainText('Shuttle hand');
  }finally{await page.close();}
 });
+
+
+for(const [name,x,y] of [['Nell’s loom',89,24.7],['Picnic pavilion',63.5,58.6]] as const)
+ test('drizzle stays in the street while the roof is open · '+name,async({page},info)=>{
+  await page.setViewportSize({width:667,height:375});
+  await page.addInitScript(position=>localStorage.setItem('ih2:pilot-position:v1',
+   JSON.stringify({version:1,room:'square',position})),{x,y});
+  await page.goto('/?sky-study=1&phase=dusk&weather=drizzle');
+  const rain=page.locator('[data-weather-rain]');
+  const mask=()=>rain.evaluate(el=>el.parentElement!.style.clipPath);
+  await expect(rain).toBeVisible();
+  await expect.poll(mask).toContain('polygon');
+  await expect(page.locator('#location')).toContainText(name);
+  const old=await mask();
+  await page.screenshot({path:info.outputPath('dry-floor.png')});
+  await page.setViewportSize({width:360,height:740});
+  await expect.poll(mask).not.toBe(old);
+  await expect.poll(mask).toContain('polygon');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await expect(rain).toBeHidden();
+  await expect.poll(mask).toBe('');
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await expect.poll(mask).toContain('polygon');
+ });

@@ -2,7 +2,9 @@ import {gardenLightStrength} from '../art/garden-lights.ts';
 import {WorkshopLight} from './WorkshopLight.ts';
 import {townLight} from '../art/storm-weather.ts';
 import type Phaser from 'phaser';
-import {rainLayer} from '../art/rain.ts';
+import type {WalkIn} from '../game/walk-in.ts';
+import {TILE} from '../game/world.ts';
+import {rainLayer,rainOpening} from '../art/rain.ts';
 import {cosmeticStep} from '../art/variety.ts';
 import {climateAt,type TownClimate} from '../game/town-climate.ts';
 
@@ -15,6 +17,10 @@ export class TownSky {
  private windowLights:HTMLDivElement;
  private furnitureLights:HTMLDivElement;
  private rain:HTMLDivElement;
+ private eaves=document.createElement('div');
+ private dry?:WalkIn;
+ private masked?:WalkIn;
+ shelter(stall?:WalkIn){this.dry=stall;}
  private lampTime=0;private lampTick=-1;
  private offset=0;
  private enabled=false;
@@ -61,7 +67,9 @@ export class TownSky {
   const pattern='<svg xmlns="http://www.w3.org/2000/svg" width="192" height="96" viewBox="0 0 192 96"><path d="M15 3l-3 11M53 38l-3 10M89 11l-3 12M125 64l-3 10M162 28l-3 11M185 80l-3 12" fill="none" stroke="#425b65" stroke-opacity=".22" stroke-width="2.2"/><path d="M15 3l-3 11M53 38l-3 10M89 11l-3 12M125 64l-3 10M162 28l-3 11M185 80l-3 12" fill="none" stroke="#edf4ed" stroke-opacity=".58" stroke-width="1.2"/></svg>';
   // One cached repeating bitmap; only its compositor transform changes per frame.
   this.rain.style.cssText=`position:absolute;left:-192px;right:-192px;top:-192px;bottom:-192px;background-image:url("data:image/svg+xml,${encodeURIComponent(pattern)}");background-repeat:repeat;background-size:192px 96px;visibility:hidden;will-change:transform;`;
-  this.overlay.append(this.shade,this.lamps,this.rain);
+  this.eaves.style.cssText='position:absolute;inset:0;';
+  this.eaves.append(this.rain);
+  this.overlay.append(this.shade,this.lamps,this.eaves);
   scene.game.canvas.parentElement!.append(this.overlay);
   scene.events.once('shutdown',()=>this.overlay.remove());
   // Camera follow updates inside cameras.render; align DOM glows afterwards,
@@ -75,7 +83,13 @@ export class TownSky {
    const inset=192*zoom;for(const side of ['left','right','top','bottom'] as const)this.rain.style[side]=`${-inset}px`;
    this.rain.style.backgroundSize=`${192*zoom}px ${96*zoom}px`;
   }
-  if(x!==this.cameraX||y!==this.cameraY||zoom!==this.cameraZoom){
+  const moved=x!==this.cameraX||y!==this.cameraY||zoom!==this.cameraZoom;
+  const cover=this.enabled?this.dry:undefined;
+  if(cover!==this.masked||(cover&&moved)){
+   this.masked=cover;
+   this.eaves.style.clipPath=cover?rainOpening(cover,TILE,x,y,zoom):'';
+  }
+  if(moved){
    this.cameraX=x;this.cameraY=y;this.cameraZoom=zoom;
    this.lamps.style.transform=`translate(${-x*zoom}px,${-y*zoom}px) scale(${zoom})`;
   }

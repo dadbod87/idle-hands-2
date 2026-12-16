@@ -185,6 +185,11 @@ for(const shape of [{name:'desktop',width:1440,height:900,text:100,touch:false},
 
    await walk('pumpworks-bell');
    await expect.poll(async()=>(await read(page))?.nearby).toBe('pumpworks-bell');
+   await expect.poll(async()=>{
+    const here=await read(page);
+    return !!here&&!here.walking&&here.position.x<PRACTICE_BELL.x-1;
+   }).toBe(true);
+   await capture('bell-approach');
    // From east of the bell, the walking pose points east. Strike must turn
    // west, toward the bell rather than the hopper across the canal.
    await move({x:PRACTICE_BELL.x+.78,y:PRACTICE_BELL.y});

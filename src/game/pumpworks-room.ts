@@ -27,7 +27,9 @@ export const PUMPWORKS_ROOM:World={
    transition:'square',arrival:PUMPWORKS_FRONT,text:'Back to Willow meadow.'},
   {id:'pumpworks-locker',name:'Survey locker',point:{x:4.4,y:9.2},doorArea:[2,7,2.5,2.5],
    text:'One sounding rod, one field satchel, and a very reasonable expectation that you return both.'},
-  {id:'pumpworks-bell',name:'Practice bell',point:PRACTICE_BELL,
+  // Approach from the dry side without covering the brass. The actual
+  // strike, spacing test and interaction radius stay on the bell.
+  {id:'pumpworks-bell',name:'Practice bell',point:PRACTICE_BELL,standAt:{x:4.38,y:PRACTICE_BELL.y},
    text:'Test a swing on the dry side of the footbridge. The bell is currently 0 for 847.'},
   {id:'pumpworks-bench',name:'Dry bench',point:PUMPWORKS_SAFE_BENCH,doorArea:[2,4,2.6,1.35],
    text:'Take a breath before crossing. The word “dry” was added to the bench by a very optimistic carpenter.'},

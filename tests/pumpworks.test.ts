@@ -1045,3 +1045,18 @@ test('only earned wildlife dies finish the restored solo brass order and its cre
  assert.equal(smithingRank(idle.state),2);
  assert.equal(plateDie(idle.state.stamp),undefined);
 });
+
+test('The guided bell stop leaves the brass visible, within reach and outside the pike band',()=>{
+ const s=new Session(undefined,undefined,true);
+ for(const start of [PUMPWORKS_ENTRY,{x:4.4,y:9.2},{x:6.3,y:5.85},{x:14,y:11.5}]){
+  s.enter('pumpworks',start);
+  assert(s.approach('pumpworks-bell'));
+  let arrived=false;
+  for(let i=0;i<180&&!arrived;i++){s.tick(50);arrived=s.takeArrival()?.id==='pumpworks-bell';}
+  assert(arrived);
+  assert.equal(s.nearby()?.id,'pumpworks-bell');
+  assert(s.position.x<PRACTICE_BELL.x-1);
+  assert(inPracticeReach(s.position));
+  assert(!inPracticeReach(s.position,'pike'));
+ }
+});

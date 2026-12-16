@@ -18,7 +18,7 @@ import {LODGING_ROOM} from './lodging.ts';
 export type Room = typeof MOONPOOL | typeof BRIAR_HOLLOW | LowerRoom | 'square' | 'workshop' | 'home' | 'home-expanded' | 'trail' | 'garden' | 'neighborhood' | 'lodging' | 'glasshouse' | 'pumpworks' | 'mossbank' | 'hidden-valley';
 export const practiceRoom=(room:Room)=>room===MOONPOOL||room==='lodging'||room==='pumpworks'||room==='hidden-valley'||isLowerRoom(room);
 export type Point = { x: number; y: number };
-export type Stop = { id: string; name: string; point: Point; text: string; transition?: Room; arrival?: Point; doorArea?: [number, number, number, number] };
+export type Stop = { id: string; name: string; point: Point; standAt?: Point; text: string; transition?: Room; arrival?: Point; doorArea?: [number, number, number, number] };
 export type World = { width: number; height: number; blocked: [number, number, number, number][]; stops: Stop[] };
 export const TILE = 32;
 export const WORKSHOP_FRONT={x:20,y:22} as const satisfies Point;

@@ -2609,7 +2609,7 @@ function walkToPlace(stop:Stop,path?:readonly Point[]){
   path=routeToLowerSluice(session.position,stop.point,town?.depthsView?.progress);
   if(!path.length){feedback.textContent='Move out of the chamber to find a clear route to the lower stairs.';return;}
  }
- if(!(path?session.walkPath(path):session.walk(stop.point))){feedback.textContent='That route could not be reached. Choose a clear nearby destination.';return;}
+ if(!(path?session.walkPath(path):session.walk(stop.standAt??stop.point))){feedback.textContent='That route could not be reached. Choose a clear nearby destination.';return;}
  placeWalk={room,stopId:stop.id,owner,retried:!!path};feedback.textContent='Walking to '+stop.name+'.';
 }
 function canStopAssistedWalk() {

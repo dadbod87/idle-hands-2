@@ -194,7 +194,7 @@ export class Session {
   approach(stopId:string):boolean{
     const target=this.stops.find(stop=>stop.id===stopId);
     if(!target||this.locked)return false;
-    const accepted=this.walk(target.point);if(accepted)this.pendingStop=target.id;return accepted;
+    const accepted=this.walk(target.standAt??target.point);if(accepted)this.pendingStop=target.id;return accepted;
   }
   canInspect(stop:Stop):boolean {
     // The conductor addresses the entire floor, including the far boards.
@@ -216,6 +216,7 @@ export class Session {
     if (!target || !this.canInspect(target)) return;
     // Finish a shared approach even if the path crosses the inspection radius.
     const end=this.path.at(-1);
+    if(target.standAt&&end)return;
     if(target.id===MEADOW.id&&end&&(end.x!==target.point.x||end.y!==target.point.y))return;
     this.stop();
     return target;

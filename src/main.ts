@@ -3379,7 +3379,19 @@ function tickPicnic(now:number){
   feedback.textContent=(note.hit?song.played+' / 5':'A bold solo!')+' · Stand on the '+boardNames[song.next]+' board.';
  }
 }
-function activate(stop: Stop) {
+// Capture only what was ready when tapped. Walking away, a new cast or
+// another tab collecting the find must not spend a future bite.
+scene.onFloat=(cast,ready)=>{
+ const post=session.stops.find(stop=>stop.id==='commons-riverwalk');
+ if(!post||!routeAvailable())return;
+ const open=()=>{
+  if(session.room!=='square'||!session.canInspect(post))return;
+  session.stop();
+  activate(post,ready?cast:undefined);
+ };
+ goNamedDestination('square',post.id,open);
+};
+function activate(stop: Stop,hook?:NonNullable<RiverSurvey['cast']>) {
  if(companyMode&&stop.id==='commons-meadow'){
   feedback.textContent='Spark strikes. Echo adds four to the next hit. Shelter counters lightning.';
   return;
@@ -3815,7 +3827,7 @@ function activate(stop: Stop) {
      cleanupRiverSurvey=showRiverSurvey(body,action=>{
       if(!town){if(action.kind==='cast')save();refreshRiverCast();}
       else wakeRender();
-     },walkBack,riverPort,music.cue);
+     },walkBack,riverPort,music.cue,hook);
      if(companyMode){
       const mill=document.createElement('button');mill.type='button';mill.textContent='Riverwalk mill · Crew ledger';
       mill.onclick=()=>atlas(false,true);body.prepend(mill);

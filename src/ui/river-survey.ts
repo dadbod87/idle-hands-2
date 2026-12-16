@@ -43,7 +43,7 @@ export type SharedRiverPort={
  canMakeRunner:()=>boolean;
 };
 
-export function showRiverSurvey(body:HTMLElement,onSave:(action:RiverAction)=>void,walkBack:()=>void,remote?:SharedRiverPort,cue?:(sound:RiverCue)=>void):()=>void {
+export function showRiverSurvey(body:HTMLElement,onSave:(action:RiverAction)=>void,walkBack:()=>void,remote?:SharedRiverPort,cue?:(sound:RiverCue)=>void,hook?:NonNullable<RiverSurvey['cast']>):()=>void {
  const surface=document.createElement('section');
  surface.className='river-survey';
  const title=document.createElement('h3');title.textContent='Borrow a rod';
@@ -229,6 +229,12 @@ export function showRiverSurvey(body:HTMLElement,onSave:(action:RiverAction)=>vo
     if(seconds)timer=window.setTimeout(update,Math.min(1000,Math.max(1,cast.readyAt-now())));
    };
    update();
+   // Only the opening render may claim the tap. Reuse the ordinary
+   // button so retries, authority, timing and save checks stay identical.
+   if(hook?.spot===cast.spot&&hook.readyAt===cast.readyAt&&!reel.disabled){
+    hook=undefined;
+    reel.click();
+   }
    return;
   }
   award.hidden=remaining.length>0||!remote;
@@ -240,6 +246,7 @@ export function showRiverSurvey(body:HTMLElement,onSave:(action:RiverAction)=>vo
  function savedElsewhere(event:StorageEvent){if(!busy&&(event.key===RIVER_SURVEY_KEY||event.key===null)){note='Notebook updated in another tab.';render();}}
  if(!remote)window.addEventListener('storage',savedElsewhere);
  render();
+ hook=undefined;
  const unsubscribe=remote?.subscribe(()=>{
   if(busy||closed)return;
   const previous=document.activeElement;

@@ -1203,6 +1203,7 @@ export class WorldScene extends Phaser.Scene {
   get mapFacing(){return this.facing;}
   private travelled = 0;
   private frame = 0;
+  onFloat?:(cast:NonNullable<RiverSurvey['cast']>,ready:boolean)=>void;
   riverCast:RiverSurvey['cast']=null;
   riverNow=Date.now;
   private riverCrewArt?:RiverCrewArt;
@@ -3127,6 +3128,13 @@ export class WorldScene extends Phaser.Scene {
       const to = { x: pos.x / TILE - .5, y: pos.y / TILE - .5 };
       if(!this.session.locked){
         this.onSteer?.();
+        if(this.room==='square'&&this.riverCast&&this.onFloat){
+          const bob=this.commonsLife?.snapshot().riverFloat;
+          if(bob&&bob.spot===this.riverCast.spot&&Math.hypot(pos.x-bob.x,pos.y-bob.y+3)*this.cameras.main.zoom<=24){
+            this.onFloat(this.riverCast,bob.ready);
+            return;
+          }
+        }
         if(this.room==='workshop'&&this.tenant){
           const response=this.tenant.greet(pos,this.time.now);
           if(response){if(response===true)this.tenantGreeting?.();return;}

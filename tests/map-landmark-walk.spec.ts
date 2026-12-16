@@ -1017,3 +1017,40 @@ test('Completed Riverwalk opens a River Reed Runner that can be crafted and plac
   expect(errors).toEqual([]);
  }finally{await phone.close();}
 });
+
+for(const [width,spot] of [[360,'riffle'],[390,'bridge'],[1280,'reeds']] as const){
+ test('Tap the actual float · early, ready and reloaded · '+width,async({browser},info)=>{
+  const p=await browser.newPage({viewport:{width,height:800},hasTouch:true,reducedMotion:width===390?'reduce':'no-preference'});
+  const now=Date.now(),key='ih2:river-survey:v1';
+  try{
+   await p.clock.setFixedTime(now);
+   await p.addInitScript(({now,spot,key})=>{
+    if(localStorage.getItem(key))return;
+    localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'square',position:{x:70,y:17}}));
+    localStorage.setItem(key,JSON.stringify({version:1,recorded:[],cast:{spot,readyAt:now+12000}}));
+   },{now,spot,key});
+   await p.goto('/');
+   const read=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)!),key);
+   const float=()=>p.evaluate(()=>(window as any).__pilot?.metrics()?.visual?.commons?.life?.riverFloat);
+   const tap=async()=>{
+    const pos=await p.evaluate(({x,y})=>(window as any).__pilot.screenPoint(x/32-.5,y/32-.5),await float());
+    await p.locator('canvas').first().tap({position:pos});
+   };
+   await expect.poll(float).toMatchObject({spot,ready:false});
+   await tap();
+   await expect(p.getByRole('button',{name:'Reel in and record'})).toBeDisabled();
+   await p.clock.setFixedTime(now+13000);
+   await expect.poll(float).toMatchObject({ready:true});
+   expect((await read()).recorded).toEqual([]);
+   await p.getByRole('button',{name:'Close panel'}).tap();
+   await p.screenshot({path:info.outputPath('bite.png')});
+   await tap();
+   await expect.poll(read).toEqual({version:1,cast:null,recorded:[spot]});
+   await expect(p.locator('dialog[open] [data-river-find="'+spot+'"]')).toBeVisible();
+   await p.reload();
+   await expect.poll(()=>p.evaluate(()=>(window as any).__pilot?.metrics().ready)).toBe(true);
+   expect(await float()).toBeNull();
+   expect((await read()).recorded).toEqual([spot]);
+  }finally{await p.close();}
+ });
+}

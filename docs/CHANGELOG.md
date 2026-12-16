@@ -1,3 +1,9 @@
+## December 15 · Second-class passage
+
+- The lampwright’s gears follow rapid turns and sound different notes. The fitted lens can lead you to the bridge.
+- Watch your boots for the edge of the Bailiff’s rush. Stamp checks for signs before choosing a shoulder.
+- Signal the boat, catch the captain’s reply and read the little story beside every earned print. Walk home to the stand and pick a frame. The captain insists that Tuesday counts as express service.
+
 ## December 15 · The bee reports for work
 
 Read the Counterclerk’s reach in his elbows. Pause between attacks and watch the Bailiff send your signed proof to the press. The rose gate swings back as you approach. A charm over each ripe bed shows what to harvest. Every confirmed mixed produce request opens a welcome flower until all six are in bloom.

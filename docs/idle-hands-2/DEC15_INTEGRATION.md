@@ -4,6 +4,12 @@ Follow the [permanent world direction](CONTINUOUS_WORLD.md) for crafting, explor
 
 The owner’s morning direction applies across IH2-248 and the remaining roadmap. Keep the active task open until its combat acceptance evidence is complete. Treat the following work as planned until a dated checkpoint identifies a playable build. Keep the solo save, practice town and stand-alone demonstrations distinct in every report.
 
+## The trip back · 108aa963
+
+The pearl, lens, boat, print and frame now connect through ordinary solo movement. A player decides whether to hang the reply or keep the signed leaf on the stand. Confirm a shared save cannot inherit local print rights. The ten-seat and two-player Stormhart evidence covers a separate shared route. Keep solo progress and shared authority distinct.
+
+Use the [evening record](../evidence/IH2-248/DEC15-PM.md#the-captain-sends-a-sunset) for exact scope. Start the next combat pass in the Pumpworks with a muted first attempt. Leave travel expansion until the return stalls and device budgets are understood.
+
 ## One flower per request · a85dbbb1
 
 Use only the current resident's accepted garden state for the arch. Shared flowers come from confirmed town credits. Solo flowers come from local requests. Preserve rolling cooldowns, full-stack safeguards and the easel-goal warning. Keep the gate's outdoor lighting and single activity cue on confirmed crossings.

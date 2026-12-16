@@ -1,3 +1,10 @@
+## December 15 · Sunset return
+
+- [x] Confirm preview leaves the displayed print alone, visit the stand, reframe and reload at 108aa963. Check the old standing point.
+- [x] Rehearse ten local seats on 108aa963, then verify two Stormhart participants after a restart.
+- [ ] Preserve saves and the previous narrated package. Compare a clean candidate with the approved target in an isolated checkout before considering consolidation. Rerun the entire browser suite on one revision and resolve every failure.
+- [ ] Check the first half hour with an uncoached player. Verify physical controls, battery, long-session graphics memory, real phone frame pacing and workshop return spikes before expanding terrain. No release approval.
+
 ## December 15 · Over the gate
 
 - [x] Reverse at the rose gate and verify a single sound both ways and silence on saved mute.

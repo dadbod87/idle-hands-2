@@ -320,3 +320,38 @@ On 03e2c953 the clerk's elbows reach into the actual strike. Watch the brass II 
 - At 55765541 ripe crops hang from the arch in bed order. The interaction has an accessible description. A prepared 320-pixel visit checked three ripe beds, harvested only the middle marigold, returned, preserved the receipt and reloaded with the two radishes intact. The wider garden set passed 21 browser cases, including shared practice. The recorded 540 × 840 version follows the same trip in offline Chromium with live game audio. These are automated browser runs.
 - At a85dbbb1 each mixed request opens one flower. A bee visits after six. The bed reads town credits in shared play and local requests in solo. Twenty-seven garden browser cases passed on a disposable host including recovery, assisted planting, the reserved flower warning, personal markers and the final contribution. The five-to-six run used elapsed solo garden commands as setup and the real submit button under reduced motion. The mixed request consumed one of each crop and remained final after reload. The matched square views use zero, one, three, five and six prior requests.
 - The longer browser run on 0672716d reached 143/143 in the second group. The third group is distinct from later focused checks. Earlier isolated PostgreSQL verification of b192f65d passed 1,390 tests.
+
+## The captain sends a sunset
+
+From a solo save with the Clerk’s pearl, fit the lamp at the bench. Turn the three rings so the gems meet at the star. Fit the lens and choose the walk to the bridge. Step west along the near bank and pause. The sealed envelope travels to the mast. Use **See print** or E. Read the card, then choose **Display print** and **See it in the workshop**. The resident stands beside the picture. Inspect it and fit **Return postage**. Reload. Reversing course or closing the preview must leave the existing workshop choice alone.
+
+- At 66392b7e the lens turns from its current pose on rapid input, with separate high and low glass notes. Reduced motion snaps to the committed angle. The bridge walk leaves the last stretch to the player. Five local checks and nine browser cases included quick turns, reset, reload and Pip.
+- At 3e485f32 an amber cross and inward marks at the boots change to a teal check outside the Bailiff’s projected attack. The warning uses the same footprint as the hit check. Eleven local checks and six browser cases included a shared Briar visit, a simulated pad and a Moonpool retry. A separate muted, covered-feedback run at 540 × 840 cleared the bout and earned the leaf. This still needs an unfamiliar player.
+- At 46d062e0 Stamp switches shoulders around busy signs. Twelve local checks and six browser cases included turns, the café and the mailbags. Compared 320, 360, 667 and 1120 pixel views.
+- At 337dd48b the boat offers a preview only after confirmed postage in solo play. Walking away, an active route or a nearby stop takes priority. The envelope stays put on reload and with reduced motion. Nine browser checks passed.
+- At 108aa963 each print carries its story. On an early return the doorway repeated a planter hint. The next approach covered the picture. The final approach stops to the left, keeps the old position within reach and offers inspection without opening a panel. Eleven browser cases passed including 320 × 568, 390 × 844, reduced motion at 667 × 375, keyboard at 1280 × 800, the old stand position, Pip, woodland certification, a marigold, a river find and the pond. No new recipe, reward grant, storage key or save conversion is needed for the walk.
+
+## Evening measurements
+
+At 0ab29d58 a 32-minute automated Chrome run at 390 × 844 made 192 offline transitions with a progressed solo save. Each minute included the workshop, the square, two outward crossings and two reversals. Every third lap also waited on the far bank to check release. No retry or hidden landing was recorded. These samples include concurrent local work. A slow return can still drop several frames.
+
+| Crossing | Count | Median ms | p95 ms | Maximum ms |
+|---|---:|---:|---:|---:|
+| Square to trail | 64 | 15.6 | 22.1 | 79.0 |
+| Trail to square | 64 | 33.9 | 50.4 | 59.7 |
+| Square to workshop | 32 | 15.8 | 21.2 | 21.8 |
+| Workshop to square | 32 | 46.2 | 89.3 | 222.6 |
+
+For workshop returns, recreation took 13.8 / 23.6 ms and painting took 16.6 / 42.9 ms at median / p95. The worst frame gap was 157.9 ms. At the first and last warm checkpoints the JavaScript heap measured 25.19 and 24.84 MB. Both had 20,232 nodes, 481 handlers, one canvas and 50.41 MB of backing storage. These are sampled browser counters. GPU memory, battery use and sustained phone performance remain unknown.
+
+## Regression scope
+
+The 0672716d disposable browser run finished 240/242, 143/143 and 217/217. The misses were the northward turn timing check and the indoor lamp control with enlarged text. The fixes at b192f65d and fc7f64d9 came after the snapshot. Keep the 600/602 result attached to that snapshot.
+
+The a85dbbb1 solo route completed in offline Chrome. A separate ten-seat run reached the shared fight, where the phone was still finishing an assisted walk at the first cast. The runner at dcada242 waits for both walks to stop. The repeat kept nine peers visible per client, refused an eleventh seat and invalid credentials, exercised touch and keyboard movement and restored victory after a host restart. Combat rules did not change for the test.
+
+At 108aa963 ten independent browser contexts each saw nine peers. First canvas took up to 1,999 ms with other checks running. The server refused seat 11, a wrong password and a fixture login. The two-player Stormhart follow-up confirmed keyboard and touch steps, ignored a late Spark and restored victory after host restart. The previous solo package also upgraded in a disposable directory with mute and both zero levels preserved, one planter and one harvested radish after restart.
+
+The first full server run on 108aa963 could not load the trail sign tests. New garden classes used parameter properties which the native Node runner cannot strip. At cae8d6cd both classes use explicit fields without changing their artwork or save format. All 18 focused local checks passed. Eight browser cases on this revision covered the arch, the sixth flower and bee, all four post return sizes, the northward turn and the indoor lamps. The last two address the earlier 0672716d misses.
+
+Final arrival screenshots show the square header entirely above the canvas at 667 × 375, 1280 × 800, 320 × 640 and 390 × 844. The resident starts at (24, 25) in all four. Marlow and the boarding house sign are clear at the originally reported sizes. These matched captures use a controlled clear daytime sky.

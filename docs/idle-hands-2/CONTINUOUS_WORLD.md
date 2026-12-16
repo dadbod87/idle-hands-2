@@ -107,3 +107,9 @@ The camera now requests complete shores and groups of stamped bank and verge con
 ## December 15 · The rose gate
 
 The allotment remains a separate scene. Movement near the gate starts two background images. The two leaves reverse on the current approach. Restoring a save at the gate starts no garden requests. Room loading reuses decoded textures and remains responsible for missing ones. The last stride is a display offset that stops on input or correction. The outdoor light and latch belong to confirmation. Preserve the ford's separate treatment and local handling of cutaways. Keep distant bee movement out of the update loop.
+
+## December 15 · The last few steps
+
+A discovery route should stop at a landmark and leave room for a player to find the secret. At the bridge, only a deliberate pause on the bank lets the post boat read the fitted lens. Keep the durable receipt separate from the animation. A restored view can show the delivered letter immediately. On the trip home, stop within reach, leave the artwork clear and wait for the player to inspect it. Check old standing points after moving any approach.
+
+For a new route, record time to the first ready frame, scene recreation, first paint, the worst frame gap and retained assets separately. Include a short reversal, an expired cache and a long stay. The [evening measurements](../evidence/IH2-248/DEC15-PM.md#evening-measurements) still show a long workshop return. Profile the slowest return on hardware before increasing world size.

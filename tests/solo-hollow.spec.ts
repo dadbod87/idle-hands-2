@@ -295,7 +295,10 @@ for(const [width,height] of [[360,740],[667,375],[1280,800]])test('Preserving ·
   await tap('Inspect Briar Hollow');await tap('Enter the safe clearing');
   await page.waitForFunction(()=>(window as any).__pilot.metrics().presentation?.presentedRoom==='briar-hollow');
   const harvest=async(name:string,id:string)=>{
-   await journal();await tap('Forage · '+name);
+   if(width!==1280&&id==='berry'){
+    const at=await page.evaluate(()=>(window as any).__pilot.screenPoint(308/32-.5,562/32-.5));
+    await page.locator('canvas').first().tap({position:at});
+   }else{await journal();await tap('Forage · '+name);}
    await page.waitForFunction(id=>localStorage.getItem('ih2:solo:preserves:v1:picked:'+id)==='1',id,{timeout:14000});
    await expect(page.locator('#feedback')).toContainText('picked!');
    await shot(id);

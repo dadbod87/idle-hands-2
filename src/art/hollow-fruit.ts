@@ -62,3 +62,23 @@ export function drawJar(c:Brush,x:number,y:number,color:string){
  c.fillStyle='#ffe0a2';c.fillRect(-16,-40,32,3);
  c.restore();
 }
+
+// Little enamel inlays on the fork's wooden fingerposts. Face each verge.
+export function drawFruitPost(c:Brush,id:Fruit){
+ c.save();c.translate(32,24);c.scale(id==='berry'?-1:1,1);
+ oval(c,1,21,18,4,'#24393166');
+ c.lineJoin='round';c.strokeStyle=ink;c.lineWidth=2;
+ c.fillStyle='#885334';c.fillRect(-5,-16,9,37);c.strokeRect(-5,-16,9,37);
+ c.fillStyle='#ffcf81';c.fillRect(-4,-15,6,2);c.fillRect(-4,14,2,6);
+ c.beginPath();c.moveTo(-22,-12);c.lineTo(11,-12);c.lineTo(11,-16);c.lineTo(28,0);
+ c.lineTo(11,16);c.lineTo(11,12);c.lineTo(-22,12);c.closePath();
+ c.fillStyle='#bb683c';c.fill();c.stroke();
+ c.save();c.clip();c.translate(0,-3);c.fillStyle='#ffd680';
+ // The upper lip catches the same sun as the rails by the ring.
+ c.fillRect(-22,-10,42,4);c.restore();
+ c.fillStyle='#ffe6a2';c.fillRect(-21,-10,33,19);
+ c.beginPath();c.moveTo(11,-12);c.lineTo(24,0);c.lineTo(11,10);c.fill();
+ oval(c,-5,0,14,14,'#fff1bb',1.6);drawFruit(c,-5,1,id);
+ oval(c,15,0,2,2,ink);oval(c,14.5,-.5,.85,.85,'#ffde93');
+ c.restore();
+}

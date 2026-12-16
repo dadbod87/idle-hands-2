@@ -1,5 +1,5 @@
 import type Phaser from 'phaser';
-import {drawPatch,drawJar} from '../art/hollow-fruit.ts';
+import {drawPatch,drawJar,drawFruitPost} from '../art/hollow-fruit.ts';
 import {batches,fruitAt,patches,type pantry} from '../game/hollow-preserves.ts';
 import {TILE,type Point} from '../game/world.ts';
 
@@ -7,6 +7,7 @@ type Stock=ReturnType<typeof pantry>;
 export class PreserveDisplay{
  private shelf?:Phaser.GameObjects.Graphics;
  private bees:Phaser.GameObjects.Graphics[]=[];
+ private posts:Phaser.GameObjects.Image[]=[];
  private last=-1;
  private images:Phaser.GameObjects.Image[]=[];
  constructor(scene:Phaser.Scene,workshop:boolean){
@@ -36,6 +37,12 @@ export class PreserveDisplay{
     if(!t)continue;
     drawPatch(t.context,id,ripe);t.refresh();
    }
+   const sign=id+'-fingerpost';
+   if(!scene.textures.exists(sign)){
+    const t=scene.textures.createCanvas(sign,64,54);
+    if(t){drawFruitPost(t.context,id);t.refresh();}
+   }
+   this.posts.push(scene.add.image(416+(id==='berry'?-108:108),562,sign).setDepth(511));
    const x=(patch.point.x+.5)*TILE+(id==='plum'?31:-32);
    const y=(patch.point.y+.5)*TILE-3;
    const bee=scene.add.graphics().setDepth(y-1);
@@ -54,6 +61,7 @@ export class PreserveDisplay{
    this.images.forEach((jar,i)=>jar.setVisible(!!show[i]));
   }else this.images.forEach((plant,i)=>{
    const id=fruitAt(patches[i]!);
+   this.posts[i]!.setVisible(!stock[id]);
    this.bees[i]!.setVisible(stock[id]);
    this.last=-1;
    plant.setTexture(id+(stock[id]?'-flower':'-fruit'));
@@ -73,6 +81,8 @@ export class PreserveDisplay{
   }
  }
  hit(p:Point){
+  const post=this.posts.findIndex(sign=>sign.visible&&Math.abs(p.x-sign.x)<=28&&Math.abs(p.y-sign.y)<=22);
+  if(post>=0)return patches[post];
   const index=this.images.findIndex((plant,i)=>Math.abs(p.x-plant.x)<52&&p.y<=plant.y+1&&p.y>=plant.y-(i?96:58));
   return patches[index];
  }

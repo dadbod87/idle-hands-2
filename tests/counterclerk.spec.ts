@@ -1,3 +1,4 @@
+import {actionSound} from '../src/audio/pan-and-counters.ts';
 import {test,expect} from '@playwright/test';
 import {AUDIO_RATE} from '../src/design/audio-sketch.ts';
 import {caveSound} from '../src/audio/moonpool.ts';
@@ -451,15 +452,22 @@ for(const width of [320,667,1120])test('Meet the raised clasp and volley one sta
  const tap=(name:string)=>page.getByRole('button',{name,exact:true}).tap();
  const run=()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.bankRun);
  try{
-  await page.addInitScript(()=>{
-   localStorage.setItem('ih2:world-effects','off');localStorage.setItem('ih2:local-music','off');
+  await page.addInitScript(mute=>{
+   const samples:number[]=[];
+   (window as any).played=samples;
+   const play=AudioBufferSourceNode.prototype.start;
+   AudioBufferSourceNode.prototype.start=function(...args:Parameters<typeof play>){
+    if(!this.loop&&this.buffer)samples.push(this.buffer.length);
+    play.apply(this,args);
+   };
+   if(mute)localStorage.setItem('ih2:world-effects','off');localStorage.setItem('ih2:local-music','off');
    if(sessionStorage.getItem('bank'))return;
    sessionStorage.setItem('bank','1');
    localStorage.setItem('ih2:solo:mosswalk-boots:v1',JSON.stringify(['wind','soft']));
    localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'trail',position:{x:4,y:14}}));
    for(const id of ['pass','trailhead','lookout','delivered','receipt','plate'])localStorage.setItem('ih2:solo:unclaimed:v1:'+id,'1');
    for(const id of ['mica','letter'])localStorage.setItem('ih2:solo:moonpool:v1:'+id,'1');
-  });
+  },width!==667);
   await page.goto(baseURL+'/?sky-study=1&phase=night');
   await page.waitForFunction(()=>(window as any).__pilot?.metrics().ready);
   await page.locator('#interact').tap();await tap('Descend to Moonpool');
@@ -488,6 +496,8 @@ for(const width of [320,667,1120])test('Meet the raised clasp and volley one sta
   await page.screenshot({path:info.outputPath('volley.png')});
   await page.keyboard.press('e');
   expect((await run()).counters).toBe(1);
+  const played:number[]=await page.evaluate(()=>(window as any).played);
+  expect(played.filter(n=>n===actionSound('clasp-riposte',AUDIO_RATE).length)).toHaveLength(width===667?1:0);
   expect(await page.evaluate(()=>localStorage.getItem('ih2:solo:moonpool:v1:bank-seal'))).toBeNull();
  }finally{await page.close();}
 });

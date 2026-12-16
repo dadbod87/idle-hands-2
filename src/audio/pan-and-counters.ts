@@ -1,12 +1,12 @@
 // Short, dry actions. A single voice owns the pan and jar so a fast
 // sequence of strokes cannot leave several pans boiling at once.
 export const kitchen=['pluck-fruit','crush-fruit','slice-fruit','wooden-spoon','jar-lid'] as const;
-export const counters=['catch-cord','light-prism','cross-claws'] as const;
+export const counters=['clasp-riposte','catch-cord','light-prism','cross-claws'] as const;
 export type KitchenCue=typeof kitchen[number];
 export type CounterCue=typeof counters[number];
 const lengths={
  'pluck-fruit':.257,'crush-fruit':.187,'slice-fruit':.157,'wooden-spoon':.337,'jar-lid':.227,
- 'catch-cord':.197,'light-prism':.467,'cross-claws':.317,
+ 'clasp-riposte':.283,'catch-cord':.197,'light-prism':.467,'cross-claws':.317,
 };
 
 export function actionSound(cue:KitchenCue|CounterCue,rate:number){
@@ -42,6 +42,11 @@ export function actionSound(cue:KitchenCue|CounterCue,rate:number){
   case 'jar-lid':
    note(0,1459,-60,.028,.071);note(.006,2311,-70,.028,.038);
    note(.054,638,-2960,.026,.12);note(.064,309,-960,.031,.102,.26);break;
+  case 'clasp-riposte':
+   // A brass spring gives way, then the loose stamp whistles up.
+   note(0,245,-780,.023,.11,.62);note(.005,1512,0,.044,.084);
+   note(.008,2277,-40,.031,.052);note(.04,481,3690,.07,.077,.12);
+   break;
   case 'catch-cord':
    note(0,183,2050,.047,.115,.16);note(.012,369,3580,.041,.066);
    note(.078,1320,-1300,.019,.053);break;

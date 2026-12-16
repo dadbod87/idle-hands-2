@@ -3857,7 +3857,7 @@ function returnToSeal(){
  if(counter!==scene.bankRun){
   scene.bankRun=counter;
   bankTime=performance.now();
-  music.cue('warp-set');
+  music.cue('clasp-riposte');
   feedback.textContent=bankHint(counter,session.position);
   return;
  }

@@ -1964,7 +1964,7 @@ const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,rugs:townMode?undefined
   feedback.textContent=target===MOSSWARD_POST?'Choose Start Mossward drill when ready.':'Choose Pull woodland print when ready.';
  }):goNamedDestination('trail',INKWOOD_BRIAR_PATH.id);
  entry.append(title,paragraph(localHollow.printed?'Officially Outdoors · filed in Workshop prints.':'A leaf awaits your stamp at the woodland print press. No second duel required.'),
-  paragraph(localHollow.mossward?'Mossward drill passed. The hedge has applied for desk duty.':'Optional drill · visit the wide-sweep post and dodge the Mossward’s fan.'),next);
+  paragraph(localHollow.mossward?'Mossward drill passed. The hedge has applied for desk duty.':scene.travelLens?'Take your belt lens to the wide-sweep post. Circle the Mossward and flash the flower.':'Optional drill · dodge the Mossward’s fan or bring a travel lens to catch the light.'),next);
  if(scene.guideInk)entry.append(paragraph('Loose-leaf guide · '+inkHint[scene.guideInk]));
  if(binding(morningStorage)){
   if(!scene.guideInk)entry.append(paragraph('Bind a tracking guide at the woodland press. Your original print stays at home.'));
@@ -2652,6 +2652,12 @@ const briarControls=new BriarControls(document.querySelector('#briar-controls')!
  view:briarView,
  active:()=>session.room===BRIAR_HOLLOW&&(townMode?!!town:!!localHollow?.view),
  now:briarClock,
+ focus:()=>!!localHollow?.focused,
+ playFlash:until=>{
+  if(!localHollow||localHollow.flashAt+320!==until)return false;
+  music.cue('glass-east');
+  return true;
+ },
  cue:music.cue,
  canAct:()=>!panel.open&&!session.locked&&!transitionBusy&&(!townMode||!needResync)&&!document.hidden,
  run:async intent=>{
@@ -2687,6 +2693,7 @@ const fieldPad=worldPad({
 });
 scene.samplePad=fieldPad.direction;
 scene.briarView=briarView;
+if(localHollow)scene.mossLight=localHollow;
 scene.briarWon=()=>localHollow?.victory??wonBriarBout(town?.snapshot?.quest.awarded);
 scene.briarPrintReady=()=>briarPrintAvailable()&&!hasLeaf();
 scene.briarNow=briarClock;

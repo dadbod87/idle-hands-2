@@ -56,3 +56,31 @@ test('A broken stamp or denied storage cannot manufacture a trophy or erase the 
  }
  assert.equal(data.getItem('ih2:solo:briar:v1:won'),'future');
 });
+
+import {catchLight,flashMoss} from '../src/game/moss-light.ts';
+import {startHollow,strikeHollow} from '../src/game/briar-hollow.ts';
+
+test('Lampworking gives the Mossward flank more reach and a longer window, never a free win',()=>{
+ const s=startHollow(1000,'mossward'),from={x:12,y:9},target={x:12,y:11};
+ s.foe={...s.foe,phase:'warning',position:from,warning:{kind:'sweep',from,target},until:2200};
+ const plain={quality:1,cut:'lagoon'} as const,precise={quality:2,cut:'lagoon'} as const;
+ s.player={x:14,y:9};
+ assert.equal(flashMoss(s,null),s);
+ assert(!catchLight(s,plain));assert(catchLight(s,precise));
+ s.at=1200;
+ assert(catchLight(s,plain));
+ const distant={...s,player:{x:9.1,y:9}};
+ assert(!catchLight(distant,plain));assert(catchLight(distant,precise));
+ for(const player of [target,{x:12,y:6.5},{x:12,y:12.75},from,{x:8,y:9}]){
+  assert.equal(flashMoss({...s,player},precise).foe,s.foe);
+ }
+ assert(!catchLight({...s,at:2010},precise));
+ assert(!catchLight({...s,health:0},precise));
+ assert(!catchLight({...s,attackAt:1280},precise));
+ assert(!catchLight({...s,foe:{...s.foe,variant:undefined}},precise));
+ const opened=flashMoss(s,plain);
+ assert.equal(opened.foe.health,3);assert.equal(opened.foe.warning,null);
+ assert.equal(opened.wins,0);assert.equal(opened.foe.phase,'opening');
+ assert.equal(flashMoss(opened,plain),opened);assert.equal(strikeHollow(opened),opened);
+ assert.equal(strikeHollow({...opened,at:opened.attackAt+1,player:{x:13,y:9}}).wins,1);
+});

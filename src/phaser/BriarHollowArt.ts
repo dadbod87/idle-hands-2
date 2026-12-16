@@ -1,3 +1,5 @@
+import {HOLLOW_FOE_HEALTH} from '../game/briar-hollow-room.ts';
+import {lightLeaves,type MossLight} from './MossLight.ts';
 import {hollowCanopy} from './HollowCanopy.ts';
 import {hollowAnswer,hollowCount,hollowFooting} from '../art/hollow-count.ts';
 import {proofFlight,hollowGait,mosswardBeat,bailiffBeat,counterRecoil,sweepTrail} from '../art/hollow-motion.ts';
@@ -27,6 +29,7 @@ const fireflyAnchors=[
 export class BriarHollowArt {
  private readonly enemy:Phaser.GameObjects.Graphics;
  private readonly sweep:Phaser.GameObjects.Graphics;
+ private readonly petals:Phaser.GameObjects.Graphics;
  private readonly shoulders:Phaser.GameObjects.Graphics;
  private shove?:{start:number;from:Point};
  private recoilAt=-Infinity;
@@ -128,6 +131,7 @@ export class BriarHollowArt {
    this.dust.fillStyle(0xffdfa4,.8).fillEllipse(side*12,-5,4,2).fillEllipse(side*22,3,3,2);
   }
   this.impact=scene.add.graphics().setVisible(false);
+  this.petals=scene.add.graphics().setVisible(false);
   this.shoulders=scene.add.graphics().setVisible(false);
   // Paired brass clasps split away from the shoulders when the guard can break.
   for(const side of [-1,1]){
@@ -309,8 +313,12 @@ export class BriarHollowArt {
  }
  // Aim at the painted body. Leave the ground under the paws for walking.
  hitsBailiff(point:Point){
-  if(!this.enemy.visible||this.view?.variant)return false;
+  if(!this.enemy.visible)return false;
   const x=point.x-this.enemy.x,y=point.y-this.enemy.y;
+  // The Mossward lies low during recovery. Include the shell out to
+  // both leaf tips, keeping the ground below the toes walkable.
+  if(this.view?.variant)return y<=-5&&(this.petals.visible||this.view.phase==='opening')&&
+   (Math.hypot(x/34,(y+22)/24)<=1||this.petals.visible&&Math.hypot(Math.abs(x)-24,y+29)<=21);
   return Math.hypot(x/27,(y+28)/22)<=1||
    (this.shoulders.visible&&Math.hypot((Math.abs(x)-29)/13,(y+25)/15)<=1);
  }
@@ -342,7 +350,7 @@ export class BriarHollowArt {
   if(safe)g.lineBetween(-4,10,-1,13).lineBetween(-1,13,4,7);
   else g.lineBetween(-3,7,3,13).lineBetween(3,7,-3,13);
  }
- paint(value:BriarPracticeView|null,now:number,delta:number,reduced:boolean,printReady:boolean,showSteps=true,traveler?:Point){
+ paint(value:BriarPracticeView|null,now:number,delta:number,reduced:boolean,printReady:boolean,showSteps=true,traveler?:Point,light?:MossLight){
   if(!printReady){
    if(this.pressMark.visible)this.pressMark.setVisible(false);
    this.proof=undefined;
@@ -359,6 +367,7 @@ export class BriarHollowArt {
    if(!left)this.proof=undefined;
   }
   if(!value){
+   this.petals.setVisible(false);
    this.shoulders.setVisible(false);
    this.shove=undefined;
    this.footing.setVisible(false);
@@ -597,7 +606,8 @@ export class BriarHollowArt {
     }
    }
   }
-  const pose=swingPose(value.field.effectUntil-now,reduced);
+  const refracting=lightLeaves(this.petals,light,now,reduced,foe.variant==='mossward'&&foe.phase==='warning'&&foe.health===HOLLOW_FOE_HEALTH,this.enemy,feet);
+  const pose=refracting?null:swingPose(value.field.effectUntil-now,reduced);
   if(pose){
    const heading=this.stampHeading+pose.turn;
    // Draw a backswing behind the head rather than across the face.

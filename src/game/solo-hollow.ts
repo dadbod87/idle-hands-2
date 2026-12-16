@@ -1,5 +1,7 @@
 import {briarBoutFinished,snackHollow,startHollow,stepHollowAt,strikeHollow,type BriarState} from './briar-hollow.ts';
 import type {BriarIntent,BriarPracticeView} from './briar-practice-protocol.ts';
+import {travelLens,type Lens} from './lampwright.ts';
+import {catchLight,flashMoss} from './moss-light.ts';
 import type {Point} from './world.ts';
 
 type Local=Pick<Storage,'getItem'|'setItem'>;
@@ -16,6 +18,9 @@ export class SoloHollow{
  victory=false;
  printed=false;
  mossward=false;
+ lens:Lens|null=null;
+ flashAt=-Infinity;
+ get focused(){return !!this.view&&catchLight(this.state,this.lens);}
  private readonly storage:Local;
  constructor(storage:Local){this.storage=storage;this.refresh();}
  private has(key:string){
@@ -36,9 +41,11 @@ export class SoloHollow{
   this.refresh();
   this.begin(point,startHollow());
  }
- leave(){this.view=null;this.previous=null;}
- private begin(point:Point,state:BriarState){
+ leave(){this.view=null;this.previous=null;this.lens=null;this.flashAt=-Infinity;}
+ private begin(point:Point,state:BriarState,lens:Lens|null=null){
   this.encounter=crypto.randomUUID();
+  this.lens=lens;
+  this.flashAt=-Infinity;
   this.previous=null;
   this.state={...state,player:{...point}};
   this.publish();
@@ -65,7 +72,9 @@ export class SoloHollow{
   if(!this.view||intent.encounter!==this.encounter||!['strike','eat'].includes(intent.action))
    return {ok:false,message:'That bout has ended.'};
   const before=this.state;
-  this.state=intent.action==='strike'?strikeHollow(before):snackHollow(before);
+  const flash=intent.action==='strike'&&this.focused;
+  this.state=flash?flashMoss(before,this.lens):intent.action==='strike'?strikeHollow(before):snackHollow(before);
+  if(flash)this.flashAt=before.at;
   if(before.foe.phase!=='cleared'&&this.state.foe.phase==='cleared'){
    const hedge=!!this.state.foe.variant;
    if(hedge)this.mossward=true;
@@ -82,13 +91,14 @@ export class SoloHollow{
   if(!briarBoutFinished(last)&&!(hedge&&last.foe.phase==='patrol'))
    return 'Cross the safe posts to spar. Follow the chalk steps when the bear charges.';
   const next=startHollow(last.at,hedge?'mossward':undefined);
-  if(hedge)next.message='Mossward drill. Step outside the amber fan, then counter.';
+  const lens=hedge?travelLens(this.storage):null;
+  if(hedge)next.message=lens?'Mossward drill. Circle to either side and flash the flower with your lens.':'Mossward drill. Step outside the amber fan, then counter.';
   else if(last.foe.phase==='cleared'&&!last.foe.variant){
    next.rematch=last.rematch?'lunge':'sweep';
    if(last.rematch)next.pairStep=1;
    next.message=next.pairStep?'Final appeal. Dodge both moves before you counter.':'Appeal filed. Dodge the sweep, then the rush.';
   }
-  this.begin(point,next);
+  this.begin(point,next,lens);
   return next.message;
  }
  press(){

@@ -21,6 +21,8 @@ const destinations={
 } as const;
 
 type BriarHooks={
+  focus?:()=>boolean;
+  playFlash?:(effectUntil:number)=>boolean;
   quickstep?:HTMLButtonElement;
   printed:()=>boolean;
   walk:(target:BriarWalk)=>void;
@@ -144,10 +146,11 @@ export class BriarControls {
   const step=pair?(warning?.kind==='sweep'?'Sweep':'Rush')+' · '+pair+'/2':dodge;
   const canAct=!!view&&view.health>0&&this.hooks.canAct()&&!this.busy;
   const drive=!!view&&ready&&canDriveBailiff(view.player,view.foe,now,!!view.rematch||!!pair);
-  const swing=canAct&&!this.pending&&(follow||ready&&(phase==='opening'?open&&counter:drive||canQueue));
+  const focus=mossward&&!!this.hooks.focus?.();
+  const swing=canAct&&!this.pending&&(follow||ready&&(phase==='opening'?open&&counter:drive||focus||canQueue));
   const safe=pair===1?'Clear · hold':swing?'Queue hit':'Clear · wait';
   const label=this.pending?'Hit queued':this.busy?'Sent':!view?'Joining':!view.health?(mossward?'Retry at drill':'Retry at post'):
-   phase==='warning'?(drive?'Break guard':!briarThreat(view.player,view.foe.warning)?safe:step):phase==='opening'?(!open?'Watch closely':!counter?'Step closer':ready?'Open · hit':follow?'Queue hit':'Recovering'):
+   phase==='warning'?(focus?'Lens ready':drive?'Break guard':!briarThreat(view.player,view.foe.warning)?safe:step):phase==='opening'?(!open?'Watch closely':!counter?'Step closer':ready?'Open · hit':follow?'Queue hit':'Recovering'):
    phase==='returning'?(inHollow(view.player)?'Move to center':'Heading home'):phase==='chase'?(pair===2?'One more!':'Guard up'):phase==='cleared'?'Cleared':inHollow(view.player)?(mossward?'Mossward · shell shut':'Bailiff’s patch'):'Safe trail';
   const eat=canAct&&view.health<HOLLOW_HEALTH&&view.snack;
   const text=view?view.health+' / '+HOLLOW_HEALTH+' HP':'– HP';
@@ -163,9 +166,9 @@ export class BriarControls {
   this.root.dataset.phase=phase==='warning'?'windup':phase==='opening'?'recover':'';
   this.state.style.setProperty('--opening',remaining+'%');
   this.attack.disabled=!swing;
-  this.attack.toggleAttribute('data-counter',(counter||drive)&&swing&&ready);
+  this.attack.toggleAttribute('data-counter',(counter||drive||focus)&&swing&&ready);
   this.attack.toggleAttribute('data-follow-up',follow&&swing);
-  this.attack.textContent=drive?'Drive':swing&&(counter||canQueue)?'Hit!':'Hit';
+  this.attack.textContent=focus?'Flash':drive?'Drive':swing&&(counter||canQueue)?'Hit!':'Hit';
   this.snack.disabled=!eat;
   this.rationCount.textContent=view?.snack?'1':'0';
   this.snack.setAttribute('aria-label',view?.snack?'Eat oatcake, one left':'Eat oatcake, none left');
@@ -186,6 +189,9 @@ export class BriarControls {
   if(warning&&field.foe.until-this.hooks.now()>120)this.hooks.cue(field.foe.warning?.kind==='sweep'?'sweep':'briar-rustle');
   else if(same&&field.health<previous.field.health)this.hooks.cue('thud');
   else if(same&&field.foe.health<previous.field.foe.health){
+   if(field.foe.variant==='mossward'&&this.hooks.playFlash?.(field.effectUntil)){
+    return;
+   }
    this.hooks.cue('swing');
    // A confirmed nonfinal blow gets its own impact. The finishing
    // stamp or seedpod owns that channel when the bout ends.

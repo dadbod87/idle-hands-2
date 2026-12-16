@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {revealPlace} from './helpers/places.ts';
 import {INKWOOD_BRIAR_PATH} from '../src/game/briar-hollow-room.ts';
 
 test('Solo Inkwood sparring earns one leaf and returns to the same workshop without a town',async({browser,baseURL},info)=>{
@@ -199,4 +200,65 @@ for(const [width,height] of [[360,740],[667,375],[1280,800]])test('The first pai
   await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.snapshot().nearby),{timeout:3000}).toBe('briar-print-press');
   expect(await page.evaluate(()=>(window as any).__pilot.briarPractice().field.health)).toBe(6);
  }finally{await page.close();}
+});
+
+for(const [width,height] of [[360,740],[667,375],[1280,800]])test('Mossward · catch light at the flank and close to finish · '+width,async({browser,baseURL},info)=>{
+ const p=await browser.newPage({viewport:{width,height},hasTouch:true,reducedMotion:width===360?'reduce':'no-preference'});
+ p.setDefaultTimeout(6000);
+ const button=(name:string)=>p.getByRole('button',{name,exact:true});
+ const field=()=>p.evaluate(()=>(window as any).__pilot.briarPractice()?.field);
+ const errors:string[]=[];p.on('pageerror',e=>errors.push(e.message));
+ const aim=async(x:number,y:number)=>{
+  const {pt,rect}=await p.evaluate(pos=>({
+   pt:(window as any).__pilot.screenPoint(pos.x,pos.y),
+   rect:document.querySelector('canvas')!.getBoundingClientRect().toJSON(),
+  }),{x,y});
+  expect(pt.y).toBeGreaterThan(0);expect(pt.y).toBeLessThan(rect.height);
+  await p.touchscreen.tap(rect.x+pt.x,rect.y+pt.y);
+ };
+ const reach=async(x:number,y:number)=>{
+  await aim(x,y);
+  await p.waitForFunction(pt=>{
+   const s=(window as any).__pilot.snapshot();
+   return Math.hypot(s.position.x-pt.x,s.position.y-pt.y)<.24;
+  },{x,y},{timeout:2600});
+ };
+ try{
+  await p.addInitScript(({position,width})=>{
+   localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'trail',position}));
+   for(const key of ['unclaimed:v1:pass','briar:v1:won','moonpool:v1:mica'])localStorage.setItem('ih2:solo:'+key,'1');
+   localStorage.setItem('ih2:solo:moonpool:v1:lamp','lagoon/plain');
+   localStorage.setItem('ih2:solo:moonpool:v1:lens:lagoon',width===360?'1':'2');
+   localStorage.setItem('ih2:local-music','off');localStorage.setItem('ih2:world-effects','off');
+  },{position:INKWOOD_BRIAR_PATH.point,width});
+  await p.goto(baseURL+'/?sky-study=1&phase=day&weather=clear');
+  await button('Inspect Briar Hollow').tap();await button('Enter the safe clearing').tap();
+  await p.waitForFunction(()=>(window as any).__pilot.metrics().presentation?.presentedRoom==='briar-hollow');
+  await p.locator('#places').tap();
+  await (await revealPlace(p,'[data-destination=mossward-practice-post]')).tap();
+  await button('Start Mossward drill').tap();
+  await expect.poll(async()=>(await field())?.foe.variant).toBe('mossward');
+  await p.addStyleTag({content:'#feedback,#briar-controls{visibility:hidden!important}'});
+  await reach(14.35,15.2);await reach(12.45,13.3);
+  await aim(12.55,10.4);
+  await p.waitForFunction(()=>(window as any).__pilot.briarPractice().field.foe.phase==='warning');
+  const {from,target}=(await field()).foe.warning;
+  const theta=Math.atan2(target.y-from.y,target.x-from.x)+(from.x<12.5?-1:1)*Math.PI/2;
+  const offset=(r:number)=>[from.x+r*Math.cos(theta),from.y+r*Math.sin(theta)] as const;
+  await aim(...offset(2.22));
+  await p.waitForFunction(()=>document.querySelector('[data-counter]:enabled')?.textContent==='Flash',null,{timeout:1600});
+  await p.screenshot({path:info.outputPath('petals.png')});
+  if(width===1280)await p.keyboard.press('Space');
+  else await aim(from.x+Math.sign(Math.cos(theta))*.75,from.y-.9);
+  await p.waitForFunction(()=>(window as any).__pilot.briarPractice().field.foe.health===3,null,{timeout:800});
+  await p.screenshot({path:info.outputPath('beam.png')});
+  await aim(...offset(.97));
+  await p.waitForFunction(()=>!!document.querySelector('[data-counter]:enabled'),null,{timeout:1350});
+  await aim(from.x,from.y-.8);
+  await expect.poll(async()=>(await field()).foe.phase).toBe('cleared');
+  expect((await field()).health).toBe(6);
+  await p.reload();
+  expect(await p.evaluate(()=>localStorage.getItem('ih2:solo:briar:v1:mossward'))).toBe('1');
+  expect(errors).toEqual([]);
+ }finally{await p.close();}
 });

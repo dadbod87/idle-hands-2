@@ -1,3 +1,4 @@
+import {ValveMotion} from '../src/art/valve-motion.ts';
 import {lowerWarningSound} from '../src/audio/lower-warning.ts';
 import {holdBrace,braceIntent} from '../src/game/lower-brace.ts';
 import {test} from 'node:test';
@@ -117,4 +118,31 @@ for(const id of ['mite','collector'] as const)test(id+' glances off a brace into
   assert.equal(shellTap(v,{...v.enemy!.position,y:v.enemy!.position.y-(id==='mite'?.53:1.28)}),'strike');
   assert.deepEqual(pos.position,{x:from.x,y:from.y+1.6});
  }
+});
+
+test('the rake stores tension, waits for the server, and drains its wake in 240 ms',()=>{
+ const rule=LOWER_ENEMIES.crawler;
+ const from=rule.origin,encounter=randomUUID();
+ const enemy={id:'crawler',position:from,health:8,maxHealth:8,phase:'windup',until:2000,
+  warning:{kind:'sweep',from,target:{x:from.x+1,y:from.y}}} as const;
+ const first={encounter,enemy,serverAt:2000-rule.windup};
+ const active=new ValveMotion();
+ assert.equal(active.read(first,0,false)!.load,0);
+ const half=active.read(first,875,false)!;
+ assert.equal(half.load,.5);
+ assert.ok(half.angle<0);
+ const late=active.read(first,2200,false)!;
+ assert.equal(late.load,1);
+ assert.equal(late.stroke,0);
+ const open={encounter,enemy:{...enemy,phase:'opening' as const,until:2000+rule.opening,warning:null},serverAt:2000};
+ assert.ok(active.read(open,2200,false)!.angle<0);
+ assert.ok(active.read(open,2399,false)!.angle>0);
+ assert.equal(active.read(open,2440,false),undefined);
+ assert.equal(active.read(first,0,true)!.angle,0);
+ assert.equal(active.read(open,2200,true),undefined);
+ active.read(first,0,false);
+ assert.equal(active.read({...open,encounter:randomUUID()},2000,false),undefined);
+ active.read(first,0,false);
+ assert.equal(active.read({...open,impact:{kind:'bind',point:from,until:2400}},2000,false),undefined);
+ assert.equal(active.read(open,2020,false),undefined);
 });

@@ -1,3 +1,4 @@
+import {ValveMotion} from '../art/valve-motion.ts';
 import {archiveStacks} from './ArchiveStacks.ts';
 import {pathLight,worksPortal} from './WorksLights.ts';
 import {collectorSteps} from '../art/collector-steps.ts';
@@ -63,6 +64,7 @@ function diamond(ink:Phaser.GameObjects.Graphics,x:number,y:number,radius:number
 
 export class LowerWorksArt {
   private readonly fall:LowerFall;
+  private readonly valve=new ValveMotion();
   private archiveDial?:Phaser.GameObjects.Graphics;
   private readonly floor:Phaser.GameObjects.Graphics;
   private annex?:Phaser.GameObjects.Graphics;
@@ -565,16 +567,34 @@ export class LowerWorksArt {
     ink.fillStyle(outline,1).fillCircle(x-6,y-10+carry,1.6).fillCircle(x+6,y-10+carry,1.6);
     art.label.setPosition(x,y+9).setDepth(y+10).setVisible(!engaged);
   }
-  private drawCrawler(art:FoeArt,feet:Point,engaged:boolean,opening:boolean,sweepAngle:number|null){
+  private drawCrawler(art:FoeArt,feet:Point,engaged:boolean,opening:boolean,sweepAngle:number|null,stroke:number){
     const x=pixel(feet.x),y=pixel(feet.y);
     const ink=art.ink.clear().setDepth(y);
     ink.fillStyle(outline,.35).fillEllipse(x,y+1,54,16);
     if(sweepAngle!==null){
       // The bronze rake turns into the same lane as the marked fan.
       const dx=Math.cos(sweepAngle),dy=Math.sin(sweepAngle);
-      const hubY=y-25,tipX=x+dx*39,tipY=y-43+dy*27;
+      // The rake winds back, then releases only on a confirmed opening.
+      // Water trails below the actor, leaving its shell clear for a tap.
+      const hubY=y-25,reach=stroke?SWEEP_RADIUS*TILE-5:39;
+      const tipX=x+dx*reach,tipY=stroke?y-6+dy*reach:y-43+dy*27;
+      if(stroke){
+        const start=sweepAngle-2*SWEEP_HALF_ANGLE*stroke;
+        for(let i=0;i<3;i++){
+          const r=reach-i*10;
+          ink.lineStyle(3-i*.6,0xc3f3db,.8-i*.19).beginPath()
+            .arc(x,y,r,Math.max(start,sweepAngle-.78+i*.12),sweepAngle).strokePath();
+          ink.fillStyle(0xdaf2cf,.82).fillCircle(x+dx*(r+8)-dy*i*6,y+dy*(r+8)+dx*i*6,2.5-i*.35);
+        }
+      }
       ink.lineStyle(9,outline,1).lineBetween(x,hubY,tipX,tipY);
       ink.lineStyle(5,0x899889,1).lineBetween(x,hubY,tipX,tipY);
+      ink.lineStyle(2,0xe4d69b,1).lineBetween(x+dx*14,hubY+dy*14,tipX,tipY);
+      for(const d of [-9,0,9]){
+        const u=tipX-dy*d,v=tipY+dx*d;
+        ink.lineStyle(4,outline).lineBetween(u,v,u+dx*8,v+dy*8);
+        ink.lineStyle(2,0xf4cd83).lineBetween(u,v,u+dx*7,v+dy*7);
+      }
       ink.lineStyle(9,outline,1).lineBetween(tipX+dy*12,tipY-dx*12,tipX-dy*12,tipY+dx*12);
       ink.lineStyle(5,0xe2ab71,1).lineBetween(tipX+dy*12,tipY-dx*12,tipX-dy*12,tipY+dx*12);
     }
@@ -638,11 +658,9 @@ export class LowerWorksArt {
     const cue=this.cue.clear();
     this.strikeReadyMark=false;
     const engaged=current?.enemy;
+    const rake=this.valve.read(current,this.scene.time.now,reduced);
     if(this.archiveDial){
-      const valve=engaged?.id==='crawler'?engaged:null;
-      const load=valve?.phase==='windup'?
-        (reduced?1:1-Math.min(1,Math.max(0,valve.until-current!.serverAt)/LOWER_ENEMIES.crawler.windup)):
-        valve?.phase==='chase'?.32:0;
+      const load=rake?.load??(engaged?.id==='crawler'&&engaged.phase==='chase'?.32:0);
       this.archiveDial.setRotation(-1.9+3.8*load);
     }
     if(engaged?.id==='collector'&&engaged.phase==='chase'&&!reduced){
@@ -674,7 +692,7 @@ export class LowerWorksArt {
         chasingMite&&this.miteDistance>0?(Math.floor(this.miteDistance/.21)%2?'scuttle-right':'scuttle-left'):'still';
       if(id==='mite')this.mitePose=mitePose;
       const warning=active?.phase==='windup'?active.warning:null;
-      const sweepAngle=id==='crawler'&&warning?.kind==='sweep'?sweepHeading(warning.from,warning.target):null;
+      const sweepAngle=id==='crawler'?rake?.angle??null:null;
       const collectorPose:CollectorPose=warning?.kind==='pressure'||warning?.kind==='lunge'?
         warning.kind:opening?'open':'still';
       const leanSide=warning?.kind==='lunge'&&warning.target.x<warning.from.x?-1:1;
@@ -684,7 +702,7 @@ export class LowerWorksArt {
       if(art.appearance===appearance){art.label.setVisible(!active);continue;}
       art.appearance=appearance;
       if(id==='mite')this.drawMite(art,origin,!!active,mitePose);
-      else if(id==='crawler')this.drawCrawler(art,origin,!!active,opening,sweepAngle);
+      else if(id==='crawler')this.drawCrawler(art,origin,!!active,opening,sweepAngle,rake?.stroke??0);
       else this.drawCollector(art,origin,!!active,collectorPose,leanSide,motion.swing,motion.load);
     }
     const warning=engaged?.warning;

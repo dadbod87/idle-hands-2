@@ -480,9 +480,9 @@ dialog:has(.atlas-index){scrollbar-gutter:stable;overflow-y:scroll}
   height:auto;
   min-height:44px;
  }
- .shell:not(.town-mode) > header .brand:has(> #location) { container-type:inline-size }
- @container (max-width:4.5em) {
-  .brand:has(> #location) h1 { display:none }
+ .shell:not(.town-mode) > header .brand { min-width:0;container:game-title / inline-size }
+ @container game-title (max-width:4.5em) {
+  .brand h1 { position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%) }
   .brand > #location { white-space:normal;overflow-wrap:anywhere }
  }
 }

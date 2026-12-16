@@ -27,6 +27,10 @@ const style=(route:boolean)=>({
   color:route?'#382914':'#fff3d1',padding:{x:8,y:4}
 });
 
+// Share the typesetter only during the synchronous construction pass.
+// Each label still has its own pixels and each visit its own sign.
+const printers=new WeakMap<Phaser.Scene,Map<string,Phaser.GameObjects.Text>>();
+
 // Keep only raster lettering from the finite town map. The image, board,
 // occlusion, hit bounds and camera listeners still belong to the new scene.
 // Never pass player strings, progress labels or inventory here.
@@ -36,13 +40,28 @@ export function townLettering(scene:Phaser.Scene,x:number,y:number,title:string,
     const font=kind==='commons'?{fontFamily:'Georgia',fontSize:12,color:'#fff2c7',align:'center'}:
       kind==='survey'?{fontFamily:'Georgia,serif',fontSize:13,color:'#343c36',backgroundColor:'#f3e6c5',padding:{x:9,y:5}}:
       style(kind==='route');
-    const original=scene.add.text(x,y,title,font);
+    let batch=printers.get(scene);
+    if(!batch){
+      const group=new Map<string,Phaser.GameObjects.Text>();
+      printers.set(scene,group);
+      batch=group;
+      queueMicrotask(()=>{
+        printers.delete(scene);
+        for(const text of group.values())text.destroy();
+      });
+    }
+    let original=batch.get(kind);
+    if(original)original.setText(title);
+    else{
+      original=scene.add.text(0,0,title,font).setVisible(false);
+      batch.set(kind,original);
+    }
     const canvas=original.canvas;
     const cached=scene.textures.createCanvas(key,canvas.width,canvas.height);
-    if(!cached)return original;
+    if(!cached)return scene.add.text(x,y,title,font);
     cached.context.drawImage(canvas,0,0);
     cached.refresh();
-    original.destroy();
+
   }
   return scene.add.image(x,y,key);
 }

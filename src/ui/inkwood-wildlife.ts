@@ -1,3 +1,5 @@
+import {badgeURL} from '../art/field-imprint.ts';
+import {names} from '../game/field-imprint.ts';
 import {illustrate} from '../art/inkwood-wildlife.ts';
 import {animals,findTrack,markSketch,readSketches,sightings,type Animal,type Site} from '../game/inkwood-wildlife.ts';
 import type {TownClimate} from '../game/town-climate.ts';
@@ -7,6 +9,7 @@ type Host={
  open:(title:string)=>void;sky:()=>TownClimate|null;
  walk:(site:Site,arrival:()=>void)=>void;at:(site:Site)=>boolean;
  changed:()=>void;
+ pattern?:(id:Animal)=>{tip:string;label:string;go:()=>void}|undefined;
 };
 const labels={lookout:'Birdwatching sign',trailhead:'Inspection stump','old-sign':'Retired post'};
 
@@ -35,6 +38,16 @@ export function sketchLink(h:Host,place:Site|'journal',observeNow=false){
   h.open('Inkwood sketchbook');
   if(!current){say(report);return;}
   const {active,pages}=current;
+  const latest=pages.at(-1);
+  const plan=latest&&!active&&h.pattern?.(latest);
+  if(latest&&plan){
+   const badge=document.createElement('img');
+   badge.src=badgeURL(latest);badge.alt='';badge.width=52;badge.height=52;
+   badge.style.cssText='float:left;margin:0 10px 4px 0';
+   h.body.append(badge);
+   say(names[latest]+' · '+plan.tip);
+   button(plan.label,plan.go);
+  }
   const travel=(site:Site)=>button('Walk to '+labels[site],()=>h.walk(site,show));
   if(active){
    const animal=sightings[active];

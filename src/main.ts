@@ -421,6 +421,26 @@ scene.onAnimal=id=>{
 function showSketchLink(place:Site|'journal',observeNow=false){
  if(townMode)return;
  sketchLink({body,storage:morningStorage,open:openPanel,sky:()=>scene.climateState(),
+  pattern:id=>{
+   const field=pumpworks.current();
+   if(!field||field.recovering||field.fight||isLowerRoom(session.room))return;
+   if(binding(morningStorage)!=='bound')return {
+    tip:'Bind your sketches at the woodland press to stamp a brass vest.',
+    label:'Walk to the Briar Hollow sign',go:()=>goNamedDestination('trail',INKWOOD_BRIAR_PATH.id),
+   };
+   const needKit=field.rod==='unissued',running=field.cleared&&field.reported;
+   if(needKit||!field.cleared)return {
+    tip:'Your sketch is a brass pattern. Get the pump running to stamp it on a riveted vest.',
+    label:needKit?'Take the sketch to the survey locker':'Walk to the Pumpworks practice bell',
+    go:()=>goNamedDestination('pumpworks',needKit?'pumpworks-locker':'pumpworks-bell'),
+   };
+   if(plateDie(field.stamp)===id&&field.armorFinishes?.riveted==='brass')return;
+   return {
+    tip:running?'Stamp your sketch on a riveted vest at the restored forge.':'Take the inspection seal to power the forge.',
+    label:running?'Take the sketch to the forge':'Walk to the inspection desk',
+    go:()=>goNamedDestination('pumpworks',running?FORGE_STOP.id:'pumpworks-report'),
+   };
+  },
   walk:(site,arrival)=>goNamedDestination('trail',site,()=>{
    const stop=session.stops.find(s=>s.id===site);
    if(stop)placeArrival(stop);
@@ -1942,8 +1962,8 @@ const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,rugs:townMode?undefined
  entry.append(title,paragraph(localHollow.printed?'Officially Outdoors · filed in Workshop prints.':'A leaf awaits your stamp at the woodland print press. No second duel required.'),
   paragraph(localHollow.mossward?'Mossward drill passed. The hedge has applied for desk duty.':'Optional drill · visit the wide-sweep post and dodge the Mossward’s fan.'),next);
  if(scene.guideInk)entry.append(paragraph('Loose-leaf guide · '+inkHint[scene.guideInk]));
- else if(binding(morningStorage)==='loose'){
-  entry.append(paragraph('Bind a tracking guide at the woodland press. Your original print stays at home.'));
+ if(binding(morningStorage)){
+  if(!scene.guideInk)entry.append(paragraph('Bind a tracking guide at the woodland press. Your original print stays at home.'));
   if(inside){
    const press=document.createElement('button');press.type='button';press.className='destination';
    press.textContent='Walk to the leaf press';press.onclick=()=>goNamedDestination(BRIAR_HOLLOW,BRIAR_PRINT_STOP.id,localBriarPress);

@@ -73,3 +73,7 @@ The stamp alone accepts the new optional completed shape. It preserves the sched
 All 41 Pumpworks unit checks passed. Ten production Chromium checks passed including the original water press, gear comparison, fitting mirror and all three dies at 320, 667 and 1280 widths. Short landscape originally clipped the last action and the Bag thumbnail missed the mark. The compact bench and cloned thumbnail were rechecked. Local Smithing stills show each result.
 
 In an isolated Chrome profile the previous offline ZIP cae8d6cd started a brass order on a supplied finished vest. The new portable build opened the exact record. Two tabs with a seeded guide and pages tried a fox and an owl simultaneously. One revision was written. The owl survived closing Chrome and reopening, with the original scheduled time and one earlier collection. No owner saves were used.
+
+## Return route
+
+On 5a69cf68 all 1,404 cases with the isolated database passed plus the restart proof. The first fresh offline trip got the real fox page after the guard break and binding. In the return visit the automated walk immediately used the old trail camera, walked into a practice fight and lost. The initial run is not a pass. The Journal now keeps the direct press route for bound guides. The newest sketch includes a visual brass sample and a route that checks the current Pumpworks state. Production Chromium walked from the stump across the square to the locker and the restored forge separately. Both trips kept the page. The binding and reload case passed again.

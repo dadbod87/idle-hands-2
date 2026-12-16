@@ -240,3 +240,26 @@ for(const id of ['fox','snail','owl'] as const)test('Touch the roaming '+id+' to
   expect(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)!),wildlifeKey)).toEqual({active:null,pages:[id]});
  }finally{await page.close();}
 });
+
+for(const restored of [false,true])test('A sketched die leads across town to the '+(restored?'forge':'locker'),async({page},info)=>{
+ await page.setViewportSize({width:360,height:740});
+ await page.addInitScript(({restored,key})=>{
+  localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'trail',position:{x:6,y:18}}));
+  for(const mark of ['pass','trailhead','lookout','delivered','receipt'])localStorage.setItem('ih2:solo:unclaimed:v1:'+mark,'1');
+  for(const mark of ['won','print'])localStorage.setItem('ih2:solo:briar:v1:'+mark,'1');
+  localStorage.setItem('ih2:solo:leaf-binding:v1','bound');
+  localStorage.setItem(key,JSON.stringify({active:null,pages:['fox']}));
+  if(restored)localStorage.setItem('ih2:pumpworks:v1',JSON.stringify({version:1,revision:5,health:8,rod:'equipped',
+   oatcake:'packed',satchel:'carried',fight:null,recovering:false,cleared:true,reported:true,rematch:false}));
+ },{restored,key:wildlifeKey});
+ await page.goto('/');
+ await page.locator('#journal').click();
+ await page.getByRole('button',{name:'Inkwood sketchbook · 1 / 3'}).click();
+ await page.screenshot({path:info.outputPath('route.png')});
+ await page.getByRole('button',{name:'Take the sketch to the '+(restored?'forge':'survey locker')}).click({timeout:4500});
+ const room=()=>page.evaluate(()=>(window as any).__pilot.snapshot().room);
+ await expect.poll(room,{timeout:7000}).toBe('square');
+ await expect.poll(room,{timeout:24000}).toBe('pumpworks');
+ await expect(page.locator('[data-pumpworks='+(restored?'forge':'locker')+']')).toBeVisible({timeout:12000});
+ expect(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)!),wildlifeKey)).toEqual({active:null,pages:['fox']});
+});

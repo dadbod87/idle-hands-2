@@ -1,3 +1,11 @@
+## December 15 · East of the market
+
+Continue IH2-248 on feat/stormhart-footwork from 7aaede8c or newer. Compare the local and GitHub tips, preserve existing saves and check active runs first. Read [the dated evidence](../evidence/IH2-248/DEC15-PM.md). Keep the previous offline kit and use disposable profiles for upgrades.
+
+Walk south from Nell’s shop. Pick two different branches and follow the winding path to the striped cart. The crowns remember your harvest. Check the cart again after another outing. At Moonpool dodge the stamp and turn as the claw lands. A gold rim invites a return, but the clerk checks your feet. The original hearing is still available.
+
+Keep the scope on walking, combat and practiced crafts. Continue profiling workshop and ford returns before enlarging the world. Check the route with new players, a physical phone and a real controller. Keep shared authority separate from solo prizes. No merge recommendation or deployment.
+
 ## December 15 · Take the objection home
 
 Resume IH2-248 on feat/stormhart-footwork at 9d25ef53 or newer. Preserve local and remote work, check running tests before restarting and read the [trip and regression record](../evidence/IH2-248/DEC15-PM.md). The afternoon solo checkpoint is e67869ee. It includes the feathered ferry captions and uses existing save keys.

@@ -91,3 +91,7 @@ The far bank is a painted landmark on the existing square, visible across the sa
 Use the [measured workshop and ford crossings](../evidence/IH2-248/DEC15-PM.md) as the small-world comparison for any wilderness experiment. Street detail is partitioned for drawing. This does not stream terrain or expand the map. Keep the main road continuous across partitions, verify boundaries with pixel comparisons and clear scenery on leaving the retention radius. Roof, cloth and rain cutaways belong to each camera. Keep learned quality and placed rewards independent of visibility.
 
 Test rapid reversal both by walking over the seam and by stopping short and interacting. Record room, feet, nearest target, pending movement and the requested exit at input time. Count actual transitions and report stalls including outliers, old hardware and memory pressure. A repeated run timed out once under heavy concurrent load. Resolve ambiguity before relying on longer journeys or mounted travel.
+
+## December 15 · Ground and personal state
+
+At 6c31b693 the footpath under the orchard uses a single curve for drawing and foot contact. Reuse that approach across the first wilderness boundary. At 11bc2658 the cropped tree uses a second shared texture and each local view selects its own crown from confirmed pantry data. Keep textures free of player state, including when a region is retained for a reversal. Returning to a region must never collect an item or advance a timer twice.

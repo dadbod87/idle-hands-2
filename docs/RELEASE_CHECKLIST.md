@@ -1,3 +1,8 @@
+## December 15 · Evening checkpoint
+
+- [x] Verify independent orchard crowns and guestbook access with local PostgreSQL. Repeat Moonpool input tests with the new impact cue.
+- [ ] Keep the [revision-specific failures](evidence/IH2-248/DEC15-PM.md) visible until a complete clean rerun. Test actual devices and finish the shared-play gates before considering consolidation.
+
 ## December 15 · Afternoon solo checkpoint
 
 - [x] Run the [fresh route, save upgrade, controller simulation and isolated database restart](evidence/IH2-248/DEC15-PM.md) with revision-specific evidence.

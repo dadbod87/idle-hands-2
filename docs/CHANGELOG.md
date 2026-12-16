@@ -1,3 +1,9 @@
+## December 15 · A turn for the better
+
+- Walk from the market to the orchard over earth and flagstones. Picked branches flower. Two apples point to the cart, where your parcel waits until collected.
+- Start the return step as soon as the Counterclerk misses. Get back to the gold seal to score.
+- Leave a house in another tab and the guestbook now updates even when your workshop hasn’t changed.
+
 ## December 15 · Nell has been busy
 
 - Each fine weave now has brass corners. Finish all three and Nell hangs your colors over the market.

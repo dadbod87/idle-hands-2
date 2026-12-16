@@ -94,4 +94,9 @@ try{
   await p.screenshot({path:folder+'/clue.png'});
  }
  assert.deepEqual(errors,[]);
-}finally{await browser.close();}
+ console.log(returning?'Ten returning residents verified':'Ten new residents verified');
+}finally{
+ // Close the ten live presence streams before terminating their browser.
+ try{await Promise.all(browser.contexts().map(context=>context.close()));}
+ finally{await browser.close();}
+}

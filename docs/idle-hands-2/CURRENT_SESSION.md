@@ -1,3 +1,9 @@
+## December 16 · From brambles to the Bailiff
+
+Resume feat/stormhart-footwork at 3dfbd12d **or newer**. Inspect local changes, remote tip and incomplete runs first. [Evidence](../evidence/IH2-248/DEC16.md) separates seeded profiles, offline trips, synthetic controllers and shared encounters. Keep IH2-248 open for unaided play.
+
+Try following the verge with no menus, cooking in the workshop, then using the jam after taking two hits. Circle the hedge with a fitted travel lens. Test a missed reversal on Double entry as well as a win. Preserve the hearing and no-lens routes. Next, check whether the world itself helps someone notice the fruit before a Journal route does. Keep previous ZIPs and use isolated profiles for migrations. No merge, deployment, portfolio or public release.
+
 ## December 16 · Bring the work home
 
 Read the [morning evidence](../evidence/IH2-248/DEC16.md) first. Preserve 279ab06d and c14a8255 or newer. Follow a receipt to the goggles on the trail, break both seams with sound and take the single Rootglass entitlement to Nell. Test how readily someone can read the sparkle while planning a second approach. Also return to Jun wearing an engraved vest. Keep IH2-248 open for an uncoached session. The completed baseline browser sweep is on 01c7f132.

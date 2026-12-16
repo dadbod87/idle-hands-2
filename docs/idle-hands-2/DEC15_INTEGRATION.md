@@ -1,5 +1,9 @@
 # December 15 · A trip worth making
 
+## December 16 · A second reason to walk home
+
+The fox and owl vote when a bout ends. Try the safe loop in either direction, bring both discoveries back to the copper pan and use the improved single ration on the next outing. Three recipes earn Keeper of the Lid. Three precise lens cuts crown a flowering lamp. Those professions have independent marks. The cord reversal in Double entry can earn an answer toward the existing Star. Shared Stormhart responds to the creature itself. The solo pantry, flowers and cord are not shared quest awards.
+
 ## Let characters recognize the work
 
 Jun checks the equipped brass motif against the sketchbook. The reaction gives way to earlier news when the player changes kit. The Toll Mole can be challenged directly from the path after the parcel receipt. Both ways of earning Rootglass feed the same loom and lamp. No second token or compulsory dig.

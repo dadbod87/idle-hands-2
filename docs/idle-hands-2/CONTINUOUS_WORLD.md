@@ -1,5 +1,9 @@
 # A living world • permanent direction, December 15
 
+## December 16 · Walk around danger
+
+When a player chooses a gathering trip, avoid bringing them through a live arena. The Hollow uses a route-only exclusion for assisted trips with both endpoints outside the court. Manual movement can still cross into danger. Prove each direction, interrupted travel and the route out of the area before reusing this in a streamed region. Keep discovery state independent of rendered plants and award nothing until arrival.
+
 **Personal action on a shared path.** Keep local turns, hand gestures and recognition separate from authoritative NPC feet. The solo Toll Mole paints a temporary dig over the Inkwood bend. Leaving removes it. Keep any future shared dig personal until movement, surface contacts, reward replay and reconnect have server coverage.
 
 **Restoration and travel.** The Pumpworks is the first return walk from a defeated creature through a restored machine to a working forge. Keep the claimant’s progress separate from the camera, preserve the idle alternative and validate shared orders on the server before adding that option to multiplayer.

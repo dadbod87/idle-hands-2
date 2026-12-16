@@ -1,3 +1,11 @@
+## December 16 · Return trip
+
+- [x] Simulate both directions around the court, cancelled picking, cooking and reload. Use the ration in combat.
+- [x] Check the clasp, crossed claws, ordinary returns and a retry on separate prepared browser runs.
+- [x] Check the lens on both phone orientations and desktop. Verify the flowered lamp across packing and reload.
+- [ ] Watch an uncoached player spot the cord and judge a lens opening with the floor and prompts covered. Verify physical phone and controller comfort.
+- [ ] Keep the branch private pending full exact-head checks and owner review.
+
 ## December 16 · Upper Pumpworks
 
 - [x] Check all three engraved animal greetings and the reduced-motion turn from work.

@@ -1,3 +1,7 @@
+## December 16 · From a hedge to the work bench
+
+[Combat, foraging and preserving evidence](evidence/IH2-248/DEC16.md) covers solo lens counters, lamp flowers, the woodland jury, the paired cord, three shelf jars and interaction sounds through 3dfbd12d. The personal pantry never grants shared goods. Joined Stormhart actions were checked with a pair in a local ten-seat rehearsal at 1fa6a5a2. The entire shard suite at 01c7f132 predates these features. IH2-248 still needs a first-time player.
+
 ## December 16 · Work in the square and on the trail
 
 Residents now turn to their viewer. Jun recognizes an engraved animal when its brass vest is worn. The Toll Mole has a solo field route on the existing Inkwood bend. Tap the goggles after the parcel receipt or inspect the stump. The original dig remains available. Either route unlocks the same Rootglass.

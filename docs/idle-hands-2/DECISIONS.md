@@ -1,5 +1,9 @@
 # Decision log
 
+## December 16 · Guard the route and the ration
+
+Use an additional obstacle only while planning a solo gathering trip between the verge and another stop. Check actual travel against the ordinary map and preserve manual movement. Fruit and recipes each use independent one-way marks. Derive shelf art and rank from valid prerequisites, and snapshot the food bonus when the next bout starts. A local marker cannot authorize a trade. A shared equivalent needs server-owned discovery and recipe records before giving gameplay credit.
+
 ## December 16 · One order, one rank
 
 Put the design and the real collection time on the original brass order. Validate ownership of the sketch and binding under the same local lock used to save the plate. Keep the normal due time and all older plain orders. Reject manual engraving in connected play. Stamp changes do not create a second plate, replace armor or change combat values.

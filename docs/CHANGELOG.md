@@ -1,3 +1,9 @@
+## December 16 · Preserving the evidence
+
+Blackberries grow west of the Hollow and gold plums east. Try both in the workshop pan. Learn Contempt of tart to take a stronger oatcake into your next bout. The Bailiff has subpoenaed the spoon.
+
+A belt lens catches the Mossward’s fan from the side. Beat the hedge to grow flowers on your lamp. At Moonpool, snag the cord between two claws and double back to make the clerk sign his own objection. In a shared hunt, touch Stormhart’s collar, antlers or flank to answer a turn.
+
 ## December 16 · Grounds for complaint
 
 Line up two crystals and draw the Toll Mole through them with your footsteps. Take the Rootglass to Nell. Back in the square, Pip holds up a letter, Marlow has a ledger to clear and Jun has opinions about your new brasswork.

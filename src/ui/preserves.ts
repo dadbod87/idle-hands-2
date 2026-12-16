@@ -88,9 +88,14 @@ function cook(h:Host,id:Batch){
    note.textContent=(steps.length+1)+' / '+recipe.steps.length+' · Drag with the arrow or use the button.';
    action.textContent=motion[step];return;
   }
-  action.hidden=true;pot.style.cursor='default';
+  const hadFocus=document.activeElement===action;
+  action.remove();
+  pot.style.cursor='default';
+  pot.setAttribute('aria-label',recipe.name+' jar');
   if(!h.atBench()||!makePreserve(h.storage,id,steps)){
-   note.textContent='Check the shelf and reopen the bench. No extra jar was made.';return;
+   note.textContent='Check the shelf and reopen the bench. No extra jar was made.';
+   if(hadFocus){note.tabIndex=-1;note.focus();}
+   return;
   }
   h.changed();
   const stock=pantry(h.storage);
@@ -100,6 +105,7 @@ function cook(h:Host,id:Batch){
    (stock.blend?' The Bailiff has subpoenaed the spoon.':stock.rank===2?' Contempt of tart is ready to cook.':'');
   if(stock.ready.length)buttons(h,stock.ready);
   outing(h);
+  if(hadFocus){note.tabIndex=-1;note.focus();}
  }
  function work(){
   const next=recipe.steps[steps.length];
@@ -111,7 +117,7 @@ function cook(h:Host,id:Batch){
  action.onclick=()=>{if(!start)work();};
  let start:PointerEvent|undefined;
  pot.onpointerdown=e=>{
-  if(!e.isPrimary||e.button!==0||action.hidden)return;
+  if(!e.isPrimary||e.button!==0||!action.isConnected)return;
   pot.setPointerCapture(e.pointerId);start=e;
  };
  const travel=(e:PointerEvent)=>{

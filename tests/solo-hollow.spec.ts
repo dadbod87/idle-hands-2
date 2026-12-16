@@ -366,6 +366,10 @@ for(const [width,height] of [[360,740],[667,375],[1280,800]])test('Preserving ·
   for(const name of ['Slice across the plums','Press the blackberries down','Fold the fruit upward','Stir across the pan','Press the lid down'])
    await button(name).press('Enter',{timeout:3000});
   await expect(page.locator('#panel')).toContainText('Keeper of the Lid');
+  await expect(button('Press the lid down')).toHaveCount(0);
+  await expect(page.locator('.preserve-pan [role=status]')).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(button('Take preserves to the Hollow sign')).toBeFocused();
   const heard=await page.evaluate(()=>(window as any).preserveSounds as number[]);
   for(const id of kitchen)expect(heard,id).toContain(actionSound(id,AUDIO_RATE).length);
   await shot('finished');await tap('Close panel');

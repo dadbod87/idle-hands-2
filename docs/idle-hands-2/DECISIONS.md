@@ -1,5 +1,9 @@
 # Decision log
 
+## December 16 · Respect the first tap and the locked target
+
+A trusted gesture may both enable audio and complete an interaction. During activation retain at most the newest activity for 240 ms. Cancel on disable or mute and leave timing cues and footsteps out. In a private Lower Pumpworks outing resolve a charge against the original line, then check the defender’s shoulder for a valid landing. Keep counters on the same authoritative turn. Never start the rake release from elapsed client time alone.
+
 ## December 16 · Index the current character and preserve intent
 
 The Journal index points to existing notes and controls. A result cannot submit an order, begin a fight or start walking. Keep an explicit second action. Use existing simulation time for hive impact and recovery. A reload discards fight timing.

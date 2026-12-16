@@ -1,5 +1,9 @@
 # December 15 · A trip worth making
 
+## December 16 · The workshop remembers
+
+In solo, bring comb from the western hive to the bench. Jun responds to the comb or wick and can point to remaining fruit. Tap a moth to walk to the verge. Check that steering away cancels picking. In the shared town, direct shell taps use the existing private outing command, recovery and loot rules. Read [the verification record](../evidence/IH2-248/DEC16.md#the-western-approach).
+
 ## December 16 · A missed rush changes the room
 
 One clean western collision pays for a permanent solo candle. Its switch changes the living workshop and the next foraging route. Overtime now rewards a lateral approach. Carry these ideas into shared play only after authoritative outcomes, fairness and recovery tests.

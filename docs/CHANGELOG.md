@@ -1,3 +1,7 @@
+## December 16 · Follow the scout bee
+
+In solo Briar Hollow, tap the straw by the fox before the bear commits. Take the comb to the bench. Jun notices what you make. In the shared town’s Lower Pumpworks, brace a charge and tap the exposed shell. Read the archive dial and the rake as it sweeps the water. The first tap on a candle now sounds after reloading.
+
 ## December 16 · Trial by honey
 
 Draw a solo rush under the hive by the fox, then clear the wall and counter. Take wild comb home, roll a candle, and see who moves in. Strike a gold cheek to stop an Overtime splash. Find a page in Journal by name or activity.

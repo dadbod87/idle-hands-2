@@ -1,3 +1,7 @@
+## December 16 · A tap on the straw
+
+Playable 705af696 on feat/stormhart-footwork. The [noon checks](evidence/IH2-248/DEC16.md#the-western-approach) separate solo from private outings inside shared town. The larger regression run predates these changes. Keep IH2-248 open for human review and the final consolidated regression.
+
 ## December 16 · From the western wall to the window
 
 4dd791eb. See [the bee route and recordings](evidence/IH2-248/DEC16.md#trial-by-honey). The skep, taper and cheek interrupt are live in solo. Stamp turns early at signs. The Journal index only focuses existing entries. Shared gesture coverage is under review after an earlier fixture reused a resident during cooldown.

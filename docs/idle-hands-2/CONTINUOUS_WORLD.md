@@ -1,5 +1,9 @@
 # A living world • permanent direction, December 15
 
+## December 16 · A reason to walk the verge
+
+The hive hangs on the existing solid wall. A tap routes to a nearby walkable position and pauses there. No travel shortcut, collision exception or new save field. The workshop reconstructs the moth from saved wax and fruit state. In shared town, pressure and water motion derive from the local resident’s current view. No shared simulation or asset expansion is needed for the archive wall.
+
 ## December 16 · Carry the consequence across rooms
 
 The west skep uses existing wall geometry. Only earned comb and wick state persist across unloading. Reconstruct moths from the wick and individual fruit flags. Clear paused effects instead of simulating hidden time. Keep paths passable and guidance optional.

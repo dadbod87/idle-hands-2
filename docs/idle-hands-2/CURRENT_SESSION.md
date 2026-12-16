@@ -1,3 +1,9 @@
+## December 16 · West of the fox
+
+Continue feat/stormhart-footwork from 705af696 or newer. Inspect git, local processes and the [noon evidence](../evidence/IH2-248/DEC16.md#the-western-approach) before any reruns. Keep the prior game folder and saves. No deployment, merge or portfolio changes. Confirm the new session’s authorized period.
+
+For IH2-248, first observe the west approach from the gate without showing the guide. Can the player find the hive from the road, bait a charge, counter, roll the comb and use the moths to reach fruit? If they miss the wall, improve the scout’s silhouette and flight line from the approach. Preserve direct manual steering. Also check the archive pressure dial with text and sound off. Do not expand the maps yet.
+
 ## December 16 · Light the wick
 
 Continue feat/stormhart-footwork from 4dd791eb or newer. Check running work, remote, status and [evidence](../evidence/IH2-248/DEC16.md#trial-by-honey). Verify discovery of the west wall with no prompts, and test the walk back after lighting. Keep the prior offline builds and saves separate. Check the final browser shard and shared gesture rerun before claiming regression coverage.

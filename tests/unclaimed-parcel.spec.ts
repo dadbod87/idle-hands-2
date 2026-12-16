@@ -817,7 +817,16 @@ for(const [width,height] of [[320,640],[667,375],[1280,800]]){
    }
    await expect.poll(mark).toBe('free');await expect.poll(ram).toBeNull();
    await p.reload();await expect.poll(()=>p.evaluate(()=>(window as any).__pilot?.metrics()?.visual?.ramFree)).toBe(true);
-   await shot('free');await p.click('#interact');
+   await shot('free');
+   // A real sideways pull can leave the player beyond the counter. After
+   // reload, walk back via Places before checking that a replay is offered.
+   await p.locator('#places').click({timeout:5000});
+   await (await revealPlace(p,'[data-destination="willow-spring"]')).click({timeout:5000});
+   await p.waitForFunction(()=>{
+    const s=(window as any).__pilot.snapshot();
+    return !s.walking&&s.nearby==='willow-spring';
+   },null,{timeout:5500});
+   await p.click('#interact',{timeout:3000});
    await expect(p.getByRole('button',{name:'Play with Hydraulic again'})).toBeVisible({timeout:3000});
    expect(errors).toEqual([]);
   }finally{await p.close();}

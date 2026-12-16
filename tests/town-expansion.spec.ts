@@ -335,3 +335,53 @@ for(const [width,height] of [[360,740],[960,720],[667,375]])test('Pavilion · wa
   expect(errors).toEqual([]);
  }finally{await p.close();}
 });
+
+for(const [width,height] of [[320,640],[667,375],[1280,800]])test('A personal encore brings Hydraulic around town · '+width,async({browser},info)=>{
+ const p=await browser.newPage({viewport:{width,height},hasTouch:true,reducedMotion:width===320?'reduce':'no-preference'});
+ const errors:string[]=[];p.on('pageerror',e=>errors.push(e.message));
+ const k='ih2:solo:willow-spring:v1';
+ const shot=(name:string)=>p.screenshot({path:info.outputPath(name+'.png')});
+ const tap=(name:string)=>p.getByRole('button',{name,exact:true}).tap({timeout:5000});
+ const visual=()=>p.evaluate(()=>(window as any).__pilot.metrics().visual);
+ const at=async(x:number,y:number)=>{
+  const pt=await p.evaluate(([x,y])=>(window as any).__pilot.screenPoint(x,y),[x,y]);
+  await p.locator('canvas').first().tap({position:pt,timeout:5000});
+ };
+ const story=async()=>{
+  await p.tap('#journal');await tap('Story · The dry address');
+ };
+ await p.addInitScript(key=>{
+  if(localStorage.getItem(key))return;
+  localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'square',position:{x:64.5,y:63.5}}));
+  for(const [suffix,v] of Object.entries({'':'flow',':roof':'sail',':fleece':'free',':second-cup':'bells',':second-cup:chime':'2201'}))localStorage.setItem(key+suffix,v);
+ },k);
+ try{
+  await p.goto('/');await ready(p);await story();await shot('lead');
+  await tap('Call Hydraulic at the picnic pavilion');
+  await tap('Play my door chime for Hydraulic');await shot('start');
+  await at(62.28,58.4);await p.waitForTimeout(650);
+  expect((await visual()).pavilion.played).toBe(0);
+  await at(64.72,58.4);
+  await expect.poll(async()=>(await visual()).pavilion.played).toBe(1);
+  await p.waitForTimeout(330);expect((await visual()).pavilion.played).toBe(1);
+  await shot('repeat');
+  await at(63.5,59.65);
+  await expect.poll(async()=>(await state(p)).position.y).toBeCloseTo(59.65,1);
+  for(const [i,x] of [64.72,62.28,63.5].entries()){
+   await at(x,58.4);await expect.poll(async()=>(await visual()).pavilion.played).toBe(i+2);
+  }
+  await expect.poll(async()=>(await visual()).sheep).toBe(true);
+  expect(await p.evaluate(()=>localStorage.getItem('ih2:solo:pavilion:v1'))).toBeNull();
+  await p.waitForTimeout(425);await shot('joined');
+  await at(63.5,61.08);await expect.poll(async()=>(await visual()).pavilion.active).toBe(false);
+  await p.keyboard.down('s');await p.waitForTimeout(510);await p.keyboard.up('s');
+  await expect.poll(async()=>(await visual()).hoof).toBeTruthy();
+  await shot('outside');await p.reload();await ready(p);
+  expect((await visual()).sheep).toBe(true);
+  await story();await tap('Let Hydraulic graze');
+  await expect.poll(async()=>(await visual()).sheep).toBe(false);
+  await tap('Invite Hydraulic on town walks');await tap('Keep exploring');
+  expect(await p.evaluate(key=>localStorage.getItem(key+':shepherd'),k)).toBe('walk');
+  expect(errors).toEqual([]);
+ }finally{await p.close();}
+});

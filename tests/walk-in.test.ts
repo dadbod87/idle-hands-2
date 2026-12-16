@@ -25,7 +25,7 @@ test('cutaway is viewer-specific and a quick reversal restores the roof',()=>{
  assert.equal(coverOpacity(1,false,true,160,false),.55);
 });
 
-import {boards,PavilionHarmony,chorusKey,knowsChorus,pavilion,pavilionStep,PavilionSong,picnicStop,rememberChorus} from '../src/game/pond-pavilion.ts';
+import {boards,refrain,PavilionHarmony,chorusKey,knowsChorus,pavilion,pavilionStep,PavilionSong,picnicStop,rememberChorus} from '../src/game/pond-pavilion.ts';
 import {underCover} from '../src/audio/footfalls.ts';
 
 test('pavilion opens the existing footprint, shares the covered audio zone and never shortcuts the counter',()=>{
@@ -100,4 +100,52 @@ test('the road behind Nell stays walkable for anyone outside her stall',()=>{
  assert.equal(marketTap(RUG_COUNTER.point,loom),'loom');
  assert.equal(marketTap(RUG_COUNTER.point,nell),'nell');
  assert.equal(marketTap(RUG_COUNTER.point,{x:89,y:25}),undefined);
+});
+
+import {Hoofprints,shepherd,chooseCompany,befriend,shepherdKey} from '../src/game/bell-companion.ts';
+import {cupKey,tuneKey} from '../src/game/second-cup.ts';
+import {springKey} from '../src/game/willow-spring.ts';
+import {ramKey} from '../src/game/hydraulic-ram.ts';
+
+test('A four-note door song is independent of the pond chorus and accepts repeated notes only on stepping off',()=>{
+ const song=new PavilionSong();
+ const tap=(i:number)=>{
+  for(let j=0;j<6;j++){
+   const note=song.tick(boards[i],65);
+   if(note)return note;
+  }
+ };
+ assert.equal(song.call('2210'),false);
+ song.tick(picnicStop.point,35);
+ assert.equal(song.call('2224'),false);
+ assert.equal(song.call('2210'),true);
+ assert.equal(tap(0)?.hit,false);
+ assert.equal(tap(2)?.hit,true);assert.equal(tap(2),undefined);
+ song.tick(picnicStop.point,55);
+ assert.equal(tap(2)?.hit,true);assert.equal(tap(1)?.hit,true);
+ assert.equal(tap(0)?.finished,true);assert.equal(song.played,4);
+ song.leave();assert.equal(song.custom,'');assert.equal(song.next,refrain[0]);
+});
+test('Calling Hydraulic needs a freed ram and the current tune. Nothing can quietly overwrite a newer choice',()=>{
+ const data=new Map([[springKey,'flow'],[springKey+':roof','lantern'],[cupKey,'stamp'],[tuneKey,'1111']]);
+ const s={getItem:(k:string)=>data.get(k)??null,setItem:(k:string,v:string)=>{data.set(k,v);}};
+ assert.equal(shepherd(s),null);s.setItem(ramKey,'free');
+ assert.equal(shepherd(s),'ready');
+ assert.equal(befriend(s,'1111',3),false);
+ s.setItem(tuneKey,'1121');
+ assert.equal(befriend(s,'1111',4),false);assert.equal(befriend(s,'1121',4),true);
+ assert.equal(befriend(s,'1121',4),false);s.setItem(tuneKey,'quiet');
+ assert.equal(chooseCompany(s,'walk'),true);assert.equal(chooseCompany(s,'walk'),false);
+ assert.equal(chooseCompany(s,'pasture'),true);
+ s.setItem(shepherdKey,'future');assert.equal(chooseCompany(s,'walk'),false);
+ assert.equal(data.get(shepherdKey),'future');
+});
+test('A walking ram follows the corner, yields on reversal and never replays a warp',()=>{
+ const h=new Hoofprints();
+ for(let i=0;i<200;i++)h.trace({x:i*.08,y:4});
+ assert.ok(h.length<=64);
+ const p=h.trace({x:15.92,y:4.58})!;
+ assert.ok(Math.abs(p.x-14.92)<.001);assert.equal(p.y,4);
+ assert.equal(h.trace({x:15.92,y:4}),null);
+ assert.equal(h.trace({x:80,y:4}),null);assert.equal(h.length,1);
 });

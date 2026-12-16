@@ -1,3 +1,4 @@
+import {shepherd,befriend} from './game/bell-companion.ts';
 import {cupState} from './game/second-cup.ts';
 import {freeRam,inYard,ramMark,ramReady,ramStart,ramStep,snag} from './game/hydraulic-ram.ts';
 import {SPRING,springState,springKey} from './game/willow-spring.ts';
@@ -1766,7 +1767,7 @@ function refreshSpring(){
  scene.spring=springState(morningStorage);
  scene.ramFree=ramMark(morningStorage)==='free';
  const cup=cupState(morningStorage);
- scene.ivo=cup?.call??null;
+ scene.ivo=cup?.call??null;scene.sheep=!!cup&&shepherd(morningStorage)==='walk';
  scene.homeSong=cup?.tune||'';wakeRender();
 }
 function springHost(){
@@ -3440,6 +3441,21 @@ function picnicLesson(){
  body.append(paragraph(rehearsed?'“The chair recognizes your feet.” The chair is a moorhen.':
   'A moorhen conducts the picnic orchestra. You have been cast as the floor.'));
  const song=scene.picnicSong;
+ if(!townMode&&shepherd(morningStorage)==='ready'){
+  body.append(paragraph('Hydraulic knows your door chime. Play it with your feet to invite him on town walks. For a repeated note, step back onto the rug between taps.'));
+  stallButton('Play my door chime for Hydraulic',()=>{
+   if(session.room!=='square'||session.nearby()?.id!==picnicStop.id)return;
+   song.tick(session.position,0);
+   if(!song.call(scene.homeSong))return;
+   closePanel();focusWorld();wakeRender();
+   feedback.textContent='Hydraulic is listening · Stand on the '+boardNames[song.next!]+' board.';
+  });
+ }
+ if(song.custom){
+  body.append(paragraph(song.next===undefined?'The moorhen offers Hydraulic a seat on the board.':'Follow the gold for your own four notes. Step off between repeats.'));
+  stallButton('Back to the pond song',()=>{song.leave();closePanel();focusWorld();});
+  return;
+ }
  if(song.next!==undefined){
   body.append(paragraph('Walk onto each lit board and pause. Follow the gold outline. No time limit. Leaving starts a new rehearsal.'));
   stallButton('Play on the floor · '+boardNames[song.next]+' next',()=>{closePanel();focusWorld();});
@@ -3478,6 +3494,23 @@ function tickPicnic(now:number){
  if(prior&&!song.active)feedback.textContent='The conductor bows. The benches remain seated.';
  if(!note)return;
  music.cue(POND_NOTES[note.pad]!);
+ if(!townMode&&song.custom){
+  const melody=song.custom,played=song.played;
+  if(note.finished){
+   feedback.textContent='A woolly head appears…';
+   const answer=(ok:boolean)=>{
+    refreshSpring();
+    if(!panel.open&&session.room==='square'&&song.custom===melody)
+     feedback.textContent=ok?'Hydraulic joins your town walks. Change plans in Journal.':'Check your tune and try again at the pavilion.';
+   };
+   if(navigator.locks)void navigator.locks.request(springKey,()=>befriend(morningStorage,melody,played)).then(answer,()=>answer(false));
+   else answer(false);
+  }else{
+   const repeat=note.pad===song.next;
+   feedback.textContent=(note.hit?played+' / 4':'Try again')+' · '+(repeat?'Step off, then back on '+boardNames[song.next!]:'Stand on '+boardNames[song.next!])+'.';
+  }
+  return;
+ }
  if(note.finished){
   if(!townMode)scene.picnicLearned=rememberChorus(morningStorage);
   feedback.textContent=townMode?'Encore! Inspect the pavilion for Pond Watch.':

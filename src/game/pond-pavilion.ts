@@ -58,9 +58,15 @@ export class PavilionSong{
  private down=-1;
  private candidate=-1;
  private elapsed=0;
- get next(){return refrain[this.played];}
+ custom='';
+ get size(){return this.custom?4:refrain.length;}
+ get next(){return this.custom?(this.played<4?Number(this.custom[this.played]):undefined):refrain[this.played];}
+ call(notes:string){
+  if(!this.active||!/^[012]{4}$/.test(notes))return false;
+  this.leave();this.active=true;this.custom=notes;return true;
+ }
  leave(){
-  this.active=false;this.played=0;
+  this.active=false;this.played=0;this.custom='';
   this.down=this.candidate=-1;this.elapsed=0;
  }
  tick(p:Point,dt:number){
@@ -77,7 +83,7 @@ export class PavilionSong{
   this.down=pad;
   const hit=pad===this.next;
   if(hit)this.played++;
-  return {pad,hit,finished:this.played===refrain.length};
+  return {pad,hit,finished:this.played===this.size};
  }
 }
 

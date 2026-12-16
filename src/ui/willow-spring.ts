@@ -1,3 +1,4 @@
+import {chooseCompany,shepherd} from '../game/bell-companion.ts';
 import {secondCup,type CupHost} from './second-cup.ts';
 import {cupState} from '../game/second-cup.ts';
 import {ramMark} from '../game/hydraulic-ram.ts';
@@ -79,6 +80,27 @@ export function openSpring(h:Host){
  if(chapter==='seal')go('Walk to the inspection desk','pumpworks','pumpworks-report');
  if(chapter==='roof'||chapter==='wheel'||chapter==='return'){
   const cup=chapter==='return'?cupState(s):null;
+  if(cup?.call){
+   heading.textContent='Two cups at Willow spring';
+   const status=shepherd(s);
+   note.textContent='Miri’s serving tea. Ivo’s tuning bells. The water bill is still floating downriver.';
+   if(status==='walk'||status==='pasture'){
+    note.textContent+=status==='walk'?' Hydraulic follows your footsteps around town.':' Hydraulic is grazing at Willow spring.';
+    add(status==='walk'?'Let Hydraulic graze':'Invite Hydraulic on town walks',async()=>{
+     try{
+      const ok=await navigator.locks.request(springKey,()=>card.isConnected&&!document.hidden&&chooseCompany(s,status));
+      if(!card.isConnected)return;
+      if(!ok){note.textContent='Reopen the story to check his whereabouts.';return;}
+      h.changed(status==='walk'?'Hydraulic returns to pasture.':'Hydraulic will join your next walk.');
+      openSpring(h);
+     }catch{note.textContent='Could not save. Try again.';}
+    });
+   }else if(status==='ready'){
+    note.textContent+=' Hydraulic pricked up both ears at your door chime. Play it at the picnic pavilion to win his trust.';
+    go('Call Hydraulic at the picnic pavilion','square','picnic-pavilion');
+   }else if(!cup.bells)note.textContent+=' Two brass burrs are caught in Hydraulic’s fleece. Help him at the spring and he might join you on your travels.';
+   else if(!cup.tune)note.textContent+=' Make a door chime with Ivo. Hydraulic loves music.';
+  }
   if(cup)add(cup.call?'The second cup · Ivo’s chimes':'Next story · The second cup',()=>secondCup(h));
   if(!h.here())go(chapter==='return'?'Visit Miri at the spring':'Walk to Willow spring','square',SPRING.id);
   else if(chapter==='return'){

@@ -30,6 +30,7 @@ export class PicnicPerformance{
  private readonly x=pavilion.x*TILE;
  private readonly y=pavilion.y*TILE;
  private shown=-1;
+ private tune='';
  private harmony=0;
  private hitAt=-1;
  constructor(scene:Phaser.Scene){
@@ -41,12 +42,13 @@ export class PicnicPerformance{
    if(this.shown!==-1){this.shown=-1;this.lights.clear();this.bird.setVisible(false);}
    return;
   }
-  if(song.played!==this.shown||harmony!==this.harmony){
+  if(song.custom!==this.tune||song.played!==this.shown||harmony!==this.harmony){
+   this.tune=song.custom;
    if(song.played!==this.shown||(harmony&~this.harmony))this.hitAt=ms;
    this.shown=song.played;this.harmony=harmony;
    const g=this.lights.clear();
-   for(let i=0;i<5;i++){
-    const x=64+i*16;
+   for(let i=0;i<song.size;i++){
+    const x=96+(i-(song.size-1)/2)*16;
     g.fillStyle(0x232336).fillCircle(x,27,6);
     g.fillStyle(i<song.played?0xffde84:0x736054).fillCircle(x,27,4);
    }

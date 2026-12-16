@@ -272,3 +272,81 @@ export class HarvestArch{
   this.notice=ready.length?'Ready · '+ready.join(' · ')+'.':'';
  }
 }
+
+// One flower per confirmed contribution. The original collecting and open
+// textures still provide stems and soil. No local prediction on submission.
+export class WelcomeBed{
+ private heads:Phaser.GameObjects.Image[]=[];
+ private bee?:Phaser.GameObjects.Graphics;
+ private wings?:Phaser.GameObjects.Graphics;
+ private left:number;
+ private top:number;
+ constructor(private scene:Phaser.Scene,private view:Phaser.GameObjects.Image){
+  this.left=view.x-view.displayOriginX;
+  this.top=view.y-view.displayOriginY;
+  const curb=scene.add.graphics().setDepth(-928).setPosition(this.left,this.top);
+  curb.fillStyle(0x684530,.24).fillEllipse(76,101,162,32);
+  for(let i=0;i<9;i++){
+   const x=i*17,y=102+Math.sin(i*.79)*2;
+   curb.fillStyle(0x655643).fillRoundedRect(x,y,16,8,3);
+   curb.fillStyle(i%3?0xaf9979:0xc3b18a).fillRoundedRect(x,y-2,16,7,3);
+   curb.fillStyle(0xf6dc9f).fillRect(x+3,y,9,1);
+  }
+ }
+ get count(){return this.heads.filter(h=>h.visible).length;}
+ get visitor(){return this.bee?.visible===true;}
+ update(credits:number){
+  const {scene,view}=this;
+  view.setTexture(credits>=6?'garden-welcome-open':'garden-welcome-collecting');
+  for(let i=0;i<6;i++){
+   if(i>=credits){this.heads[i]?.setVisible(false);continue;}
+   if(this.heads[i]){this.heads[i].setVisible(true);continue;}
+   const key='welcoming-marigold-'+i%3;
+   if(!scene.textures.exists(key)){
+    const tex=scene.textures.createCanvas(key,92,92);
+    if(!tex)continue;
+    const c=tex.context;
+    c.scale(2,2);c.translate(23,23);
+    const glow=c.createRadialGradient(0,0,5,0,0,22);
+    glow.addColorStop(0,'#ffe278bd');glow.addColorStop(1,'#ffb83200');
+    c.fillStyle=glow;c.fillRect(-23,-23,46,46);
+    const oval=(x:number,y:number,w:number,h:number,turn:number,color:string)=>{
+     c.beginPath();c.ellipse(x,y,w,h,turn,0,Math.PI*2);c.fillStyle=color;c.fill();
+    };
+    for(const side of [-1,1]){
+     oval(side*6,11,7,3,-side*.6,'#2c4c3a');
+     oval(side*6,10,6,2,-side*.6,side<0?'#93b452':'#74973d');
+    }
+    for(const outline of [true,false])for(let j=0;j<9;j++){
+     const a=j*Math.PI*2/9+i*.45;
+     const color=j<5?['#ef9539','#ce5b34','#efb73b'][i%3]:['#ffe68a','#ff9b66','#ffedac'][i%3];
+     oval(6*Math.cos(a),6*Math.sin(a),outline?6:4.5,outline?4:3,a,outline?'#573e2d':color);
+    }
+    oval(0,0,5,5,0,'#7d4123');oval(0,-1,4,3.6,0,'#c97226');
+    for(const [x,y]of[[-2,-2],[1,-3],[1,0]])oval(x,y,1,1,0,'#ffdf75');
+    tex.refresh();
+   }
+   this.heads[i]=scene.add.image(this.left+22+20*i,this.top+68-13*(i%2),key).setDepth(view.depth+.02).setScale(.5);
+  }
+  if(credits>=6&&!this.bee){
+   const bee=this.bee=scene.add.graphics().setDepth(view.depth+.03);
+   bee.fillStyle(0x382c24).fillEllipse(0,0,15,10);
+   bee.fillStyle(0xffb632).fillEllipse(-3,-1,4,7).fillEllipse(2,-1,3,7);
+   bee.fillStyle(0xfff6b5).fillCircle(5,-1,1);
+   this.wings=scene.add.graphics().setDepth(view.depth+.04);
+   this.wings.lineStyle(1,0x364445).fillStyle(0xe1faff,.92);
+   for(const x of [-5,0])this.wings.fillEllipse(x,-5,6,9).strokeEllipse(x,-5,6,9);
+  }
+  this.bee?.setVisible(credits>=6);
+  this.wings?.setVisible(credits>=6);
+  if(credits>=6)this.pose(0,false);
+ }
+ pose(ms:number,motion:boolean){
+  if(!this.bee?.visible||!this.wings)return;
+  const t=motion?ms*.001:0;
+  const x=this.left+72+49*Math.sin(t*1.2),y=this.top+33-9*Math.sin(t*2.4)+3*Math.sin(t*6);
+  const facing=Math.cos(t*1.2)<0?-1:1;
+  this.bee.setPosition(x,y).setScale(facing,1);
+  this.wings.setPosition(x,y).setScale(facing,.75+.24*Math.sin(t*24));
+ }
+}

@@ -312,7 +312,7 @@ export class GardenUI{
    const{state:s,now}=this.view();if(!s)return;
    const credits=this.host.shared?this.host.publicState()?.credits:Math.min(6,s.requests),cooling=s.nextRequestAt!==null&&s.nextRequestAt>now;
    const spendsGoal=this.workshop.state.carpentry.keepEaselGoal&&s.produce.marigold===1;
-   progress.textContent=credits===undefined?'Welcome bed status has not loaded. Your produce is kept.':`Welcome bed: ${credits}/6. Your requests: ${s.requests}. ${credits>=6?'Complete · another request records personal recognition only.':'Any resident can contribute; one person can supply all six.'}`;
+   progress.textContent=credits===undefined?'Welcome bed status has not loaded. Your produce is kept.':`Welcome bed: ${credits}/6. Your requests: ${s.requests}. ${credits>=6?'Complete · another request records personal recognition only.':'Each request opens a flower in the square. One gardener can grow all six. Then the bee reports for work.'}`;
    caution.textContent=cooling?'Next request in '+duration(s.nextRequestAt!-now):spendsGoal?'Uses your last easel-goal flower. Confirm only if you want to spend it.':s.produce.radish<1||s.produce.marigold<1?'Keep one harvested radish and one marigold to make a request.':'Ready to confirm. Records recognition, with no points or production bonus.';
    button.textContent=spendsGoal?'Confirm · spend goal flower':'Confirm produce request';
    button.disabled=this.blocked({action:'submit-request'})||credits===undefined||s.produce.radish<1||s.produce.marigold<1||cooling;

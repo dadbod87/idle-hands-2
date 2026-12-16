@@ -102,3 +102,47 @@ test('real shared garden: hand-made and quest markers, wrong-choice recovery, ch
   const after=await state(page);for(const key of ['inventory','owned','placements','job','skills','stats','bridgeKits','sketches'])expect(after[key]).toEqual(before[key]);await page.reload();await expect.poll(()=>page.evaluate(()=>(window as any).__pilot?.town()?.playerId)).toBe('casey');expect((await state(page)).garden.selectedMarker).toBe('almost-straight');await page.locator('#resident').click();await page.getByRole('dialog').getByRole('button',{name:'Bea',exact:true}).click();await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.town()?.playerId)).toBe('bea');expect((await state(page)).garden.markers).toEqual([]);await page.locator('#journal').click();await page.getByRole('button',{name:'Your allotment · crops, markers & quests',exact:true}).click();await page.getByRole('button',{name:'See chosen garden displays',exact:true}).click();await expect(page.locator('#panel-title')).toHaveText('Garden displays · chosen, not automatic',{timeout:process.env.CI?40000:15000});await expect(page.locator('[data-marker-owner=casey]')).toContainText('Casey');await expect(page.locator('[data-marker-owner=casey]')).toContainText('Officially almost straight');expect((await state(page)).garden.produce).toEqual({radish:0,marigold:0});await page.locator('[data-marker-owner=casey]').scrollIntoViewIfNeeded();await page.screenshot({path:dir+'/garden-shared-other-owner.png'});expect(errors).toEqual([]);expect(requests.every(r=>r.kind==='garden')).toBe(true);writeFileSync(dir+'/garden-shared.json',JSON.stringify({disclosure:'Real UI→HTTP→isolatedSQL→reload and different signed fictional resident. No API/time/position interceptions or new grants. Uses existing browser Casey/Bea48kit/2planter fixtures; not real accounts or hosted authentication.',requests,protectedKeys:['inventory','owned','placements','job','skills','stats','bridgeKits','sketches'],errors},null,2));
  }finally{await context.close();}
 });
+
+test('five mixed requests carry into town, the sixth earns a visiting bee and reload awards nothing twice',async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.emulateMedia({reducedMotion:'reduce'});
+ let now=Date.now()-8*86400000,save=createWorkshop(now);
+ const act=(gardenAction:Record<string,unknown>)=>{
+  const result=applyWorkshop(save,{id:'sixth-flower-'+save.revision,kind:'garden',gardenAction,expectedRevision:save.revision},now);
+  expect(result.ok).toBe(true);
+  save=result.state;
+ };
+ for(let i=0;i<6;i++){
+  act({action:'plant',bed:0,crop:'radish'});
+  act({action:'plant',bed:1,crop:'marigold'});
+  now+=5*3600000;
+  for(const bed of [0,1])act({action:'harvest',bed});
+  if(i<5)act({action:'submit-request'});
+  now+=20*3600000;
+ }
+ await page.addInitScript(s=>{
+  if(localStorage.getItem('ih2:workshop:v2'))return;
+  localStorage.setItem('ih2:workshop:v2',JSON.stringify(s));
+  localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'square',position:{x:20,y:37}}));
+ },save);
+ const show=()=>page.evaluate(()=>{
+  const garden=(window as any).__pilot?.metrics().visual?.garden;
+  return [garden?.blooms,garden?.bee,garden?.welcomeTexture];
+ });
+ await page.goto('/');
+ await expect.poll(show).toEqual([5,false,'garden-welcome-collecting']);
+ await page.locator('#interact').click();
+ const send=page.locator('[data-garden-action=submit-request]');
+ await expect(page.locator('.garden-request-progress')).toContainText('5/6');
+ await send.click();
+ await expect(send).toBeDisabled();
+ const full=[6,true,'garden-welcome-open'];
+ await expect.poll(show).toEqual(full);
+ await close(page);
+ const after=(await state(page)).garden;
+ expect(after.requests).toBe(6);
+ expect(after.produce).toEqual({radish:0,marigold:0});
+ await page.reload();
+ await expect.poll(show).toEqual(full);
+ expect((await state(page)).garden).toEqual(after);
+});

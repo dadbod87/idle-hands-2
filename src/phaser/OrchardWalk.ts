@@ -1,3 +1,4 @@
+import {orchardLane,orchardOrigin,paving} from '../art/orchard-walk.ts';
 import type Phaser from 'phaser';
 import {oval,wash} from '../art/inkwood-verge.ts';
 import {TILE} from '../game/world.ts';
@@ -33,7 +34,9 @@ function windfalls(c:Brush,x:number,y:number){
 function lane(c:Brush){
  // South from the market road, curl under the fork and around the east
  // branch, then fan out where the cart meets the broader road.
- const trail=new Path2D('M105 50 C157 125 64 192 108 263 S284 299 328 357 S306 480 390 554');
+ const trail=new Path2D();
+ for(const {x,y} of orchardLane.points)trail.lineTo(x,y);
+ c.lineJoin='round';
  c.lineCap='round';
  for(const [width,color] of [[92,'#7c87421f'],[68,'#82723c24'],[48,'#90744668'],[44,'#cfb68d'],[29,'#ddc49c80']] as const){
   c.lineWidth=width;c.strokeStyle=color;c.stroke(trail);
@@ -43,11 +46,7 @@ function lane(c:Brush){
  const edge=c.createLinearGradient(0,0,0,576);
  for(const [p,a]of [[0,0],[.088,0],[.14,1],[.915,1],[.965,0],[1,0]])edge.addColorStop(p,'rgba(0,0,0,'+a+')');
  c.fillStyle=edge;c.fillRect(0,0,512,576);c.globalCompositeOperation='source-over';
- for(const [i,[x,y,angle]] of [
-  [116,85,.2],[118,104,0],[100,172,.3],[94,194,.1],[98,239,-.2],[113,267,-.6],
-  [146,289,-1],[169,298,-1.1],[229,310,-1.4],[286,328,-1.1],[318,348,-.7],
-  [342,388,0],[346,408,0],[344,453,.06],[356,508,-.4],[368,527,-.55]
- ].entries()){
+ for(const [i,[x,y,angle]] of paving.entries()){
   flags(c,x,y,angle,i);
   for(const side of [-1,1]){
    const u=x+side*23*Math.cos(angle),v=y+side*23*Math.sin(angle);
@@ -80,7 +79,7 @@ export function orchardWalk(scene:Phaser.Scene){
   if(!texture)return false;
   draw(texture.context);texture.refresh();return true;
  }
- if(paint('orchard-lane',512,576,lane))scene.add.image(92*TILE,27*TILE,'orchard-lane').setOrigin(0).setDepth(-989);
+ if(paint('orchard-lane',512,576,lane))scene.add.image(orchardOrigin.x,orchardOrigin.y,'orchard-lane').setOrigin(0).setDepth(-989);
  const hasRest=paint('bench-green',296,196,rest);
  return (x:number,y:number)=>{
   if(hasRest)scene.add.image(x*TILE,y*TILE,'bench-green').setDepth(-989);

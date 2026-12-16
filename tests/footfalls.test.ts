@@ -92,3 +92,14 @@ test('workshop, house, hollow, valley and lower roads have quiet starts and dist
   assert.equal(f.advance(room,{x:4,y:9.3},600),undefined);
  }
 });
+
+test('walking off the orchard flags onto packed earth changes the next boot sound',()=>{
+ const steps=new Footfalls();
+ const walk=(x:number,y:number,ms:number)=>steps.advance('square',{x:91.5+x/32,y:26.5+y/32},ms);
+ assert.equal(walk(116,45,0),undefined);
+ assert.equal(walk(116,85,300),'stone-right');
+ assert.equal(walk(114,129,600),'soil-left');
+ assert.equal(walk(153,129,900),'grass-right');
+ assert.equal(walk(99*32-92*32,22*32+25,1200),undefined);
+ assert.equal(walk(7*32+40,22*32+25,1500),'stone-left');
+});

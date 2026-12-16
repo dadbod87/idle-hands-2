@@ -1,3 +1,4 @@
+import {picnicGreens} from '../art/orchard-walk.ts';
 import {orchardWalk} from './OrchardWalk.ts';
 import {streetDetail} from './StreetDetail.ts';
 import {postRoad} from './PostRoad.ts';
@@ -51,7 +52,7 @@ export function drawTownCommons(scene:Phaser.Scene,signs:CommonsSign[]=[],pondWa
   occluders.push({image,stall:s,x:x-16,y:y+h,width:w+32,height:h+65});
  }
  // Small picnic clearings: distinct activity spaces, not fake purchasable lots.
- for(const [x,y]of [[62,33],[99,49],[73,71],[97,84]]){
+ for(const [x,y]of picnicGreens){
   clearing(x,y);
   const bench=scene.add.graphics().setPosition((x===73?x-1.2:x)*TILE,y*TILE).setDepth(y*TILE);
   bench.fillStyle(0x3e4b3a,.26).fillEllipse(7,6,108,21);

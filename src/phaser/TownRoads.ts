@@ -1,3 +1,4 @@
+import {orchardOrigin,orchardLane,paving,picnicGreens} from '../art/orchard-walk.ts';
 import type Phaser from 'phaser';
 import {LODGING_FRONT} from '../game/lodging.ts';
 import {COMMONS_PATHS} from '../game/town-expansion.ts';
@@ -130,5 +131,11 @@ export function roadSurface(x:number,y:number){
  if(paved.some(surface=>inRoundedBox(x,y,surface,4)))return 'stone';
  if(broad.some(surface=>inRoundedBox(x,y,surface,4))||
    tracks.some(path=>trackDistanceSquared(x,y,path)<(path.width/2-4)**2))return 'earth';
+ const u=x-orchardOrigin.x,v=y-orchardOrigin.y;
+ if(u>0&&u<512&&v>52&&v<554){
+  if(paving.some(([px,py])=>(px-u)**2+(py-v)**2<=9**2))return 'stone';
+  if(trackDistanceSquared(u,v,orchardLane)<(orchardLane.width/2)**2)return 'earth';
+ }
+ if(picnicGreens.some(([cx,cy])=>Math.abs(x-cx*TILE)<77&&Math.abs(y-cy*TILE-25)<12))return 'stone';
  return 'grass';
 }

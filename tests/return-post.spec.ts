@@ -36,8 +36,18 @@ for(const [width,height] of [[390,844],[667,375],[1280,800]])test('Return post Â
   await expect(page.locator('#feedback')).toContainText('Postage paid');
   await page.screenshot({path:info.outputPath('reply.png')});
   expect(await page.evaluate(k=>localStorage.getItem(k),WORKSHOP_PRINT_KEY)).toBeNull();
-  await page.locator('#journal').tap();await page.locator('[data-workshop-prints] summary').tap();
-  await page.locator('#river-print-choice').selectOption('post-boat');
+  const preview=page.getByRole('button',{name:'See print',exact:true});
+  await expect(preview).toBeEnabled();
+  if(width===1280)await page.keyboard.press('e');
+  else await preview.tap();
+  await expect(page.locator('#river-print-choice')).toHaveValue('post-boat');
+  expect(await page.evaluate(k=>localStorage.getItem(k),WORKSHOP_PRINT_KEY)).toBeNull();
+  await page.screenshot({path:info.outputPath('preview.png')});
+  if(width===390){
+   await tap('Close panel');
+   await page.locator('#journal').tap();await page.locator('[data-workshop-prints] summary').tap();
+   await page.locator('#river-print-choice').selectOption('post-boat');
+  }
   await tap('Display print');await tap('See it in the workshop');
   await page.waitForFunction(()=>(window as any).__pilot.metrics().visual.workshopPrint==='post-boat');
   const picture=await page.evaluate(()=>(window as any).__pilot.screenPoint(11.85,9.6));

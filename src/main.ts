@@ -3704,6 +3704,10 @@ function activate(stop: Stop) {
     const note = paragraph(townMode?'Shared practice keeps your town projects and home progress.':'This workshop is saved in this browser. Shared bridge donations and plot ownership use the separate shared-practice town.'); note.className = 'disclosure'; body.append(note);
   }
 }
+function canPreviewPost(){
+ return !townMode&&scene.postmark&&session.room==='square'&&besideSkiff(session.position)&&
+   !namedWalk&&!placeWalk&&!session.path.length;
+}
 // The training compass is a starting point, not a new stop. Leave
 // nearby residents, the guided walk and the shared town in control.
 function firstErrand(){
@@ -3729,6 +3733,7 @@ function interact() {
   if (session.locked) return;
   const stop = session.nearby();
   if (stop){namedWalk=null;placeWalk=null;session.stop();activate(stop);return;}
+  if(canPreviewPost()){workshop.showJournal('post-boat');return;}
   const next=firstErrand();
   if(next)goNamedDestination(next==='bench'?'workshop':'square',next);
 }
@@ -3861,7 +3866,7 @@ function tickPost(now:number){
  const result=returnPost.follow(now,scene.travelLens,morningStorage);
  if(result==='found'){
   scene.postmark=true;refreshWorkshopPrint();refreshFrame();wakeRender();music.cue('letter-lock');
-  feedback.textContent='Postage paid! New print in Journal and a frame for the stand.';
+  feedback.textContent='Postage paid! A sunset for your wall and a frame to match.';
  }else if(result==='retry')feedback.textContent='Post delayed. Check storage, step away and return.';
 }
 function tickDace(now:number){
@@ -4005,8 +4010,9 @@ scene.onFrame = () => {
   const stamp=scene.bankRun?(pauseBank?'Pause run':sealPrompt(scene.bankRun,session.position)):'';
   const readyToReturn=stamp==='Return stamp';
   const errand=!stop&&firstErrand();
+  const nearbyPrint=!stop&&canPreviewPost();
   const harvest=stop?.id==='allotment'?scene.harvestNotice:'';
-  const state = harvest+':'+(errand||'')+':'+stamp+':'+(meadowNote??'')+':'+compass+':'+String(mosswardReady)+':'+(lowerArea??district?.name??'')+':'+contextKey(session.room,homePlotId)+':'+(stop?.id??'')+':'+(scene.bridgePhase??String(scene.bridgeRestored))+':'+String(resting()||recoveringInBed)+':'+(stop?.transition??'')+':'+String(pullValleyPrint)+':'+String(!!chestClaimed)+':'+(bellAction??'')+':'+(trayAction??'')+':'+(briarPress??'');
+  const state = String(nearbyPrint)+':'+harvest+':'+(errand||'')+':'+stamp+':'+(meadowNote??'')+':'+compass+':'+String(mosswardReady)+':'+(lowerArea??district?.name??'')+':'+contextKey(session.room,homePlotId)+':'+(stop?.id??'')+':'+(scene.bridgePhase??String(scene.bridgeRestored))+':'+String(resting()||recoveringInBed)+':'+(stop?.transition??'')+':'+String(pullValleyPrint)+':'+String(!!chestClaimed)+':'+(bellAction??'')+':'+(trayAction??'')+':'+(briarPress??'');
   if (state !== lastContext) {
     lastContext = state;
     const atMarket=stop?.id===MARKET_SHELTER.id&&session.room==='square';
@@ -4075,15 +4081,15 @@ scene.onFrame = () => {
     if(harvest)interactButton.setAttribute('aria-description',harvest);
     else interactButton.removeAttribute('aria-description');
     interactButton.toggleAttribute('data-seal-ready',readyToReturn);
-    if(stamp||errand){
-      const action=stamp||(errand==='bench'?'Find bench':'Find '+errand);
+    if(stamp||errand||nearbyPrint){
+      const action=stamp||(nearbyPrint?'See print':errand==='bench'?'Find bench':'Find '+errand);
       interactLabel.textContent=action;
       interactButton.setAttribute('aria-label',action);
     }
   }
   // A named stop can be visible while its restored shared position is still syncing.
   // Keep Inspect unavailable until the same input guard would accept its click.
-  const disabled = (stamp ? !readyToReturn&&!pauseBank : !stop&&!errand) || trayChecking || !!chestClaimed || session.locked&&!recoveringInBed || !scene.roomReady;
+  const disabled = (stamp ? !readyToReturn&&!pauseBank : !stop&&!errand&&!nearbyPrint) || trayChecking || !!chestClaimed || session.locked&&!recoveringInBed || !scene.roomReady;
   if (interactButton.disabled !== disabled) interactButton.disabled = disabled;
   const climate = scene.climateState();
   music.setOutdoorDrizzle(!!climate && !climate.interior && climate.weather === 'drizzle');

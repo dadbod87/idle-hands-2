@@ -67,12 +67,16 @@ export function moorSkiff(scene:Phaser.Scene){
  let frame=-1;
  let mail:Phaser.GameObjects.Graphics|undefined;
  let previous='';
+ let launched:number|undefined;
  return (ms:number,motion:boolean,camera:Phaser.Geom.Rectangle,lens?:Lens|null,marked=false)=>{
   if(camera.right<x-80||camera.left>x+80||camera.bottom<y-90||camera.top>y+30)return;
   const tick=motion?Math.floor(ms/80)%60:0;
   const signal=marked?'posted':lens?.cut??'';
-  if(frame===tick&&signal===previous)return;
+  if(!motion&&launched!==undefined){launched=undefined;frame=-1;}
+  if(frame===tick&&signal===previous&&launched===undefined)return;
   if(previous!==signal){
+   // Only fly the letter from the lamp when the player witnessed the handoff.
+   launched=motion&&previous&&marked?ms:undefined;
    previous=signal;
    if(!signal)mail?.setVisible(false);
    else{
@@ -98,7 +102,14 @@ export function moorSkiff(scene:Phaser.Scene){
   frame=tick;
   const tide=tick*Math.PI/30;
   boat.setAngle(1.8*Math.sin(tide)).setY(y+1.6*Math.sin(2*tide));
-  if(mail?.visible)mail.setPosition(x,y+1.6*Math.sin(2*tide)+(marked?0:3*Math.sin(tide))).setAngle(1.8*Math.sin(tide));
+  if(mail?.visible){
+   const t=launched===undefined?1:Math.min(1,Math.max(0,(ms-launched)/680));
+   const lift=t<1?Math.sin(Math.PI*t):0;
+   const drift=(1-t)**2;
+   mail.setPosition(x+66*drift,y+74*drift-39*lift+1.6*Math.sin(2*tide)+(marked?0:3*Math.sin(tide)))
+    .setAngle(1.8*Math.sin(tide)-9*lift);
+   if(t===1)launched=undefined;
+  }
   wake.setScale(1+.045*Math.sin(tide),1);
  };
 }

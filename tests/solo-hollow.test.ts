@@ -252,3 +252,28 @@ test('Hits, retreats, interrupted approaches and broken storage never issue a co
  assert.equal(retry.bout.comb,false);
  assert.equal(invalid.getItem(wildComb),'0');
 });
+
+import {lightTaper,taperKey,candleState} from '../src/game/hive-candle.ts';
+test('The candle needs earned comb and a complete roll. Stale lighting controls leave one candle.',()=>{
+ const s=storage();
+ assert.equal(lightTaper(s,'comb',6),false);
+ s.setItem(wildComb,'1');
+ for(const n of [0,5,6.5,7,NaN])assert.equal(lightTaper(s,'comb',n),false);
+ assert.equal(candleState(s),'comb');
+ assert.equal(lightTaper(s,'comb',6),true);
+ assert.equal(lightTaper(s,'comb',6),false);
+ assert.equal(pantry(s).candle,'lit');
+ assert.equal(lightTaper(s,'lit'),true);
+ assert.equal(lightTaper(s,'lit'),false);
+ assert.equal(candleState(s),'cool');
+ assert.equal(lightTaper(s,'cool'),true);
+ assert.equal(s.stamps.size,2);
+ s.stamps.set(taperKey,'future');
+ assert.equal(candleState(s),null);
+ assert.equal(lightTaper(s,'comb',6),false);
+ assert.equal(s.getItem(taperKey),'future');
+ s.stamps.delete(taperKey);
+ s.setItem=()=>{throw Error('full')};
+ assert.equal(lightTaper(s,'comb',6),false);
+ assert.equal(candleState(s),'comb');
+});

@@ -607,3 +607,51 @@ for(const [width,height] of [[360,740],[667,375],[1280,800]])test('Lure a rush i
   expect(faults).toEqual([]);
  }finally{await page.close();}
 });
+
+for(const [width,height] of [[320,640],[667,375],[1280,800]])test('Roll wild wax, leave mid-turn, light one candle and call the honey moth · '+width,async({browser},info)=>{
+ const page=await browser.newPage({hasTouch:true,viewport:{width,height},reducedMotion:width===667?'reduce':'no-preference'});
+ const button=(name:string)=>page.getByRole('button',{name,exact:true});
+ const shot=async(name:string)=>page.screenshot({path:info.outputPath(name+'.png')});
+ const status=()=>page.evaluate(()=>localStorage.getItem('ih2:solo:preserves:v1:wax'));
+ try{
+  await page.addInitScript(()=>{
+   localStorage.setItem('ih2:solo:briar:v1:comb','1');
+   localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'workshop',position:{x:5,y:5}}));
+  });
+  await page.goto('/');
+  await page.waitForFunction(()=>(window as any).__pilot?.metrics().ready);
+  await shot('bare');
+  const start=async()=>{
+   await page.locator('#journal').tap();
+   await button('Roll a beeswax candle').tap({timeout:4000});
+  };
+  await start();
+  await button('Turn the wax').tap();
+  await button('Close panel').tap();
+  expect(await status()).toBeNull();
+  await start();await shot('sheet');
+  if(width===1280){
+   const box=(await page.locator('.preserve-pan canvas').boundingBox())!;
+   await page.mouse.move(box.x+box.width*.12,box.y+box.height*.42);
+   await page.mouse.down();
+   await page.mouse.move(box.x+box.width*.89,box.y+box.height*.42,{steps:10});
+   await page.mouse.up();
+  }else for(let n=0;n<6;n++){
+   if(width===667)await page.keyboard.press('Enter');else await button('Turn the wax').tap();
+  }
+  await button('Light the wick').tap({timeout:2500});
+  expect(await status()).toBe('lit');
+  await shot('lit');
+  await button('Close panel').tap();
+  await page.reload();
+  await page.waitForFunction(()=>(window as any).__pilot?.metrics().ready);
+  expect(await status()).toBe('lit');
+  await page.waitForTimeout(425);await shot('home');
+  for(const name of ['Snuff beeswax candle','Relight beeswax candle']){
+   await page.locator('#journal').tap();
+   await button(name).tap();
+   expect(await status()).toBe(name.startsWith('Snuff')?'cool':'lit');
+   await button('Close panel').tap();
+  }
+ }finally{await page.close();}
+});

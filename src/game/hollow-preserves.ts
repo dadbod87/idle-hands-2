@@ -1,3 +1,4 @@
+import {candleState} from './hive-candle.ts';
 import type {Stop} from './world.ts';
 
 export const patches=[
@@ -39,7 +40,7 @@ export function pantry(s:Store){
  const blend=jam&&butter&&has(s,cooked('both'));
  const rank=Number(jam)+Number(butter)+Number(blend);
  const ready=orders.filter(id=>id==='berry'?berry&&!jam:id==='plum'?plum&&!butter:jam&&butter&&!blend);
- return {berry,plum,jam,butter,blend,ready,rank,title:ranks[rank]!,healing:blend?4:rank?3:2};
+ return {candle:candleState(s),berry,plum,jam,butter,blend,ready,rank,title:ranks[rank]!,healing:blend?4:rank?3:2};
 }
 export function gatherFruit(s:Store,id:Fruit){
  return (id==='berry'||id==='plum')&&mark(s,picked(id));

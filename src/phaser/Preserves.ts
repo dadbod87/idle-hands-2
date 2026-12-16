@@ -1,3 +1,4 @@
+import {HoneyMoths} from './HoneyMoths.ts';
 import type Phaser from 'phaser';
 import {drawPatch,drawJar,drawFruitPost} from '../art/hollow-fruit.ts';
 import {batches,fruitAt,patches,type pantry} from '../game/hollow-preserves.ts';
@@ -5,12 +6,14 @@ import {TILE,type Point} from '../game/world.ts';
 
 type Stock=ReturnType<typeof pantry>;
 export class PreserveDisplay{
+ private visitors:HoneyMoths;
  private shelf?:Phaser.GameObjects.Graphics;
  private bees:Phaser.GameObjects.Graphics[]=[];
  private posts:Phaser.GameObjects.Image[]=[];
  private last=-1;
  private images:Phaser.GameObjects.Image[]=[];
  constructor(scene:Phaser.Scene,workshop:boolean){
+  this.visitors=new HoneyMoths(scene,workshop);
   if(workshop){
    const shelf=scene.add.graphics().setDepth(91).setPosition(128,90);
    shelf.fillStyle(0x251e26,.36).fillRoundedRect(-34,3,71,7,2);
@@ -55,6 +58,7 @@ export class PreserveDisplay{
   }
  }
  update(stock:Stock,workshop:boolean){
+  this.visitors.set(stock);
   if(workshop){
    this.shelf?.setVisible(stock.rank>0);
    const show=[stock.jam,stock.butter,stock.blend];
@@ -68,6 +72,7 @@ export class PreserveDisplay{
   });
  }
  visit(ms:number,animate:boolean){
+  this.visitors.fly(ms,animate);
   if(!this.bees.length)return;
   const frame=animate?Math.floor(ms/75):0;
   if(frame===this.last)return;

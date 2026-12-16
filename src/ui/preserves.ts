@@ -3,6 +3,8 @@ import type {KitchenCue} from '../audio/pan-and-counters.ts';
 import {batches,makePreserve,pantry,type Batch,type Step} from '../game/hollow-preserves.ts';
 import {drawJar,drawFruit} from '../art/hollow-fruit.ts';
 
+import {candleLink} from './hive-candle.ts';
+export type PanHost=Host;
 type Host={
  storage:Pick<Storage,'getItem'|'setItem'>;body:HTMLElement;
  open:(name:string)=>void;atBench:()=>boolean;home:()=>void;outing?:()=>void;
@@ -152,6 +154,7 @@ function outing(h:Host){
  b.textContent='Take preserves to the Hollow sign';b.onclick=h.outing;h.body.append(b);
 }
 export function preserveLink(h:Host){
+ candleLink(h);
  const stock=pantry(h.storage);
  if(!stock.berry&&!stock.plum)return;
  const p=document.createElement('p');

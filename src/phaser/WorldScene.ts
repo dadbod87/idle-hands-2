@@ -1,3 +1,4 @@
+import {yardTexture} from './CarpentersYard.ts';
 import {binTag,binClarity} from '../art/depot-plates.ts';
 import {QuayGulls} from './QuayGulls.ts';
 import {guildCloths} from './MarketArt.ts';
@@ -990,8 +991,21 @@ export class WorldScene extends Phaser.Scene {
     const tick=performance.now();if(tick<this.carpentryNextDraw)return;this.carpentryNextDraw=tick+500;
     const raw=this.carpentryState?.(),now=Math.floor(this.gardenNow()),s=raw?settleCarpentry(raw,Math.max(raw.observedAt,now)):undefined,n=this.noticeboardState?.();
     const stage=s?.job?(s.job.readyAt<=now?'ready':'working'):'empty',phase=n?.phase??'collecting',available=(s?.pine.available??6)>0,key=JSON.stringify([available,stage,phase]);
-    if(key!==this.carpentryKey){this.carpentryKey=key;for(const v of this.pineViews)v.image.setTexture('pine-'+v.station+'-'+(available?'available':'exhausted'));this.rackView?.setTexture('finishing-rack-'+stage);if(this.noticeboardView?.texture.key!=='noticeboard-'+phase&&phase==='open')this.noticeReveal=tick;this.noticeboardView?.setTexture('noticeboard-'+phase);}
-    if(this.noticeboardView)this.noticeboardView.setAlpha(this.reducedMotion.matches||document.hidden||!this.noticeReveal?1:Math.min(1,.55+(tick-this.noticeReveal)/700));
+    if(key!==this.carpentryKey){
+      this.carpentryKey=key;
+      for(const {station,image} of this.pineViews){
+        const source='pine-'+station+'-'+(available?'available':'exhausted');
+        const {width,height}=carpentryArt(source);
+        image.setTexture(yardTexture(this,source)).setDisplaySize(width,height);
+      }
+      this.rackView?.setTexture('finishing-rack-'+stage);
+      if(this.noticeboardView){
+        const source='noticeboard-'+phase,board=yardTexture(this,source);
+        const {width,height}=carpentryArt(source);
+        if(this.noticeboardView.texture.key!==board&&phase==='open')this.noticeReveal=tick;
+        this.noticeboardView.setTexture(board).setDisplaySize(width,height);
+      }
+    }
   }
   refreshGarden(){this.gardenKey='';this.gardenNextDraw=0;}
   playGardenAction(action:GardenAnimation){if(this.room==='garden'&&this.actor?.active){this.carpentryMotion=null;this.gardenMotion={action,started:performance.now(),facing:this.facing};this.lastGardenAction={action,renderedFrames:0,frames:[]};}}
@@ -2321,13 +2335,20 @@ export class WorldScene extends Phaser.Scene {
         const station=stop.id.slice(5),meta=carpentryArt('pine-'+station+'-available'),foot=meta.foot!;
         const px=(stop.point.x+.5)*TILE,py=(stop.point.y+.5)*TILE;
         woodlandFloor(this,px,py,true,station==='forked');
-        const view=this.add.image(px,py,meta.id).setOrigin(foot.x/meta.width,foot.y/meta.height).setDepth(py);
+        const view=this.add.image(px,py,yardTexture(this,meta.id)).setOrigin(foot.x/meta.width,foot.y/meta.height).setDisplaySize(meta.width,meta.height).setDepth(py);
         this.pineViews.push({station,image:view});
         this.occluders.push({image:view,x:px-meta.width/2,y:py,width:meta.width,height:meta.height-12});
         this.woodlandSigns.push({id:stop.id,label:waySign(stop.point.x+.5,stop.point.y+2.85,'Pine deadfall')});
       }
-      const desk=worlds.square.stops.find(s=>s.id==='carpentry-desk')!,dx=(desk.point.x+.5)*TILE,dy=(desk.point.y+.5)*TILE;this.add.image(dx,dy,'carpentry-attendant').setOrigin(ART.actorAnchor.x,ART.actorAnchor.y).setScale(.9).setDepth(dy);waySign(desk.point.x+.5,desk.point.y+1.1,'Nella · carpentry');
-      const notice=carpentryArt('noticeboard-collecting');this.noticeboardView=this.add.image(dx+96,dy,notice.id).setOrigin(notice.foot!.x/notice.width,notice.foot!.y/notice.height).setDepth(dy);waySign(desk.point.x+3.5,desk.point.y+1.1,'Noticeboard');
+      const desk=worlds.square.stops.find(s=>s.id==='carpentry-desk')!,dx=(desk.point.x+.5)*TILE,dy=(desk.point.y+.5)*TILE;
+      woodlandFloor(this,dx+51,dy,false);
+      this.add.image(dx,dy,yardTexture(this,'carpentry-attendant')).setOrigin(ART.actorAnchor.x,ART.actorAnchor.y).setDisplaySize(64*.9,80*.9).setDepth(dy);
+      const notice=carpentryArt('noticeboard-collecting');
+      this.noticeboardView=this.add.image(dx+96,dy,yardTexture(this,notice.id))
+        .setOrigin(notice.foot!.x/notice.width,notice.foot!.y/notice.height)
+        .setDisplaySize(notice.width,notice.height).setDepth(dy);
+      this.occluders.push({image:this.noticeboardView,x:dx+96-notice.foot!.x-10,y:dy,width:notice.width+20,height:notice.foot!.y});
+      waySign(desk.point.x+2,desk.point.y+1.15,'Nella · carpentry & notices');
       const welcome=gardenArt('garden-welcome-collecting');this.gardenWelcomeView=this.add.image(24.5*TILE,36.5*TILE,welcome.id).setOrigin(welcome.foot!.x/welcome.width,welcome.foot!.y/welcome.height).setDepth(36.5*TILE);planterRim(this,this.gardenWelcomeView);waySign(24.5,37.1,'Welcome bed');
       for(const stop of OUTING_STOPS){
         const desk=stop.id==='outing-desk';
@@ -3671,6 +3692,13 @@ export class WorldScene extends Phaser.Scene {
       const hidden=x>item.x&&x<item.x+item.width&&y<item.y&&y>item.y-item.height;
       const inside=item.stall&&insideStall(item.stall,this.session.position);
       if(inside)shelter=item.stall;
+      if(item.image===this.noticeboardView){
+        // The opening animation must never make a resident disappear.
+        const reveal=this.noticeReveal&&!reduced&&!document.hidden?Math.min(1,.55+(performance.now()-this.noticeReveal)/700):1;
+        const alpha=hidden?.31:reveal;
+        if(item.image.alpha!==alpha)item.image.setAlpha(alpha);
+        continue;
+      }
       const alpha=item.stall?coverOpacity(item.image.alpha,!!inside,hidden,delta,reduced):hidden?.55:1;
       if(item.image.alpha!==alpha)item.image.setAlpha(alpha);
       if(item.stall===marketBuilding){

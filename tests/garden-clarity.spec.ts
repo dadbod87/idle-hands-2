@@ -243,3 +243,43 @@ test('four Gardening borders persist after fourteen rested harvests without taki
  await expect.poll(flowers).toBe(4);
  expect((await state(page)).garden.practice).toBe(28);
 });
+
+test('the rose arch reports only ripe beds, respects the harvest receipt and updates on return and reload',async({page:p})=>{
+ await p.setViewportSize({width:320,height:650});
+ const then=Date.now()-5*3600000;
+ let save=createWorkshop(then);
+ for(const [bed,crop] of ['radish','marigold','radish'].entries()){
+  const result=applyWorkshop(save,{id:'arch-plant-'+bed,expectedRevision:save.revision,kind:'garden',gardenAction:{action:'plant',bed,crop}},then+bed);
+  expect(result.ok).toBe(true);
+  save=result.state;
+ }
+ await p.addInitScript(s=>{
+  if(localStorage.getItem('ih2:workshop:v2'))return;
+  localStorage.setItem('ih2:workshop:v2',JSON.stringify(s));
+  localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'square',position:{x:17,y:37}}));
+ },save);
+ await boot(p);
+ const gate=p.getByRole('button',{name:'Enter your allotment',exact:true});
+ const all='Ready · Radish in bed 1 · Marigold in bed 2 · Radish in bed 3.';
+ await expect(gate).toHaveAccessibleDescription(all);
+ await expect(p.locator('#feedback')).toHaveText(all);
+ await beds(p);
+ await p.getByRole('button',{name:'Walk to the beds',exact:true}).click();
+ await p.locator('[data-garden-bed="1"]').click({timeout:20000});
+ await p.locator('[data-garden-action=harvest]').click();
+ await expect.poll(async()=>(await state(p)).garden.produce.marigold).toBe(1);
+ await p.getByRole('button',{name:'Close panel'}).click();
+ await p.keyboard.down('ArrowDown');
+ try{
+  await p.waitForFunction(()=>(window as any).__pilot.snapshot().nearby==='garden-exit',null,{timeout:5000});
+ }finally{await p.keyboard.up('ArrowDown');}
+ await p.locator('#interact').click();
+ const pair='Ready · Radish in bed 1 · Radish in bed 3.';
+ await expect(gate).toHaveAccessibleDescription(pair);
+ await expect(p.locator('#feedback')).not.toHaveText(pair);
+ const after=(await state(p)).garden;
+ expect(after.harvested.marigold).toBe(1);
+ await p.reload();
+ await expect(gate).toHaveAccessibleDescription(pair);
+ expect((await state(p)).garden).toEqual(after);
+});

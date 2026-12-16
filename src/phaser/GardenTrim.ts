@@ -220,3 +220,55 @@ export function allotmentWalk(scene:Phaser.Scene,x:number,y:number){
  }
  scene.add.image(x-230,y-56,key).setOrigin(0).setDepth(-930);
 }
+
+// The three positions correspond to beds from left to right. These tokens
+// use local crop state only, never another resident's public marker.
+export class HarvestArch{
+ private tokens:Phaser.GameObjects.Image[]=[];
+ notice='';
+ constructor(private scene:Phaser.Scene,private x:number,private y:number){}
+ update(beds:readonly ({crop:'radish'|'marigold';readyAt:number}|null)[],now:number){
+  const ready:string[]=[];
+  for(let i=beds.length;i<this.tokens.length;i++)this.tokens[i]?.setVisible(false);
+  for(const [i,bed] of beds.entries()){
+   if(!bed||bed.readyAt>now){
+    this.tokens[i]?.setVisible(false);
+    continue;
+   }
+   const root=bed.crop==='radish',key='arch-'+bed.crop;
+   ready.push((root?'Radish':'Marigold')+' in bed '+(i+1));
+   if(!this.scene.textures.exists(key)){
+    const tex=this.scene.textures.createCanvas(key,76,100);
+    if(!tex)continue;
+    const c=tex.context;
+    c.scale(2,2);c.translate(19,30);
+    const oval=(x:number,y:number,w:number,h:number,color:string,angle=0)=>{
+     c.fillStyle=color;c.beginPath();c.ellipse(x,y,w,h,angle,0,Math.PI*2);c.fill();
+    };
+    const shine=c.createRadialGradient(0,0,6,0,0,19);
+    shine.addColorStop(0,'#ffce61af');shine.addColorStop(1,'#ffc24200');
+    c.fillStyle=shine;c.fillRect(-19,-19,38,38);
+    c.fillStyle='#523d28';c.fillRect(-1.5,-20,3,13);
+    c.fillStyle='#ffcf76';c.fillRect(-1,-19,1,10);
+    oval(0,1,10,11,'#342f23');oval(0,0,9,10,'#efbc5b');oval(0,0,8,8.5,'#213e39');
+    if(root){
+     oval(1,4,1.5,3.4,'#fff4d0',-.35);oval(0,1,5,5,'#fff0cd');
+     oval(0,0,5,4,'#df5440');oval(-2,-1,1.5,1,'#ffb985');
+     oval(-2,-5,3.5,1.6,'#b1d357',.7);oval(2,-5,3.3,1.6,'#80b548',-.75);
+    }else{
+     for(let j=0;j<8;j++){
+      const a=j*Math.PI/4;
+      oval(4*Math.cos(a),4*Math.sin(a),3.4,2,j%2?'#ffaf29':'#fff08d',a);
+     }
+     oval(0,0,3.3,3.3,'#a94420');oval(-1,-1,1.5,1.5,'#ff9239');
+    }
+    tex.refresh();
+   }
+   const token=this.tokens[i]??=this.scene.add.image(this.x+(i-1)*21,this.y-85+(i===1?0:5),key)
+    .setOrigin(.5,.6).setScale(.5).setDepth(this.y+.1);
+   if(token.texture.key!==key)token.setTexture(key);
+   token.setVisible(true);
+  }
+  this.notice=ready.length?'Ready · '+ready.join(' · ')+'.':'';
+ }
+}

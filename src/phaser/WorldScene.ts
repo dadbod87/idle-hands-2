@@ -140,7 +140,7 @@ import {homeInterior,homeInteriorPath} from '../game/home-identity.ts';
 import{yardAnchors,contractPlan,residentialFrame,YARD_ART,isYardProp}from'../design/housing-contract.ts';
 import {paintRoom} from './HomeLight.ts';
 import {finishHouse,finishIllustration} from './HouseFront.ts';
-import {allotmentWalk,gardenTrim,planterRim,surveyTag} from './GardenTrim.ts';
+import {HarvestArch,allotmentWalk,gardenTrim,planterRim,surveyTag} from './GardenTrim.ts';
 import {fitTrailSign,wayplate,townWayplate,townLettering} from './Wayplate.ts';
 import {OrchardTag} from './OrchardTag.ts';
 import {OrchardCart,cartDisplay} from './OrchardCart.ts';
@@ -815,6 +815,8 @@ export class WorldScene extends Phaser.Scene {
   private gardenLabels:Phaser.GameObjects.Text[]=[];
   private gardenLabelTargets=['garden-beds','garden-desk','garden-exit'] as const;
   private plotMarker?:Phaser.GameObjects.Image;
+  private harvestArch?:HarvestArch;
+  get harvestNotice(){return this.harvestArch?.notice??'';}
   private surveyTags=new Map<StakeId,ReturnType<typeof surveyTag>>();
   private gardenWelcomeView?:Phaser.GameObjects.Image;
   gardenVisitor=false;
@@ -1376,6 +1378,7 @@ export class WorldScene extends Phaser.Scene {
       this.gardenWren.settle(perch.bed,perch.ready);
     }else if(this.gardenWren){this.gardenWren.destroy();this.gardenWren=undefined;}
     if(this.room==='square'){
+      this.harvestArch?.update(state?.beds??[],now);
       for(const [station,paint] of this.surveyTags){
         paint(!!state?.errand.accepted,!!state?.errand.pieces.includes(station));
       }
@@ -2243,7 +2246,7 @@ export class WorldScene extends Phaser.Scene {
     this.thresholds=[];this.squareExitPrepared=false;
     this.workOwl=undefined;this.workshopFront=undefined;
     this.gardenWren=undefined;this.borderFlowers=[];this.borderLevel=0;
-    this.harvestLamps=[];this.gardenViews=[];this.gardenLabels=[];this.gardenKey='';this.gardenNextDraw=0;this.gardenMotion=null;this.lastGardenAction=null;this.gardenWelcomeView=undefined;this.surveyTags.clear();this.plotMarker=undefined;
+    this.harvestLamps=[];this.gardenViews=[];this.gardenLabels=[];this.gardenKey='';this.gardenNextDraw=0;this.gardenMotion=null;this.lastGardenAction=null;this.gardenWelcomeView=undefined;this.surveyTags.clear();this.harvestArch=undefined;this.plotMarker=undefined;
     this.benchTray=undefined;this.benchPiece=undefined;this.benchCard=undefined;this.benchPhase='idle';this.benchRecipe=null;
     this.sewingTableTag=undefined;this.sewingPhase='idle';
     this.movementReset=true;
@@ -2349,7 +2352,10 @@ export class WorldScene extends Phaser.Scene {
       for(const [key,x,y,labelText]of [['garden-gate',17.5,36.5,'Allotment'],['garden-registry',20.5,36.5,'Displays'],['garden-field',12.5,37.5,'Field clippings'],['garden-stake-forked',11.5,26.5,'Forked stake'],['garden-stake-striped',18.5,39.5,'Marked stake'],['garden-stake-notched',35.5,39.5,'Notched stake']] as const){const meta=gardenArt(key),foot=meta.foot!;
         const fixture=this.add.image(x*TILE,y*TILE,key).setOrigin(foot.x/meta.width,foot.y/meta.height).setDepth(y*TILE);
         gardenTrim(this,fixture);
-        if(key==='garden-gate')this.thresholds.push(new ThresholdDoor(this,x*TILE,y*TILE,y*TILE,'garden'));
+        if(key==='garden-gate'){
+          this.thresholds.push(new ThresholdDoor(this,x*TILE,y*TILE,y*TILE,'garden'));
+          this.harvestArch=new HarvestArch(this,x*TILE,y*TILE);
+        }
         const station=STAKE_IDS.find(id=>key==='garden-stake-'+id);
         if(station)this.surveyTags.set(station,surveyTag(this,fixture));
         // Leave the gate label clear of the top of the striped post.

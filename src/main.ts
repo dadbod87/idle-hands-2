@@ -749,6 +749,7 @@ if(!townMode){
 }
 let lastContext = '';
 let lastDistrictHint='';
+let harvestHint:{prior:string;shown:string}|undefined;
 let portalIntent=0;
 let menuRenderPaused=false,menuFrameBudget=0;
 function pauseMenuRender(){if(!ready||!panel.open)return;menuRenderPaused=true;scene.resetPresentationFrame(false);game.pause();}
@@ -4001,7 +4002,8 @@ scene.onFrame = () => {
   const stamp=scene.bankRun?(pauseBank?'Pause run':sealPrompt(scene.bankRun,session.position)):'';
   const readyToReturn=stamp==='Return stamp';
   const errand=!stop&&firstErrand();
-  const state = (errand||'')+':'+stamp+':'+(meadowNote??'')+':'+compass+':'+String(mosswardReady)+':'+(lowerArea??district?.name??'')+':'+contextKey(session.room,homePlotId)+':'+(stop?.id??'')+':'+(scene.bridgePhase??String(scene.bridgeRestored))+':'+String(resting()||recoveringInBed)+':'+(stop?.transition??'')+':'+String(pullValleyPrint)+':'+String(!!chestClaimed)+':'+(bellAction??'')+':'+(trayAction??'')+':'+(briarPress??'');
+  const harvest=stop?.id==='allotment'?scene.harvestNotice:'';
+  const state = harvest+':'+(errand||'')+':'+stamp+':'+(meadowNote??'')+':'+compass+':'+String(mosswardReady)+':'+(lowerArea??district?.name??'')+':'+contextKey(session.room,homePlotId)+':'+(stop?.id??'')+':'+(scene.bridgePhase??String(scene.bridgeRestored))+':'+String(resting()||recoveringInBed)+':'+(stop?.transition??'')+':'+String(pullValleyPrint)+':'+String(!!chestClaimed)+':'+(bellAction??'')+':'+(trayAction??'')+':'+(briarPress??'');
   if (state !== lastContext) {
     lastContext = state;
     const atMarket=stop?.id===MARKET_SHELTER.id&&session.room==='square';
@@ -4009,6 +4011,17 @@ scene.onFrame = () => {
     const cafeApproach=stop?.id==='cafe'&&session.room==='square';
     const roomName=session.room===MOONPOOL?'Moonpool':atMarket?MARKET_SHELTER.name:cafeApproach?'The café':lowerFloor?(lowerArea??'Connecting passage'):session.room==='square'?district!.name:session.room==='neighborhood'?'Neighborhood '+districtId:session.room===BRIAR_HOLLOW?'Briar Hollow':session.room==='trail'?'Inkwood trail':session.room==='glasshouse'?'Inkwood Glasshouse':session.room==='garden'?'Your allotment':session.room==='mossbank'?'Mossbank outskirts':session.room==='hidden-valley'?'Hidden Valley':session.room==='pumpworks'?'The Pumpworks':session.room==='lodging'?(townMode?'First-aid room':'Boarding house'):session.room.startsWith('home')?scene.homeOwnerName+'’s home':'Your workshop';
     const hint=session.room===MOONPOOL?(scene.clerkStatus==='away'?'Guide the light to the brass slot.':'Hearings at Moon mica.'):atMarket?'Makers’ board and town fair.':cafeApproach?'Tastings and the parcel shelf.':lowerFloor??(session.room==='square'?district!.hint:session.room==='neighborhood'?'Homes, not cubicles.':session.room===BRIAR_HOLLOW?'The trail is safe below the posts.':session.room==='trail'?'A path worth the paperwork.':session.room==='glasshouse'?'A warm aisle and five things to inspect.':session.room==='garden'?'Ready plants wait safely.':session.room==='mossbank'?'The sawmill is up the road.':session.room==='hidden-valley'?'Terraces, orchard paths and a covered press.':session.room==='pumpworks'?(matchMedia('(pointer:coarse)').matches?'Tap or drag to steer.':'Mind the water.'):session.room==='lodging'?(townMode?'Upstairs at the workshop.':'Your rented room. Nothing due today.'):session.room.startsWith('home')?(session.room==='home-expanded'?'Workroom expansion · saved':'Starter house · saved'):'Great things take time.');
+    // Let the arch replace ordinary directions only. Leave receipts and
+    // quest prompts intact, and retire the harvest hint on walking away.
+    if(harvestHint&&feedback.textContent!==harvestHint.shown)harvestHint=undefined;
+    if(harvestHint&&!harvest){
+      feedback.textContent=harvestHint.prior;
+      harvestHint=undefined;
+    }else if(harvest&&(harvestHint||feedback.textContent===FIRST_DEPOT_HINT||
+             lastDistrictHint&&feedback.textContent===lastDistrictHint)){
+      harvestHint={prior:harvestHint?.prior??feedback.textContent!,shown:harvest};
+      feedback.textContent=harvest;
+    }
     if(district&&district.name!=='Town square'){
       const nearbyHint=stop?.id===RUG_COUNTER.id?'Tap the loom to weave or Nell to see her rugs.':
        stop?.id===picnicStop.id?'Step on the boards to play a tune.':undefined;
@@ -4056,6 +4069,8 @@ scene.onFrame = () => {
     if(stop?.id==='trail-gate'&&!scene.bridgeRestored)interactLabel.textContent='Inspect bridge';
 
     interactButton.setAttribute('aria-label',pickupAction??(recoveringInBed?'Get up at the first-aid bed':trayActionLabel??depthsAction??homeAction??(pullValleyPrint?'Pull a cider print':stop?.id==='lodging-door'?'Enter boarding house':stop?.id==='lodging-exit'?'Step outside to the square':stop?.id==='pumpworks-exit'?pumpworksExitLabel:stop?.id==='trail-gate'&&!scene.bridgeRestored?'Inspect bridge committee':stop ? (stop.transition ? `Enter ${stop.transition === 'workshop' ? 'workshop' : stop.transition==='trail'?'Inkwood trail':stop.transition==='glasshouse'?'Inkwood Glasshouse':stop.transition==='mossbank'?'Mossbank':stop.transition==='hidden-valley'?'Hidden Valley':stop.transition==='pumpworks'?'the Pumpworks':stop.transition==='garden'?'your allotment':stop.transition==='neighborhood'?'your street':'town square'}` : `Inspect ${stop.name}`) : 'Nothing nearby')));
+    if(harvest)interactButton.setAttribute('aria-description',harvest);
+    else interactButton.removeAttribute('aria-description');
     interactButton.toggleAttribute('data-seal-ready',readyToReturn);
     if(stamp||errand){
       const action=stamp||(errand==='bench'?'Find bench':'Find '+errand);

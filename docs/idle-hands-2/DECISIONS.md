@@ -1,5 +1,9 @@
 # Decision log
 
+## December 16 · One order, one rank
+
+Put the design and the real collection time on the original brass order. Validate ownership of the sketch and binding under the same local lock used to save the plate. Keep the normal due time and all older plain orders. Reject manual engraving in connected play. Stamp changes do not create a second plate, replace armor or change combat values.
+
 ## December 16 · Keep the mill personal
 
 Drive the wheel and water from the existing cleared flag. Show a claimable seal only before reporting. Rebuild the scene from outing state on entry. A player returning for a fight must never stop the pump for another player.

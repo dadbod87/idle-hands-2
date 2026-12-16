@@ -41,6 +41,7 @@ export type PaperDollView={
   nightLantern?:boolean;
   buckler?:boolean;
   finish?:VestFinish;
+  die?:import('../game/inkwood-wildlife.ts').Animal;
   kerchief?:FieldKerchief;
   tie?:KerchiefTie;
   goldEdge?:boolean;
@@ -157,12 +158,12 @@ export class BagPaperDoll{
     this.training.hidden=!data.fieldTraining;
     this.training.onclick=data.fieldTraining?()=>data.fieldTraining?.():null;
     const {look,vest,finish,kerchief,tie,goldEdge,coat,cape,boots,pin,weapon,lantern,nightLantern,buckler}=data;
-    const appearance=JSON.stringify([data.lens,data.sash?.state,data.sash?.quality,data.tidePin?.state,data.tidePin?.star,data.outfit,data.fieldOutfit,pocket,look,vest,finish,kerchief,tie,goldEdge,coat,cape,boots,pin,weapon,lantern,nightLantern,buckler]);
+    const appearance=JSON.stringify([data.die,data.lens,data.sash?.state,data.sash?.quality,data.tidePin?.state,data.tidePin?.star,data.outfit,data.fieldOutfit,pocket,look,vest,finish,kerchief,tie,goldEdge,coat,cape,boots,pin,weapon,lantern,nightLantern,buckler]);
     const changed=appearance!==this.appearance;
     if(changed){
       this.appearance=appearance;
       const avatar=kerchiefPreview(data.outfit&&data.outfit.head!=='plain'?{...look,headwear:null}:look);
-      avatar.paint(kerchief??'none',vest,tie,finish,goldEdge,coat,cape,boots);
+      avatar.paint(kerchief??'none',vest,tie,finish,goldEdge,coat,cape,boots,data.die);
       avatar.element.setAttribute('aria-label','Your equipped outfit');
 
       appendOutfitGear(avatar.element,{weapon,buckler,lantern,nightLantern,pin});

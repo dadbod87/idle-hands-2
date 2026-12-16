@@ -3,6 +3,7 @@
 - [x] Verify the normal cut-in, landing counter, defeat and retry on 01c7f132.
 - [x] Check the disposable database and restart on 01c7f132.
 - [x] Simulate forward guard break, pursuit, separate residents and repeat requests.
+- [x] Upgrade an isolated December 15 brass order and race two dies in local Chrome.
 - [ ] Check the newest candidate with two independent seal states and real touch controls.
 - [ ] Ask a new player to find the opening without combat text. Keep IH2-248 open.
 

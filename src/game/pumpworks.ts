@@ -10,7 +10,8 @@ import {BUCKLER_COST,bucklerSchema,startBuckler,type BucklerAction} from './wick
 import {beginLantern,fieldLanternSchema,lanternReady,LANTERN_MATERIALS,NIGHT_LANTERN_MS,NIGHT_LANTERN_COST,type LanternAction} from './field-lantern.ts';
 import {armorCondition,armorMaterialCost,armorConditionLabel,armorConditionSchema,canReplaceArmor,nextRepair,ARMOR_WEAR_PER_HIT,LOAN_CONDITION,RIVETED_CONDITION,type ArmorConditions,type ArmorMaintenanceAction} from './armor-condition.ts';
 import {BASE_FIELD_HEALTH,MAX_FIELD_HEALTH,isTrainingAction,reviseTraining,trainingAllocationSchema,trainingHealth,trainingMana,untrained,type TrainingAction} from './adventurer-attributes.ts';
-import {beginFinishing,fieldTradePracticeSchema,finishingOrderSchema,finishingReady,practicedTrade,tradeRank} from './trade-practice.ts';
+import {imprint,names as dieNames,patterns,plateDie,plateStampSchema,type ImprintAction} from './field-imprint.ts';
+import {beginFinishing,fieldTradePracticeSchema,finishingReady,practicedTrade,tradeRank} from './trade-practice.ts';
 import {FORGE_ORDER_MS,forgeOrderSchema,forgeReady} from './forge-order.ts';
 import {z} from 'zod';
 import {FIELD_KERCHIEFS,KERCHIEF_ACTIONS,type FieldKerchief,KERCHIEF_COLORS,KERCHIEF_PACK_ACTIONS,KERCHIEF_TIES,type FieldDyeAction,VEST_FINISHES,type FieldArmor,type VestFinish,type ArmorFinishAction} from './field-appearance.ts';
@@ -53,7 +54,7 @@ export const pumpworksRecordSchema=z.object({
  jerkin:jerkinOrderSchema.optional(),
  fieldDressing:fieldDressingSchema.optional(),
  plate:plateOrderSchema.optional(),
- stamp:finishingOrderSchema.optional(),
+ stamp:plateStampSchema.optional(),
  lantern:fieldLanternSchema.optional(),
  buckler:bucklerSchema.optional(),
  armorCondition:armorConditionSchema.optional(),
@@ -85,6 +86,7 @@ export const pumpworksRecordSchema=z.object({
     ||state.rematch!==(state.reported&&!state.cleared)
     ||state.fight&&(state.recovering||state.cleared)
     ||state.forge?.waterDriven&&!state.reported
+    ||plateDie(state.stamp)&&!state.reported
     ||state.stamp!==undefined&&(!state.forge||state.forge.phase==='working'||state.stamp.startedAt<state.forge.readyAt)
     ||state.lantern!==undefined&&(state.stamp?.collectedAt==null||state.lantern.startedAt<state.stamp.collectedAt)
     ||state.buckler!==undefined&&(!state.forge||state.forge.phase==='working'||state.buckler.startedAt<state.forge.readyAt)
@@ -138,7 +140,7 @@ export function fieldSewingOrder(state:PumpworksState|undefined){
  if(jerkin?.phase==='working')return {name:JERKIN_NAME,readyAt:jerkin.readyAt};
  if(dressing?.phase==='working')return {name:FIELD_DRESSING_NAME,readyAt:dressing.readyAt};
 }
-export type PumpworksAction=JerkinAction|BreezePreparation|FieldDressingAction|PlateAction|TrainingAction|LanternAction|BucklerAction|MaulAction|PikeAction|RepeaterAction|StormglassAction|TwoHandFit|ArmorMaintenanceAction|ArmorFinishAction|FieldDyeAction|'issue'|'borrow-bow'|'borrow-staff'|'equip-staff'|'pack-staff'|'borrow-blade'|'equip-blade'|'pack-blade'|'borrow-vest'|'equip-vest'|'pack-vest'|'start-forge'|'press-vest'|'collect-forge'|'start-stamp'|'collect-stamp'|'equip-riveted'|'pack-riveted'|'oatcake'|'eat'|'equip'|'pack'|'equip-bow'|'pack-bow'|'begin'|'strike'|'counter'|'hit'|'splash-hit'|'guard'|'retreat'|'rest'|'overtime'|'double-time'|'clock-out'|'rematch'|'wake'|'recover'|'replace-satchel'|'report';
+export type PumpworksAction=ImprintAction|JerkinAction|BreezePreparation|FieldDressingAction|PlateAction|TrainingAction|LanternAction|BucklerAction|MaulAction|PikeAction|RepeaterAction|StormglassAction|TwoHandFit|ArmorMaintenanceAction|ArmorFinishAction|FieldDyeAction|'issue'|'borrow-bow'|'borrow-staff'|'equip-staff'|'pack-staff'|'borrow-blade'|'equip-blade'|'pack-blade'|'borrow-vest'|'equip-vest'|'pack-vest'|'start-forge'|'press-vest'|'collect-forge'|'start-stamp'|'collect-stamp'|'equip-riveted'|'pack-riveted'|'oatcake'|'eat'|'equip'|'pack'|'equip-bow'|'pack-bow'|'begin'|'strike'|'counter'|'hit'|'splash-hit'|'guard'|'retreat'|'rest'|'overtime'|'double-time'|'clock-out'|'rematch'|'wake'|'recover'|'replace-satchel'|'report';
 export type PumpworksPlace='locker'|'forge'|'arena'|'bench'|'bed'|'cache'|'desk'|'training'|'sewing-table'|'elsewhere';
 type Result={ok:false;message:string}|{ok:true;state:PumpworksState;message:string;returnToBed?:true};
 
@@ -210,7 +212,7 @@ export function satchelExpired(state:PumpworksState,now:number){
  return state.satchel==='at-pump'&&state.satchelRecoverBy!==undefined&&now>=state.satchelRecoverBy;
 }
 
-export function applyPumpworks(state:PumpworksState,action:PumpworksAction,place:PumpworksPlace,now=Date.now(),options:{earnedTraining?:number;wear?:true;connected?:true;knowsJerkin?:boolean;knowsPlate?:boolean;knowsRepeater?:boolean;knowsStormglass?:boolean;sewingBusy?:boolean}={}):Result{
+export function applyPumpworks(state:PumpworksState,action:PumpworksAction,place:PumpworksPlace,now=Date.now(),options:{patterns?:ReturnType<typeof patterns>;earnedTraining?:number;wear?:true;connected?:true;knowsJerkin?:boolean;knowsPlate?:boolean;knowsRepeater?:boolean;knowsStormglass?:boolean;sewingBusy?:boolean}={}):Result{
  const refuse=(message:string):Result=>({ok:false,message});
  const accept=(changes:Partial<PumpworksState>,message:string,returnToBed?:true):Result=>{
   const tradePractice=options.connected&&typeof action==='string'?practicedTrade(state.tradePractice,action,now):undefined;
@@ -378,6 +380,17 @@ export function applyPumpworks(state:PumpworksState,action:PumpworksAction,place
    if(state.stamp)return refuse('Your brass plate already has a forge order.');
    const stamp=beginFinishing(now);
    return stamp?accept({stamp},'Brass plate underway. The stamp is surprisingly official.'):refuse('The forge clock needs to settle.');
+  }
+  case 'engrave-fox':case 'engrave-owl':case 'engrave-snail':{
+   const die=imprint(action),stamp=state.stamp;
+   if(!die||options.connected||!options.patterns?.includes(die)||!state.reported||!state.cleared||
+      place!=='forge'||state.fight||!stamp||!Number.isSafeInteger(now)||now<(stamp.collectedAt??stamp.startedAt))
+    return refuse('Bring the bound sketch and your plate to the restored forge.');
+   if(plateDie(stamp)===die&&state.armorFinishes?.riveted==='brass')return refuse('That design is already on the vest.');
+   return accept({stamp:{...stamp,die,collectedAt:stamp.collectedAt??now},
+    armorFinishes:{...state.armorFinishes,riveted:'brass'}},
+    dieNames[die]+' stamped in brass. '+(stamp.collectedAt===null?'Smithing rank 2. ':'')+
+    (state.forge?.phase==='equipped'?'Fitted to your vest.':'Equip your riveted vest in Bag.'));
   }
   case 'collect-stamp':
    if(place!=='forge'||state.fight||!state.stamp||!finishingReady(state.stamp,now))
@@ -760,7 +773,8 @@ export function savePumpworks(storage:StorageAccess,expected:string|null,action:
  const current=readPumpworks(storage);
  if(!current.ok)return current;
  if(current.raw!==expected)return {ok:false,message:'This outing changed in another tab. Review the refreshed record.'};
- const result=applyPumpworks(current.state,action,place,now,{earnedTraining:soloTrainingPoints(current.state)});
+ const result=applyPumpworks(current.state,action,place,now,{earnedTraining:soloTrainingPoints(current.state),
+  patterns:imprint(action)?patterns(storage):undefined});
  if(!result.ok)return result;
  const next=JSON.stringify(pumpworksRecordSchema.parse(result.state));
  try{

@@ -32,6 +32,8 @@ import {canParry,type BankRun} from '../game/bank-run.ts';
 import {insideStall,coverOpacity,type WalkIn} from '../game/walk-in.ts';
 import {encounterActor} from './EncounterActor.ts';
 import {StumpMole} from './StumpMole.ts';
+import {plateDie} from '../game/field-imprint.ts';
+import {burnishedMark} from '../art/field-imprint.ts';
 import {LeafTrail} from './LeafTrail.ts';
 import type {TrailInk} from '../game/leaf-binding.ts';
 import {TrailWildlife} from './TrailWildlife.ts';
@@ -1489,6 +1491,7 @@ export class WorldScene extends Phaser.Scene {
   private fieldBow?:Phaser.GameObjects.Image;
   private fieldStaff?:Phaser.GameObjects.Image;
   private fieldBlade?:Phaser.GameObjects.Image;
+  private engraving?:Phaser.GameObjects.Image;
   private fieldVest?:Phaser.GameObjects.Image;
   private vestWear?:Phaser.GameObjects.Graphics;
   private vestWearKey='';
@@ -2322,7 +2325,7 @@ export class WorldScene extends Phaser.Scene {
     this.steam=undefined;
     this.depthsArt=undefined;this.lantern=undefined;this.lanternGlow=undefined;this.requestedLanternArt.clear();
     this.hopperFall=undefined;this.hopper=undefined;this.pumpDrive=undefined;this.hopperGills=undefined;this.finSide=0;this.hopperShadow=undefined;this.hopperWarning=undefined;this.hopperName=undefined;this.lostPropertySign=undefined;this.practiceSign=undefined;
-    this.fieldNumbers=undefined;this.combatInk=undefined;this.soundingRod=undefined;this.fieldBow=undefined;this.fieldStaff=undefined;this.fieldBlade=undefined;this.fieldVest=undefined;this.vestWear=undefined;this.vestWearKey='';this.forgeGlow=undefined;this.fieldKerchief=undefined;this.peerLocalKerchief=undefined;this.localWorkshopCoat=undefined;this.localRainCape=undefined;this.localBuckler=undefined;this.localMaul=undefined;this.localPike=undefined;this.localRepeater=undefined;this.localStormglass=undefined;this.localPin=undefined;this.practiceBand=undefined;this.practiceBandWeapon=null;this.practiceBandReach=0;this.bootLayer=undefined;this.shirtLayer=undefined;this.trousersLayer=undefined;this.gloveLayer=undefined;
+    this.fieldNumbers=undefined;this.combatInk=undefined;this.soundingRod=undefined;this.fieldBow=undefined;this.fieldStaff=undefined;this.fieldBlade=undefined;this.fieldVest=undefined;this.engraving=undefined;this.vestWear=undefined;this.vestWearKey='';this.forgeGlow=undefined;this.fieldKerchief=undefined;this.peerLocalKerchief=undefined;this.localWorkshopCoat=undefined;this.localRainCape=undefined;this.localBuckler=undefined;this.localMaul=undefined;this.localPike=undefined;this.localRepeater=undefined;this.localStormglass=undefined;this.localPin=undefined;this.practiceBand=undefined;this.practiceBandWeapon=null;this.practiceBandReach=0;this.bootLayer=undefined;this.shirtLayer=undefined;this.trousersLayer=undefined;this.gloveLayer=undefined;
     this.decorationKey='';
     this.decorationViews=[];
     this.timekeepers=[];
@@ -3316,6 +3319,7 @@ export class WorldScene extends Phaser.Scene {
     lostPropertySign:this.lostPropertySign&&this.actor?{
       sign:this.lostPropertySign.getBounds(),resident:this.actor.getBounds(),
     }:null,
+    engraved:this.engraving?.visible?this.engraving.texture.key:null,
     fieldArmorArt:this.fieldVest?.visible===true?this.fieldVest.texture.key:null,
     fieldArmorWearArt:this.vestWear?.visible===true?this.vestWearKey:null,
     peerArmor:[...this.residentViews].flatMap(([id,view])=>view.armor?.visible?[{id,texture:view.armor.texture.key}]:[]),
@@ -3736,6 +3740,18 @@ export class WorldScene extends Phaser.Scene {
     this.pack.update(x,y,rig,armorFacing,actionFacing?0:this.frame,!this.resting&&!this.rainCape,this.mill?.pins?.[this.residentId],this.pondCharms?.has(this.residentId),this.outingState?.().active?.tool);
     this.fieldVest=this.drawFieldArmor(this.fieldVest,armor,armor?fieldArmorFinish(practiceGear,armor):undefined,
       armorFacing,x,y,rig,actionFacing?0:this.frame);
+    const die=armor==='riveted'&&practiceGear?.armorFinishes?.riveted==='brass'?plateDie(practiceGear.stamp):undefined;
+    if(die&&this.fieldVest?.visible){
+      const key='brass-die-'+die;
+      if(!this.textures.exists(key)){
+        const t=this.textures.createCanvas(key,100,100)!;
+        t.context.translate(50,50);burnishedMark(t.context,die);t.refresh();
+      }
+      const sign=this.engraving??=this.add.image(x,y,key);
+      if(sign.texture.key!==key)sign.setTexture(key);
+      const side=armorFacing==='east'?1:armorFacing==='west'?-1:0;
+      sign.setPosition(x+side*6,this.fieldVest.y-24).setDisplaySize(side?8:12,12).setDepth(y+.7).setVisible(true);
+    }else if(this.engraving?.visible)this.engraving.setVisible(false);
     this.paintVestWear(armorFacing,armor?this.fieldArmorCondition?.(armor):undefined);
     this.localRainCape=this.drawRainCape(this.localRainCape,this.resting?undefined:this.rainCape,
       armorFacing,x,y,rig,actionFacing?0:this.frame);

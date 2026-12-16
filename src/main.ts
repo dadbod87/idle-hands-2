@@ -20,6 +20,7 @@ import {RUGS,rugLock} from './game/workshop-rugs.ts';
 import {moleLink} from './ui/toll-mole.ts';
 import {bestiaryLink} from './ui/inkwood-bestiary.ts';
 import {calls as woodlandCalls} from './audio/inkwood-calls.ts';
+import {plateDie} from './game/field-imprint.ts';
 import {bindAtPress} from './ui/leaf-binding.ts';
 import {binding,bindingKey,trailInk,inkHint} from './game/leaf-binding.ts';
 import {sketchLink} from './ui/inkwood-wildlife.ts';
@@ -1818,6 +1819,7 @@ function readPaperDoll():PaperDollView{
   vest,weapon,lantern:state?.lantern?.phase==='equipped',buckler:state?.buckler?.phase==='equipped',
   nightLantern:state?.lantern?.finish==='night-shift',
   finish:vest?fieldArmorFinish(state,vest):undefined,
+  die:!townMode&&vest==='riveted'&&fieldArmorFinish(state,vest)==='brass'?plateDie(state?.stamp):undefined,
   kerchief:town?scene.sharedKerchief:state?.kerchief,
   tie:town?scene.sharedKerchiefTie:state?.kerchiefTie,
   goldEdge:town?scene.sharedKerchiefGoldEdge:false,

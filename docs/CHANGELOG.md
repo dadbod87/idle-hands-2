@@ -1,3 +1,7 @@
+## December 16 · Field work
+
+Bind the Bailiff’s leaf at the press. Follow the tracks and tap a fox, owl or snail to approach. Take a sketch to the restored forge for a personal brass design. The Raincoat snail has finally left a mark that does not wash off.
+
 ## December 16 · An objection in person
 
 Step into the Bailiff’s crouch and strike the green clasps. Chase him down before court resumes. At Moonpool, meet one raised claw to return its stamp early. Back in town, the loads on the depot racks change as you collect and they refill.

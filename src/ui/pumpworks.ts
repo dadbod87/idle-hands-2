@@ -1,3 +1,6 @@
+import {badgeURL} from '../art/field-imprint.ts';
+import {imprint,patterns,plateDie,names as dieNames} from '../game/field-imprint.ts';
+import {engravingBench} from './engraving-bench.ts';
 import {waterPress} from './water-press.ts';
 import {paintShiftBell} from '../art/shift-bell.ts';
 import {rushCue,skimHint,OVERTIME_TIMING,overtimeStep,shiftTitle} from '../game/overtime.ts';
@@ -256,7 +259,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
  async function change(action:PumpworksAction,place:PumpworksPlace,present:()=>boolean,expected:string|null,onField=false){
   if(!present()||busy)return '';
   if(remote){
-   if(action==='press-vest')return 'Water press is available in solo play.';
+   if(action==='press-vest'||imprint(action))return 'Water press is available in solo play.';
    const view=remote.view();
    if(!view||!remote.ready()||token()!==expected)return 'Check the confirmed field record and try again.';
    return await remoteInput({id:crypto.randomUUID(),kind:'station',revision:view.state.revision,action,
@@ -284,7 +287,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    // readout. The full encounter result stays in Recent field notes.
    const report=(message:string)=>host.feedback(practiceReport(message,gains));
    const missed=result.ok&&!before.overtime?laundry.observe(before,action,result.state):undefined;
-   if(result.ok&&(action==='press-vest'||action==='collect-forge'||action==='collect-stamp'))host.reward();
+   if(result.ok&&((imprint(action)&&before.stamp?.collectedAt===null)||action==='press-vest'||action==='collect-forge'||action==='collect-stamp'))host.reward();
    const equipped=result.ok?fieldEquipCue(action):undefined;
    if(equipped&&present())host.cue(equipped);
    if(result.ok&&onField){
@@ -898,6 +901,14 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
       if(repair)add('Repair to '+repair.current+'/'+repair.ceiling+' · '+ARMOR_MATERIAL_COST.repair.scrap+' Scrap','repair-riveted');
       else if(canReplaceArmor(condition))add('Replace vest · '+ARMOR_MATERIAL_COST.replacement.scrap+' Scrap + '+ARMOR_MATERIAL_COST.replacement.supplies+' supply','replace-riveted');
       else if(condition.ceiling===40)panel.append(paragraph('Final service life. Replace it after it breaks.'));
+     }
+     if(!remote&&state.cleared&&state.reported){
+      const pages=patterns(storage);
+      if(state.stamp&&pages.length){
+       const die=fieldArmorFinish(state,'riveted')==='brass'?plateDie(state.stamp):undefined;
+       panel.append(engravingBench(pages,die,action=>void submit(action),()=>host.cue('bell')));
+      }else if(!pages.length)panel.append(paragraph('To press brass by hand, bind the Bailiff’s print and sketch an Inkwood animal. The smith can also finish a plain plate.'));
+      else panel.append(paragraph('Start the brass plate to stamp your sketch into it now.'));
      }
      if(!state.stamp&&!pendingForgeWork(state)){
       panel.append(paragraph('Brass plate finish · One supplied plate · '+FINISHING_MS/60000+' minutes'));
@@ -1548,6 +1559,16 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
      else save.disabled=unchanged;
      const finish=VEST_FINISHES.find(option=>option===select.value)??saved;
      art.src='/art/pumpworks/'+armorArtName(armor,finish)+'.svg';
+     const mark=armor==='riveted'&&finish==='brass'?plateDie(live.stamp):undefined;
+     const old=artwork.querySelector<HTMLImageElement>('.die-mark');
+     if(old?.dataset.die!==mark){
+      old?.remove();
+      if(mark){
+       const stamp=document.createElement('img');
+       stamp.className='die-mark';stamp.dataset.die=mark;stamp.alt=dieNames[mark];stamp.src=badgeURL(mark);
+       artwork.append(stamp);
+      }
+     }
     };
     select.onchange=paintFinish;
     save.onclick=async()=>{
@@ -1681,7 +1702,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    dye.dataset.bagEquipOwned=String(saved!=='none');
    pack.hidden=saved==='none';
    pack.textContent=worn?'Pack trail kerchief':'Wear trail kerchief';
-   preview.paint(selected??'none',armor,picker.tie(),finish);
+   preview.paint(selected??'none',armor,picker.tie(),finish,false,undefined,undefined,false,plateDie(live.stamp));
    const detailText=saved==='none'?'Undyed · Packed':worn?KERCHIEF_COLORS[saved].label+' kerchief worn':KERCHIEF_COLORS[saved].label+' · Packed';
    detail.textContent=saved==='none'?detailText:detailText+' · '+KERCHIEF_TIE_NAMES[tie];
    pack.disabled=picker.select.disabled=picker.wear.disabled=picker.style.disabled=busy||!!live.fight||live.recovering;

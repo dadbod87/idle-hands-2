@@ -63,3 +63,13 @@ At 85bd09fe touching the actual fox, owl or snail follows the ordinary trail to 
 The fox chuffs, owl answers and snail pops on approach. A visitor notices actual movement within three tiles and needs over five tiles of separation to call again. The reaction uses the activity setting, separate from steps. On first contact the audio context could still be waking, so the call now follows the look by 110 ms. An early test also walked into blocked ground and then sampled the second call before it sounded. The final six repeated browser runs passed from a near start, moving away and returning with reduced motion and saved mute on or off. Six focused unit checks passed.
 
 The private Loose-leaf/Guard-to-guide.webm is a 22.62 second offline capture with game sound. A seeded active fox track and pass precede the real guard break, pursuit, victory, print, one continuous finger trace, walk to the exit, direct tap on the moving fox and first page. Emulated touch. The earlier From-Bailiff-to-fox clip used the longer stump menu.
+
+## From field sketch to brass
+
+At the restored solo forge, start a brass plate after the riveted vest. Bring a bound guide and a finished wildlife sketch. Turn its die with a horizontal drag or the buttons until the triangles meet. Stamp once to finish the order and fit brass. Later sketches can replace the design. Packing a vest keeps it packed. The smith can still finish a plain plate after 15 minutes. Gear strength is unchanged. The die confers no extra rank on a later change.
+
+The stamp alone accepts the new optional completed shape. It preserves the scheduled time and records the actual collection. Older strict readers cannot open this newer shape. Use separate profiles or copies for rollback. Neither shared commands nor other finishing recipes use the early completion. No hosted migration.
+
+All 41 Pumpworks unit checks passed. Ten production Chromium checks passed including the original water press, gear comparison, fitting mirror and all three dies at 320, 667 and 1280 widths. Short landscape originally clipped the last action and the Bag thumbnail missed the mark. The compact bench and cloned thumbnail were rechecked. Local Smithing stills show each result.
+
+In an isolated Chrome profile the previous offline ZIP cae8d6cd started a brass order on a supplied finished vest. The new portable build opened the exact record. Two tabs with a seeded guide and pages tried a fox and an owl simultaneously. One revision was written. The owl survived closing Chrome and reopening, with the original scheduled time and one earlier collection. No owner saves were used.

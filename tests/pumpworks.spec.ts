@@ -1861,3 +1861,52 @@ for(const width of [320,667,1280])test('Water press sets three rivets on one exi
   await page.screenshot({path:info.outputPath('worn.png')});
  }finally{await page.close();}
 });
+
+for(const [width,die] of [[320,'fox'],[667,'owl'],[1280,'snail']] as const)test('Stamp one earned '+die+' on brass · '+width,async({browser},info)=>{
+ const page=await browser.newPage({viewport:{width,height:width===320?640:width===667?375:800},hasTouch:width!==1280});
+ const button=(name:string)=>page.getByRole('button',{name,exact:true});
+ const click=async(name:string)=>{
+  if(width===1280)await button(name).press('Enter',{timeout:4500});
+  else await button(name).tap({timeout:4500});
+ };
+ const badge=()=>page.evaluate(()=>(window as any).__pilot?.metrics().visual?.engraved);
+ try{
+  await page.addInitScript(id=>{
+   if(localStorage.getItem('ih2:pumpworks:v1'))return;
+   localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'pumpworks',position:{x:6.3,y:5.85}}));
+   localStorage.setItem('ih2:pumpworks:v1',JSON.stringify({version:1,revision:7,health:8,rod:'equipped',vest:'packed',
+    forge:{startedAt:1000,readyAt:1801000,phase:'equipped'},oatcake:'packed',satchel:'carried',fight:null,recovering:false,cleared:true,reported:true,rematch:false}));
+   for(const mark of ['pass','trailhead','lookout','delivered','receipt'])localStorage.setItem('ih2:solo:unclaimed:v1:'+mark,'1');
+   for(const mark of ['won','print'])localStorage.setItem('ih2:solo:briar:v1:'+mark,'1');
+   localStorage.setItem('ih2:solo:leaf-binding:v1','bound');
+   localStorage.setItem('ih2:solo:field-sketches:v1',JSON.stringify({active:null,pages:[id]}));
+  },die);
+  await page.goto('/?sky-study=1&phase=day&weather=clear');
+  await page.locator('#interact').click();
+  await click('Start brass plate');
+  const box=page.locator('.die-bench');
+  await expect(button('Stamp brass')).toBeDisabled();
+  await box.scrollIntoViewIfNeeded();
+  const before=(await read(page))!.state;
+  for(let i=0;i<(die==='fox'?2:3);i++)await click(die==='owl'?'Turn right':'Turn left');
+  await expect(button('Stamp brass')).toBeEnabled();
+  expect((await read(page))!.state).toEqual(before);
+  await page.screenshot({path:info.outputPath('bench.png')});
+  await click('Stamp brass');
+  await expect(page.locator('[data-pumpworks=forge]')).toContainText('Smithing · Rank 2');
+  await expect(button('Stamp brass')).toBeDisabled();
+  await close(page).click();
+  await expect.poll(badge).toBe('brass-die-'+die);
+  await page.screenshot({path:info.outputPath('worn.png')});
+  const finished=(await read(page))!.state;
+  expect(finished).toMatchObject({stamp:{die},armorFinishes:{riveted:'brass'},revision:before.revision+1});
+  await page.reload();await expect.poll(badge).toBe('brass-die-'+die);
+  expect((await read(page))!.state).toEqual(finished);
+  await click('Bag');await bagPocket(page,'equipment').click();
+  const portrait=page.getByRole('img',{name:'Your equipped outfit'});
+  await expect(portrait.locator('[data-outfit-layer=engraving]')).toHaveAttribute('data-die',die);
+  await expect(page.locator('.bag-gear-tile .die-mark')).toHaveAttribute('data-die',die);
+  await portrait.scrollIntoViewIfNeeded();
+  await page.screenshot({path:info.outputPath('portrait.png')});
+ }finally{await page.close();}
+});

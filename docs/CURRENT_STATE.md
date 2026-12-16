@@ -1,3 +1,7 @@
+## December 16 · Field guide
+
+Solo tracking, named animal calls and sketch dies now connect Briar, Inkwood and the forge. Keep the separate December 15 profile for older readers. An engraved brass order, like a water-driven vest, needs the newer reader.
+
 ## December 16 · The water is running
 
 The first Briar bout accepts a forward guard break with a pursuing finish. Appeals still require footwork. The Moonpool parry is once per bank run. Square depot art follows personal stock in both modes.

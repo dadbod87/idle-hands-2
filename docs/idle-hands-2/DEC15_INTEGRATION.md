@@ -1,5 +1,9 @@
 # December 15 · A trip worth making
 
+## A sketch is a recipe
+
+The bound leaf carries tracks into Inkwood. A finished page can supply a die for the brass plate on a riveted vest. Keep each animal identifiable at travel scale and avoid requiring an extra copy of an earned illustration. Solo only until towns own and verify the same evidence.
+
 ## December 16 · Turn a clear into a craft
 
 A well-timed flank opens the route to a working pump. The visible seal takes the player to the same inspection record used for the workshop print. Let the restored drive give the smith a practical reason to take the bridge back. Check the same trip with muted sound and reduced motion.

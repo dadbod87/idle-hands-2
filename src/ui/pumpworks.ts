@@ -482,7 +482,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
     stride.discard();
     sweep={from:{...context.position},to:{...hopper.feet},until:now+ROD_SWEEP_MS};
     hopper=vent;
-    host.feedback('Splash cancelled. The plumbing objects. Counter now!');
+    host.feedback('Splash cancelled. The plumbing objects.');
     host.cue('vent-pop');
     return;
    }

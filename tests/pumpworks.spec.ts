@@ -1952,6 +1952,7 @@ for(const [width,side] of [[360,1],[667,-1],[1280,1]] as const){
    expect(vent?.combat.hopper.phase).toBe('recover');
    expect(vent?.state.fight?.health).toBe(9);
    expect(vent?.state.health).toBe(8);
+   await expect(p.getByText('Splash cancelled. The plumbing objects.',{exact:true})).toBeVisible();
    await p.screenshot({path:info.outputPath('pop.png')});
    await p.waitForFunction(()=>document.querySelector('#pump-controls .pump-control-status')?.textContent==='Counter now',null,{timeout:1000});
    await touch(16.2,9.54);

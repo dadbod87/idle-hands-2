@@ -1,5 +1,9 @@
 # December 15 · A trip worth making
 
+## December 16 · The bee and the spring reed
+
+Solo combat has a safe scouting approach at the Hollow gate and a ranged alternative to the shoulder interrupt in the Pumpworks. Test free steering, interrupting the draw and a missed counter. The rod can cancel an Overtime splash on purpose. Test rejected shortcuts with actions that are actually disabled.
+
 ## December 16 · The workshop remembers
 
 In solo, bring comb from the western hive to the bench. Jun responds to the comb or wick and can point to remaining fruit. Tap a moth to walk to the verge. Check that steering away cancels picking. In the shared town, direct shell taps use the existing private outing command, recovery and loot rules. Read [the verification record](../evidence/IH2-248/DEC16.md#the-western-approach).

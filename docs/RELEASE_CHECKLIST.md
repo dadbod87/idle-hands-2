@@ -1,3 +1,8 @@
+## December 16 · Western edge and spring reed
+
+- [x] Leave the scout walk and try the hive unaided. Check the field bow with sound muted and the prompt hidden, including movement cancel. Compare town arrival at matched positions and repeat the late-seat stress run in both orders. Automated evidence in [DEC16-PM](evidence/IH2-248/DEC16-PM.md).
+- [ ] Observe human discovery, verify on hardware, repeat with ten devices and complete final candidate checks before considering consolidation.
+
 ## December 16 · Follow the bee and read the rake
 
 - [x] Verify [the final solo ZIP, competing upgrades, narrated entry and 30 crossings](evidence/IH2-248/DEC16.md#noon-handoff) at 705af696.

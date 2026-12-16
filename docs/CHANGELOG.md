@@ -1,3 +1,7 @@
+## December 16 · Clovers and cattails
+
+A bee offers a safe route from the Hollow gate to the western verge. A player with the field bow can draw the Hopper short, then split its spring reed before takeoff. In the square, the camera skips distant drawing work while keeping shadows and road edges whole.
+
 ## December 16 · Follow the scout bee
 
 In solo Briar Hollow, tap the straw by the fox before the bear commits. Take the comb to the bench. Jun notices what you make. In the shared town’s Lower Pumpworks, brace a charge and tap the exposed shell. Read the archive dial and the rake as it sweeps the water. The first tap on a candle now sounds after reloading.

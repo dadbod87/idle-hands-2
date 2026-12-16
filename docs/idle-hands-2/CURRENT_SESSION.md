@@ -1,3 +1,7 @@
+## December 16 · Afternoon checkpoint
+
+Continue feat/stormhart-footwork from 02e1300a or newer. Read [the afternoon evidence](../evidence/IH2-248/DEC16-PM.md) and inspect pending work and test processes. Follow the bee without opening a guide, then try the field bow on a first shift. Next connect the wild wax to Nell’s loom and give the player a useful equipment choice. Keep shared arrivals and the frozen regression separate from solo evidence.
+
 ## December 16 · West of the fox
 
 Continue feat/stormhart-footwork from 705af696 or newer. Inspect git and local processes, then read the [noon handoff](../evidence/IH2-248/DEC16.md#noon-handoff) and [playable routes](../evidence/IH2-248/DEC16.md#the-western-approach) before any reruns. Keep the prior game folder and saves. No deployment, merge or portfolio changes. Confirm the new session’s authorized period.

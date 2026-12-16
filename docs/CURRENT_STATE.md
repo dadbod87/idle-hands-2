@@ -1,3 +1,7 @@
+## December 16 · Afternoon field work
+
+[Scout, spring reed and shared arrival measurements](evidence/IH2-248/DEC16-PM.md). Playable 02e1300a on feat/stormhart-footwork. The scout and interrupt are solo. The camera improvement reaches both modes. At the nine sampled positions, the median number of WebGL vertices submitted per frame fell by about half. Late arrivals improved in two local ten-resident comparisons. Hardware and unaided feedback are still pending.
+
 ## December 16 · A tap on the straw
 
 Playable 705af696 on feat/stormhart-footwork. The [noon checks](evidence/IH2-248/DEC16.md#the-western-approach) separate solo from private outings inside shared town. The larger regression run predates these changes. Keep IH2-248 open for human review and the final consolidated regression.

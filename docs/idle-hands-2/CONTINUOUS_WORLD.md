@@ -1,5 +1,9 @@
 # A living world • permanent direction, December 15
 
+## December 16 · Draw only what the camera reaches
+
+Preserve the three interleaved road paint passes, round joins, shadow extensions and current sign position. Existing graphics belong to the scene. Camera culling leaves discovery, gameplay and per-player cutaways alone. [Local arrival work](../evidence/IH2-248/DEC16-PM.md) supports this small step. Retest on distributed devices before scaling terrain.
+
 ## December 16 · A reason to walk the verge
 
 The hive hangs on the existing solid wall. A tap routes to a nearby walkable position and pauses there. No travel shortcut, collision exception or new save field. The workshop reconstructs the moth from saved wax and fruit state. In shared town, pressure and water motion derive from the local resident’s current view. No shared simulation or asset expansion is needed for the archive wall.

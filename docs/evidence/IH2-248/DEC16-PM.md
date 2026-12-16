@@ -1,0 +1,52 @@
+# December 16 afternoon · From the hive to the field
+
+Continue on `feat/stormhart-footwork` after the [noon handoff](DEC16.md). Keep the morning ZIP and existing saves. IH2-248 remains open.
+
+## Follow a bee · 06cbd0f6
+
+At the gate the western hive was offscreen at 320 and 667 pixels, with only an edge visible at 360. A gate scout now lifts off from a clover patch. Follow it to the outside of the posts. Walking away breaks the escort. Tap the straw or step in by hand to bait the rush. Move clear, then strike the reeling Bailiff. The creature, both counters, one comb, the workshop candle and moths are part of solo play.
+
+- The scout and fruit routes share a footprint-aware boundary. No new collision, stored route, automatic attack or free comb. A brief wing sound shares the wildlife lane. Reduced motion keeps a still bee.
+- Production build, 28 focused rules and audio checks, 26 solo Hollow browser cases. Automated Chrome with a pass at the trail and no chalk verified the guide at 320, 360 and reduced-motion 667. Covered steering away and a repeated tap. Retained the independent 1280 walk. The local 540 × 840 recording from an unlocked trail profile shows the scout, charge, two counters, walk, roll and wick. Decoded 21.66 s of video and 21.72 s of game audio.
+- Observe someone without instructions. Can they spot the bee, decide to follow it and tell where safety ends? Check on actual phones.
+
+## A third answer to the leap · ca06598e
+
+In solo Pumpworks, equip the field bow. As the Hopper crouches for a straight rush, back up along its line. Look for a gold cattail and loose fluff above the shell. Stop, then tap it or press Space before takeoff. A successful draw snaps the reed, cancels that leap in place and uses the ordinary counter. Running during the draw cancels it. A sideways cut with rod or blade, a step and return, and a brace still work. The new interrupt excludes splash, chained shifts, practice and shared combat.
+
+- 61 focused rules tests. The initial 18-case browser selection passed 17. A queued Step check sometimes missed the 140 ms buffer under load, including three of five repeats of the noon game. Moving its first Step later exposed a valid rod interrupt on five consecutive runs. The test now acts during the windup with the bow and checks that both shortcuts are rejected. Ten repeats passed across the two builds. The complete 18-case selection then passed together. The new touch and keyboard tests cover movement, timing and health with the readout hidden and sound off.
+- 1,435 isolated PostgreSQL and domain tests passed, plus restart checks for housing, receipts, journal, outings, sessions and active work. Includes earlier rules coverage. No change to the stored field record or authority for shared fights.
+
+## What the camera can see · 02e1300a
+
+A development profile at the boarding house showed distant slate, trees, road curves, signs and benches consuming drawing time. The current camera now selects whole curves, including their round ends. The three coats of road paint keep their original order. Bounds include the tip of a sliding sign, low tree shadows and the eastern cairn. Distant art stays available for backtracking without a new texture or timer. Player-specific visibility, movement, collisions and saves are unchanged.
+
+Compared extracted offline builds in local Chrome 159.0.8154.59 on the same Mac. The baseline is 705af696. The candidate was built from the application sources committed as 02e1300a. Reduced motion, clear day and fixed saved coordinates for the image comparisons. Separate production build and 16 targeted street, sign and town checks passed.
+
+| Width | Median ms to frame after readiness, before → after | Worst observed ms, before → after | Minimum card clearance | Median submitted vertices per sampled frame, before → after |
+|---|---|---|---|---|
+| 320 | 597 → 562 | 643 → 646 | 20 px | 100,518 → 46,452 |
+| 390 | 545 → 530 | 573 → 551 | 20 px | — |
+| 667 | 584 → 576 | 647 → 590 | 13 px | 108,501 → 51,093 |
+| 1280 | 575 → 542 | 588 → 680 | 21 px | 125,016 → 63,972 |
+
+Five fresh contexts per build per width in alternating order. Timing ends at the next animation frame after readiness. The slowest desktop sample regressed despite the better median. Nine matched positions at each of 320, 667 and 1280 covered arrival, boarding house, west meadow, East Commons, orchard, river, pond, South meadow and Nell. Nineteen of 27 pairs were identical. No differing pixel exceeded 32 channel levels. Geometry counts include all WebGL draws during a 460 ms settled sample. These are local emulations with concurrent tests, not hardware or battery guarantees.
+
+Six three-second eastbound walks per build at each width. Median Chrome task time fell from 1,083 to 599 ms at 390 and from 1,233 to 775 ms at 1280. Both builds recorded a median 181 animation callbacks per walk with zero median gaps over 25 ms. This measures main-thread cost, not a gain in displayed FPS.
+
+## Shared arrivals
+
+Ten local browser contexts on one Mac with an isolated PostgreSQL host. Count from submitting login to seeing an enabled first ferry choice. On the noon code the ninth staggered arrival took 14.84 s under load. Separate processes did not eliminate stalls. Instrumenting WebGL and holding earlier contexts' animation frames after the letter brought the final three choices below 1.7 s, versus over 15 s while all were drawing in a separate instrumented run. No context losses were detected. The experiment left networking live and restored all frames before movement. These diagnostic controls are absent from the game. Keep normal rendering. Repeat on distributed hardware before setting a join budget.
+
+### Repeated comparison with ordinary rendering
+
+The group sequence was one arrival, then three groups of three. Each fresh database run verified all ten names from independent sessions, distinct spawns, refusal of an eleventh seat and a walk to the bench. Same machine, same profiling hooks, Chrome Metal renderer, concurrent automated work. Last three ferry choices in seconds, measured separately from navigation commit.
+
+| Run | Game | Seat 8 | Seat 9 | Seat 10 |
+|---|---|---|---|---|
+| 1 | 02e1300a | 1.43 | 1.39 | 1.32 |
+| 2 | 705af696 | 8.83 | 9.13 | 8.76 |
+| 3 | 705af696 | 12.83 | 12.69 | 12.64 |
+| 4 | 02e1300a | 2.17 | 2.14 | 2.09 |
+
+The two groups support keeping the camera changes. There is still a late-join penalty. Check real phones and independent machines with ordinary traffic before increasing map size.

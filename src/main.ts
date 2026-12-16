@@ -28,6 +28,7 @@ import {binding,bindingKey,trailInk,inkHint} from './game/leaf-binding.ts';
 import {sketchLink} from './ui/inkwood-wildlife.ts';
 import {readSketches,wildlifeKey,sightings,type Site} from './game/inkwood-wildlife.ts';
 import {patches,gatherFruit,fruitAt,pantry,preservesKey,type Patch} from './game/hollow-preserves.ts';
+import {lightTaper,candleState} from './game/hive-candle.ts';
 import {preserveLink} from './ui/preserves.ts';
 import {lampLink} from './ui/moon-lamp.ts';
 import {crossing,readLamp,hasMica,cuts as lampCuts} from './game/moon-mica.ts';
@@ -426,6 +427,21 @@ function forage(patch:Patch){
 }
 if(localHollow){
  refreshJars();
+ let nextWick=0;
+ scene.onWick=()=>{
+  if(performance.now()<nextWick||session.room!=='workshop'||panel.open||session.locked)return;
+  const seen=candleState(morningStorage);
+  if(seen!=='cool'&&seen!=='lit')return;
+  goNamedDestination('workshop','bench',()=>{
+   if(!atWorkshopBench()||performance.now()<nextWick)return;
+   nextWick=performance.now()+440;
+   const changed=lightTaper(morningStorage,seen);
+   refreshJars();wakeRender();
+   if(!changed){feedback.textContent='Check the wick. The shelf may have changed.';return;}
+   music.cue(seen==='lit'?'snuff':'strike-match');
+   feedback.textContent=seen==='lit'?'Wick out. The moth clocks off.':'Wick lit. Honey moths will guide you to ripe fruit.';
+  });
+ };
  scene.onFruit=patch=>goNamedDestination(BRIAR_HOLLOW,patch.id,()=>forage(patch));
  window.addEventListener('storage',e=>{if(!e.key||e.key.startsWith(preservesKey)){refreshJars();wakeRender();}});
 }

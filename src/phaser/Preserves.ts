@@ -85,7 +85,10 @@ export class PreserveDisplay{
     .setScale(Math.cos(a)>0?1:-1,1);
   }
  }
+ atWick(p:Point){return this.visitors.atWick(p.x,p.y);}
  hit(p:Point){
+  const guide=this.visitors.guide(p.x,p.y);
+  if(guide>=0)return patches[guide];
   const post=this.posts.findIndex(sign=>sign.visible&&Math.abs(p.x-sign.x)<=28&&Math.abs(p.y-sign.y)<=22);
   if(post>=0)return patches[post];
   const index=this.images.findIndex((plant,i)=>Math.abs(p.x-plant.x)<52&&p.y<=plant.y+1&&p.y>=plant.y-(i?96:58));

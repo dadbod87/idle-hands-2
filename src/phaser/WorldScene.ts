@@ -326,6 +326,7 @@ export class WorldScene extends Phaser.Scene {
   private finish:Flowers='none';
   private goods?:PreserveDisplay;
   private pantry?:ReturnType<typeof pantry>;
+  onWick?:()=>void;
   onFruit?:(patch:Patch)=>void;
   setPantry(stock:ReturnType<typeof pantry>){
     this.pantry=stock;
@@ -3143,6 +3144,9 @@ export class WorldScene extends Phaser.Scene {
             this.onFloat(this.riverCast,bob.ready);
             return;
           }
+        }
+        if(this.room==='workshop'&&this.onWick&&this.goods?.atWick(pos)){
+          this.onWick();return;
         }
         if(this.room==='workshop'&&this.tenant){
           const response=this.tenant.greet(pos,this.time.now);

@@ -54,6 +54,13 @@ export class HoneyMoths{
   }
   this.moths.forEach((m,i)=>m.setVisible(on&&(this.inside||!(i?stock.plum:stock.berry))));
  }
+ atWick(x:number,y:number){
+  return !!this.taper?.visible&&Math.abs(x-this.taper.x)<=22&&Math.abs(y-this.taper.y+18)<=25;
+ }
+ guide(x:number,y:number){
+  if(this.inside)return -1;
+  return this.moths.findIndex(g=>g.visible&&Math.hypot(x-g.x,y-g.y)<=23);
+ }
  fly(now:number,motion:boolean){
   if(!this.moths.length)return;
   const frame=motion?Math.floor(now/50):0;
@@ -65,7 +72,7 @@ export class HoneyMoths{
    if(!g.visible)continue;
    const u=motion?(1-Math.cos(t*1.45))*.5:.43;
    if(this.inside)g.setPosition(301+Math.cos(t*1.8)*14,94+Math.sin(t*3.6)*12);
-   else g.setPosition(416+(i?1:-1)*(111+u*67),514-u*35+Math.sin(t*6)*5);
+   else g.setPosition(416+(i?1:-1)*(133+u*29),546-u*2+Math.sin(t*6)*2);
    g.setScale(motion?.76+Math.sin(t*14)*.24:1,1).setRotation(Math.sin(t*3.6)*.33);
   }
  }

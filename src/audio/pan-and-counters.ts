@@ -1,11 +1,11 @@
 // Short, dry actions. A single voice owns the pan and jar so a fast
 // sequence of strokes cannot leave several pans boiling at once.
-export const kitchen=['pluck-fruit','crush-fruit','slice-fruit','wooden-spoon','jar-lid'] as const;
+export const kitchen=['strike-match','snuff','pluck-fruit','crush-fruit','slice-fruit','wooden-spoon','jar-lid'] as const;
 export const counters=['skep-thump','sling-cake','clasp-riposte','catch-cord','light-prism','cross-claws'] as const;
 export type KitchenCue=typeof kitchen[number];
 export type CounterCue=typeof counters[number];
 const lengths={
- 'pluck-fruit':.257,'crush-fruit':.187,'slice-fruit':.157,'wooden-spoon':.337,'jar-lid':.227,
+ 'strike-match':.384,'snuff':.272,'pluck-fruit':.257,'crush-fruit':.187,'slice-fruit':.157,'wooden-spoon':.337,'jar-lid':.227,
  'skep-thump':.524,'sling-cake':.531,'clasp-riposte':.283,'catch-cord':.197,'light-prism':.467,'cross-claws':.317,
 };
 
@@ -25,6 +25,16 @@ export function actionSound(cue:KitchenCue|CounterCue,rate:number){
   }
  }
  switch(cue){
+  case 'strike-match':
+   note(0,1770,-4800,.025,.09,.87);
+   note(.037,277,85,.037,.12,.73);
+   note(.11,784,52,.063,.045);
+   note(.164,1175,0,.042,.035);
+   break;
+  case 'snuff':
+   note(0,525,-1020,.052,.085,.91);
+   note(.036,204,-315,.043,.09,.67);
+   break;
   case 'pluck-fruit':
    note(0,460,-320,.042,.09,.94);note(.029,502,1640,.038,.107);
    note(.068,885,470,.047,.058);break;

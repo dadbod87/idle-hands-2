@@ -647,6 +647,18 @@ for(const [width,height] of [[320,640],[667,375],[1280,800]])test('Roll wild wax
   await page.waitForFunction(()=>(window as any).__pilot?.metrics().ready);
   expect(await status()).toBe('lit');
   await page.waitForTimeout(425);await shot('home');
+  const wick=async()=>{
+   const at=await page.evaluate(()=>(window as any).__pilot.screenPoint(8.5,2.75));
+   await page.locator('canvas').first().tap({position:at});
+  };
+  await wick();
+  await expect.poll(status,{timeout:2200}).toBe('cool');
+  await wick();
+  expect(await status()).toBe('cool');
+  await page.waitForTimeout(500);
+  await shot('cool');
+  await wick();
+  await expect.poll(status,{timeout:2200}).toBe('lit');
   for(const name of ['Snuff beeswax candle','Relight beeswax candle']){
    await page.locator('#journal').tap();
    await button(name).tap();
@@ -654,4 +666,34 @@ for(const [width,height] of [[320,640],[667,375],[1280,800]])test('Roll wild wax
    await button('Close panel').tap();
   }
  }finally{await page.close();}
+});
+
+test('A lit candle calls a fruit guide and walking away cancels its first trip',async({browser},info)=>{
+ const p=await browser.newPage({hasTouch:true,viewport:{width:360,height:740},reducedMotion:'reduce'});
+ const berry=()=>p.evaluate(()=>localStorage.getItem('ih2:solo:preserves:v1:picked:berry'));
+ try{
+  await p.addInitScript(position=>{
+   localStorage.setItem('ih2:solo:briar:v1:comb','1');
+   localStorage.setItem('ih2:solo:preserves:v1:wax','lit');
+   localStorage.setItem('ih2:solo:unclaimed:v1:pass','1');
+   localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'trail',position}));
+  },INKWOOD_BRIAR_PATH.point);
+  await p.goto('/');
+  for(const name of ['Inspect Briar Hollow','Enter the safe clearing'])await p.getByRole('button',{name}).tap();
+  await p.waitForFunction(()=>(window as any).__pilot.metrics().presentation?.presentedRoom==='briar-hollow'&&!document.querySelector('[data-room-frame]'));
+  const moth=async()=>{
+   const at=await p.evaluate(()=>(window as any).__pilot.screenPoint(7.95,16.54));
+   await p.locator('canvas').first().tap({position:at});
+   await expect(p.locator('#feedback')).toContainText('Walking to West brambles',{timeout:2000});
+  };
+  await p.screenshot({path:info.outputPath('guides.png')});
+  await moth();
+  await p.keyboard.down('ArrowUp');await p.waitForTimeout(120);await p.keyboard.up('ArrowUp');
+  await expect.poll(()=>p.evaluate(()=>(window as any).__pilot.snapshot().walking)).toBe(false);
+  expect(await berry()).toBeNull();
+  await moth();
+  await expect.poll(berry,{timeout:8200}).toBe('1');
+  expect(await p.evaluate(()=>(window as any).__pilot.briarPractice().field.health)).toBe(6);
+  await p.screenshot({path:info.outputPath('flowers.png')});
+ }finally{await p.close();}
 });

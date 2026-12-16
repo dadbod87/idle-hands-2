@@ -54,10 +54,11 @@ export function candleLink(h:PanHost){
   if(!h.atBench()){h.home();return;}
   const apply=(n:number)=>{
    if(!h.atBench()||!lightTaper(h.storage,from,n))return false;
-   h.sound(from==='lit'?'wooden-spoon':'jar-lid');h.changed();return true;
+   h.sound(from==='lit'?'snuff':'strike-match');h.changed();return true;
   };
   if(from!=='comb'){
-   if(apply(0)){b.remove();info.remove();candleLink(h);h.body.lastElementChild?.scrollIntoView({block:'nearest'});}
+   if(apply(0)){b.remove();info.remove();candleLink(h);(h.body.lastElementChild as HTMLElement)?.focus();}
+   else info.textContent='The wick changed or could not be saved. Reopen the bench.';
    return;
   }
   h.open('Wild beeswax');

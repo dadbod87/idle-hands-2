@@ -247,7 +247,16 @@ for(const width of [390,1120])test('Moonpool bank run · dodge and return on foo
    if(width!==390)await page.keyboard.up(out);
    await expect(page.locator('#feedback')).toContainText('Clear.',{timeout:1200});
    if(!i)await page.screenshot({path:info.outputPath('claw.png')});
-   await phase('return');
+   if(i===1){
+    // Act on the splash, before the old return-only input window.
+    await phase('impact');
+    const early=await page.evaluate(()=>{
+     const run=(window as any).__pilot.metrics().visual.bankRun;
+     const button=document.querySelector<HTMLButtonElement>('#interact')!;
+     return [run.phase,run.counters,!button.disabled,button.getAttribute('aria-label')];
+    });
+    expect(early).toEqual(['impact',1,true,'Return stamp']);
+   }else await phase('return');
    if(!i)await page.screenshot({path:info.outputPath('seal.png')});
    if(i===1){
     const stamp=page.getByRole('button',{name:'Return stamp',exact:true});

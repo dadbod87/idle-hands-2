@@ -1,5 +1,5 @@
 import {roomSample} from './ui/workshop-plan.ts';
-import {sealPrompt,sealStride} from './game/bank-footwork.ts';
+import {canTurnBack,sealPrompt,sealStride} from './game/bank-footwork.ts';
 import {worldPad} from './ui/world-pad.ts';
 import {picnicStop,boardNames,knowsChorus,rememberChorus,chorusKey} from './game/pond-pavilion.ts';
 import {POND_NOTES} from './audio/pond-bells.ts';
@@ -3701,7 +3701,7 @@ function returnToSeal(){
 }
 function interact() {
   if (!scene.roomReady) return;
-  if(scene.bankRun?.phase==='return'){returnToSeal();return;}
+  if(scene.bankRun&&canTurnBack(scene.bankRun)){returnToSeal();return;}
   if (resting()&&!panel.open){void changeMorning('wake');return;}
   if (sharedBedResting()&&!panel.open){pumpworks.show('bed');return;}
   if (session.locked) return;
@@ -3979,9 +3979,11 @@ scene.onFrame = () => {
   const mosswardReady=stop?.id===MOSSWARD_POST.id&&(localHollow?.victory??wonBriarBout(town?.snapshot?.quest.awarded));
   const survey=session.room==='square'?currentSurvey():undefined;
   const compass=survey===undefined?'':surveyCompass(survey,session.position);
+  // The first frame of a clean splash must already accept the return.
+  tickBank(now);
   // Keep the seam's withdrawal option between counters. Away from it,
   // the same space shows the next physical beat instead of an empty stop.
-  const stamp=scene.bankRun&&(scene.bankRun.phase==='return'||!stop)?sealPrompt(scene.bankRun,session.position):'';
+  const stamp=scene.bankRun&&(canTurnBack(scene.bankRun)||!stop)?sealPrompt(scene.bankRun,session.position):'';
   const readyToReturn=stamp==='Return stamp';
   const errand=!stop&&firstErrand();
   const state = (errand||'')+':'+stamp+':'+(meadowNote??'')+':'+compass+':'+String(mosswardReady)+':'+(lowerArea??district?.name??'')+':'+contextKey(session.room,homePlotId)+':'+(stop?.id??'')+':'+(scene.bridgePhase??String(scene.bridgeRestored))+':'+String(resting()||recoveringInBed)+':'+(stop?.transition??'')+':'+String(pullValleyPrint)+':'+String(!!chestClaimed)+':'+(bellAction??'')+':'+(trayAction??'')+':'+(briarPress??'');
@@ -4067,7 +4069,6 @@ scene.onFrame = () => {
   tickPicnic(now);
   tickDace(now);
   tickPost(now);
-  tickBank(now);
 };
 window.addEventListener('pagehide',()=>{rememberVisit();save();});
 document.addEventListener('visibilitychange', () => { if(document.hidden){rememberVisit();save();}else if(town){needResync=true;session.lock(true);void town.load().catch(()=>{});} });

@@ -89,7 +89,20 @@ export class BankAction{
     g.lineStyle(1,white,.58*fade).lineBetween(mx,my-2,x+u*len,y+v*len-2);
    }
   }
-  if(tell||impact||aim){
+  const turning=impact&&r.dodged;
+  if(turning){
+   // The open, inward-pointing rim previews the return. The central
+   // diamond stays hollow until a foot on it can actually score.
+   const d=reduced?27:reach-(reach-26)*t;
+   g.lineStyle(6,ink).strokeCircle(x,y,d).lineStyle(3,gold).strokeCircle(x,y,d);
+   for(const s of [-1,1]){
+    const u=x+s*(d+10);
+    for(const [w,c] of [[7,ink],[3,gold]])f.lineStyle(w,c).beginPath()
+     .moveTo(u+s*7,y-7).lineTo(u,y).lineTo(u+s*7,y+7).strokePath();
+    g.lineStyle(2,white).beginPath().moveTo(x,y-12).lineTo(x+s*9,y).lineTo(x,y+12).strokePath();
+   }
+  }
+  if(tell||impact&&!turning||aim){
    const color=aim?white:red;
    g.fillStyle(color,aim?.09:.28).fillCircle(x,y,reach);
    g.lineStyle(5,ink).strokeCircle(x,y,reach).lineStyle(2.5,color).strokeCircle(x,y,reach);
@@ -141,7 +154,7 @@ export class BankAction{
     }
    }
   }
-  if(extra){
+  if(extra&&!turning){
    // The X stays visible against the orange rim even without colour.
    g.fillStyle(red,.32).fillCircle(secondX,secondY,reach);
    g.lineStyle(5,ink).strokeCircle(secondX,secondY,reach).lineStyle(2.5,red).strokeCircle(secondX,secondY,reach);

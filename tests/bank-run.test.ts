@@ -132,7 +132,7 @@ test('bank aim assists touch without replaying an action or moving feet outside 
  const tap={x:10,y:3};
  assert.equal(bankTap(r,p,tap),tap);
  assert.equal(bankTap(r,goal,tap),tap);
- const back={...r,phase:'return' as const};
+ const back={...r,phase:'return' as const,dodged:true};
  assert.equal(bankTap(back,goal,{x:p.x+.8,y:p.y}),r.target);
  assert.equal(advanceRun(back,goal,16).counters,2);
  assert.equal(advanceRun(back,p,16).counters,3);
@@ -274,7 +274,15 @@ test('a gold return asks for a reachable stride and still needs feet on the seal
  assert.equal(sealPrompt(locked,here),'Dodge');
  assert.equal(sealPrompt(locked,safe),'Clear');
  assert.equal(sealStride(locked,safe),undefined);
- assert.equal(sealStride(impact,safe),undefined);
+ assert.deepEqual(sealStride(impact,safe),here);
+ assert.equal(sealPrompt(impact,safe),'Return stamp');
+ assert.equal(advanceRun(impact,here,30).counters,0);
+ assert.equal(finish(impact,here).counters,0);
+ for(const guard of ['none','caught'] as const){
+  const missed={...impact,dodged:false,guard};
+  assert.equal(sealStride(missed,safe),undefined);
+  assert.equal(sealPrompt(missed,safe),guard==='caught'?'Blocked':'Pinched');
+ }
  assert.equal(sealPrompt(open,safe),'Return stamp');
  assert.deepEqual(sealStride(open,safe),here);
  assert.equal(sealStride(open,{x:15,y:8}),undefined);

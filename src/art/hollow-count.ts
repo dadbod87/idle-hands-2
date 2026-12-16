@@ -1,7 +1,7 @@
 import type {BriarPracticeView} from '../game/briar-practice-protocol.ts';
 import {queueFollowUp} from '../game/briar-counter.ts';
 import {FIELD_WEAPONS} from '../game/field-weapons.ts';
-import {briarStrikeInReach,briarWindupMs} from '../game/briar-hollow.ts';
+import {briarThreat,inHollow,briarStrikeInReach,briarWindupMs} from '../game/briar-hollow.ts';
 
 // Keep the last beat readable for a fixed time on both moves. The marks
 // disappear at impact even if an older warning is still in transit.
@@ -21,4 +21,11 @@ export function hollowAnswer(view:BriarPracticeView,now:number,reduced:boolean){
  if(rematch||pairStep||readyAt>=foe.until)return 'none';
  if(queueFollowUp(view,now))return 'queue';
  return reduced||readyAt-now>FIELD_WEAPONS.rod.cooldown*1000*.65?'rest':'lift';
+}
+
+// This is the local traveler's position against a locked mark. Only the
+// resolved encounter can award a dodge, open the guard or accept a hit.
+export function hollowFooting(foe:BriarPracticeView['field']['foe'],feet:{x:number;y:number},now:number){
+ if(foe.phase!=='warning'||!foe.warning||!(foe.until>now)||!inHollow(feet))return 'none';
+ return briarThreat(feet,foe.warning)?'inside':'clear';
 }

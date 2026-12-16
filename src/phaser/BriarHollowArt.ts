@@ -1,5 +1,5 @@
 import {hollowCanopy} from './HollowCanopy.ts';
-import {hollowAnswer,hollowCount} from '../art/hollow-count.ts';
+import {hollowAnswer,hollowCount,hollowFooting} from '../art/hollow-count.ts';
 import {proofFlight,hollowGait,mosswardBeat,bailiffBeat,counterRecoil,sweepTrail} from '../art/hollow-motion.ts';
 import {briarBoundary} from './BriarBoundary.ts';
 import {chalkSteps} from './ChalkSteps.ts';
@@ -29,6 +29,8 @@ export class BriarHollowArt {
  private readonly sweep:Phaser.GameObjects.Graphics;
  private recoilAt=-Infinity;
  private recoilSide=0;
+ private readonly footing:Phaser.GameObjects.Graphics;
+ private footingKey='';
  private readonly highChalk:Phaser.GameObjects.Graphics;
  private readonly lane:Phaser.GameObjects.Graphics;
  private readonly dust:Phaser.GameObjects.Graphics;
@@ -113,6 +115,7 @@ export class BriarHollowArt {
   sheet.lineStyle(1.6,0xffe0a1).lineBetween(6,5,8,7).lineBetween(8,7,12,3);
   sheet.fillStyle(0x453025).fillTriangle(-6,13,6,13,0,20);
   sheet.fillStyle(0xffce69).fillTriangle(-4,13,4,13,0,17);
+  this.footing=scene.add.graphics().setVisible(false);
   this.highChalk=scene.add.graphics().setDepth(495);
   this.lane=scene.add.graphics().setDepth(0);
   this.sweep=scene.add.graphics().setDepth(.1).setVisible(false);
@@ -292,6 +295,34 @@ export class BriarHollowArt {
   ink.fillStyle(0x534b33,1).fillRoundedRect(-barWidth/2,-55,barWidth,7,2);
   ink.fillStyle(0xd5ad6d,1).fillRect(-barWidth/2+2,-53,(barWidth-4)*foe.health/7,3);
  }
+ // Inward teeth close on a threatened pair of boots. Open teal
+ // brackets track a sidestep even between server updates.
+ private paintFooting(foe:Foe,point:Point,now:number,reduced:boolean){
+  const state=hollowFooting(foe,point,now),g=this.footing;
+  if(state==='none'){
+   if(g.visible)g.setVisible(false);
+   return;
+  }
+  const safe=state==='clear',beat=safe||reduced?1:this.beatsLeft;
+  const pos=pixel(point);
+  g.setVisible(true).setPosition(pos.x,pos.y).setDepth(pos.y-.5);
+  const key=state+beat;
+  if(key===this.footingKey)return;
+  this.footingKey=key;
+  const dark=safe?0x113532:0x532721,light=safe?0x89ffda:0xffab52;
+  g.clear().fillStyle(dark,.78).fillEllipse(0,0,32,13);
+  for(const side of [-1,1]){
+   const x=side*(safe?15:10+beat),end=x+side*(safe?-5:6);
+   for(const width of [6,3]){
+    g.lineStyle(width,width===6?dark:light,1)
+     .lineBetween(end,-6,x,0).lineBetween(x,0,end,6);
+   }
+  }
+  g.fillStyle(dark,1).fillCircle(0,10,7);
+  g.lineStyle(2.3,light,1);
+  if(safe)g.lineBetween(-4,10,-1,13).lineBetween(-1,13,4,7);
+  else g.lineBetween(-3,7,3,13).lineBetween(3,7,-3,13);
+ }
  paint(value:BriarPracticeView|null,now:number,delta:number,reduced:boolean,printReady:boolean,showSteps=true,traveler?:Point){
   if(!printReady){
    if(this.pressMark.visible)this.pressMark.setVisible(false);
@@ -309,6 +340,7 @@ export class BriarHollowArt {
    if(!left)this.proof=undefined;
   }
   if(!value){
+   this.footing.setVisible(false);
    this.impact.setVisible(false);
    if(this.sweep.visible)this.sweep.setVisible(false);
    if(this.view){this.previous=undefined;this.enemyHit.clear();this.residentHit.clear();this.enemy.setVisible(false);this.dust.setVisible(false);this.swing.setVisible(false);this.stamp.setVisible(false);this.lane.clear();this.highChalk.clear();this.view=null;this.sequence=0;this.warningKey='';}
@@ -474,6 +506,7 @@ export class BriarHollowArt {
    const x=Phaser.Math.Linear(this.enemy.x,target.x,fraction),y=Phaser.Math.Linear(this.enemy.y,target.y,fraction);
    if(x!==this.enemy.x||y!==this.enemy.y)this.enemy.setPosition(x,y).setDepth(y);
   }
+  this.paintFooting(foe,traveler??value.field.player,now,reduced);
   const feet=pixel(traveler??value.field.player);
   const layer=hollowDepth(this.enemy.x,this.enemy.y,feet.x,feet.y,foe.phase==='cleared');
   if(this.enemy.depth!==layer.depth)this.enemy.setDepth(layer.depth);

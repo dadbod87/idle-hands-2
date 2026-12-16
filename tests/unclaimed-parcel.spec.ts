@@ -699,3 +699,72 @@ for(const state of ['comb','lit'] as const)test('Jun notices wild wax and sends 
   await p.screenshot({path:info.outputPath('there.png')});
  }finally{await p.close();}
 });
+
+for(const [width,height] of [[320,640],[667,375],[1280,800]]){
+ test('Willow spring · rebuild from an out-of-order survey and keep the finish · '+width,async({browser},info)=>{
+  const p=await browser.newPage({viewport:{width,height},hasTouch:true,reducedMotion:width===320?'reduce':'no-preference'});
+  const errors:string[]=[];p.on('pageerror',e=>errors.push(e.message));
+  const key='ih2:solo:willow-spring:v1';
+  const tap=async(name:string)=>p.getByRole('button',{name,exact:true}).tap({timeout:12000});
+  const shot=(name:string)=>p.screenshot({path:info.outputPath(name+'.png')});
+  const journal=async()=>{await p.tap('#journal');await tap('Story · The dry address');};
+  await p.addInitScript(()=>{
+   if(localStorage.getItem('ih2:pumpworks:v1'))return;
+   localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'square',position:{x:36,y:69.5}}));
+   localStorage.setItem('ih2:pumpworks:v1',JSON.stringify({version:1,revision:4,health:8,rod:'equipped',oatcake:'packed',satchel:'carried',fight:null,recovering:false,reported:true,cleared:true,rematch:false}));
+   for(const mark of ['picked:berry','made:berry'])localStorage.setItem('ih2:solo:preserves:v1:'+mark,'1');
+   for(const mark of ['pass','trailhead','lookout','delivered','receipt'])localStorage.setItem('ih2:solo:unclaimed:v1:'+mark,'1');
+   localStorage.setItem('ih2:solo:loom:v1:shuttle:2','1');
+   localStorage.setItem('ih2:solo:briar:v1:comb','1');
+   localStorage.setItem('ih2:solo:preserves:v1:wax','cool');
+  });
+  try{
+   await p.goto('/');
+   await expect.poll(()=>p.evaluate(()=>(window as any).__pilot?.metrics().ready)).toBe(true);
+   const before=await p.evaluate(()=>localStorage.getItem('ih2:pumpworks:v1'));
+   await shot('before');
+   await journal();await shot('lead');await tap('Walk to Willow spring');
+   await tap('Fit left');await tap('Fit top');
+   await expect(p.getByText(/tips the axle/)).toBeVisible();
+   await tap('Keep exploring');await shot('dry');
+   expect(await p.evaluate(k=>localStorage.getItem(k),key)).toBeNull();
+   await p.tap('#interact');await tap('Fit bottom');await tap('Fit top');await tap('Fit right');await tap('Fit left');
+   await shot('ready');await tap('Open the sluice');
+   await expect.poll(()=>p.evaluate(k=>localStorage.getItem(k),key)).toBe('flow');
+   await p.waitForTimeout(380);await shot('flow');
+   await p.reload();await journal();
+   if(await p.getByRole('button',{name:'Walk to Willow spring'}).isVisible())await tap('Walk to Willow spring');
+   await shot('choice');
+   const sail=width===320;
+   await tap(sail?'Stretch a woven sun sail':'Hang a beeswax lantern');
+   await expect.poll(()=>p.evaluate(k=>localStorage.getItem(k+':roof'),key)).toBe(sail?'sail':'lantern');
+   await p.waitForTimeout(520);await shot('open');
+   await p.tap('#interact');
+   for(let i=0;i<3;i++)await tap('Pour spring water');
+   await expect(p.getByText(/doorstop/)).toBeVisible();
+   await tap('Start the mixture over');
+   await tap('Spoon preserves');await tap('Pour spring water');await tap('Spoon preserves');
+   await shot('glaze');await tap('Set the glaze');
+   await expect(p.getByText(/Spring glaze learned/)).toBeVisible();
+   expect(await p.evaluate(k=>localStorage.getItem(k+':glaze'),key)).toBe('1');
+   await p.reload();await journal();
+   await expect(p.getByText(/Paid in full/)).toBeVisible();
+   await expect(p.getByRole('button',{name:'Hang a beeswax lantern'})).toHaveCount(0);
+   await tap('Keep exploring');
+   expect(await p.evaluate(()=>localStorage.getItem('ih2:pumpworks:v1'))).toBe(before);
+   expect(errors).toEqual([]);
+  }finally{await p.close();}
+ });
+}
+test('The dry address can be put down or resumed at Pip on a new character',async({page})=>{
+ await page.goto('/');
+ const story=async()=>{
+  await page.click('#journal');
+  await page.getByRole('button',{name:'Story · The dry address'}).click();
+ };
+ await story();await page.getByRole('button',{name:'Keep exploring'}).click();
+ expect(await page.evaluate(()=>localStorage.getItem('ih2:solo:unclaimed:v1:pass'))).toBeNull();
+ await story();
+ await page.getByRole('button',{name:'Walk to Pip for the parcel'}).click();
+ await expect(page.getByRole('button',{name:/Take the parcel · follow/})).toBeVisible({timeout:12000});
+});

@@ -1,3 +1,4 @@
+import {knowsGlaze} from './willow-spring.ts';
 import {aimedAtSkep,shakesHive,wildComb} from './hollow-hive.ts';
 import {canThrow,throwCake,type Side,type Picnic} from './hollow-picnic.ts';
 import {appealHint,HOLLOW_HEALTH,briarBoutFinished,snackHollow,startHollow,stepHollowAt,strikeHollow,type BriarState} from './briar-hollow.ts';
@@ -22,6 +23,7 @@ export class SoloHollow{
  printed=false;
  mossward=false;
  healing=2;
+ glazed=false;
  picnic?:Picnic;
  comb=false;
  crashAt=-Infinity;
@@ -70,6 +72,7 @@ export class SoloHollow{
   this.encounter=crypto.randomUUID();
   this.lens=lens;
   this.healing=pantry(this.storage).healing;
+  this.glazed=this.healing>2&&knowsGlaze(this.storage);
   this.flashAt=-Infinity;
   this.previous=null;
   this.state={...state,player:{...point}};
@@ -104,8 +107,8 @@ export class SoloHollow{
    const {foe}=this.state;
    if(foe.phase==='opening'&&before.foe.phase==='warning'&&this.state.at>=this.picnic.land){
     this.picnic.stuck=true;
-    this.state={...this.state,foe:{...foe,until:foe.until+(this.healing===4?850:520)},
-     message:'His paws are stuck! Close in and strike.'};
+    this.state={...this.state,foe:{...foe,until:foe.until+(this.healing===4?850:520)+(this.glazed?450:0)},
+     message:this.glazed?'Miri’s glaze holds! Close in and strike.':'His paws are stuck! Close in and strike.'};
    }else if(foe.phase!=='warning'&&!(this.picnic.stuck&&foe.phase==='opening'))this.picnic=undefined;
   }
   this.publish();

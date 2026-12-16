@@ -29,6 +29,7 @@ export class HollowPicnic{
  private baskets;
  private glints;
  private cake;
+ private syrup;
  private stain;
  private crumbs;
  constructor(scene:Phaser.Scene){
@@ -48,6 +49,13 @@ export class HollowPicnic{
   cake.fillStyle(0xffda85).fillEllipse(0,-3,20,11);
   cake.fillStyle(0x993552).fillEllipse(0,-4,15,8).fillCircle(4,-1,3);
   cake.fillStyle(0xffc1af).fillEllipse(-3,-6,5,2);
+  this.syrup=scene.add.graphics().setVisible(false);
+  for(let j=0;j<13;j++){
+   const a=j*Math.PI*2/13;
+   this.syrup.fillStyle(0x613a27).fillCircle(Math.cos(a)*36,Math.sin(a)*13,3.8)
+    .fillStyle(0xffce53).fillCircle(Math.cos(a)*36,Math.sin(a)*13-1,2.9)
+    .fillStyle(0xfff5ab).fillCircle(Math.cos(a)*36-1,Math.sin(a)*13-2,1.2);
+  }
   this.crumbs=scene.add.graphics().setVisible(false);
   const stain=this.stain=scene.add.graphics().setDepth(.3).setVisible(false);
   stain.fillStyle(0x71354e,.78).fillEllipse(0,1,62,20);
@@ -76,12 +84,15 @@ export class HollowPicnic{
    if(lit)glow.y=basket.y-34+(reduced?0:Math.sin(t*.012)*3);
   }
   this.crumbs.setVisible(false);
+  this.syrup.setVisible(false);
   this.stain.setVisible(!!bait?.stuck);
   this.cake.setVisible(!!bait&&!bait.stuck);
   if(!bait)return;
   const basket=this.baskets[bait.side];
   if(bait.stuck){
    const phase=Math.min(1,Math.max(0,(t-bait.land)/410));
+   if(round.glazed)this.syrup.setPosition(basket.x,basket.y).setDepth(.31).setVisible(true)
+    .setScale(reduced?1:.8+.2*phase);
    this.stain.setPosition(basket.x,basket.y).setScale(reduced?1:.78+Math.min(.22,phase));
    if(!reduced&&phase<1){
     const ink=this.crumbs.clear().setPosition(basket.x,basket.y).setDepth(basket.y+.4)

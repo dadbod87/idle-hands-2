@@ -129,12 +129,17 @@ test('Each jar requires its fruit, the full method and the prior recipes once',(
 });
 
 import {hampers,throwCake} from '../src/game/hollow-picnic.ts';
-function picnic(rank:number){
+function picnic(rank:number,glaze=false){
  const store=storage();
  for(const id of ['berry','plum','both'] as const){
   if(!rank--)break;
   if(id!=='both')gatherFruit(store,id);
   assert.ok(makePreserve(store,id,batches[id].steps));
+ }
+ if(glaze){
+  store.setItem('ih2:solo:willow-spring:v1','flow');
+  store.setItem('ih2:solo:willow-spring:v1:roof','lantern');
+  store.setItem('ih2:solo:willow-spring:v1:glaze','1');
  }
  const round=new SoloHollow(store);
  round.enter(HOLLOW_START);
@@ -295,4 +300,19 @@ test('The gate scout can be followed from either fruit patch without enrolling i
   assert.equal(s.takeArrival(),undefined);
  }
  assert.deepEqual(scoutPath({x:10,y:9}),[]);
+});
+
+test('Miri’s glaze extends only a successful basket diversion and keeps the single-ration trade',()=>{
+ for(const rank of [1,3]){
+  const {round,tick}=picnic(rank,true);
+  assert.equal(round.glazed,true);
+  for(let i=0;i<13;i++)tick();
+  assert.equal(round.toss(0),true);
+  for(let i=0;i<19;i++)tick();
+  const {field,serverAt}=round.view!;
+  assert.equal(field.foe.until-serverAt,1650+(rank===3?850:520)+450);
+  assert.equal(field.snack,false);
+  assert.equal(round.toss(1),false);
+ }
+ assert.equal(picnic(0,true).round.glazed,false);
 });

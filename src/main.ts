@@ -1,3 +1,5 @@
+import {SPRING,springState,springKey} from './game/willow-spring.ts';
+import {openSpring,storyBookmark} from './ui/willow-spring.ts';
 import {advanceRally,inReach,serve,swing,winner} from './game/orchard-volley.ts';
 import {planterTenant} from './ui/mouse-hearing.ts';
 import {roomSample} from './ui/workshop-plan.ts';
@@ -272,7 +274,7 @@ const morningStorage={
 let morning:MorningRead=townMode?{status:'unavailable',record:null}:readFirstMorning(morningStorage);
 let morningWriting=false;
 const resting=()=>morning.record?.phase==='bed';
-const session = new Session(townMode?null:morning.record?.saved??stored,townMode?undefined:[...ORCHARD_STOPS,...POND_WATCH_STOPS,PUMPWORKS_DOOR,MOSSBANK_ROAD],!townMode);
+const session = new Session(townMode?null:morning.record?.saved??stored,townMode?undefined:[...ORCHARD_STOPS,...POND_WATCH_STOPS,PUMPWORKS_DOOR,MOSSBANK_ROAD,SPRING],!townMode);
 session.sharedPumpworks=townMode;
 const fieldSave=townMode?null:readPumpworks(morningStorage);
 if(fieldSave?.ok&&fieldSave.state.recovering)session.enter('lodging',LODGING_BEDSIDE);
@@ -1756,6 +1758,31 @@ const pumpworks=createPumpworks({
 }:undefined);
 if(!townMode)scene.consumeStep=pumpworks.consumeStep;
 scene.pumpworksState=pumpworks.current;
+function springHost(){
+ return {
+  body,storage:morningStorage,open:openPanel,close:closePanel,
+  here:()=>session.room==='square'&&session.nearby()?.id===SPRING.id,
+  walk:goNamedDestination,
+  post:()=>goNamedDestination('square','courier',()=>parcel?.show('courier')),
+  recover:()=>{
+   if(pumpworks.current()?.recovering)pumpworks.show(session.room==='lodging'?'bed':'bench');
+   else findSoloSatchel();
+  },
+  loom:()=>scene.onMarketTap?.('loom'),
+  wax:()=>candleState(morningStorage)==='comb'?goNamedDestination('workshop','bench'):
+    goNamedDestination('trail',INKWOOD_BRIAR_PATH.id),
+  sound:music.cue,
+  changed:(message:string)=>{
+   scene.spring=springState(morningStorage);wakeRender();feedback.textContent=message;
+  },
+ };
+}
+if(!townMode){
+ scene.spring=springState(morningStorage);
+ window.addEventListener('storage',e=>{
+  if(!e.key||e.key.startsWith(springKey)){scene.spring=springState(morningStorage);wakeRender();}
+ });
+}
 scene.pumpworksEncounter=pumpworks.encounter;
 scene.onHopperStrike=pumpworks.strike;
 scene.onLowerStrike=()=>{
@@ -1976,6 +2003,7 @@ const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,rugs:townMode?undefined
  const clothing=town?tailoringBagCards(town,()=>showTailoring(sewingHost,town,true),()=>showWorkshopCoat(sewingHost,town),()=>showCape(sewingHost,town),sewingDyeRoute)??[]:[];
  return [...field,...clothing,...(town?[mosswalkBootsCard(town),waterlinePinCard(town)]:soloFootwear().receipt?[soloBootsCard(soloFootwear,changeSoloBoots)]:[])];
 },parcelJournal:()=>{
+ if(!townMode)storyBookmark(springHost());
  offerTrailMap();
  parcel?.link('journal');
  tea?.link('journal');
@@ -3447,6 +3475,7 @@ scene.onFloat=(cast,ready)=>{
  goNamedDestination('square',post.id,open);
 };
 function activate(stop: Stop,hook?:NonNullable<RiverSurvey['cast']>) {
+ if(!townMode&&stop.id===SPRING.id){openSpring(springHost());return;}
  if(companyMode&&stop.id==='commons-meadow'){
   feedback.textContent='Spark strikes. Echo adds four to the next hit. Shelter counters lightning.';
   return;

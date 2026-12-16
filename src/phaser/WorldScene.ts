@@ -1,4 +1,5 @@
 import {inReach} from '../game/orchard-volley.ts';
+import {WillowSpring} from './WillowSpring.ts';
 import {OrchardBat} from './OrchardBat.ts';
 import {nearbyInk} from './StreetDetail.ts';
 import {exposedCheek} from '../game/overtime.ts';
@@ -295,6 +296,8 @@ export class WorldScene extends Phaser.Scene {
   volley?:import('../game/orchard-volley.ts').Rally;
   onApple?:()=>void;
   private fruitArt?:OrchardBat;
+  spring:import('../game/willow-spring.ts').SpringState='dry';
+  private well?:WillowSpring;
   moleRun?:MoleRun;
   private moleArt?:MoleDig;
   hartInput?:{targets:()=>number;participating:()=>boolean;contact:(move:import('../game/stormhart.ts').Move)=>void};
@@ -2434,7 +2437,7 @@ export class WorldScene extends Phaser.Scene {
     this.moths=undefined;
     this.briarGate=undefined;this.briarGarland=undefined;this.guildCloth=undefined;
     this.gulls=undefined;
-    this.ford=undefined;this.scouting=false;this.teaCase=undefined;this.visitorAnimal=undefined;this.leafTrail=undefined;this.stumpMole=undefined;this.fruitArt=undefined;this.volley=undefined;this.moleArt=undefined;this.moleRun=undefined;this.trailSeals.clear();this.parcelNest=undefined;this.nightCourier=undefined;this.caveArt=undefined;this.bankRun=undefined;this.tideBrooch=undefined;this.cuffView=undefined;this.cuffDesign='';this.sashView=undefined;this.sashDesign='';this.stamp=undefined;
+    this.ford=undefined;this.scouting=false;this.teaCase=undefined;this.visitorAnimal=undefined;this.leafTrail=undefined;this.stumpMole=undefined;this.well=undefined;this.fruitArt=undefined;this.volley=undefined;this.moleArt=undefined;this.moleRun=undefined;this.trailSeals.clear();this.parcelNest=undefined;this.nightCourier=undefined;this.caveArt=undefined;this.bankRun=undefined;this.tideBrooch=undefined;this.cuffView=undefined;this.cuffDesign='';this.sashView=undefined;this.sashDesign='';this.stamp=undefined;
     if(this.room!==MOONPOOL&&!isLowerRoom(this.room)&&this.room!==BRIAR_HOLLOW)image(this.room==='neighborhood'?'connected-streets':this.room==='square'?'variety-town-terrain':this.room==='garden'?'garden-ground':this.room==='lodging'?'lodging-rented-room':this.room==='trail'?TRAIL_ART.ground:this.room==='glasshouse'?'glasshouse-interior':this.room==='pumpworks'?'pumpworks-floor':this.room==='mossbank'?'mossbank-ground':this.room==='hidden-valley'?'valley-ground':this.room.startsWith('home')?homeGround:'ground-workshop',0,0,-1000);
     const markSign=<T extends Phaser.GameObjects.Text|Phaser.GameObjects.Image>(sign:T)=>{
       this.flightSigns.push(sign);
@@ -2455,6 +2458,7 @@ export class WorldScene extends Phaser.Scene {
         const {x,y}=PUMPWORKS_DOOR.point;
         this.add.image((x+.5)*TILE,y*TILE,'pumpworks-hatch').setOrigin(.5,.96).setDepth(y*TILE);
         waySign(x+.5,y+.85,'The Pumpworks');
+        if(this.session.hasLodging)this.well=new WillowSpring(this);
       }
       this.occluders.push(...drawTownCommons(this,this.commonsSigns,this.pondWatchEnabled,currentActor,()=>!!this.volley));
       this.shelters=this.occluders.filter(o=>o.stall);
@@ -3501,7 +3505,7 @@ export class WorldScene extends Phaser.Scene {
       floorX:this.hopperShadow.x,floorY:this.hopperShadow.y+3,bodyHeight:this.hopper.scaleY,
     }:null,
     pumpSealReady:this.pumpDrive?.sealReady??false,
-    pumpAngle:this.pumpDrive?.angle??null,
+    pumpAngle:this.pumpDrive?.angle??null,spring:this.well?this.spring:null,
     hopperPose:this.hopper?.visible?Number(this.hopper.frame.name):null,
     practiceBandWeapon:this.practiceBandWeapon,
     practiceBandReach:this.practiceBandReach,
@@ -3723,6 +3727,7 @@ export class WorldScene extends Phaser.Scene {
     this.paintOrdinaryBench();
     this.paintSewingTable();
     this.paintOrchardTags();
+    this.well?.paint(this.spring,!!this.pumpworksState?.()?.reported,this.ambientMs,this.ambientEnabled,this.session.position);
     if(this.volley){
       this.fruitArt??=new OrchardBat(this);
       this.fruitArt.paint(this.volley,this.session.position,this.ambientMs,this.ambientEnabled);

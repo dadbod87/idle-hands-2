@@ -78,3 +78,38 @@ test('a plate needs the signed receipt, a print needs its plate, and a new print
  assert.equal(storage.getItem(WORKSHOP_PRINT_KEY),'night-shift');
  assert.ok(setWorkshopPrint(wall,'marigold',earned));
 });
+
+import {balanced,lead,restoreSpring,springKey,springState,SPRING} from '../src/game/willow-spring.ts';
+import {freshPumpworks,PUMPWORKS_KEY} from '../src/game/pumpworks.ts';
+import {PUMPWORKS_DOOR} from '../src/game/pumpworks-room.ts';
+test('Willow spring remembers the survey and a permanent repair through detours and rematches',()=>{
+ const s=post(),field={...freshPumpworks(),rod:'equipped',satchel:'carried',oatcake:'packed',cleared:true,reported:true};
+ s.setItem(PUMPWORKS_KEY,JSON.stringify(field));
+ assert.equal(lead(s),'pip');
+ for(const mark of ['pass','lookout','trailhead','delivered','receipt'] as const)assert.ok(recordParcel(s,mark));
+ assert.equal(lead(s),'wheel');
+ assert.ok(!balanced(['left','right','left','right']));
+ assert.ok(!restoreSpring(s,'flow',['bottom','left','top','right']));
+ assert.equal(springState(s),'dry');
+ assert.ok(restoreSpring(s,'flow',['bottom','top','right','left']));
+ assert.ok(!restoreSpring(s,'flow',['top','bottom','left','right']));
+ assert.equal(lead(s),'roof');
+ assert.ok(!restoreSpring(s,'sail'));
+ s.setItem('ih2:solo:loom:v1:shuttle:1','1');
+ assert.ok(restoreSpring(s,'sail'));
+ s.setItem(PUMPWORKS_KEY,JSON.stringify({...field,cleared:false,rematch:true}));
+ assert.equal(lead(s),'return');
+ assert.ok(!restoreSpring(s,'lantern'));
+ assert.equal(springState(s),'sail');
+ s.setItem(springKey,'future');
+ assert.equal(lead(s),'unknown');
+ assert.ok(!restoreSpring(s,'flow',['left','right','bottom','top']));
+ assert.equal(s.getItem(springKey),'future');
+});
+test('Willow spring and hatch keep independent approaches',()=>{
+ const a=new Session(undefined,[PUMPWORKS_DOOR,SPRING],true);
+ for(const stop of [PUMPWORKS_DOOR,SPRING]){
+  a.enter('square',stop.point);
+  assert.equal(a.nearby()?.id,stop.id);
+ }
+});

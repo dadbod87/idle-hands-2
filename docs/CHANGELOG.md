@@ -1,3 +1,7 @@
+## December 16 · Grounds for complaint
+
+Line up two crystals and draw the Toll Mole through them with your footsteps. Take the Rootglass to Nell. Back in the square, Pip holds up a letter, Marlow has a ledger to clear and Jun has opinions about your new brasswork.
+
 ## December 16 · Field work
 
 Bind the Bailiff’s leaf at the press. Follow the tracks and tap a fox, owl or snail to approach. Take a sketch to the restored forge for a personal brass design. The Raincoat snail has finally left a mark that does not wash off.

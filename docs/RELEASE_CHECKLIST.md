@@ -1,5 +1,9 @@
 ## December 16 · Upper Pumpworks
 
+- [x] Check all three engraved animal greetings and the reduced-motion turn from work.
+- [x] Exercise both Rootglass routes, defeat, retry, exit, direct tap and simulated controller.
+- [ ] Test discovery of both crystal angles on a phone without coaching.
+
 - [x] Verify the normal cut-in, landing counter, defeat and retry on 01c7f132.
 - [x] Check the disposable database and restart on 01c7f132.
 - [x] Simulate forward guard break, pursuit, separate residents and repeat requests.

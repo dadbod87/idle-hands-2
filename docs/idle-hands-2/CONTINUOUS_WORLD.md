@@ -1,5 +1,7 @@
 # A living world • permanent direction, December 15
 
+**Personal action on a shared path.** Keep local turns, hand gestures and recognition separate from authoritative NPC feet. The solo Toll Mole paints a temporary dig over the Inkwood bend. Leaving removes it. Keep any future shared dig personal until movement, surface contacts, reward replay and reconnect have server coverage.
+
 **Restoration and travel.** The Pumpworks is the first return walk from a defeated creature through a restored machine to a working forge. Keep the claimant’s progress separate from the camera, preserve the idle alternative and validate shared orders on the server before adding that option to multiplayer.
 
 Nick and Athena set three pillars in priority order. Judge every new system by what it adds to one of them and how it connects to another.

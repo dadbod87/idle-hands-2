@@ -89,3 +89,25 @@ From a copy of the fresh trail checkpoint, sample the screen coordinates of the 
 | 1280 × 800 | 560, 459 | 560, 459 | 560, 459 |
 
 The controls are laid out before the first clearing paint. On all three sizes the first presented target stayed within two pixels over six frames and the original point reached the press at full health. 22 Chromium cases passed across the clearing, controller emulation and Inkwood. Four more passed across the deferred workshop, resized canvas and ford reversals. No deliberate transition delay. The earlier failed test targeted the old trail camera even before the first clearing frame, so the layout change alone does not account for the full error.
+
+## Morning baseline and first trip
+
+The isolated 01c7f132 checkout completed three Chromium shards (247, 144 and 222 passed) and a disposable PostgreSQL run (1,397 passed, zero skipped, three restart checks). Local wall clock 07:09–08:32 Pacific. This baseline includes the Hopper interrupt. It predates the other December 16 mechanics. Keep the final build results separate.
+
+The fresh automated Chrome run from the cbc9dc52 portable directory used an offline touch viewport at 360 × 740. It entered through The Last Ferry with voice, got through town, the workshop, Briar and the bound leaf, recorded a snail, returned via the press and reached Moonpool. It played the original dig and continued through weaving and the bank. Minute eight found one radish and one planter on reload. No route exceptions. Automation can navigate by button names, so this leaves uncoached discovery open.
+
+## People in the square · 279ab06d
+
+A passing resident interrupts Marlow’s paperwork, Pip’s letters or Jun’s gardening. The pose is personal to the viewer. Tools have no hitboxes. A visitor wearing engraved brass gets a remark from Jun about the actual animal, even with a newer sketch. Taking off the piece restores the latest sketch story. No visit counter or changed parcel progression.
+
+Five news checks and six production browser cases passed, including three separate die orders reloaded before visiting Jun. The recognition test positions the player at Jun after the save. Earlier attempts changed position before the unload save or expected a name on an Inspect button. The corrected test waits for Jun as the actual nearby stop. Private Neighbors captures use identical standing points, a 390 × 720 touch viewport and reduced motion.
+
+## Stomp at the stump · c14a8255
+
+When the receipt is filed, tap the survey goggles on the bend or inspect the stump and choose Lure the mole. Move past a green outcrop until it catches the light. Stomp with the action button, E, A or RB. The mole commits to the sound. A seam in the way takes the hit. You can also escape a poor angle by moving before the earth erupts. Two bumps end the run. Walk off the bend to disengage. Both outcrops can lead, even in reduced motion.
+
+The personal solo encounter runs on the trail, with no new navigation, collision, currency, stock or transport. On victory replay the committed positions and landings before filing the existing Rootglass bit. A second win cannot create a second crystal. Keep the turn-based dig available. Keep the shared trial authoritative and independent.
+
+Five Node cases cover the original dig, both orders, repeated seams, arrival protection, losses, corrupt reward and replay. An early browser repeat polled presentation before boot. After waiting for the camera the intermediate build passed twelve repeats. On c14a8255 the eight production cases cover 320 portrait defeat and retry under reduced motion, 667 landscape direct start, 1280 keyboard, cancellation and reapproach, a simulated controller stick with both action edges, and four existing puzzle routes. Local Chrome automation, no hardware or uncoached session. Private Toll-Mole.webm shows a prepared save starting at the stump, the two plays and the reward in the pre-direct-entry version. Offline decoded 540 × 840, 11.119 seconds with game sound.
+
+At c14a8255 the regular test command passed 1,185 and skipped 86. Build, design anchors, 195-task roadmap validation, 10 tracker cases and 40 pinned guide files passed. Database-dependent checks require the separate disposable suite.

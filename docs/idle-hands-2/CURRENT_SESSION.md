@@ -1,3 +1,7 @@
+## December 16 · Bring the work home
+
+Read the [morning evidence](../evidence/IH2-248/DEC16.md) first. Preserve 279ab06d and c14a8255 or newer. Follow a receipt to the goggles on the trail, break both seams with sound and take the single Rootglass entitlement to Nell. Test how readily someone can read the sparkle while planning a second approach. Also return to Jun wearing an engraved vest. Keep IH2-248 open for an uncoached session. The completed baseline browser sweep is on 01c7f132.
+
 ## December 16 · Sketch to brass
 
 The latest solo path leads from a Briar bout to the woodland press. Bind the guide, observe an animal, then align its die at the restored Dry-side forge on a brass order. The mark follows the vest through Bag, the portrait and walking. Keep the idle and unengraved routes, never spend the original print or give extra ranks for changing a design. Preserve old builds and profiles separately. Compare the short landscape bench and inspect the latest [evidence](../evidence/IH2-248/DEC16.md).

@@ -1,5 +1,9 @@
 # December 15 · A trip worth making
 
+## Let characters recognize the work
+
+Jun checks the equipped brass motif against the sketchbook. The reaction gives way to earlier news when the player changes kit. The Toll Mole can be challenged directly from the path after the parcel receipt. Both ways of earning Rootglass feed the same loom and lamp. No second token or compulsory dig.
+
 ## A sketch is a recipe
 
 The bound leaf carries tracks into Inkwood. A finished page can supply a die for the brass plate on a riveted vest. Keep each animal identifiable at travel scale and avoid requiring an extra copy of an earned illustration. Solo only until towns own and verify the same evidence.

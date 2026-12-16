@@ -1,3 +1,7 @@
+## December 16 · Work in the square and on the trail
+
+Residents now turn to their viewer. Jun recognizes an engraved animal when its brass vest is worn. The Toll Mole has a solo field route on the existing Inkwood bend. Tap the goggles after the parcel receipt or inspect the stump. The original dig remains available. Either route unlocks the same Rootglass.
+
 ## December 16 · Field guide
 
 Solo tracking, named animal calls and sketch dies now connect Briar, Inkwood and the forge. Keep the separate December 15 profile for older readers. An engraved brass order, like a water-driven vest, needs the newer reader.

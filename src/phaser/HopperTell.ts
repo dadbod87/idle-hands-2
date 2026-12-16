@@ -129,3 +129,31 @@ export function ventJet(g:Phaser.GameObjects.Graphics,side:number,elapsed:number
  const r=5+t*18;
  g.lineStyle(3,0xffefae,1-t).strokeCircle(x,y,r);
 }
+
+// A cattail unfolds above the far side of the shell. Crack the reed
+// into two bent halves and let the fluff blow free on a successful hit.
+export function paintReed(g:Phaser.GameObjects.Graphics,side:number,age:number,reduced:boolean){
+ const split=age>=0,u=split?(reduced?.55:Math.min(1,age/.54)):0;
+ const x=side*31,y=-42;
+ if(!split){
+  g.fillStyle(0xffdc58,.25).fillCircle(x,y,19);
+  g.lineStyle(5,0x322833).lineBetween(side*20,-19,x,y);
+  g.lineStyle(2,0xb4d360).lineBetween(side*20,-19,x,y);
+  g.lineStyle(3,0xfffaca).lineBetween(x+side*13,y,x+side*19,y-2).lineBetween(x,y-16,x+2,y-21);
+ }
+ if(!split){
+  g.fillStyle(0x193b32).fillTriangle(x-3,y+12,x-18,y,x-6,y+17).fillTriangle(x+2,y+17,x+15,y+1,x+10,y+17);
+  g.fillStyle(0xb9df79).fillTriangle(x-4,y+13,x-13,y+5,x-7,y+14).fillTriangle(x+5,y+15,x+12,y+6,x+8,y+15);
+ }
+ for(const d of [-1,1]){
+  const a=x+d*19*u,b=y+(d*6+31)*u-18*Math.sin(u*Math.PI)+d*5;
+  g.fillStyle(0x432e29).fillEllipse(a,b,16,19);
+  g.fillStyle(0xdc7824).fillEllipse(a,b,12,15);
+  g.fillStyle(0xffdf68).fillEllipse(a-1,b-1,10,12);
+  g.fillStyle(0xfffee6).fillEllipse(a-3,b-3,4,6);
+ }
+ if(split)for(let i=0;i<10;i++){
+  const a=i*2.39,r=9+u*(15+i*3);
+  g.fillStyle(0xfff6c7,1-u).fillEllipse(x+Math.cos(a)*r,y+Math.sin(a)*r*.6-u*15,5,3);
+ }
+}

@@ -1453,21 +1453,30 @@ for(const [width,height] of [[320,640],[667,375],[1280,800]] as const){
 }
 
 test('Overtime · rejected shortcuts leave a buffered Step intact',async({page})=>{
+ // A rod at this distance can legitimately vent the cheek. The bow
+ // cannot, so Space and the full-health snack are both rejected.
  await page.addInitScript(()=>{
   localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'pumpworks',position:{x:15,y:9}}));
-  localStorage.setItem('ih2:pumpworks:v1',JSON.stringify({version:1,revision:22,health:8,rod:'equipped',
+  localStorage.setItem('ih2:pumpworks:v1',JSON.stringify({version:1,revision:22,health:8,rod:'packed',bow:'equipped',
    oatcake:'packed',satchel:'carried',fight:{health:9,dry:true},recovering:false,cleared:false,
    reported:true,rematch:true,overtime:true}));
  });
  await page.goto('/?sky-study=1&phase=day&weather=clear');
  const step=page.locator('button[aria-keyshortcuts=Q][data-skim]:visible');
- await page.locator('[data-phase=windup][data-pattern=lunge]').waitFor();
+ // Leave a few frames of headroom. The Step cooldown is wall time,
+ // but the rush advances by at most 65 ms per frame on slow devices.
+ // Step midway into this lunge, before the late skim can refund it.
+ await page.waitForFunction(()=>{
+  const m=(window as Window&{__pilot?:Pilot}).__pilot?.pumpworksMotion()?.hopper;
+  return m?.phase==='windup'&&m.pattern==='lunge'&&m.elapsed>=.37&&m.elapsed<.62;
+ },undefined,{timeout:4000});
  await page.keyboard.press('q');
  await expect(step).toBeDisabled();
  // Send the inputs together on the first eligible splash frame, inside 140 ms.
  await page.waitForFunction(()=>{
   const step=document.querySelector<HTMLButtonElement>('[data-pattern=splash][data-phase=windup] button[aria-keyshortcuts=Q]:enabled');
   if(!step||parseFloat(step.style.getPropertyValue('--step-left'))<=0)return false;
+  if(document.querySelector('#pump-controls button[aria-keyshortcuts=Space]:enabled,#pump-controls button[aria-keyshortcuts=F]:enabled'))return false;
   for(const [key,code] of [['q','KeyQ'],[' ','Space'],['f','KeyF']])
    window.dispatchEvent(new KeyboardEvent('keydown',{key,code,bubbles:true}));
   return true;
@@ -1968,3 +1977,58 @@ for(const [width,side] of [[360,1],[667,-1],[1280,1]] as const){
   }finally{await p.close();}
  });
 }
+
+for(const mode of ['touch','keyboard','cancel'])test('Spring reed before takeoff · '+mode,async({browser},info)=>{
+ const touch=mode==='touch';
+ const page=await browser.newPage({hasTouch:touch,viewport:touch?{width:320,height:640}:{width:1280,height:800},reducedMotion:touch?'reduce':'no-preference'});
+ try{
+  await page.addInitScript(()=>{
+   localStorage.setItem('ih2:world-effects','off');
+   localStorage.setItem('ih2:local-music','off');
+   if(localStorage.getItem('ih2:pumpworks:v1'))return;
+   localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'pumpworks',position:{x:16.2,y:9.75}}));
+   localStorage.setItem('ih2:pumpworks:v1',JSON.stringify({
+    version:1,revision:1,health:8,rod:'packed',bow:'equipped',oatcake:'packed',satchel:'carried',
+    fight:{health:9},recovering:false,cleared:false,reported:false,rematch:false,
+   }));
+  });
+  await page.goto('/?sky-study=1&phase=day&weather=clear');
+  await page.addStyleTag({content:'.pump-readout,#feedback{visibility:hidden!important}'});
+  const point=async(x:number,y:number)=>page.evaluate(({x,y})=>{
+   const at=(window as Window&{__pilot:Pilot}).__pilot.screenPoint(x,y);
+   const rect=document.querySelector('canvas')!.getBoundingClientRect();
+   return {x:at.x+rect.left,y:at.y+rect.top};
+  },{x,y});
+  await expect.poll(async()=>(await read(page))?.combat.hopper.phase,{intervals:[16]}).toBe('windup');
+  const back=await point(16.2,11.15);
+  if(touch)await page.touchscreen.tap(back.x,back.y);else await page.mouse.click(back.x,back.y);
+  await expect(page.locator('#pump-controls .pump-readout')).toContainText('Snap the reed',{timeout:1200});
+  await expect.poll(async()=>(await read(page))?.walking,{intervals:[12],timeout:400}).toBe(false);
+  const reed=await point(17.15,7.13);
+  if(touch)await page.touchscreen.tap(reed.x,reed.y);else await page.keyboard.press('Space');
+  await expect.poll(async()=>(await read(page))?.combat.draw?.practice,{intervals:[16],timeout:290}).toBe(false);
+  if(mode==='cancel'){
+   await page.keyboard.down('ArrowLeft');
+   await page.waitForTimeout(190);
+   await page.keyboard.up('ArrowLeft');
+   await expect.poll(async()=>(await read(page))?.combat.draw).toBeNull();
+   await expect.poll(async()=>(await read(page))?.combat.hopper.phase,{intervals:[16]}).toBe('recover');
+   const missed=(await read(page))!;
+   expect(missed.combat.enemyHealth).toBe(9);
+   expect(missed.combat.hopper.reedSplit).toBeUndefined();
+   expect(missed.combat.hopper.counterUsed).toBe(false);
+   expect(missed.state.health).toBe(8);
+   return;
+  }
+  await page.screenshot({path:info.outputPath('draw.png')});
+  await expect.poll(async()=>(await read(page))?.combat.enemyHealth,{intervals:[16],timeout:900}).toBe(6);
+  const hit=(await read(page))!;
+  expect(hit.combat.hopper).toMatchObject({phase:'recover',counterUsed:true,reedSplit:1,aim:null});
+  expect(hit.state.health).toBe(8);
+  expect(hit.walking).toBe(false);
+  await page.screenshot({path:info.outputPath('split.png')});
+  if(touch)await page.touchscreen.tap(reed.x,reed.y);else await page.keyboard.press('Space');
+  await page.waitForTimeout(250);
+  expect((await read(page))!.combat.enemyHealth).toBe(6);
+ }finally{await page.close();}
+});

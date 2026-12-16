@@ -17,6 +17,7 @@ export type FieldImpact={kind:FieldImpactKind;amount?:number;point:Point;until:n
 export const FIELD_IMPACT_MS=450;
 export type HopperMotion={
  // Local shift only. Never sent as an action or written to the field save.
+ reedSplit?:-1|1;
  intake?:Point;vented?:-1|1;
  chained?:true;secondRush?:true;rebound?:Point;
  returning?:boolean;feet:Point;phase:Phase;pattern:'lunge'|'splash';elapsed:number;aim:Point|null;origin:Point|null;
@@ -143,7 +144,13 @@ export function stepHopper(state:HopperMotion,player:Point,seconds:number,enemyH
    }):nextState,
     landed?(active.guard>0?'braced':splash?'splash':'hit'):null);
   }
-  case 'recover':return result(active.elapsed>=timing.restSeconds?setPhase(active,'chase'):active);
+  case 'recover':{
+   if(active.elapsed>=timing.restSeconds){
+    delete active.reedSplit;
+    return result(setPhase(active,'chase'));
+   }
+   return result(active);
+  }
  }
 }
 

@@ -77,3 +77,28 @@ test('Closing on the flank respects each weapon and leaves a pure sidestep for t
  const pass={...m,phase:'charge' as const,feet:{x:16,y:9.45},elapsed:.255};
  assert.notEqual(swingFieldWeapon(pass,{x:17.26,y:9.6},'rod')?.hit,'counter');
 });
+
+import {canDrawOnReed,snapReed} from '../src/game/spring-reed.ts';
+test('A straight retreat exposes the spring reed and a finished draw spends one opening',()=>{
+ for(const sign of [-1,1]){
+  const feet={x:16,y:8},aim={x:16+1.65*sign,y:8},back={x:16+2.85*sign,y:8};
+  const m:HopperMotion={...freshHopper(),feet,aim,origin:feet,phase:'windup',elapsed:.39};
+  assert.ok(canDrawOnReed(m,back));
+  assert.equal(canDrawOnReed({...m,elapsed:.85},back),false);
+  assert.equal(snapReed({...m,elapsed:.24},back),undefined);
+  for(const bad of [aim,feet,{x:16,y:10.8},{x:back.x,y:9},{x:16+4*sign,y:8}]){
+   assert.equal(snapReed(m,bad),undefined);
+  }
+  for(const change of [{guard:.1},{strikeCooldown:.1},{returning:true},{contact:true},{chained:true},{phase:'charge'},{pattern:'splash'},{aim:null},{origin:null}] as const){
+   assert.equal(snapReed({...m,...change},back),undefined);
+  }
+  const split=snapReed({...m,elapsed:.81},back)!;
+  assert.equal(split.reedSplit,-sign);
+  assert.equal(split.counterUsed,true);
+  assert.equal(split.phase,'recover');
+  assert.equal(snapReed(split,back),undefined);
+  assert.equal(swingFieldWeapon(split,back,'bow'),null);
+  assert.equal(stepHopper({...split,elapsed:1.17},back,.05).motion.reedSplit,undefined);
+  assert.deepEqual(m.aim,aim);
+ }
+});

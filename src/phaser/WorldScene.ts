@@ -71,7 +71,8 @@ import type {Clock} from '../game/inkwood-clock.ts';
 import {squareFront} from './SquareFront.ts';
 import {paintShiftBell} from '../art/shift-bell.ts';
 import {RUGS,type Rug} from '../game/workshop-rugs.ts';
-import {ventJet,hopperOpening,drawLanding,hopperStride,hopperFlight,hopperTell,drawHopperTell} from './HopperTell.ts';
+import {canDrawOnReed} from '../game/spring-reed.ts';
+import {paintReed,ventJet,hopperOpening,drawLanding,hopperStride,hopperFlight,hopperTell,drawHopperTell} from './HopperTell.ts';
 import {HopperFall,hopperContact} from './HopperFall.ts';
 import {SplashGuide,splashReturn,lungeReturn} from '../game/sluice-route.ts';
 import {splashSign} from './SplashSign.ts';
@@ -1919,7 +1920,12 @@ export class WorldScene extends Phaser.Scene {
     this.hopper.setRotation(tell?.angle??recoil*.15*(feet.x<this.session.position.x?-1:1));
     const gills=this.hopperGills;
     const burst=motion?.vented&&motion.phase==='recover'&&motion.elapsed<.54?motion.vented:0;
-    if(gills&&burst&&motion){
+    if(gills&&visible&&motion?.reedSplit&&motion.phase==='recover'&&motion.elapsed<.54){
+      this.finSide=0;
+      gills.clear().setVisible(true).setPosition(x,y).setDepth(y+.1).setScale(1).setRotation(0);
+      paintReed(gills,motion.reedSplit,motion.elapsed,reduced);
+      if(!reduced)this.hopper.setRotation(.22*motion.reedSplit*Math.sin(Math.PI*motion.elapsed/.54));
+    }else if(gills&&burst&&motion){
       this.finSide=0;
       if(!reduced)this.hopper.setRotation(-burst*.24*Math.sin(Math.PI*motion.elapsed/.54));
       gills.setPosition(x,y).setDepth(y+.1).setScale(1).setRotation(0);
@@ -1929,8 +1935,11 @@ export class WorldScene extends Phaser.Scene {
       const side=kit&&motion&&state.overtime?exposedCheek(motion,this.session.position,kit,state.weaponPractice?.[kit],state.forge?.waterDriven):
        kit&&motion&&hopperFlank(motion,this.session.position,kit,state.weaponPractice?.[kit])?
         (this.session.position.x<feet.x?-1:1):0;
-      this.finSide=side;
+      const reed=kit==='bow'&&state&&!state.overtime&&!this.session.sharedPumpworks&&motion&&
+        (encounter?.draw?.reed||!encounter?.draw&&canDrawOnReed(motion,this.session.position,state.weaponPractice?.bow));
+      this.finSide=reed?(this.session.position.x<feet.x?1:-1):side;
       drawHopperTell(gills,tell,side);
+      if(reed)paintReed(gills,this.finSide,-1,reduced);
       if(tell)gills.setPosition(x,this.hopper.y).setDepth(y+.1).setScale(1,tell.height).setRotation(tell.angle);
     }
     const health=encounter?.enemyHealth;
@@ -2071,7 +2080,8 @@ export class WorldScene extends Phaser.Scene {
     if(bowShot){
       const fraction=Math.min(1,1-Math.max(0,bowShot.until-performance.now())/BOW_TRACE_MS);
       const x0=(bowShot.from.x+.5)*TILE,y0=(bowShot.from.y+.5)*TILE-21;
-      const x1=(bowShot.to.x+.5)*TILE,y1=(bowShot.to.y+.5)*TILE-21;
+      const snapped=motion?.reedSplit??0;
+      const x1=(bowShot.to.x+.5)*TILE+snapped*31,y1=(bowShot.to.y+.5)*TILE-(snapped?42:21);
       const tip=reduced?1:Math.min(1,fraction*1.6+.15),tail=reduced?0:Math.max(0,tip-.38);
       const sx=x0+(x1-x0)*tail,sy=y0+(y1-y0)*tail,ex=x0+(x1-x0)*tip,ey=y0+(y1-y0)*tip;
       const alpha=Math.max(.2,1-fraction);

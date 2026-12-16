@@ -1,3 +1,4 @@
+import {canDrawOnReed,snapReed} from '../game/spring-reed.ts';
 import {badgeURL} from '../art/field-imprint.ts';
 import {imprint,patterns,plateDie,names as dieNames} from '../game/field-imprint.ts';
 import {engravingBench} from './engraving-bench.ts';
@@ -415,7 +416,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    if(able())retryAt=performance.now()+1800;
   }
  }
- function attackWith(weapon:FieldWeapon,position:Point,practice:boolean,now:number){
+ function attackWith(weapon:FieldWeapon,position:Point,practice:boolean,now:number,reed=false){
   const profile=FIELD_WEAPONS[weapon];
   const target=practice?PRACTICE_BELL:hopper.feet;
   const marks=current()?.weaponPractice?.[weapon]??0;
@@ -439,6 +440,15 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    impact={kind:'bell',point:PRACTICE_BELL,until:now+FIELD_IMPACT_MS};
    host.cue('bell');
    return;
+  }
+  if(reed&&weapon==='bow'&&!remote&&!current()?.overtime){
+   const snapped=snapReed(hopper,position,marks,current()?.training);
+   if(snapped){
+    const previous=hopper;
+    hopper=snapped;
+    void combatAction('counter',previous);
+    return;
+   }
   }
   const attack=swingFieldWeapon(hopper,position,weapon,marks,current()?.training);
   if(!attack)return;
@@ -489,7 +499,10 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    stride.discard();
    if(state.fight&&!hopperFlank(hopper,context.position,weapon,state.weaponPractice?.[weapon])&&canQueueHopper(hopper,context.position,weapon,state.weaponPractice?.[weapon])){
     queued={weapon,revision:state.revision,expires:now+300};
-   }else if(weapon==='bow')draw={from:{...context.position},remaining:BOW_DRAW_SECONDS,practice};
+   }else if(weapon==='bow'){
+    draw={from:{...context.position},remaining:BOW_DRAW_SECONDS,practice};
+    if(!practice&&!state.overtime&&canDrawOnReed(hopper,context.position,state.weaponPractice?.bow))draw.reed=true;
+   }
    else attackWith(weapon,context.position,practice,now);
   }else if(state.fight&&action==='brace'){
    const next=braceForHopper(hopper,context.position);
@@ -514,10 +527,11 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    draw=null;
    return;
   }
-  draw={from,practice,remaining:draw.remaining-Math.min(.065,dt)};
+  draw={...draw,remaining:draw.remaining-Math.min(.065,dt)};
   if(draw.remaining<=0){
+   const reed=draw.reed;
    draw=null;
-   attackWith('bow',position,practice,now);
+   attackWith('bow',position,practice,now,reed);
   }
  }
  function strike(){input('strike');}
@@ -619,6 +633,7 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    fieldReach(weapon,Math.hypot(position.x-hopper.feet.x,position.y-hopper.feet.y),state.weaponPractice?.[weapon]):null;
   const counter=!weapon?'Equip gear':reach==='too-close'?'Step back':reach==='out-of-range'?'Move closer':
    loading||magazine?.rounds===0?'Reload':hopper.strikeCooldown>0?'Recovering':'Counter now';
+  const reed=!remote&&weapon==='bow'&&!state?.overtime&&!strikeDisabled&&canDrawOnReed(hopper,position,state?.weaponPractice?.bow);
   const flank=!!weapon&&!state?.overtime&&!strikeDisabled&&hopperFlank(hopper,position,weapon,state?.weaponPractice?.[weapon]);
   const canQueue=!remote&&state?.fight&&weapon&&!strikeDisabled&&canQueueHopper(hopper,position,weapon,state.weaponPractice?.[weapon]);
   const firstRush=state?.doubleTime&&hopper.pattern==='lunge'&&!hopper.secondRush;
@@ -626,11 +641,11 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
    hopper.pattern==='lunge'?'1/2 · ':'2/2 · ';
   const pair=state?.overtime&&state.fight&&windowCue&&windowCue.kind!=='counter'?
    beat+(windowCue.kind==='clear'?(firstRush?'Rush next':hopper.pattern==='lunge'?'Splash next':'Stay clear'):windowCue.kind==='guard'?'Braced':hopper.pattern==='lunge'?'Sidestep':'Run out'):null;
-  const status=unavailable?'Confirming field':queued?'Hit queued':vent?'Pop the cheek':pair?pair:flank?'Strike the fin':canQueue?'Queue hit':windowCue&&windowCue.kind!=='counter'?windowCue.text:
+  const status=unavailable?'Confirming field':queued?'Hit queued':reed?'Snap the reed':draw?.reed?'Hold still':vent?'Pop the cheek':pair?pair:flank?'Strike the fin':canQueue?'Queue hit':windowCue&&windowCue.kind!=='counter'?windowCue.text:
    draw?'Drawing bow':bonusBand?'Extra reach · +'+bonusBand:practice?(weapon==='bow'||weapon==='repeater'?'Try a shot':defensiveCast(weapon)?'Try a pulse':weapon==='pike'?'Practice band · thrust':'Try a swing'):
    bellReach==='too-close'?'Practice bell · step back':bellReach==='out-of-range'?'Practice bell · move closer':
    windowCue?.kind==='counter'?counter:hopper.guard>0?'Braced':text;
-  const hint=!!vent||flank||!!canQueue||!busy&&windowCue?.kind==='counter'&&counter==='Counter now'&&!draw;
+  const hint=reed||!!vent||flank||!!canQueue||!busy&&windowCue?.kind==='counter'&&counter==='Counter now'&&!draw;
   if(hint&&!host.controls.hasAttribute('data-counter-ready')&&host.combat().able&&!browserPaused&&!windowUnfocused)host.cue('opening');
   if(host.controls.hasAttribute('data-counter-ready')!==hint)host.controls.toggleAttribute('data-counter-ready',hint);
   const enemyHealth=hopper.phase!=='idle'?state?.fight?.health:null;
@@ -839,7 +854,8 @@ export function createPumpworks(host:Host,storage:Pick<Storage,'getItem'|'setIte
      add('Equip rod and take kit','issue');
     }else{
      const weapon=equippedFieldWeapon(state);
-     panel.append(paragraph(weapon==='bow'?'Stand still to draw the bow. The practice bell makes a good target.':
+     panel.append(paragraph(weapon==='bow'?remote?'Stand still to draw the bow. The practice bell makes a good target.':
+       'Stand still to draw. Back straight away as the Hopper crouches, then shoot the gold reed before it leaps.':
       weapon==='staff'?'Pulse at the practice bell. Catch the hopper open to push it back.':
       weapon==='stormglass'?'Try a pulse at the bell. Ground is available in Lower Pumpworks.':
       weapon==='repeater'?'Try three shots at the bell, then reload while walking.':

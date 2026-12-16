@@ -1,3 +1,7 @@
+## December 16 · Walk home with Hydraulic
+
+Resume feat/stormhart-footwork from the newest verified tip containing 5686697b. Read [the afternoon record](../evidence/IH2-248/DEC16-PM.md), STORY_AND_RESTORATION and the latest handoff. The solo spring arc now has a playable ending and a personal song afterward. Shared Atlas movement gets a guarded recovery. Keep IH2-248 open for uncoached and physical checks. Next, let a restored service visibly change an existing route home. Play both branches with a returning save before extending terrain. Keep the town, saves, fast controls, narration and remembered sound choices intact. No merge, deployment or portfolio work.
+
 ## December 16 · The second cup
 
 Resume feat/stormhart-footwork at a203299d or newer. See [afternoon evidence](../evidence/IH2-248/DEC16-PM.md). Read STORY_AND_RESTORATION before extending the campaign. Test a free detour and a later return. The two messengers are alternatives. Keep the whole site optional. Preserve the Atlas ending and local profiles. IH2-248 stays open.

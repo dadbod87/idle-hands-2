@@ -1,3 +1,7 @@
+## December 16 · A walk after the ending
+
+[December 16 evidence](evidence/IH2-248/DEC16-PM.md) covers the solo spring ending, companion, moving rod, high windows and one shared route recovery. Playable source 5686697b. The two spring chapters are a local arc. A complete campaign, whole-town liberation and shared restoration remain planned.
+
 ## December 16 · A personal homecoming
 
 [Fresh offline journey](evidence/IH2-248/DEC16-PM.md) from the narrated ferry to the recovered spring, Ivo and a workshop chime. The solo story resolves without resetting a character. Full campaign, shared recovery and settlement liberation remain future work.

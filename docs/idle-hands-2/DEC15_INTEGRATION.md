@@ -1,5 +1,9 @@
 # December 15 · A trip worth making
 
+## December 16 · From a tune to a traveling companion
+
+A workshop chime doubles as a song the player can perform on foot. The rescued ram remembers it. Keep the five-note public pond song independent. The sounding rod now rewards closing a short gap after sidestepping. Preserve immediate strikes in range, the bow interrupt, shared authority and reduced motion.
+
 ## December 16 · A craft you can hear
 
 The first homecoming ends at a real front door. Keep the player’s choice of messenger, awning and notes when adding new work after the story. Preserve the quiet route and both ongoing services.

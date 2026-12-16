@@ -1,5 +1,9 @@
 # A living world • permanent direction, December 15
 
+## December 16 · The mill and the meadow
+
+Use one ground definition for timber and water sounds, boot ripples and painted seepage. Retain pond and window light at the door, release both after traveling away and rebuild on re-entry. Verify against the presented room. On a corrected Atlas meadow trip, resume only the walk from the newly confirmed position. Never replay combat, an arrival action, trade or reward.
+
 ## December 16 · Walking home
 
 Start the door chime only on confirmed workshop entry. Render the chime from the stored phrase. Walking off or closing the tab never owes the player a second reward. A returning resident must have a settled pose on room rebuild, without repeating the first arrival.

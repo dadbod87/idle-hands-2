@@ -85,3 +85,31 @@ Local After-noon evidence includes Hydraulic, Homecoming and Story walk. The 12.
 ## Dry bank visibility · a203299d
 
 The east approach to the practice bell could put the trainee under the frame while the location card covered the forge. Hang the sign farther out, fade oak through the avatar and move the room name into the header. A first pass cut the 844 × 390 doubled-text canvas to 132 px. A shared line for the game and room titles restored the view. Sixteen targeted Pumpworks browser checks passed together after correction, covering the chase, loss, recovery, bow, earned range, Sluice Step, muted feedback and both far-bank clues. See Bell/before and Bell/after in the local handoff for matched frames.
+
+## An invitation after the ending · 0fbfc507
+
+A solo resident who sent Stamp can go back after Ivo arrives and help the ram. Make a workshop chime and untangle Hydraulic, in either order. Journal → Story → Call Hydraulic at the picnic pavilion. Choose to play your own four notes, then walk across the boards. Step off and back for a repeated note. Afterward the ram can graze or walk in the square behind you. The original five-note song, coastal friend and shared pavilion still have their own behavior. This is the end of the spring story. The full campaign and liberation of occupied towns remain future work in STORY_AND_RESTORATION.md.
+
+Six pavilion cases exercised the familiar and personal songs. An offline continuation of the same traveler who used the moth played the four notes, reloaded and switched the companion off and back on. The companion can lag behind on a tight reversal. Check following distance on real phones and with another companion before expanding it.
+
+## Move back into the swing · 024a016c and 09a3c0f3
+
+The first trip exposed an awkward miss just beyond the rod tip. After a clean solo Hopper leap, start a rod attack up to 0.85 tile short and close the distance within 360 ms. The character winds back and strikes only when the feet reach normal range. Retreat, loss of control, closing the opening, a new revision, changing weapon, guarding or expiry cancels. No automatic movement, bonus reach, new damage or extra input. A strike already in reach remains immediate. Existing fin, bow and splash responses and the shared server rules stay separate.
+
+The previous hand prop could stick out on the wrong side as the character turned past the enemy. Pivot from the painted grip and trail the brass cap toward contact. Seventeen automated browser cases covered touch, keys, reversed facing, oversteps, flank interrupts, bow and Step. In the 3366451c offline recording, a prepared rod carrier crossed the bridge, sidestepped two leaps, closed on each, ran out of a splash and returned for the third counter. Full health and six rod marks. That clip starts with gear issued. The independent ferry run below acquired gear normally.
+
+## High windows · 3366451c
+
+Cast light from the upper panes across the cutaway. Grates, worn stone, water sheen and wall shading stay below the characters and warnings. Planks, wet patches and ordinary stone select distinct existing footfalls. A small ripple follows a moving boot in shallow water unless motion is reduced. The shore and window paintings share one retention policy. Quick return kept both, walking away released both and re-entering restored them. Twelve browser cases passed alongside 23 focused rules checks. Local comparisons in High windows and Rod pair the same camera and counter scenario. Combat frames are captured live and can differ in timing.
+
+### Another fresh start
+
+Chrome offline with 360 × 740 touch emulation and keyboard shortcuts, fresh profile, no inventory, position or story seed. Started The-Last-Ferry.html, took Pip's parcel, reloaded at the stump, found the wren and returned the receipt. Borrowed gear and rang the bell. A premature swing missed. Opened the Journal in combat, resumed, cleared the Hopper and retrieved the seal. Repaired the wheel, learned Flying shuttle and stretched the sail. Solved the mirrors, brought Stamp to the story, welcomed Ivo, composed and heard a chime, reloaded, packed it and changed the tune. 239 seconds including automation pauses, no HTTP requests or page errors. This measures an informed script, not a new player's expected completion time.
+
+A copied snapshot of that character continued in another offline context. Freed Hydraulic, played the personal tune at the pavilion and verified the companion after reload. The 14.1 s encore and 11.94 s rod recordings use the game's audio bus. These are real rendered gameplay captures with automated input. The earlier 30-minute exploration and 405-second homecoming above remain separate evidence.
+
+## A correction on the way back · 5686697b
+
+The first ten-seat run reached victory, but one phone stopped short of the meadow after restart. The next ordinary run passed. A separate controlled 409 on the same walk reproduced the symptom at x 42.60, y 32.29. It does not prove the cause of the original interruption. On the patched client the same intervention continued to x 51.28 within 2.3 s and reached server-confirmed x 101, y 79.56. An active same-square Company guide to South Meadow can use the existing one-time Places recovery. Require the same service, resident and walk, foreground, no panel, no door and a fresh response within 1.5 seconds. Only the walk survives. Discard the callback. The returning phone test now injects that correction while the other player walks normally.
+
+The solo build excludes town mode. All 478 extracted files match by SHA-256 between 3366451c and 5686697b. The latter is the delivery candidate. No save migration was introduced for the recovery.

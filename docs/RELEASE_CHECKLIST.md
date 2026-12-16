@@ -1,3 +1,8 @@
+## December 16 · A walk after the ending
+
+- [x] Walk a fresh offline character through the spring story, reload, retune and continue from a copy of that save at the pavilion. Check the mill paintings on reversal and release.
+- [ ] Watch an uncoached newcomer find the bookmark, recognize the rod opening without sound, and return for the ram. Repeat on physical phone and controller. Retest a long session with real latency before considering consolidation.
+
 ## December 16 · The second cup
 
 - [x] Verify both messengers, a real return trip with the chime, saved mute, reload, packing and retuning. Check the dry bank with doubled text.

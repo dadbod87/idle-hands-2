@@ -1,3 +1,7 @@
+## December 16 · Four notes after the ending
+
+After Ivo returns, play the tune you hung at home by walking the pavilion keys. Hydraulic can follow you around the square. In the Pumpworks, hear the bridge turn from stone to timber, stir the puddles and strike as you close on the Hopper. A corrected Atlas walk to South Meadow can recover once.
+
 ## December 16 · Two cups at Willow spring
 
 Help Hydraulic in the meadow or take a quieter route into Moonpool. Bring Ivo home, compose four notes and hang them by your workshop door. The practice bell points across the bridge and the story remembers which bank you reached.

@@ -1,5 +1,9 @@
 # Decision log
 
+## December 16 · A useful ending
+
+Pay off the door composition a second time by playing it with movement. The invitation is optional, works whichever messenger came first and can be reversed without losing friendship. For a larger restoration, require a real change to local life and services at every phase. Never let credits, a guide or the owner of a shared objective lock another resident out of exploring.
+
 ## December 16 · Two routes to one arrival
 
 Allow a returning player to use a prior achievement on either route. Save the chosen messenger once, independently of a pet’s later location. Keep the door tune editable and preserve the original if an editor is stale.

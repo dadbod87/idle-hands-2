@@ -1,11 +1,12 @@
 import './preserves.css';
+import type {KitchenCue} from '../audio/pan-and-counters.ts';
 import {batches,makePreserve,pantry,type Batch,type Step} from '../game/hollow-preserves.ts';
 import {drawJar,drawFruit} from '../art/hollow-fruit.ts';
 
 type Host={
  storage:Pick<Storage,'getItem'|'setItem'>;body:HTMLElement;
  open:(name:string)=>void;atBench:()=>boolean;home:()=>void;outing?:()=>void;
- sound:(cue:'craft'|'gather'|'trade-rank')=>void;changed:()=>void;
+ sound:(cue:KitchenCue|'trade-rank'|'trade-mastery')=>void;changed:()=>void;
 };
 
 const motion:Record<Step,string>={
@@ -91,8 +92,10 @@ function cook(h:Host,id:Batch){
   if(!h.atBench()||!makePreserve(h.storage,id,steps)){
    note.textContent='Check the shelf and reopen the bench. No extra jar was made.';return;
   }
-  h.changed();h.sound('trade-rank');
+  h.changed();
   const stock=pantry(h.storage);
+  // The chime begins after a 240 ms rest, leaving the brass lid clear.
+  h.sound('jar-lid');h.sound(stock.blend?'trade-mastery':'trade-rank');
   note.textContent=stock.title+' · Preserving '+stock.rank+'/3. Your next Hollow oatcake restores up to '+stock.healing+' Health.'+
    (stock.blend?' The Bailiff has subpoenaed the spoon.':stock.rank===2?' Contempt of tart is ready to cook.':'');
   if(stock.ready.length)buttons(h,stock.ready);
@@ -102,7 +105,7 @@ function cook(h:Host,id:Batch){
   const next=recipe.steps[steps.length];
   if(!pot.isConnected||!next||!h.atBench())return;
   steps.push(next);
-  if(steps.length<recipe.steps.length)h.sound(next==='crush'?'gather':'craft');
+  if(next!=='seal')h.sound(next==='crush'?'crush-fruit':next==='slice'?'slice-fruit':'wooden-spoon');
   render();
  }
  action.onclick=()=>{if(!start)work();};

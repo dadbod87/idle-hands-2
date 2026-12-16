@@ -1,3 +1,4 @@
+import {actionSound,kitchen,counters} from '../src/audio/pan-and-counters.ts';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {WorldSounds,cueLane,effectChannel,rewardCue} from '../src/audio/world-sounds.ts';
@@ -58,12 +59,24 @@ test('combat warnings survive a swing, contact and an unrelated pickup',async t=
  sounds.setLevel('combat',0);
  await sounds.toggle();
  sounds.play('contact');
+ for(const cue of counters)assert.equal(sounds.play(cue),undefined);
  for(const cue of ['hart-echo','hart-dodge','hart-reflect'] as const)assert.equal(sounds.play(cue),undefined);
  assert.equal(active.size,0);
  sounds.play('field-rank');
  assert.equal(active.size,0);
  sounds.play('door');
  assert.equal(active.size,1);
+ for(const cue of kitchen){
+  assert.ok(sounds.play(cue));assert.equal(active.size,1);
+ }
+ sounds.setLevel('activity',0);
+ for(const cue of kitchen)assert.equal(sounds.play(cue),undefined);
+ sounds.setLevel('combat',1);
+ assert.ok(sounds.play('double-knock'));
+ const knock=[...active].at(-1);
+ for(const cue of counters){
+  assert.ok(sounds.play(cue));assert.ok(active.has(knock!));
+ }
  sounds.disable();
  assert.equal(active.size,0);
 });
@@ -162,4 +175,17 @@ test('woodland loans and repair stages use the same confirmed sounds in both mod
  assert.equal(cue('secure'),'gear-mesh');
  assert.equal(cue('finish'),'craft');
  for(const action of ['leave','detour','cross','preview'])assert.equal(cue(action),undefined);
+});
+
+test('pan and counter transients are bounded, distinct and have silent edges',()=>{
+ const lengths=new Set<number>();
+ for(const cue of [...kitchen,...counters]){
+  const clip=actionSound(cue,22050);
+  assert.equal(effectChannel(cue),kitchen.some(id=>id===cue)?'activity':'combat');
+  assert.ok(!lengths.has(clip.length));lengths.add(clip.length);
+  assert.equal(Math.abs(clip[0])+Math.abs(clip.at(-1)!),0);
+  let peak=0,energy=0;
+  for(const sample of clip){peak=Math.max(peak,Math.abs(sample));energy+=sample*sample;}
+  assert.ok(peak>.025&&peak<.32&&energy/clip.length>.00002,cue);
+ }
 });

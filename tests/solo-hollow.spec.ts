@@ -1,3 +1,5 @@
+import {kitchen,actionSound} from '../src/audio/pan-and-counters.ts';
+import {AUDIO_RATE} from '../src/design/audio-sketch.ts';
 import {test,expect} from '@playwright/test';
 import {revealPlace} from './helpers/places.ts';
 import {INKWOOD_BRIAR_PATH} from '../src/game/briar-hollow-room.ts';
@@ -277,6 +279,13 @@ for(const [width,height] of [[360,740],[667,375],[1280,800]])test('Preserving ·
  const journal=()=>page.locator('#journal').tap({timeout:4000});
  try{
   await page.addInitScript(position=>{
+   const played:number[]=[];
+   (window as any).preserveSounds=played;
+   const start=AudioBufferSourceNode.prototype.start;
+   AudioBufferSourceNode.prototype.start=function(...args:Parameters<typeof start>){
+    if(!this.loop&&this.buffer)played.push(this.buffer.length);
+    start.apply(this,args);
+   };
    if(sessionStorage.getItem('berry-trip'))return;
    sessionStorage.setItem('berry-trip','1');
    localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'trail',position}));
@@ -311,6 +320,8 @@ for(const [width,height] of [[360,740],[667,375],[1280,800]])test('Preserving ·
   for(const name of ['Slice across the plums','Press the blackberries down','Fold the fruit upward','Stir across the pan','Press the lid down'])
    await button(name).press('Enter',{timeout:3000});
   await expect(page.locator('#panel')).toContainText('Keeper of the Lid');
+  const heard=await page.evaluate(()=>(window as any).preserveSounds as number[]);
+  for(const id of kitchen)expect(heard,id).toContain(actionSound(id,AUDIO_RATE).length);
   await shot('finished');await tap('Close panel');
   await page.reload();
   await page.waitForFunction(()=>(window as any).__pilot?.metrics().presentation?.presentedRoom==='workshop',null,{timeout:9000});

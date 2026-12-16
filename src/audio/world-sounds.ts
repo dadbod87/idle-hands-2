@@ -1,3 +1,4 @@
+import {kitchen,counters,actionSound,type KitchenCue,type CounterCue} from './pan-and-counters.ts';
 import {calls,woodlandCall,type Call} from './inkwood-calls.ts';
 import {gullFlight} from './quay-gulls.ts';
 import {lampCrossing} from './lamp-crossing.ts';
@@ -15,12 +16,12 @@ import {FIELD_CUES,renderFieldCue,type FieldCue} from './combat-cues.ts';
 import {GARDEN_CUES,renderGardenCue,type GardenCue} from './garden-cues.ts';
 import {RIVER_CUES,renderRiverCue,type RiverCue} from './river-cues.ts';
 
-export type WorldCue = Call | 'gull-flight' | 'lamp-crossing' | ShuttleCue | Step | GearCue | CaveCue | 'door' | 'gather' | 'craft' | TradeCue | FieldCue | GardenCue | RiverCue | PondNote | 'picnic-chorus';
+export type WorldCue = KitchenCue | CounterCue | Call | 'gull-flight' | 'lamp-crossing' | ShuttleCue | Step | GearCue | CaveCue | 'door' | 'gather' | 'craft' | TradeCue | FieldCue | GardenCue | RiverCue | PondNote | 'picnic-chorus';
 
 export const EFFECT_CHANNELS=['combat','activity','weather'] as const;
 export type EffectChannel=typeof EFFECT_CHANNELS[number];
 export function effectChannel(cue:WorldCue):EffectChannel{
-  if(HEARING_CUES.some(c=>c===cue))return 'combat';
+  if(counters.some(c=>c===cue)||HEARING_CUES.some(c=>c===cue))return 'combat';
   return cue!=='equip'&&FIELD_CUES.some(c=>c===cue)?'combat':'activity';
 }
 export function cueLane(cue:WorldCue){
@@ -28,7 +29,8 @@ export function cueLane(cue:WorldCue){
   if(steps.some(step=>step===cue))return 'footfall';
   if(cue==='field-rank')return 'field-promotion';
   if(cue==='trade-rank'||cue==='trade-mastery')return 'promotion';
-  if(cue==='opening')return 'opening';
+  if(cue==='opening'||cue==='catch-cord')return 'opening';
+  if(cue==='light-prism'||cue==='cross-claws')return 'impact';
   if(cue==='tunnel-roll'||cue==='double-knock'||cue==='lunge'||cue==='double-croak'||cue==='splash'||cue==='briar-rustle'||cue==='sweep'||cue==='pressure')return 'warning';
   if(cue==='hart-reflect'||cue==='hart-dodge'||cue==='stamp'||cue==='seedpod'||cue==='contact'||cue==='block'||cue==='thud'||cue==='counter')return 'impact';
   return effectChannel(cue);
@@ -169,6 +171,7 @@ export class WorldSounds {
       add('door',hingedDoor(renderAccent('door'),AUDIO_RATE));
       for(const cue of ['gather','craft'] as const)add(cue,renderAccent(cue));
       for(const cue of ['trade-rank','trade-mastery'] as const)add(cue,renderTradeChime(cue,AUDIO_RATE));
+      for(const cue of [...kitchen,...counters])add(cue,actionSound(cue,AUDIO_RATE));
       for(const cue of FIELD_CUES)add(cue,renderFieldCue(cue,AUDIO_RATE));
       for(const cue of shuttleCues)add(cue,shuttleSound(cue,AUDIO_RATE));
       for(const call of Object.values(calls))add(call,woodlandCall(call,AUDIO_RATE));

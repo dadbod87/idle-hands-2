@@ -414,7 +414,7 @@ function forage(patch:Patch){
  if(!gatherFruit(morningStorage,fruit)){
   feedback.textContent='Could not confirm the fruit. Check your Journal.';return;
  }
- refreshJars();music.cue('gather');wakeRender();
+ refreshJars();music.cue('pluck-fruit');wakeRender();
  feedback.textContent=(fruit==='berry'?'Blackberries':'Gold plums')+' picked! Open Journal to cook preserves back home.';
 }
 if(localHollow){
@@ -2698,7 +2698,7 @@ const briarControls=new BriarControls(document.querySelector('#briar-controls')!
  focus:()=>!!localHollow?.focused,
  playFlash:until=>{
   if(!localHollow||localHollow.flashAt+320!==until)return false;
-  music.cue('glass-east');
+  music.cue('light-prism');
   return true;
  },
  cue:music.cue,
@@ -4103,13 +4103,13 @@ function tickBank(now:number){
  const next=advanceRun(run,session.position,elapsed);
  if(next.phase==='won'||next.phase==='lost'||next.phase==='left'){finishBank(next);return;}
  scene.bankRun=next;
- if(next.hooked&&!run.hooked)music.cue('warp-set');
+ if(next.hooked&&!run.hooked)music.cue('catch-cord');
  if(next.phase==='tell'&&canParry(next,session.position)&&!canParry(run,session.position))music.cue('opening');
  if(next.phase!==run.phase){
   if(next.phase==='tell')music.cue(next.second?'double-knock':'tunnel-roll');
   if(next.phase==='impact')music.cue(next.guard==='caught'?'warp-set':next.dodged?'stone-step':'claw-snap');
   if(next.phase==='return')music.cue(closeShave(next)?'root-chord':'glass-east');
-  if(next.phase==='counter')music.cue(next.hooked?'claw-snap':'paper-wings');
+  if(next.phase==='counter')music.cue(next.hooked?'cross-claws':'paper-wings');
  }
  if(next.phase==='counter'&&run.age<stampFlightMs&&next.age>=stampFlightMs)music.cue('wax-crack');
  const note=bankHint(next,session.position);

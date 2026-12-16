@@ -161,3 +161,11 @@ Automated in Chromium using an Inkwood pass at the Hollow sign, with no prior fr
 An earlier suite found two simulated DOM failures and a missing Path2D method. The ration now uses an explicit label and cobbles also draw without roundRect (de1862ff). After correction all 11 focused checks passed and npm test passed 1,191 with 86 conditional skips.
 
 The final focused production browser run passed 12/12, including the direct patch, all three cooking sizes and both controller Bailiff routes.
+
+## Listen for the lid
+
+Five short synthesized activity cues cover the fruit pluck, crush, slice, wooden spoon and lid. A 227 ms lid lands before the 240 ms delayed rank chord. The combat slider now owns the wrist cord catching, claws colliding and lens flash. Warnings keep their own voice. No third-party samples or new contexts.
+
+Nine mixer tests passed including independent mutes, warning survival and silent edges. Nine production browser journeys passed. Each of the three preserving runs logged the lengths of all five kitchen buffers starting. Peak magnitudes 0.108–0.170 for the eight source clips at 22,050 Hz. This does not measure perceived loudness.
+
+Recorded 540×840 offline browser runs with live game audio. The second Counterclerk cut includes the parry, cord and walking counter, 13.500 s video and 13.560 s audio. The second lens cut shows the jury, 8.703 and 8.760 s. Bramble to Bailiff walks from the safe posts through both crops, three jars, a return trip and a four-health recovery, 40.564 and 40.620 s. Chrome decoded and sought in all three. The starting profile had Inkwood access. The fights used existing pin or lens marks. No physical-device playtest.

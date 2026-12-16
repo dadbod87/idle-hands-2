@@ -31,7 +31,7 @@ function adapt(code,from,to){
 }
 function resolveSvg(code){
  const count=code.split('this.load.svg(').length-1;
- assert.equal(count,22); // OrchardCart draws the packing station without a separate SVG request.
+ assert.equal(count,20); // Garden approach art goes through the shared room texture cache.
  return code.replaceAll('this.load.svg(','portableSvg(this.load,');
 }
 const transform={

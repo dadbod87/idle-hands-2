@@ -119,3 +119,37 @@ test('the first town frame defers indoor garden files and the named walk waits f
   expect(errors).toEqual([]);
  }finally{release();await context.close();}
 });
+
+test('the rose gate opens, reverses and reuses the garden approach without entering on its own',async({page})=>{
+ const requests:string[]=[],errors:string[]=[];
+ page.on('request',r=>requests.push(new URL(r.url()).pathname));
+ page.on('pageerror',e=>errors.push(e.message));
+ await page.setViewportSize({width:390,height:844});
+ await page.addInitScript(()=>localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({
+  version:1,room:'square',position:{x:17,y:40},
+ })));
+ await page.goto('/?sky-study=1&phase=day&weather=clear');
+ await expect.poll(()=>page.evaluate(()=>(window as any).__pilot?.metrics().ready)).toBe(true);
+ const count=()=>requests.filter(url=>url==='/art/garden/garden-ground.svg').length;
+ expect(count()).toBe(0);
+ for(const key of ['ArrowUp','ArrowDown','ArrowUp']){
+  const toward=key==='ArrowUp';
+  await page.keyboard.down(key);
+  try{
+   await page.waitForFunction(up=>{
+    const {y}=(window as any).__pilot.snapshot().position;
+    return up?y<37.25:y>38.8;
+   },toward,{timeout:5000});
+  }finally{await page.keyboard.up(key);}
+  await expect.poll(async()=>(await visual(page)).doorOpening).toBe(toward?1:0);
+  expect((await snap(page)).room).toBe('square');
+  await expect.poll(count).toBe(1);
+  expect(requests).toContain('/art/allotment/study-meadow-detail.svg');
+  expect(requests).not.toContain('/art/garden/garden-radish-ready.svg');
+ }
+ await page.getByRole('button',{name:'Enter your allotment',exact:true}).click();
+ await expect.poll(async()=>(await snap(page)).room).toBe('garden');
+ await expect.poll(async()=>(await visual(page)).garden?.bedTextures).toEqual(Array(3).fill('garden-bed-empty'));
+ expect(count()).toBe(1);
+ expect(errors).toEqual([]);
+});

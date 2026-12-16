@@ -1,6 +1,10 @@
 import {worlds,type Point} from './world.ts';
 import {LODGING_BEDSIDE,LODGING_FRONT} from './lodging.ts';
 
+export const allotmentArt=[
+ ['garden-ground','/art/garden/garden-ground.svg'],
+ ['study-meadow-detail','/art/allotment/study-meadow-detail.svg'],
+] as const;
 export const boardingArt=[['lodging-rented-room','/art/lodging/rented-room.svg']] as const;
 export const joineryArt=[
  ['ground-workshop','/art/interiors/joinery-room.svg'],
@@ -48,6 +52,11 @@ export function arrivalStep(from:string,to:string,at:Point):ArrivalStep|undefine
   const dest=(inside?gate:end).arrival!;
   if(dest.x!==at.x||dest.y!==at.y)return;
   return {...dest,dy:inside?1.5:-1.15,duration:inside?360:305};
+ }
+ if(room==='garden'){
+  const dest=worlds[inside?'square':'garden'].stops.find(stop=>stop.id===(inside?'allotment':'garden-exit'))!.arrival!;
+  if(dest.x!==at.x||dest.y!==at.y)return;
+  return {...dest,dy:inside?1.25:-.65,duration:inside?320:224};
  }
  if(room!=='workshop'&&room!=='lodging')return;
  const inn=room==='lodging';

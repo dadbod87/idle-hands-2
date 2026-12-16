@@ -35,6 +35,8 @@ test('a latch and hinge add distinct accents to the door within the original voi
 
 test('only a supported crossing adds a last step, independent of progress or movement',()=>{
  for(const [from,to,at,sign] of [
+  ['square','garden',{x:9,y:14},1],
+  ['garden','square',{x:17,y:36.3},-1],
   ['square','trail',{x:9,y:22},1],
   ['trail','square',{x:25.5,y:12.6},-1],
   ['square','workshop',{x:9,y:11},1],

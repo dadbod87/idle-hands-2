@@ -2170,14 +2170,14 @@ export class WorldScene extends Phaser.Scene {
       this.activityLoading.add(key);
       this.loadTraveler(key,key);
     }
-    if(this.session.room==='garden')for(const key of ALLOTMENT_LAYERS)this.load.svg(key,`/art/allotment/${key}.svg`);
+    if(this.session.room==='garden')for(const key of ALLOTMENT_LAYERS)loadRoomArt(key,`/art/allotment/${key}.svg`);
     for(const key of gardenWorldAssets(this.session.room,rig)){
       if(key.startsWith('garden-actions-')){
         this.activityLoading.add(key);
         this.loadTraveler(key,key);
       }else{
         const directory=key==='garden-stake-forked'?'square':'garden';
-        this.load.svg(key,`/art/${directory}/${key}.svg`);
+        loadRoomArt(key,`/art/${directory}/${key}.svg`);
       }
     }
     if(this.loadingRoom==='glasshouse'&&!this.textures.exists('glasshouse-interior'))this.load.svg('glasshouse-interior','/art/glasshouse/interior.svg');
@@ -2349,6 +2349,7 @@ export class WorldScene extends Phaser.Scene {
       for(const [key,x,y,labelText]of [['garden-gate',17.5,36.5,'Allotment'],['garden-registry',20.5,36.5,'Displays'],['garden-field',12.5,37.5,'Field clippings'],['garden-stake-forked',11.5,26.5,'Forked stake'],['garden-stake-striped',18.5,39.5,'Marked stake'],['garden-stake-notched',35.5,39.5,'Notched stake']] as const){const meta=gardenArt(key),foot=meta.foot!;
         const fixture=this.add.image(x*TILE,y*TILE,key).setOrigin(foot.x/meta.width,foot.y/meta.height).setDepth(y*TILE);
         gardenTrim(this,fixture);
+        if(key==='garden-gate')this.thresholds.push(new ThresholdDoor(this,x*TILE,y*TILE,y*TILE,'garden'));
         const station=STAKE_IDS.find(id=>key==='garden-stake-'+id);
         if(station)this.surveyTags.set(station,surveyTag(this,fixture));
         // Leave the gate label clear of the top of the striped post.

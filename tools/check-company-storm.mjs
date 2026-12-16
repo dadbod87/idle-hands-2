@@ -174,4 +174,8 @@ try{
  }
  assert.deepEqual(errors,[]);
  console.log('Stormhart pair verified',process.argv.includes('--return')?'after host restart':'after victory');
-}finally{await browser.close();}
+}finally{
+ // Close both residents' live event streams before shutting down Chrome.
+ try{await Promise.all(browser.contexts().map(context=>context.close()));}
+ finally{await browser.close();}
+}

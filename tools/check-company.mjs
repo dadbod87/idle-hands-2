@@ -30,8 +30,16 @@ async function join(i){
  }
  await page.locator('[name=name]').fill(names[i]);
  await page.locator('[name=password]').fill(password);
+ // A correct navigation can precede the window load event by seconds on
+ // a crowded host. Measure it separately and still require a visible game.
+ const started=Date.now();
  await page.locator('form button').first().click();
- try{await page.waitForURL('**/play?**',{timeout:10000});await page.locator('#world canvas').first().waitFor({timeout:30000});}
+ try{
+  await page.waitForURL('**/play?**',{waitUntil:'commit',timeout:10000});
+  const committed=Date.now();
+  await page.locator('#world canvas').first().waitFor({timeout:30000});
+  console.log('seat',i+1,'commit ms',committed-started,'canvas ms',Date.now()-started);
+ }
  catch(error){console.log(i,(await page.locator('body').innerText()).slice(0,380));throw error;}
  if(!returning){
   await page.getByText('Walk to the work bench',{exact:true}).waitFor({timeout:15000});

@@ -50,6 +50,68 @@ export function gardenTrim(scene:Phaser.Scene,view:Phaser.GameObjects.Image){
    }
    for(let i=0;i<6;i++)leaf(14+i*5,99-i%2*5,i);
   }
+  if(source==='garden-field'||source.startsWith('garden-stake-')){
+   const field=source==='garden-field',base=field?62:100;
+   const oval=(x:number,y:number,rx:number,ry:number,fill:string,turn=0)=>{
+    c.fillStyle=fill;c.beginPath();c.ellipse(x,y,rx,ry,turn,0,Math.PI*2);c.fill();
+   };
+   const line=(path:string,color:string,width:number)=>{
+    c.strokeStyle=color;c.lineWidth=width;c.lineCap='round';c.stroke(new Path2D(path));
+   };
+   // Keep the original study silhouettes and their useful cuts exposed.
+   c.globalCompositeOperation='destination-over';
+   oval(w/2+3,base+2,field?52:39,field?15:9,'#35473544');
+   oval(w/2,base,field?50:32,field?14:8,'#80614390');
+   if(field)oval(55,53,47,15,'#89603caa');
+   c.globalCompositeOperation='source-over';
+   for(let i=0;i<14;i++){
+    const x=12+(i*23)%(w-24),y=base+(i*17%9)-4;
+    oval(x,y,2.2,1,'#4b4030a6');
+    oval(x-.4,y-.6,1.5,.7,'#edd99b9e');
+   }
+   if(field){
+    for(const [i,[x,y]] of [[18,59],[38,51],[60,63],[85,55]].entries()){
+     oval(x+4,y,12,3,'#3d322d77');
+     for(const side of [-1,1]){
+      const u=x+side*7,v=y-7;
+      oval(u,v,10,5,'#34493e',-side*.7);
+      oval(u,v-.8,9,4,'#54814e',-side*.7);
+      oval(u-side,v-2,7,1.5,'#a5bf69',-side*.7);
+     }
+     oval(x+2,y-11,3,8,'#426046',.12);
+     for(let j=0;j<6;j++)dot(x+3+Math.sin(j*1.047)*3,y-13+Math.cos(j*1.047)*3,2.6,i%2?'#fff4c5':'#f3bb63');
+     dot(x+3,y-13,2.1,'#a55933');
+    }
+    for(const x of [10,30,76,99])leaf(x,68,x);
+   }else{
+    if(source.endsWith('striped')){
+     line('M54 19L48 96','#5838269c',4);
+     line('M46 19L38 95','#ffd791',1.6);
+     for(const y of [37,52]){
+      const x=y===37?42:40;
+      c.save();c.translate(x,y);c.rotate(.13);
+      c.fillStyle='#673f2d';c.fillRect(-2,-4,17,9);
+      c.fillStyle='#efb446';c.fillRect(-2,-4,17,7);
+      c.fillStyle='#fff0b2';c.fillRect(-2,-4,13,2);
+      dot(11,0,1.5,'#84512a');c.restore();
+     }
+    }else if(source.endsWith('notched')){
+     line('M55 18V33M55 54V97','#5b352680',4);
+     line('M40 18V92M47 50H57','#f9c884',2);
+     line('M47 35H57M45 35V48','#513623',2);
+     oval(48,15,9,3,'#573e30');oval(48,14,8,2,'#e3bc83');oval(48,14,4,1,'#a36c43');
+    }else{
+     oval(63,13,5,2.6,'#f0c282',.48);
+     oval(27,22,4.5,2.3,'#f0c282',-.6);
+     line('M32 26L44 43M42 52L43 55','#67362d',1.3);
+    }
+    for(const x of [18,24,33,63,72,78])leaf(x,98-x%5,x+1);
+    for(const x of [30,56,66]){
+     oval(x,103,6,3.5,'#413f35');oval(x,102,5,2.8,'#898977');
+     oval(x-1,101,3,1,'#c8bd91');
+    }
+   }
+  }
   texture.refresh();
  }
  const {width,height}=view;
@@ -76,4 +138,85 @@ export function planterRim(scene:Phaser.Scene,view:Phaser.GameObjects.Image){
   g.fillStyle(0x39593b).fillEllipse(u,81,12,4);
   g.fillStyle(0x6d974d).fillEllipse(u-3,79,7,4);
  }
+}
+
+
+// A surveyor's ribbon points to an unrecorded cut. A punched brass tag
+// stays on the same post after inspection, even on a later visit.
+export function surveyTag(scene:Phaser.Scene,post:Phaser.GameObjects.Image){
+ const ink=scene.add.graphics().setPosition(post.x+1,post.y-32).setDepth(post.depth+.01);
+ let previous='';
+ return (accepted:boolean,recorded:boolean)=>{
+  const next=recorded?'filed':accepted?'wanted':'';
+  if(next===previous)return;
+  previous=next;
+  ink.clear();
+  if(!next)return;
+  ink.lineStyle(3,0x503326).lineBetween(-9,-1,11,-4);
+  ink.lineStyle(1.5,0xf1ca83).lineBetween(-9,-2,11,-5);
+  if(recorded){
+   ink.fillStyle(0x293c38).fillCircle(12,3,10);
+   ink.fillStyle(0x2a6956).fillCircle(12,3,8);
+   ink.lineStyle(1.5,0xe7ae52).strokeCircle(12,3,8);
+   ink.lineStyle(2.5,0xffedb4).lineBetween(8,3,11,6).lineBetween(11,6,16,0);
+  }else{
+   ink.beginPath().moveTo(7,-5).lineTo(27,-9).lineTo(22,-2).lineTo(29,2).lineTo(9,6).closePath();
+   ink.fillStyle(0xc55236).fillPath().lineStyle(1.5,0x43342f).strokePath();
+   ink.lineStyle(2,0xffcf7b).lineBetween(9,-4,24,-7);
+   ink.fillStyle(0xffde89).fillCircle(12,0,2);
+  }
+ };
+}
+
+// A worn garden path joins the main road. Ground only, with no change
+// to the walkable gate, study points or shared collision map.
+export function allotmentWalk(scene:Phaser.Scene,x:number,y:number){
+ const key='allotment-walk';
+ if(!scene.textures.exists(key)){
+  const tex=scene.textures.createCanvas(key,520,172);
+  if(!tex)return;
+  const c=tex.context;
+  c.translate(230,56);
+  const oval=(x:number,y:number,w:number,h:number,color:string,angle=0)=>{
+   c.beginPath();c.ellipse(x,y,w,h,angle,0,Math.PI*2);c.fillStyle=color;c.fill();
+  };
+  for(const [u,v,w,h] of [[-160,28,65,39],[8,-3,135,44],[218,1,65,28],[32,90,52,20]]){
+   const wash=c.createRadialGradient(u,v,1,u,v,w);
+   wash.addColorStop(0,'#364a3280');wash.addColorStop(.62,'#5e784650');wash.addColorStop(1,'#7f8d4b00');
+   c.save();c.translate(u,v);c.scale(1,h/w);c.translate(-u,-v);
+   c.fillStyle=wash;c.fillRect(u-w,v-w,2*w,2*w);c.restore();
+   for(let i=0;i<60;i++){
+    const t=i*2.4;
+    oval(u+w*Math.sin(t)*.87,v+h*Math.cos(t)*.65,3+i%9,2+i%4,i%3?'#65783832':'#99a85148',Math.sin(t));
+   }
+  }
+  for(let i=0;i<17;i++){
+   const u=-117+i*16.5,v=39+9*Math.sin(i*.38);
+   oval(u,v,22,18,'#ac87553b');
+   oval(u+2,v,20,13,'#e7bb784d');
+   for(let j=0;j<4;j++)oval(u+j*5-7,v+(i*13+j*9)%35-17,1+i%3,1,j%2?'#785e4470':'#f8dd9c95');
+  }
+  for(const [u,v] of [[-4,1],[1,16],[6,33],[22,45],[46,42],[70,37],[93,32],[116,30],[138,34]]){
+   c.save();c.translate(u,v);c.rotate(Math.sin(u)*.24);
+   const slab=new Path2D('M-10 -3L-4 -6L7 -5L11 -2L9 3L2 5L-8 4Z');
+   c.fillStyle='#655338a8';c.translate(0,2);c.fill(slab);c.translate(0,-2);
+   c.fillStyle=u%3?'#c7b48b':'#dfc9a0';c.fill(slab);
+   c.strokeStyle='#887862';c.stroke(slab);
+   c.strokeStyle='#ffedba';c.stroke(new Path2D('M-9 -2L-4 -5L6 -4'));c.restore();
+  }
+  for(const [u,v] of [[-208,34],[-112,12],[-76,18],[-48,9],[62,8],[110,4],[202,11],[256,10],[11,91],[56,92]]){
+   for(let i=0;i<7;i++){
+    const a=u+i*6-16,b=v+Math.cos(i*3.7)*4;
+    oval(a+2,b+3,8,3,'#34473760');
+    oval(a,b,7,3.8,'#38583e',i%2?.65:-.65);
+    oval(a-1,b-1,5,2.6,i%2?'#759048':'#849757',i%2?.65:-.65);
+    if((i+u)%3===0){
+     for(let j=0;j<5;j++)oval(a+Math.cos(j*1.257)*3,b-4+Math.sin(j*1.257)*3,2.6,2.4,i%2?'#e68c57':'#ffedc4');
+     oval(a,b-4,1.8,1.8,'#7d492d');
+    }
+   }
+  }
+  tex.refresh();
+ }
+ scene.add.image(x-230,y-56,key).setOrigin(0).setDepth(-930);
 }

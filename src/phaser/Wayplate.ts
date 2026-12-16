@@ -1,13 +1,16 @@
 import type Phaser from 'phaser';
 
 /** Follow only nearby landmarks and leave room for the earned wax seal. */
-export function fitTrailSign(x:number,width:number,left:number,right:number,seal:boolean){
+export function fitTrailSign(x:number,width:number,left:number,right:number,seal:boolean,limit=Infinity){
   const low=Math.ceil(left+width/2+6),high=Math.floor(right-width/2-(seal?15:6));
   const center=Math.max(low,Math.min(high,Math.round(x)));
   // Fade across the last half tile. A sign pinned indefinitely to the edge
   // can make a distant landmark look like a nearby interaction.
   const alpha=low>high?0:Math.max(0,Math.min(1,(Math.min(x-left,right-x)+8)/16));
-  return {center,alpha};
+  // A directory with adjacent plates has only a few pixels of travel
+  // before one starts covering its neighbour. Fade before crossing it.
+  const clearance=limit-Math.abs(center-x);
+  return {center,alpha:alpha*Math.max(0,Math.min(1,clearance/8))};
 }
 
 // Town signs yield to the resident's silhouette. Distance drives the
@@ -44,16 +47,16 @@ export function townLettering(scene:Phaser.Scene,x:number,y:number,title:string,
   return scene.add.image(x,y,key);
 }
 
-export function townWayplate(scene:Phaser.Scene,x:number,y:number,title:string,route:boolean,depth=y,resident?:()=>{x:number;y:number}){
+export function townWayplate(scene:Phaser.Scene,x:number,y:number,title:string,route:boolean,depth=y,resident?:()=>{x:number;y:number},limit=Infinity){
   const text=townLettering(scene,x,y,title,route?'route':'landmark');
-  return mount(scene,x,y,text,route,route,depth,resident);
+  return mount(scene,x,y,text,route,route,depth,resident,limit);
 }
 
 export function wayplate(scene:Phaser.Scene,x:number,y:number,title:string,route=false,keepInView:Follow=false,depth=y,resident?:()=>{x:number;y:number}){
   return mount(scene,x,y,scene.add.text(x,y,title,style(route)),route,keepInView,depth,resident);
 }
 
-function mount<T extends Sign>(scene:Phaser.Scene,x:number,y:number,text:T,route:boolean,keepInView:Follow,depth:number,resident?:()=>{x:number;y:number}){
+function mount<T extends Sign>(scene:Phaser.Scene,x:number,y:number,text:T,route:boolean,keepInView:Follow,depth:number,resident?:()=>{x:number;y:number},limit=Infinity){
   text.setOrigin(route?0:.5,.5).setDepth(depth);
   const w=text.width,h=text.height,left=-w/2,top=-h/2;
   const plate=scene.add.graphics().setPosition(x+(route?w/2:0),y).setDepth(depth-.01);
@@ -67,7 +70,7 @@ function mount<T extends Sign>(scene:Phaser.Scene,x:number,y:number,text:T,route
     const clear=()=>{
       const view=scene.cameras.main.worldView;
       const anchor=x+(route?w/2:0);
-      const {center,alpha:edge}=fitTrailSign(anchor,w,view.left,view.right,false);
+      const {center,alpha:edge}=fitTrailSign(anchor,w,view.left,view.right,false,limit);
       const actor=resident?.();
       const alpha=edge*(actor?signVisibility(actor.x-center,actor.y-y,w,h):1);
       if(alpha>0&&plate.x!==center){

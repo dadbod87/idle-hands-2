@@ -83,3 +83,41 @@ test('town lettering shares only painted glyphs across signs and returns',()=>{
  townLettering(scene,10,20,'Allotment','landmark');
  assert.deepEqual([keys.size,draws,disposals],[3,3,3]);
 });
+
+test('the allotment directory fades outward signs before they overlap on a narrow screen',()=>{
+ const row=[[532,86,12],[656,74,12],[784,106,18]];
+ for(const width of [290,320,390,667,1280]){
+  for(let left=0;left<900;left+=.5){
+   let end=left;
+   for(const [x,w,limit] of row){
+    const {center,alpha}=fitTrailSign(x,w,left,left+width,false,limit);
+    if(!alpha)continue;
+    assert(center-w/2>end);
+    end=center+w/2;
+    assert(end<left+width);
+   }
+  }
+ }
+});
+
+import {surveyTag} from '../src/phaser/GardenTrim.ts';
+import type Phaser from 'phaser';
+test('each resident sees only their own stake ribbon and punched tag, without layering repeated draws',()=>{
+ const render=()=>{
+  const calls:string[]=[];
+  const ink=new Proxy({}, {get:(_target,name)=>()=>{calls.push(String(name));return ink;}});
+  const scene={add:{graphics:()=>ink}} as unknown as Phaser.Scene;
+  const draw=surveyTag(scene,{x:64,y:64,depth:64} as Phaser.GameObjects.Image);
+  calls.length=0;
+  return {draw,calls};
+ };
+ const a=render(),b=render();
+ a.draw(true,false);b.draw(false,false);
+ assert(a.calls.includes('fillPath'));assert.deepEqual(b.calls,[]);
+ a.calls.length=0;
+ a.draw(true,false);assert.deepEqual(a.calls,[]);
+ a.draw(true,true);assert(a.calls.includes('strokeCircle'));assert.deepEqual(b.calls,[]);
+ a.calls.length=0;
+ a.draw(true,true);assert.deepEqual(a.calls,[]);
+ a.draw(false,false);assert.deepEqual(a.calls,['clear']);
+});

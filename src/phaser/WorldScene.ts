@@ -140,7 +140,7 @@ import {homeInterior,homeInteriorPath} from '../game/home-identity.ts';
 import{yardAnchors,contractPlan,residentialFrame,YARD_ART,isYardProp}from'../design/housing-contract.ts';
 import {paintRoom} from './HomeLight.ts';
 import {finishHouse,finishIllustration} from './HouseFront.ts';
-import {gardenTrim,planterRim} from './GardenTrim.ts';
+import {allotmentWalk,gardenTrim,planterRim,surveyTag} from './GardenTrim.ts';
 import {wayplate,townWayplate,townLettering} from './Wayplate.ts';
 import {OrchardTag} from './OrchardTag.ts';
 import {OrchardCart,cartDisplay} from './OrchardCart.ts';
@@ -162,7 +162,7 @@ import {DEPOT_ASSETS,depotArt} from '../art/depots.ts';
 import {settleCarpentry,type CarpentryState,type NoticeboardState} from '../game/carpentry.ts';
 import {carpentryWorldAssets,carpentryArt,carpentryActionFrame,type CarpentryAnimation} from '../art/carpentry.ts';
 import {SURVEY_IDS,SURVEYS} from '../game/fieldwork.ts';
-import {gardenStage,type GardenState} from '../game/live-garden.ts';
+import {gardenStage,STAKE_IDS,type StakeId,type GardenState} from '../game/live-garden.ts';
 import {gardenWorldAssets} from '../art/garden-world-assets.ts';
 import {gardenArt,gardenActionFrame,type GardenAnimation} from '../art/garden.ts';
 import Phaser from 'phaser';
@@ -814,6 +814,7 @@ export class WorldScene extends Phaser.Scene {
   private gardenViews:Phaser.GameObjects.Image[]=[];
   private gardenLabels:Phaser.GameObjects.Text[]=[];
   private gardenLabelTargets=['garden-beds','garden-desk','garden-exit'] as const;
+  private surveyTags=new Map<StakeId,ReturnType<typeof surveyTag>>();
   private gardenWelcomeView?:Phaser.GameObjects.Image;
   gardenVisitor=false;
   private gardenWren?:GardenWren;
@@ -1361,6 +1362,11 @@ export class WorldScene extends Phaser.Scene {
       this.gardenWren??=new GardenWren(this);
       this.gardenWren.settle(perch.bed,perch.ready);
     }else if(this.gardenWren){this.gardenWren.destroy();this.gardenWren=undefined;}
+    if(this.room==='square'){
+      for(const [station,paint] of this.surveyTags){
+        paint(!!state?.errand.accepted,!!state?.errand.pieces.includes(station));
+      }
+    }
     const stages=this.room==='garden'&&state?state.beds.map(b=>b?'garden-'+b.crop+'-'+gardenStage(b,now):'garden-bed-empty'):[];
     const credits=Math.max(0,Math.min(6,this.welcomeCredits?.()??0)),key=JSON.stringify([stages,credits]);if(key===this.gardenKey)return;this.gardenKey=key;
     if(this.room==='garden'){
@@ -2224,7 +2230,7 @@ export class WorldScene extends Phaser.Scene {
     this.thresholds=[];this.squareExitPrepared=false;
     this.workOwl=undefined;this.workshopFront=undefined;
     this.gardenWren=undefined;this.borderFlowers=[];this.borderLevel=0;
-    this.harvestLamps=[];this.gardenViews=[];this.gardenLabels=[];this.gardenKey='';this.gardenNextDraw=0;this.gardenMotion=null;this.lastGardenAction=null;this.gardenWelcomeView=undefined;
+    this.harvestLamps=[];this.gardenViews=[];this.gardenLabels=[];this.gardenKey='';this.gardenNextDraw=0;this.gardenMotion=null;this.lastGardenAction=null;this.gardenWelcomeView=undefined;this.surveyTags.clear();
     this.benchTray=undefined;this.benchPiece=undefined;this.benchCard=undefined;this.benchPhase='idle';this.benchRecipe=null;
     this.sewingTableTag=undefined;this.sewingPhase='idle';
     this.movementReset=true;
@@ -2309,8 +2315,8 @@ export class WorldScene extends Phaser.Scene {
     if(this.room==='square') {
       this.gulls=new QuayGulls(this);
       const currentActor=()=>this.actor;
-      const waySign=(x:number,y:number,value:string,aboveCanopy=false)=>
-        townWayplate(this,x*TILE,y*TILE,value,false,aboveCanopy?(worlds.square.height+1)*TILE:y*TILE,currentActor);
+      const waySign=(x:number,y:number,value:string,aboveCanopy=false,limit=Infinity)=>
+        townWayplate(this,x*TILE,y*TILE,value,false,aboveCanopy?(worlds.square.height+1)*TILE:y*TILE,currentActor,limit);
       if(this.session.hasLodging){
         const sign=MOSSBANK_ROAD.point;
         this.add.image((sign.x+.5)*TILE,sign.y*TILE,'mossbank-road-sign').setOrigin(.5,.93).setDepth(sign.y*TILE);
@@ -2326,10 +2332,14 @@ export class WorldScene extends Phaser.Scene {
       this.commonsLife=new TownCommonsLife(this,this.session.position);this.recital=new PicnicPerformance(this);this.footfalls=new Footfalls(this);
       this.riverCrewArt=new RiverCrewArt(this);
       this.marketBunting=drawMarketBunting(this).setVisible(this.marketBuntingOpen);
+      allotmentWalk(this,17.5*TILE,36.5*TILE);
       for(const [key,x,y,labelText]of [['garden-gate',17.5,36.5,'Allotment'],['garden-registry',20.5,36.5,'Displays'],['garden-field',12.5,37.5,'Field clippings'],['garden-stake-forked',11.5,26.5,'Forked stake'],['garden-stake-striped',18.5,39.5,'Marked stake'],['garden-stake-notched',35.5,39.5,'Notched stake']] as const){const meta=gardenArt(key),foot=meta.foot!;
         const fixture=this.add.image(x*TILE,y*TILE,key).setOrigin(foot.x/meta.width,foot.y/meta.height).setDepth(y*TILE);
         gardenTrim(this,fixture);
-        waySign(x,y+.55,labelText);
+        const station=STAKE_IDS.find(id=>key==='garden-stake-'+id);
+        if(station)this.surveyTags.set(station,surveyTag(this,fixture));
+        // Leave the gate label clear of the top of the striped post.
+        waySign(key==='garden-gate'?x-.875:x,y+.55,labelText,false,station?Infinity:12);
       }
       for(const stop of worlds.square.stops.filter(s=>s.id.startsWith('pine-'))){
         const station=stop.id.slice(5),meta=carpentryArt('pine-'+station+'-available'),foot=meta.foot!;
@@ -2349,7 +2359,7 @@ export class WorldScene extends Phaser.Scene {
         .setDisplaySize(notice.width,notice.height).setDepth(dy);
       this.occluders.push({image:this.noticeboardView,x:dx+96-notice.foot!.x-10,y:dy,width:notice.width+20,height:notice.foot!.y});
       waySign(desk.point.x+2,desk.point.y+1.15,'Nella · carpentry & notices');
-      const welcome=gardenArt('garden-welcome-collecting');this.gardenWelcomeView=this.add.image(24.5*TILE,36.5*TILE,welcome.id).setOrigin(welcome.foot!.x/welcome.width,welcome.foot!.y/welcome.height).setDepth(36.5*TILE);planterRim(this,this.gardenWelcomeView);waySign(24.5,37.1,'Welcome bed');
+      const welcome=gardenArt('garden-welcome-collecting');this.gardenWelcomeView=this.add.image(24.5*TILE,36.5*TILE,welcome.id).setOrigin(welcome.foot!.x/welcome.width,welcome.foot!.y/welcome.height).setDepth(36.5*TILE);planterRim(this,this.gardenWelcomeView);waySign(24.5,37.1,'Welcome bed',false,18);
       for(const stop of OUTING_STOPS){
         const desk=stop.id==='outing-desk';
         const px=(stop.point.x+.5)*TILE,py=(stop.point.y+.5)*TILE;

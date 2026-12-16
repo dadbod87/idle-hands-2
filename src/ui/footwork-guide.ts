@@ -7,6 +7,7 @@ import type {Room} from '../game/world.ts';
 export const safeTrailHint='You’re on the safe side. Cross the posts to spar with the Bailiff.';
 export const ringHint='Dodge onto the footprints. Step close to counter.';
 
+const choice='Dodge onto the footprints or step in and hit the clasps.';
 const guardBreak='Hit the green clasps. Follow him in for the finish.';
 const firstHit='Diamonds by the paws. Hit now, then follow up.';
 const lastHit='One more. A gold notch queues it. Diamonds strike now.';
@@ -15,7 +16,7 @@ const closed='Guard returning. Get ready to dodge.';
 const closer='Step closer before the guard comes up.';
 const retry='Walk to the practice post to try again.';
 const retrySweep='Walk to the wide-sweep post to try again.';
-const orientation=new Set([safeTrailHint,ringHint,guardBreak,firstHit,lastHit,singleHit,closed,closer,retry,retrySweep]);
+const orientation=new Set([safeTrailHint,ringHint,choice,guardBreak,firstHit,lastHit,singleHit,closed,closer,retry,retrySweep]);
 
 // Never take the feedback line back from a print, reward or a guided walk.
 export function hollowHint(current:string,inside:boolean,view:BriarPracticeView|null,now:number){
@@ -24,6 +25,8 @@ export function hollowHint(current:string,inside:boolean,view:BriarPracticeView|
  if(field&&!field.health)return field.foe.variant?retrySweep:retry;
  if(!inside)return safeTrailHint;
  if(field&&now>=(field.readyAt??0)&&canDriveBailiff(field.player,field.foe,now,!!field.rematch||!!field.pairStep))return guardBreak;
+ if(field&&!field.rematch&&!field.pairStep&&!field.foe.variant&&field.foe.phase==='warning'&&
+    field.foe.warning?.kind==='lunge'&&field.foe.until-now>450)return choice;
  if(!field||field.foe.phase!=='opening'||now>=field.foe.until)return ringHint;
  if((field.readyAt??0)>=field.foe.until)return closed;
  if(!briarStrikeInReach(field.player,field.foe.position))return closer;

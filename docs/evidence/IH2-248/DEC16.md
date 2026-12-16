@@ -135,3 +135,11 @@ Solo Mossward now gives the fitted belt lens a combat use. Circle across the loc
 Defeat the solo Mossward by either route and fit a Moonpool lamp. Two matching flowers open as you approach. Three precise lens cuts crown them. Reduced motion holds them open. Existing drill, victory, lamp and mastery records are the only inputs. The Journal offers the drill directly to lens wearers in the Hollow even with an unclaimed print.
 
 Three production browser sizes passed separate-tab updates, orphan drill suppression, reload, packing, refitting and walking. Our first far sample at x=7 was still one step inside the threshold. Retested at 8.25 and back. Nine adjacent checks passed on the same source including the original lamp, Journal and Mossward. These are prepared local browser profiles.
+
+## Jury duty
+
+The fox and owl watch from the blocked hedges. They crouch on a warning, lean in at an opening, blink at defeat and vote only on a cleared bout. Reduced motion keeps the result without the hop. The shaded cobbled route around the court stays outside the fighting lane. No collision, navigation, save or award change. The first-rush tip offers the inward strike as well as the sidestep.
+
+Compared arrival, safe posts and windup in a clear day study at 360×740, 667×375 and 1280×800. Moved both votes to the inside after the fox's sign clipped on portrait. First paint, counter, touch and controller coverage is automated.
+
+112 Node cases and 11 production browser checks passed on this change.

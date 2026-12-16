@@ -163,11 +163,14 @@ for(const touch of [true,false])test('Break the Bailiff guard and pursue on '+(t
   expect(field.health).toBe(6);
   const end=field.foe.position;
   expect(Math.hypot(end.x-field.player.x,end.y-field.player.y)).toBeCloseTo(2.35,1);
+  expect(await page.evaluate(()=>(window as any).__pilot.metrics().visual.briarVotes)).toBe(0);
   await page.screenshot({path:info.outputPath('guard-broken.png')});
   await walk((field.player.x+end.x)/2,(field.player.y+end.y)/2);
   await hit();
   await expect.poll(async()=>(await state()).foe.phase).toBe('cleared');
   expect((await state()).health).toBe(6);
+  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.briarVotes)).toBe(2);
+  await page.screenshot({path:info.outputPath('jury.png')});
  }finally{await page.close();}
 });
 

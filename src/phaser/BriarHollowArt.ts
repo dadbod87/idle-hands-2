@@ -1,3 +1,4 @@
+import {HollowJury} from './HollowJury.ts';
 import {HOLLOW_FOE_HEALTH} from '../game/briar-hollow-room.ts';
 import {lightLeaves,type MossLight} from './MossLight.ts';
 import {hollowCanopy} from './HollowCanopy.ts';
@@ -27,6 +28,7 @@ const fireflyAnchors=[
 ].map(pixel);
 
 export class BriarHollowArt {
+ readonly jury:HollowJury;
  private readonly enemy:Phaser.GameObjects.Graphics;
  private readonly sweep:Phaser.GameObjects.Graphics;
  private readonly petals:Phaser.GameObjects.Graphics;
@@ -73,6 +75,7 @@ export class BriarHollowArt {
   this.enemyHit=new HitLabel(scene);
   this.ground(scene);
   this.thickets(scene);
+  this.jury=new HollowJury(scene);
   this.posts(scene);
   this.fireflies=scene.add.graphics().setDepth(-.15).setVisible(false);
   const press=pixel(BRIAR_PRINT_STOP.point);
@@ -351,6 +354,7 @@ export class BriarHollowArt {
   else g.lineBetween(-3,7,3,13).lineBetween(3,7,-3,13);
  }
  paint(value:BriarPracticeView|null,now:number,delta:number,reduced:boolean,printReady:boolean,showSteps=true,traveler?:Point,light?:MossLight){
+  this.jury.paint(value,now,reduced);
   if(!printReady){
    if(this.pressMark.visible)this.pressMark.setVisible(false);
    this.proof=undefined;

@@ -3401,7 +3401,7 @@ export class WorldScene extends Phaser.Scene {
     nearbySpeech:[...this.speechLabels].map(([id,{label}])=>({id,bounds:label.getBounds()})),
     workDial:this.workOwl?.progress??-1,
     squareGroundReady:this.textures.exists('variety-town-terrain'),
-    briarProof:this.briarArt?.proofState,
+    briarVotes:this.briarArt?.jury.votes,briarProof:this.briarArt?.proofState,
     briarWreath:!!this.briarGarland?.visible,
     quayGulls:this.gulls?.state,
     bluffReady:this.textures.exists('post-bluff'),

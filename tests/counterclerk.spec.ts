@@ -444,3 +444,50 @@ for(const width of [360,960])test('Double entry · outwit two claws and return w
   expect(errors).toEqual([]);
  }finally{await page.close();}
 });
+
+
+for(const width of [320,667,1120])test('Meet the raised clasp and volley one stamp · '+width,async({browser,baseURL},info)=>{
+ const page=await browser.newPage({viewport:{width,height:width===667?375:700},hasTouch:true,reducedMotion:width===320?'reduce':'no-preference'});
+ const tap=(name:string)=>page.getByRole('button',{name,exact:true}).tap();
+ const run=()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.bankRun);
+ try{
+  await page.addInitScript(()=>{
+   localStorage.setItem('ih2:world-effects','off');localStorage.setItem('ih2:local-music','off');
+   if(sessionStorage.getItem('bank'))return;
+   sessionStorage.setItem('bank','1');
+   localStorage.setItem('ih2:solo:mosswalk-boots:v1',JSON.stringify(['wind','soft']));
+   localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'trail',position:{x:4,y:14}}));
+   for(const id of ['pass','trailhead','lookout','delivered','receipt','plate'])localStorage.setItem('ih2:solo:unclaimed:v1:'+id,'1');
+   for(const id of ['mica','letter'])localStorage.setItem('ih2:solo:moonpool:v1:'+id,'1');
+  });
+  await page.goto(baseURL+'/?sky-study=1&phase=night');
+  await page.waitForFunction(()=>(window as any).__pilot?.metrics().ready);
+  await page.locator('#interact').tap();await tap('Descend to Moonpool');
+  await expect(page.locator('#interact')).toHaveAccessibleName('Return to Inkwood');
+  await page.locator('#places').tap();
+  await (await revealPlace(page,'[data-destination=mica-seam]')).tap();
+  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.snapshot().nearby),{timeout:16000}).toBe('mica-seam');
+  await page.locator('#interact').tap();
+  await tap('Bank run · Dodge the stamp');
+  await page.waitForFunction(()=>(window as any).__pilot.metrics().visual.bankRun?.phase==='tell');
+  await page.addStyleTag({content:'#feedback{visibility:hidden!important}'});
+  const target=(await run()).target;
+  const point=async(x:number,y:number)=>{
+   const at=await page.evaluate(p=>(window as any).__pilot.screenPoint(p.x,p.y),{x,y});
+   const box=(await page.locator('canvas').boundingBox())!;
+   await page.touchscreen.tap(box.x+at.x,box.y+at.y);
+  };
+  await point(target.x+.75,target.y);
+  await page.waitForFunction(()=>document.querySelector('#interact')?.textContent?.includes('Parry'),null,{timeout:1800});
+  await page.screenshot({path:info.outputPath('wrist.png')});
+  if(width===320)await point(target.x+70/32,166/32-.5);
+  else if(width===667)await tap('Parry');
+  else await page.keyboard.press('e');
+  await expect.poll(async()=>(await run())?.phase,{timeout:440,intervals:[14]}).toBe('counter');
+  expect(await run()).toMatchObject({hearts:2,strikes:1,counters:1,parried:true,answered:0});
+  await page.screenshot({path:info.outputPath('volley.png')});
+  await page.keyboard.press('e');
+  expect((await run()).counters).toBe(1);
+  expect(await page.evaluate(()=>localStorage.getItem('ih2:solo:moonpool:v1:bank-seal'))).toBeNull();
+ }finally{await page.close();}
+});

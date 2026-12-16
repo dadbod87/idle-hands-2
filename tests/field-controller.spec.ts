@@ -139,3 +139,52 @@ test('Standard controller · dodge and answer the Bailiff twice with the feedbac
  expect(await page.evaluate(()=>(window as any).__pilot.briarPractice().field.health)).toBe(6);
  expect(errors).toEqual([]);
 });
+
+
+test('Standard controller · answer one clasp at Moonpool and walk back twice',async({page,baseURL},info)=>{
+ const {errors,tap,press,set}=await controller(page,baseURL!,'cave');
+ await expect(page.locator('#interact')).toHaveAccessibleName('Inspect Echo Cleft');
+ await press(0);await tap('Descend to Moonpool');
+ await expect(page.locator('#interact')).toHaveAccessibleName('Return to Inkwood');
+ await page.locator('#places').click();await (await revealPlace(page,'[data-destination=mica-seam]')).click();
+ await page.waitForFunction(()=>(window as any).__pilot.snapshot().nearby==='mica-seam');
+ await page.locator('#interact').click();await tap('Bank run · Dodge the stamp');
+ await page.addStyleTag({content:'#feedback{visibility:hidden!important}'});
+ const phase=(key:string)=>page.waitForFunction(key=>(window as any).__pilot.metrics().visual.bankRun?.phase===key,key,{timeout:7000});
+ await phase('tell');
+ await page.evaluate(async()=>{
+  const w=window as any,start=w.__pilot.metrics().visual.bankRun.target.x;
+  const deadline=performance.now()+1000;
+  w.pad.x=1;
+  try{
+   while(w.__pilot.snapshot().position.x<start+.61){
+    if(performance.now()>deadline)throw Error('No movement toward the clasp');
+    await new Promise(requestAnimationFrame);
+   }
+  }finally{w.pad.x=0;}
+ });
+ // Sample on frames. Default assertion backoff can skip the entire 480 ms opening.
+ await page.waitForFunction(()=>document.querySelector('#interact')?.getAttribute('aria-label')==='Parry',null,{timeout:1800});
+ await press(5);await phase('counter');
+ expect(await page.evaluate(()=>(window as any).__pilot.metrics().visual.bankRun)).toMatchObject({hearts:2,parried:true,counters:1});
+ for(const side of [-1,1]){
+  await phase('tell');await set(side);
+  await page.waitForFunction(side=>{
+   const p=(window as any).__pilot;
+   return side*(p.snapshot().position.x-p.metrics().visual.bankRun.target.x)>1.87;
+  },side,{timeout:1700});
+  await set();
+  if(side===-1){
+   await phase('impact');
+   await press(5);
+  }else{
+   await phase('return');
+   await set(-side);
+  }
+  await phase('counter');await set();
+ }
+ await expect(page.getByRole('dialog',{name:'Return to sender'})).toBeVisible();
+ await page.screenshot({path:info.outputPath('controller-return.png')});
+ expect(await page.evaluate(k=>localStorage.getItem(k),bankKey)).toBe('stored');
+ expect(errors).toEqual([]);
+});

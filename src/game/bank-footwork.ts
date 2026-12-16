@@ -1,6 +1,6 @@
 import {clearSegment,type Point} from './world.ts';
 import {CAVE,MICA_SEAM,MOONPOOL} from './moonpool.ts';
-import {onBank,clearOfClaw,radius,type BankRun} from './bank-run.ts';
+import {canParry,onBank,clearOfClaw,radius,type BankRun} from './bank-run.ts';
 import {drySteps} from './bank-steps.ts';
 
 export function bankLandings(run:BankRun){
@@ -45,7 +45,7 @@ export function canPauseBank(run:BankRun,nearby?:string){
 export function sealPrompt(run:BankRun,feet:Point){
  if(canTurnBack(run))return sealStride(run,feet)?'Return stamp':'Reach gold';
  switch(run.phase){
-  case 'tell':return clearOfClaw(run,feet)?'Clear':'Dodge';
+  case 'tell':return canParry(run,feet)?'Parry':clearOfClaw(run,feet)?'Clear':'Dodge';
   case 'impact':return run.dodged?'Clear':run.guard==='caught'?'Blocked':'Pinched';
   case 'counter':return 'Sent!';
   default:return 'Watch claw';

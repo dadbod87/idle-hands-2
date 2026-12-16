@@ -3,7 +3,7 @@ import {bankHearts} from './BankHearts.ts';
 import {drawClerk,drawPincer} from '../art/counterclerk.ts';
 import type Phaser from 'phaser';
 import {bankLandings} from '../game/bank-footwork.ts';
-import {baitDirection,clearOfClaw,closeShave,closeShaveMs,gripTime,duration,radius,stampFlightMs,type BankRun} from '../game/bank-run.ts';
+import {parrySide,canParry,atWrist,clawSide,baitDirection,clearOfClaw,closeShave,closeShaveMs,gripTime,duration,radius,stampFlightMs,type BankRun} from '../game/bank-run.ts';
 import {TILE,type Point} from '../game/world.ts';
 
 const ink=0x152137,white=0xfff5c5,red=0xff664f,gold=0xffc44d,foam=0x9cfff8;
@@ -48,6 +48,9 @@ export class BankAction{
   this.front=scene.add.graphics().setDepth(220);
   this.crab=scene.add.image(0,0,'clerk-waiting').setScale(.41).setDepth(2).setVisible(false);
  }
+ hitsClasp(p:Point){
+  return this.pincer.visible&&Math.hypot(p.x-this.pincer.x,p.y-this.pincer.y)<=28;
+ }
  paint(r:BankRun|undefined,p:Point,reduced:boolean,delta:number){
   if(!r){
    if(this.crab.visible){this.pincer.setVisible(false);this.other.setVisible(false);this.crab.setVisible(false);this.front.clear();this.ground.clear();}
@@ -60,12 +63,12 @@ export class BankAction{
   }
   const t=clamp(r.age/(duration(r)||1));
   const aim=r.phase==='aim',tell=r.phase==='tell',impact=r.phase==='impact',open=r.phase==='return',counter=r.phase==='counter';
-  const pt=aim?p:r.target;
+  const pt=aim?p:counter&&r.volley?r.volley:r.target;
   const x=(pt.x+.5)*TILE,y=(pt.y+.5)*TILE,reach=(counter?radius({...r,counters:r.counters-1}):radius(r))*TILE;
   if(!this.crab.visible||reduced)this.lastX=x;
   this.lastX+=(x-this.lastX)*clamp(delta/115);
   const extra=(tell||impact)?r.second:undefined;
-  const side=extra?(extra.x>r.target.x?-1:1):(r.strikes%2===Number(impact)?1:-1);
+  const side=extra?(extra.x>r.target.x?-1:1):counter&&r.volley?r.lastSide:clawSide(r);
   const secondX=extra?(extra.x+.5)*TILE:x,secondY=extra?(extra.y+.5)*TILE:y;
   const wind=tell?clamp(t/.8):0;
   const thrust=reduced?Number(impact):impact?1-clamp((t-.2)/.8)**2:tell?clamp((t-.81)/.19)**3:0;
@@ -80,7 +83,7 @@ export class BankAction{
   for(let i=0;i<2;i++)g.lineStyle(2,foam,.54-i*.2).strokeEllipse(cx,cy+24,120+16*i+wake*40,17+10*i+wake*14);
   // A groove follows the actual reach. Jagged rock and droplets stay on
   // the bank after the arm withdraws and fade as the opening closes.
-  if(impact||open||counter){
+  if(impact||open||counter&&!r.volley){
    const fade=impact?1:open?1-t*.65:1-t;
    for(let i=0;i<9;i++){
     const a=i*2*Math.PI/9;
@@ -169,13 +172,50 @@ export class BankAction{
   const stung=counter&&r.age>=stampFlightMs;
   const texture=stung?'clerk-stung':extra?'clerk-lift-2':tell||impact?'clerk-lift-'+side:'clerk-waiting';
   if(this.crab.texture.key!==texture)this.crab.setTexture(texture);
-  this.pincer.setVisible(tell||impact);
+  const flick=counter&&!!r.volley&&r.age<stampFlightMs;
+  this.pincer.setVisible(tell||impact||flick);
+  if(flick){
+   // Follow through at the resident’s wrist, then swing the deflected
+   // limb wide while the wax travels back toward the crab.
+   const kick=reduced?.55:clamp(r.age/stampFlightMs);
+   this.reach(this.pincer,side,cx,cy,x+side*(22+37*kick),y-15+kick*18,1-kick,reduced,1);
+   this.pincer.setRotation(side*(.1+kick*1.35));
+  }
   this.other.setVisible(!!extra);
   if(tell||impact){
    const pose=impact?'clerk-pressed':'clerk-pincer';
    if(this.pincer.texture.key!==pose)this.pincer.setTexture(pose);
    if(extra&&this.other.texture.key!==pose)this.other.setTexture(pose);
    this.reach(this.pincer,side,cx,cy,x,y,thrust,reduced,wind);
+   if(parrySide(r)){
+    const ready=canParry(r,p),near=atWrist(r,p);
+    const tx=this.pincer.x,ty=this.pincer.y;
+    // A brass collar opens on the arm itself. Fixed rays double the
+    // silhouette cue without relying on colour, animation or floor ink.
+    const span=ready?28:near?22:17;
+    // The raised arm carries a wax wafer. The clasp splits around it.
+    if(!near){
+     const tip=tx-side*31;
+     for(const [w,color] of [[7,ink],[3,gold]]){
+      f.lineStyle(w,color).beginPath().moveTo(tip-side*8,ty-17)
+       .lineTo(tip,ty-10).lineTo(tip-side*8,ty-3).strokePath();
+     }
+    }
+    for(const d of [-1,1]){
+     for(const [w,col] of [[7,ink],[3,ready?foam:gold]]){
+      f.lineStyle(w,col).beginPath().arc(tx,ty,span,(d<0?Math.PI:0)-.7,(d<0?Math.PI:0)+.7,false).strokePath();
+     }
+     if(ready){
+      f.lineStyle(6,ink).lineBetween(tx+d*23,ty-21,tx+d*31,ty-30);
+      f.lineStyle(3,white).lineBetween(tx+d*23,ty-21,tx+d*31,ty-30);
+     }
+    }
+    if(ready){
+     const px=(p.x+.5)*TILE,py=(p.y+.5)*TILE-19;
+     f.lineStyle(6,ink).lineBetween(px+side*9,py,px+side*23,py-17);
+     f.lineStyle(3,foam).lineBetween(px+side*9,py,px+side*23,py-17);
+    }
+   }
    if(extra)this.reach(this.other,-side,cx,cy,secondX,secondY,thrust,reduced,wind);
   }
   if(r.guard==='caught'&&(impact||r.phase==='recover')){
@@ -203,9 +243,11 @@ export class BankAction{
   }
   if(open||counter){
    const size=.78*TILE;
-   g.fillStyle(0xe89c22,.7).fillCircle(x,y,size);
-   g.lineStyle(3,white).strokeCircle(x,y,size);
-   g.fillStyle(white).fillTriangle(x,y-14,x+10,y,x,y+14).fillTriangle(x,y-14,x-10,y,x,y+14);
+   if(!r.volley){
+    g.fillStyle(0xe89c22,.7).fillCircle(x,y,size);
+    g.lineStyle(3,white).strokeCircle(x,y,size);
+    g.fillStyle(white).fillTriangle(x,y-14,x+10,y,x,y+14).fillTriangle(x,y-14,x-10,y,x,y+14);
+   }
    if(open){
     // A successful sidestep now has a visible way back. The gold marker
     // stays anchored to the actual return radius, never to the camera.
@@ -229,11 +271,25 @@ export class BankAction{
    }
    if(counter){
     const a=clamp(r.age/stampFlightMs);
+    if(r.volley&&a<1){
+     const dx=r.lastSide;
+     const bx=x+dx*24,by=y-19;
+     const distance=reduced?14:8+18*a;
+     for(let i=0;i<7;i++){
+      const u=Math.cos(i*.898),v=Math.sin(i*.898);
+      f.lineStyle(5,ink,1-a*.7).lineBetween(bx+u*8,by+v*8,bx+u*distance,by+v*distance);
+      f.lineStyle(3,i%2?gold:white,1-a*.7).lineBetween(bx+u*8,by+v*8,bx+u*distance,by+v*distance);
+     }
+     for(const [w,col] of [[10,ink],[6,foam],[2,white]]){
+      f.lineStyle(w,col,1-a*.7).beginPath().arc(x,y-24,30,dx>0?-.8:Math.PI-.8,dx>0?.8:Math.PI+.8,false).strokePath();
+     }
+    }
     if(!reduced&&a<1){
      // The kick comes off the seal, leaving a low pressure ring at the heel.
      g.lineStyle(3,foam,1-a).strokeEllipse(x,y,32+60*a,9+25*a);
      for(const d of [-1,1])g.lineStyle(2,gold,1-a).lineBetween(x+d*15,y,x+d*(24+18*a),y-12*a);
-     const arc=(u:number)=>({x:x+(cx-x)*u+side*29*Math.sin(Math.PI*u),y:y+(cy-y)*u-16*Math.sin(Math.PI*u)});
+     const ox=r.volley?x+side*24:x,oy=r.volley?y-19:y;
+     const arc=(u:number)=>({x:ox+(cx-ox)*u+side*29*Math.sin(Math.PI*u),y:oy+(cy-oy)*u-16*Math.sin(Math.PI*u)});
      for(let i=5;i>0;i--){
       const b=arc(clamp(a-i*.044)),c=arc(clamp(a-(i-1)*.044));
       f.lineStyle(9-i,gold,1-i*.14).lineBetween(b.x,b.y,c.x,c.y);

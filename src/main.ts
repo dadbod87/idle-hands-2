@@ -11,7 +11,7 @@ import {ReturnPost,besideSkiff,postmarked,postmarkKey} from './game/return-post.
 import {travelLens} from './game/lampwright.ts';
 import {mothStop} from './game/lamp-trail.ts';
 import {gardenNote,inkwoodNote} from './game/return-notes.ts';
-import {advanceRun,awardSeal,awardStar,starEarned,bankHint,closeShave,stampFlightMs,onBank,sealState,startRun,wearSeal,type BankRun} from './game/bank-run.ts';
+import {advanceRun,canParry,parryStamp,awardSeal,awardStar,starEarned,bankHint,closeShave,stampFlightMs,onBank,sealState,startRun,wearSeal,type BankRun} from './game/bank-run.ts';
 import {weavingDesk,play as weaveAtLoom,type LoomHost} from './ui/loom.ts';
 import {threadQuality,weaving,weaves,nextWeave} from './game/loom.ts';
 import {hasRootglass,rootglassKey} from './game/toll-mole.ts';
@@ -1653,6 +1653,7 @@ if(!townMode)scene.consumeStep=pumpworks.consumeStep;
 scene.pumpworksState=pumpworks.current;
 scene.pumpworksEncounter=pumpworks.encounter;
 scene.onHopperStrike=pumpworks.strike;
+scene.onParry=returnToSeal;
 scene.fieldArmorCondition=armor=>{
  if(!town)return;
  if(isLowerRoom(session.room))return town.depthsView?.room===session.room?town.depthsView.armorCondition:undefined;
@@ -3726,6 +3727,14 @@ function firstErrand(){
 }
 function returnToSeal(){
  if(!scene.bankRun||session.room!==MOONPOOL||session.locked||panel.open||!scene.roomReady)return;
+ const counter=parryStamp(scene.bankRun,session.position);
+ if(counter!==scene.bankRun){
+  scene.bankRun=counter;
+  bankTime=performance.now();
+  music.cue('warp-set');
+  feedback.textContent=bankHint(counter,session.position);
+  return;
+ }
  const target=sealStride(scene.bankRun,session.position);
  if(target){
   scene.onSteer?.();
@@ -3905,6 +3914,7 @@ function tickBank(now:number){
  const next=advanceRun(run,session.position,elapsed);
  if(next.phase==='won'||next.phase==='lost'||next.phase==='left'){finishBank(next);return;}
  scene.bankRun=next;
+ if(next.phase==='tell'&&canParry(next,session.position)&&!canParry(run,session.position))music.cue('opening');
  if(next.phase!==run.phase){
   if(next.phase==='tell')music.cue(next.second?'double-knock':'tunnel-roll');
   if(next.phase==='impact')music.cue(next.guard==='caught'?'warp-set':next.dodged?'stone-step':'claw-snap');
@@ -4015,7 +4025,7 @@ scene.onFrame = () => {
   tickBank(now);
   const pauseBank=scene.bankRun&&canPauseBank(scene.bankRun,stop?.id);
   const stamp=scene.bankRun?(pauseBank?'Pause run':sealPrompt(scene.bankRun,session.position)):'';
-  const readyToReturn=stamp==='Return stamp';
+  const readyToReturn=stamp==='Return stamp'||stamp==='Parry';
   const errand=!stop&&firstErrand();
   const nearbyPrint=!stop&&canPreviewPost();
   const harvest=stop?.id==='allotment'?scene.harvestNotice:'';

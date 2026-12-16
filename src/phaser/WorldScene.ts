@@ -27,7 +27,7 @@ import {watchCrossing,type CrossingSample} from '../ui/room-crossing.ts';
 import {workshopRank} from '../game/workshop-trades.ts';
 import {GardenWren} from './GardenWren.ts';
 import {wrenPerch} from '../game/garden-visitor.ts';
-import type {BankRun} from '../game/bank-run.ts';
+import {canParry,type BankRun} from '../game/bank-run.ts';
 import {insideStall,coverOpacity,type WalkIn} from '../game/walk-in.ts';
 import {encounterActor} from './EncounterActor.ts';
 import {StumpMole} from './StumpMole.ts';
@@ -1464,6 +1464,7 @@ export class WorldScene extends Phaser.Scene {
   pumpworksState?:()=>PumpworksState|null;
   pumpworksEncounter?:()=>{hopper:HopperMotion;impact:FieldImpact|null;draw:BowDraw|null;shot:BowTrace|null;sweep:RodSweep|null;pulse:StaffPulse|null;enemyHealth:number|null;recovering:boolean};
   onHopperStrike?:()=>void;
+  onParry?:()=>void;
   private finSide=0;
   private hopperFall?:HopperFall;
   private hopper?:Phaser.GameObjects.Image;
@@ -3057,6 +3058,9 @@ export class WorldScene extends Phaser.Scene {
       if(!this.session.locked){
         this.onSteer?.();
         if(this.room===MOONPOOL&&this.bankRun){
+          if(this.onParry&&canParry(this.bankRun,this.session.position)&&this.caveArt?.hitsClasp(pos)){
+            this.onParry();return;
+          }
           const target=bankTap(this.bankRun,this.session.position,to);
           if(!this.session.walk(target))this.onWalkFailure?.();
           return;

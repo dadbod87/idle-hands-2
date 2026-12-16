@@ -7,6 +7,7 @@ export const bankKey='ih2:solo:moonpool:v1:bank-seal';
 export const requiredCounters=3,maxStrikes=5;
 export type BankPhase='aim'|'tell'|'impact'|'return'|'counter'|'recover'|'won'|'lost'|'left';
 export type BankRun={
+ parried?:true;volley?:Point;
  phase:BankPhase;age:number;target:Point;hearts:number;counters:number;strikes:number;
  double:boolean;star:boolean;answered:number;lastSide:-1|0|1;second?:Point;
  dodged:boolean;pin:boolean;boots:boolean;guard:'none'|'ready'|'caught'|'spent';clearedAt?:number;
@@ -91,6 +92,28 @@ export function baitDirection(r:BankRun,p:Point){
  if(!r.double||r.answered||r.phase!=='aim')return 0;
  return p.x<10?1:p.x>15?-1:0;
 }
+// A single claw carries its stamp on the outside shoulder. Meet it
+// inside the pinch radius. There is no safe fallback if the strike is late.
+export const parryWindowMs=480;
+export const clawSide=(r:BankRun):1|-1=>r.strikes%2===Number(r.phase==='impact')?1:-1;
+export function parrySide(r:BankRun){
+ if(r.phase!=='tell'||r.second||r.parried||r.clearedAt!==undefined)return 0;
+ const side=clawSide(r);
+ return onBank({x:r.target.x+side*.75,y:r.target.y})?side:0;
+}
+export function atWrist(r:BankRun,feet:Point){
+ const side=parrySide(r);
+ return !!side&&onBank(feet)&&Math.hypot(feet.x-r.target.x-side*.75,feet.y-r.target.y)<=.4;
+}
+export function canParry(r:BankRun,feet:Point){
+ const left=duration(r)-r.age;
+ return left>0&&left<=parryWindowMs&&atWrist(r,feet);
+}
+export function parryStamp(r:BankRun,feet:Point):BankRun{
+ if(!canParry(r,feet))return r;
+ return {...r,phase:'counter',age:0,parried:true,volley:{...feet},lastSide:clawSide(r),
+  counters:r.counters+1,strikes:r.strikes+1};
+}
 export function bankHint(r:BankRun,feet?:Point){
  const tally=r.counters+'/3 · '+r.hearts+'♥ · ';
  switch(r.phase){
@@ -100,10 +123,13 @@ export function bankHint(r:BankRun,feet?:Point){
    if(r.double&&!r.answered&&r.lastSide)return tally+'Watch for two rings.';
    return tally+(r.guard==='ready'?'Sash ready. Bait the claw.':'Bait the claw on the bank.');
   }
-  case 'tell':return tally+(feet&&clearOfClaw(r,feet)?'Clear. Wait for gold.':r.second?(r.second.x>r.target.x?'Two claws! Dodge left.':'Two claws! Dodge right.'):'Dodge out of the red ring!');
+  case 'tell':
+   if(feet&&atWrist(r,feet))return tally+(canParry(r,feet)?'Strike the clasp!':'Wait for the clasp to open.');
+   if(feet&&parrySide(r)&&!clearOfClaw(r,feet))return tally+(clawSide(r)>0?'Right claw.':'Left claw.')+' Dodge or meet the clasp.';
+   return tally+(feet&&clearOfClaw(r,feet)?'Clear. Wait for gold.':r.second?(r.second.x>r.target.x?'Two claws! Dodge left.':'Two claws! Dodge right.'):'Dodge out of the red ring!');
   case 'impact':return tally+(r.guard==='caught'?'Sash caught the claw!':r.dodged?'Clear! Turn back.':'Pinched!');
   case 'return':return tally+(closeShave(r)?'Close shave! Gold +0.4s':'Step on the gold seal!');
-  case 'counter':return tally+(r.second?'Both claws outwitted!':'Stamp returned!');
+  case 'counter':return tally+(r.volley?'Objection sustained!':r.second?'Both claws outwitted!':'Stamp returned!');
   case 'recover':return tally+(r.guard==='caught'?'Sash spent. Dodge the next claw.':'Next claw follows your feet.');
   case 'left':return 'You left the bank. Retry at Moon mica.';
   case 'won':return 'Three stamps returned. The clerk objects.';
@@ -128,7 +154,7 @@ export function advanceRun(r:BankRun,feet:Point,dt:number):BankRun{
    // the opposite step is reachable over dry ground from the locked feet.
    const steps=r.double&&r.lastSide?drySteps(feet,radius(r)):[];
    const second=steps.length===2?steps.find(p=>Math.sign(p.x-feet.x)===r.lastSide):undefined;
-   return {...advance('tell'),target:{...feet},second,dodged:false,guard:r.guard==='caught'?'spent':r.guard,clearedAt:undefined};
+   return {...advance('tell'),volley:undefined,target:{...feet},second,dodged:false,guard:r.guard==='caught'?'spent':r.guard,clearedAt:undefined};
   }
   case 'tell':{
    const dodged=clearOfClaw(r,feet);

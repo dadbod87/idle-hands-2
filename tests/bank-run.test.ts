@@ -306,3 +306,32 @@ test('the mica seam can pause a bank run between swings but never covers a live 
   assert.equal(canPauseBank(r,'mica-seam'),false);
  }
 });
+
+test('A planted strike at a raised wrist spends one single claw and cannot pay the double',async()=>{
+ const {parryStamp,canParry,atWrist,parryWindowMs,clawSide}=await import('../src/game/bank-run.ts');
+ for(const boots of [false,true])for(const strikes of [0,1]){
+  const lock=finish({...startRun(here,false,boots,true),strikes});
+  const wrist={...here,x:here.x+clawSide(lock)*.75};
+  const ready={...lock,age:duration(lock)-parryWindowMs};
+  assert.equal(atWrist(lock,wrist),true);
+  assert.equal(canParry({...ready,age:ready.age-1},wrist),false);
+  assert.equal(canParry({...ready,age:duration(lock)},wrist),false);
+  for(const miss of [here,safe,{...here,x:here.x-clawSide(lock)*.75},{...wrist,y:0}])
+   assert.equal(parryStamp(ready,miss),ready);
+  for(const bad of [{second:safe},{clearedAt:1},{parried:true as const},{phase:'impact' as const}]){
+   const blocked={...ready,...bad};
+   assert.equal(parryStamp(blocked,wrist),blocked);
+  }
+  const hit=parryStamp(ready,wrist);
+  assert.equal(hit.phase,'counter');
+  assert.deepEqual(hit.volley,wrist);
+  assert.equal(hit.guard,'ready');assert.equal(hit.hearts,2);
+  assert.equal(hit.counters,1);assert.equal(hit.strikes,strikes+1);assert.equal(hit.answered,0);
+  assert.equal(parryStamp(hit,wrist),hit);
+  const next=finish(finish(hit,wrist),wrist);
+  assert.equal(next.volley,undefined);
+  assert.equal(next.parried,true);
+  const pinch=finish({...ready,guard:'none'},wrist);
+  assert.equal(pinch.hearts,1);
+ }
+});

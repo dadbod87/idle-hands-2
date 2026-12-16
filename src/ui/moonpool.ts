@@ -37,7 +37,8 @@ export function visitMoonpool(h:Host,stop:Stop){
    clerkInvite(h);
    if(qualified(storage)){
     line('Bank run · Move sideways out of red, then run back onto gold or press Return stamp to run there. A last-moment dodge buys 0.4 seconds more on gold. Return three stamps in five strikes to earn a Tide pin. Leave the bank to quit.');
-    if(h.guard)line('Fine Rootglass sash · Blocks the first pinch. You still need to dodge to return a stamp.');
+    line('Once per run, take one short step toward a raised claw. Strike its flashing clasp to send the stamp back. Miss and you’re in pinching distance.');
+    if(h.guard)line('Fine Rootglass sash · Blocks the first pinch. A block never returns a stamp.');
     if(h.boots)line('Mosswalk Boots · '+gripLabel+'. The clerk has filed a complaint about traction.');
     button('Bank run · Dodge the stamp',h.bank);
     if(sealState(storage)){

@@ -50,6 +50,7 @@ function prism(g:Ink,x:number,y:number,r:number){
 
 export class MoonpoolArt{
  private bank:BankAction;
+ hitsClasp(point:{x:number;y:number}){return this.bank.hitsClasp(point);}
  private fighting=false;
  private dace=new LanternDace();
  private lastGlint=-1;

@@ -1,3 +1,7 @@
+## December 16 · Trial by honey
+
+Draw a solo rush under the hive by the fox, then clear the wall and counter. Take wild comb home, roll a candle, and see who moves in. Strike a gold cheek to stop an Overtime splash. Find a page in Journal by name or activity.
+
 ## December 16 · Take the river route
 
 At Riverwalk tap the green box to borrow a rod. Walk away or watch for movement, then touch the float to reel. Fit a mailbag to let Stamp bring the next local ticket. A furnished planter can host the mouse after a ruling. The practice bell leaves room to swing and a finished jar now leads straight to the next useful action.

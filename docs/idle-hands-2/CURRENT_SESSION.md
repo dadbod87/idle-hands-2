@@ -1,3 +1,7 @@
+## December 16 · Light the wick
+
+Continue feat/stormhart-footwork from 4dd791eb or newer. Check running work, remote, status and [evidence](../evidence/IH2-248/DEC16.md#trial-by-honey). Verify discovery of the west wall with no prompts, and test the walk back after lighting. Keep the prior offline builds and saves separate. Check the final browser shard and shared gesture rerun before claiming regression coverage.
+
 ## December 16 · Return to Riverwalk
 
 Keep feat/stormhart-footwork b10c367a or newer, inspect local and remote and leave active suites intact. See [the fresh route and follow-through](../evidence/IH2-248/DEC16.md#first-half-hour). From a completed hearing, try a tap beside a placed planter. Leave the workshop and tap the tackle tin. Return to the ready float and check the Museum. In the field try the side-on practice swing and aim for an exposed fin. IH2-248 awaits uncoached review. Preserve older saves and extracted kits. No merge, portfolio or deployment.

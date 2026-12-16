@@ -1,5 +1,9 @@
 # December 15 · A trip worth making
 
+## December 16 · A missed rush changes the room
+
+One clean western collision pays for a permanent solo candle. Its switch changes the living workshop and the next foraging route. Overtime now rewards a lateral approach. Carry these ideas into shared play only after authoritative outcomes, fairness and recovery tests.
+
 ## December 16 · Follow a reward out of the menu
 
 A held tea order can lead to another without a return errand. A hearing ruling appears at a furnished planter. The Riverwalk landing joins the survey, museum, print and runner routes. Do not duplicate notebook actions, private findings or local hearing data across players.

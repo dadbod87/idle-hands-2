@@ -1,5 +1,9 @@
 # A living world • permanent direction, December 15
 
+## December 16 · Carry the consequence across rooms
+
+The west skep uses existing wall geometry. Only earned comb and wick state persist across unloading. Reconstruct moths from the wick and individual fruit flags. Clear paused effects instead of simulating hidden time. Keep paths passable and guidance optional.
+
 ## December 16 · Local details at walking speed
 
 Draw the timber landing only when its bounds enter view. Keep private casts separate from shared water. Keep a single workshop tenant tied to the first placed planter and a valid ruling. Clear the view on room change and reconsideration. See [square and crossing measurements](../evidence/IH2-248/DEC16.md#timing-at-the-square).

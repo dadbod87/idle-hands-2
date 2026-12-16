@@ -1,5 +1,9 @@
 # Decision log
 
+## December 16 · Index the current character and preserve intent
+
+The Journal index points to existing notes and controls. A result cannot submit an order, begin a fight or start walking. Keep an explicit second action. Use existing simulation time for hive impact and recovery. A reload discards fight timing.
+
 ## December 16 · Separate the approach from the point of contact
 
 The optional standing point is for directed movement. Keep strike coordinates and interaction range on the object. Reuse the existing survey action for a direct reel. The captured spot and ready time must match at the bank, with ordinary storage locks or shared command checks.

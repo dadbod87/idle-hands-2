@@ -1,3 +1,7 @@
+## December 16 · From the western wall to the window
+
+4dd791eb. See [the bee route and recordings](evidence/IH2-248/DEC16.md#trial-by-honey). The skep, taper and cheek interrupt are live in solo. Stamp turns early at signs. The Journal index only focuses existing entries. Shared gesture coverage is under review after an earlier fixture reused a resident during cooldown.
+
 ## December 16 · From the survey locker to a furnished home
 
 Playable b10c367a. The [fresh half-hour route](evidence/IH2-248/DEC16.md#first-half-hour) was played on a9a18342. Later changes have separate targeted evidence. At 59360654 all 1,421 tests and isolated restart checks passed. At aaa4ed42 the first two browser groups passed 257 and 144. Keep the remaining run and newer changes separate.

@@ -1,3 +1,8 @@
+## December 16 · The hive and the Hopper
+
+- [x] Automate three clean sidesteps and counters in Overtime, an unmarked skep fight and an offline return with real game audio.
+- [ ] Observe a new player finding both openings without coaching. Check the shelf on real landscape phones. Keep the ten-seat and browser results tied to exact builds.
+
 ## December 16 · River and workshop
 
 - [x] Desktop browser automation from a clean solo opening to a worn vest, displayed seal, lamp, clock and pond visitor. Test later mailbag, bell, lid, mouse and fishing changes separately.

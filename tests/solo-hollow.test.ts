@@ -84,3 +84,46 @@ test('Lampworking gives the Mossward flank more reach and a longer window, never
  assert.equal(flashMoss(opened,plain),opened);assert.equal(strikeHollow(opened),opened);
  assert.equal(strikeHollow({...opened,at:opened.attackAt+1,player:{x:13,y:9}}).wins,1);
 });
+
+import {Session} from '../src/game/session.ts';
+import {patches,pantry,gatherFruit,makePreserve,batches,preservesKey} from '../src/game/hollow-preserves.ts';
+import {inHollow} from '../src/game/briar-hollow.ts';
+import {BRIAR_HOLLOW,HOLLOW_EXIT} from '../src/game/briar-hollow-room.ts';
+
+test('Forage from either side and carry both fruits home without crossing the ring',()=>{
+ for(const side of [0,1]){
+  const s=new Session(undefined,undefined,true);s.enter(BRIAR_HOLLOW);
+  for(const stop of [patches[side],patches[1-side],HOLLOW_EXIT]){
+   assert.ok(s.approach(stop.id));
+   for(let i=0;i<300&&s.path.length;i++){
+    s.tick(45);assert.equal(inHollow(s.position),false,JSON.stringify(s.position));
+   }
+   assert.equal(s.takeArrival()?.id,stop.id);
+  }
+ }
+ const shared=new Session();shared.enter(BRIAR_HOLLOW);
+ assert.ok(!shared.approach(patches[0].id));
+});
+test('Each jar requires its fruit, the full method and the prior recipes once',()=>{
+ const s=storage(),batch=(id:keyof typeof batches)=>makePreserve(s,id,batches[id].steps);
+ assert.equal(pantry(s).healing,2);
+ assert.ok(!batch('both')&&!batch('berry'));
+ assert.ok(gatherFruit(s,'plum')&&!gatherFruit(s,'plum'));
+ assert.ok(!makePreserve(s,'plum',['seal']));
+ assert.ok(batch('plum')&&!batch('plum'));
+ assert.equal(pantry(s).healing,3);
+ assert.ok(gatherFruit(s,'berry')&&!batch('both')&&batch('berry'));
+ assert.equal(pantry(s).rank,2);
+ assert.ok(batch('both')&&!batch('both'));
+ assert.equal(pantry(s).rank,3);assert.equal(pantry(s).healing,4);
+ const next=new SoloHollow(s);next.enter(HOLLOW_START);
+ assert.equal(next.healing,4);
+ for(let t=0;t<16000&&next.view!.field.health>2;t+=40)next.tick(t,{x:12.5,y:9});
+ const view=next.view!;
+ assert.equal(view.field.health,2);
+ next.act({encounter:view.encounter,action:'eat',id:crypto.randomUUID()});
+ assert.equal(next.view!.field.health,6);assert.equal(next.view!.field.snack,false);
+ s.stamps.set(preservesKey+'picked:plum','invalid');
+ assert.equal(pantry(s).rank,1);assert.ok(!gatherFruit(s,'plum'));
+ assert.equal(s.getItem(preservesKey+'picked:plum'),'invalid');
+});

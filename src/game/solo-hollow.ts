@@ -1,6 +1,7 @@
-import {briarBoutFinished,snackHollow,startHollow,stepHollowAt,strikeHollow,type BriarState} from './briar-hollow.ts';
+import {HOLLOW_HEALTH,briarBoutFinished,snackHollow,startHollow,stepHollowAt,strikeHollow,type BriarState} from './briar-hollow.ts';
 import type {BriarIntent,BriarPracticeView} from './briar-practice-protocol.ts';
 import {travelLens,type Lens} from './lampwright.ts';
+import {pantry} from './hollow-preserves.ts';
 import {catchLight,flashMoss} from './moss-light.ts';
 import type {Point} from './world.ts';
 
@@ -18,6 +19,7 @@ export class SoloHollow{
  victory=false;
  printed=false;
  mossward=false;
+ healing=2;
  lens:Lens|null=null;
  flashAt=-Infinity;
  get focused(){return !!this.view&&catchLight(this.state,this.lens);}
@@ -45,6 +47,7 @@ export class SoloHollow{
  private begin(point:Point,state:BriarState,lens:Lens|null=null){
   this.encounter=crypto.randomUUID();
   this.lens=lens;
+  this.healing=pantry(this.storage).healing;
   this.flashAt=-Infinity;
   this.previous=null;
   this.state={...state,player:{...point}};
@@ -75,6 +78,11 @@ export class SoloHollow{
   const flash=intent.action==='strike'&&this.focused;
   this.state=flash?flashMoss(before,this.lens):intent.action==='strike'?strikeHollow(before):snackHollow(before);
   if(flash)this.flashAt=before.at;
+  if(intent.action==='eat'&&before.snack&&!this.state.snack&&this.healing>2){
+   const heal=Math.min(this.healing,HOLLOW_HEALTH-before.health);
+   this.state={...this.state,health:before.health+heal,
+    message:'Restored '+heal+' Health. The Bailiff demands a taste test.'};
+  }
   if(before.foe.phase!=='cleared'&&this.state.foe.phase==='cleared'){
    const hedge=!!this.state.foe.variant;
    if(hedge)this.mossward=true;

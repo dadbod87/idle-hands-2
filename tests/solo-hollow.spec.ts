@@ -265,3 +265,106 @@ for(const [width,height] of [[360,740],[667,375],[1280,800]])test('Mossward · c
   expect(errors).toEqual([]);
  }finally{await p.close();}
 });
+
+for(const [width,height] of [[360,740],[667,375],[1280,800]])test('Preserving · both verges to the home pan · '+width,async({browser,baseURL},info)=>{
+ const page=await browser.newPage({viewport:{width,height},hasTouch:true,reducedMotion:width===667?'reduce':'no-preference'});
+ const errors:string[]=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ page.on('request',r=>{if(r.url().includes('/api/'))errors.push(r.url());});
+ const button=(name:string)=>page.getByRole('button',{name,exact:true});
+ const tap=(name:string)=>button(name).tap({timeout:8500});
+ const shot=(name:string)=>page.screenshot({path:info.outputPath(name+'.png')});
+ const journal=()=>page.locator('#journal').tap({timeout:4000});
+ try{
+  await page.addInitScript(position=>{
+   if(sessionStorage.getItem('berry-trip'))return;
+   sessionStorage.setItem('berry-trip','1');
+   localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'trail',position}));
+   for(const id of ['pass','trailhead','lookout','delivered','receipt','plate'])localStorage.setItem('ih2:solo:unclaimed:v1:'+id,'1');
+  },INKWOOD_BRIAR_PATH.point);
+  await page.goto(baseURL+'/?sky-study=1&phase=day&weather=clear');
+  await tap('Inspect Briar Hollow');await tap('Enter the safe clearing');
+  await page.waitForFunction(()=>(window as any).__pilot.metrics().presentation?.presentedRoom==='briar-hollow');
+  const harvest=async(name:string,id:string)=>{
+   await journal();await tap('Forage · '+name);
+   await page.waitForFunction(id=>localStorage.getItem('ih2:solo:preserves:v1:picked:'+id)==='1',id,{timeout:14000});
+   await expect(page.locator('#feedback')).toContainText('picked!');
+   await shot(id);
+   expect(await page.evaluate(()=>(window as any).__pilot.briarPractice().field.health)).toBe(6);
+  };
+  await harvest('West brambles','berry');
+  await harvest('East plum tree','plum');
+  await journal();await tap('Walk to the bench for preserves');
+  await expect(button('Cook Blackberry jam')).toBeVisible({timeout:47000});
+  await tap('Cook Blackberry jam');await shot('pan');
+  const draw=async(dx:number,dy:number)=>{
+   const canvas=page.locator('#panel canvas').first();
+   await canvas.scrollIntoViewIfNeeded();
+   const box=(await canvas.boundingBox())!;
+   await page.mouse.move(box.x+box.width/2,box.y+box.height/2);
+   await page.mouse.down();await page.mouse.move(box.x+box.width/2+dx,box.y+box.height/2+dy,{steps:4});await page.mouse.up();
+  };
+  await draw(0,39);await draw(45,0);await draw(0,39);
+  await expect(page.locator('#panel')).toContainText('Jam apprentice');
+  await tap('Cook Golden plum butter');await draw(42,0);await draw(0,-36);await draw(0,39);
+  await tap('Cook Contempt of tart');
+  for(const name of ['Slice across the plums','Press the blackberries down','Fold the fruit upward','Stir across the pan','Press the lid down'])
+   await button(name).press('Enter',{timeout:3000});
+  await expect(page.locator('#panel')).toContainText('Keeper of the Lid');
+  await shot('finished');await tap('Close panel');
+  await page.reload();
+  await page.waitForFunction(()=>(window as any).__pilot?.metrics().presentation?.presentedRoom==='workshop',null,{timeout:9000});
+  await shot('shelf');await journal();
+  await expect(page.locator('#panel')).toContainText('Preserving 3/3');
+  await expect(button('Cook Contempt of tart')).toHaveCount(0);
+  if(width===360){
+   await tap('Take preserves to the Hollow sign');
+   await expect(button('Enter the safe clearing')).toBeVisible({timeout:41000});
+   await tap('Enter the safe clearing');
+   await page.waitForFunction(()=>(window as any).__pilot.metrics().presentation?.presentedRoom==='briar-hollow');
+   const food=button('Eat jam oatcake, up to 4 Health, one left');
+   await expect(food).toBeDisabled();
+   for(const y of [13.1,10.7]){
+    const at=await page.evaluate(y=>(window as any).__pilot.screenPoint(12.5,y),y);
+    await page.locator('canvas').first().tap({position:at});
+    await page.waitForFunction(y=>(window as any).__pilot.snapshot().position.y<y+.12,y,{timeout:2000});
+   }
+   await page.waitForFunction(()=>(window as any).__pilot.briarPractice().field.health===2,null,{timeout:9500});
+   await shot('hurt');await food.tap();
+   await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.briarPractice().field.health)).toBe(6);
+   await expect(button('Eat jam oatcake, up to 4 Health, none left')).toBeDisabled();
+   await shot('healed');
+  }
+  expect(errors).toEqual([]);
+ }finally{await page.close();}
+});
+
+test('Tapping fruit walks to it and steering away leaves the harvest intact',async({page,baseURL},info)=>{
+ await page.setViewportSize({width:1280,height:800});
+ await page.addInitScript(position=>{
+  localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'trail',position}));
+  localStorage.setItem('ih2:solo:unclaimed:v1:pass','1');
+ },INKWOOD_BRIAR_PATH.point);
+ await page.goto(baseURL+'/?sky-study=1&phase=day&weather=clear');
+ const tap=(name:string)=>page.getByRole('button',{name,exact:true}).click({timeout:8000});
+ await tap('Inspect Briar Hollow');await tap('Enter the safe clearing');
+ await page.waitForFunction(()=>(window as any).__pilot.metrics().presentation?.presentedRoom==='briar-hollow');
+ const fruit=()=>page.evaluate(()=>localStorage.getItem('ih2:solo:preserves:v1:picked:berry'));
+ const pick=async()=>{
+  const position=await page.evaluate(()=>(window as any).__pilot.screenPoint(1.8,9.9));
+  await page.locator('canvas').first().click({position});
+ };
+ await page.screenshot({path:info.outputPath('ripe.png')});
+ await pick();
+ await page.waitForFunction(()=>(window as any).__pilot.snapshot().walking,null,{timeout:1700});
+ await page.keyboard.down('ArrowRight');
+ try{await page.waitForFunction(()=>(window as any).__pilot.snapshot().position.x>12.75,null,{timeout:2200});}
+ finally{await page.keyboard.up('ArrowRight');}
+ expect(await fruit()).toBe(null);
+ await pick();await expect.poll(fruit,{timeout:7000}).toBe('1');
+ await expect(page.locator('#feedback')).toContainText('Blackberries picked!');
+ await page.screenshot({path:info.outputPath('blossom.png')});
+ await page.keyboard.press('e');
+ await expect(page.locator('#feedback')).toContainText('Already picked');
+ expect(await fruit()).toBe('1');
+});

@@ -26,6 +26,8 @@ import {bindAtPress} from './ui/leaf-binding.ts';
 import {binding,bindingKey,trailInk,inkHint} from './game/leaf-binding.ts';
 import {sketchLink} from './ui/inkwood-wildlife.ts';
 import {readSketches,wildlifeKey,sightings,type Site} from './game/inkwood-wildlife.ts';
+import {patches,gatherFruit,fruitAt,pantry,preservesKey,type Patch} from './game/hollow-preserves.ts';
+import {preserveLink} from './ui/preserves.ts';
 import {lampLink} from './ui/moon-lamp.ts';
 import {crossing,readLamp,hasMica,cuts as lampCuts} from './game/moon-mica.ts';
 import {stampPortrait} from './art/tiny-tea.ts';
@@ -402,6 +404,24 @@ sky.id = 'town-sky';
 sky.setAttribute('aria-label', 'Town time and weather');
 const scene = new WorldScene(session);
 const localHollow=townMode?null:new SoloHollow(morningStorage);
+function refreshJars(){scene.setPantry(pantry(morningStorage));}
+function forage(patch:Patch){
+ if(!localHollow||session.room!==BRIAR_HOLLOW||session.nearby()?.id!==patch.id||panel.open||session.locked)return;
+ const fruit=fruitAt(patch);
+ if(pantry(morningStorage)[fruit]){
+  feedback.textContent='Already picked. The bees have reserved the flowers.';return;
+ }
+ if(!gatherFruit(morningStorage,fruit)){
+  feedback.textContent='Could not confirm the fruit. Check your Journal.';return;
+ }
+ refreshJars();music.cue('gather');wakeRender();
+ feedback.textContent=(fruit==='berry'?'Blackberries':'Gold plums')+' picked! Open Journal to cook preserves back home.';
+}
+if(localHollow){
+ refreshJars();
+ scene.onFruit=patch=>goNamedDestination(BRIAR_HOLLOW,patch.id,()=>forage(patch));
+ window.addEventListener('storage',e=>{if(!e.key||e.key.startsWith(preservesKey)){refreshJars();wakeRender();}});
+}
 function refreshTracks(){
  scene.moleAtStump=!!readParcel(morningStorage)?.has('receipt');
  scene.gardenVisitor=!townMode&&scene.moleAtStump;
@@ -1880,6 +1900,12 @@ const rugs={
 };
 function showWorkshopDecor(journal:boolean){
  if(townMode)return;
+ preserveLink({body,storage:morningStorage,open:openPanel,atBench:atWorkshopBench,
+  outing:session.room==='workshop'?()=>goNamedDestination('trail',INKWOOD_BRIAR_PATH.id):undefined,
+  home:()=>goNamedDestination('workshop','bench',()=>{
+   if(atWorkshopBench()){feedback.textContent='The pan is warm.';openPanel('Preserving');showWorkshopDecor(false);}
+  }),
+  sound:cue=>music.cue(cue),changed:()=>{refreshJars();wakeRender();}});
  clockLink({body,storage:morningStorage,open:openPanel,atBench:atWorkshopBench,
   walk:()=>goNamedDestination('workshop','bench'),making:()=>workshop.state.skills.making,
   sound:cue=>music.cue(cue),minute:()=>scene.climateState()?.minute??0,changed:()=>{refreshTracks();wakeRender();music.cue('craft');}});
@@ -1953,6 +1979,15 @@ const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,rugs:townMode?undefined
   }
  }
  localHollow.refresh();
+ if(session.room===BRIAR_HOLLOW){
+  const stock=pantry(morningStorage);
+  for(const patch of patches){
+   if(stock[fruitAt(patch)])continue;
+   const pick=document.createElement('button');pick.type='button';pick.className='destination';
+   pick.textContent='Forage · '+patch.name;
+   pick.onclick=()=>scene.onFruit?.(patch);body.append(pick);
+  }
+ }
  if(!localHollow.victory)return;
  const entry=document.createElement('section');
  const title=document.createElement('h3');title.textContent='Briar Hollow · Bailiff defeated';
@@ -2659,6 +2694,7 @@ const briarControls=new BriarControls(document.querySelector('#briar-controls')!
  view:briarView,
  active:()=>session.room===BRIAR_HOLLOW&&(townMode?!!town:!!localHollow?.view),
  now:briarClock,
+ healing:()=>localHollow?.healing??2,
  focus:()=>!!localHollow?.focused,
  playFlash:until=>{
   if(!localHollow||localHollow.flashAt+320!==until)return false;
@@ -3330,10 +3366,14 @@ function activate(stop: Stop) {
   if(stop.id===RUG_COUNTER.id){rugCounter();return;}
   if(stop.id===MARKET_SHELTER.id){openMarket();return;}
   if(stop.id===BRIAR_PRACTICE_POST.id||stop.id===MOSSWARD_POST.id){void useBriarPracticePost(stop.id===MOSSWARD_POST.id);return;}
+  if(session.room===BRIAR_HOLLOW&&localHollow){
+   const patch=patches.find(p=>p.id===stop.id);
+   if(patch){forage(patch);return;}
+  }
   if(stop.id===BRIAR_PRINT_STOP.id){void pullBriarPrint();return;}
   if(stop.id===INKWOOD_BRIAR_PATH.id&&!town){
     openPanel('Briar Hollow');
-    body.append(paragraph('A bear with a brass badge has issued a summons. Attendance is entirely optional.'),
+    body.append(paragraph('A bear with a brass badge has issued a summons. Attendance is entirely optional. Follow the outside path for blackberries west and gold plums east.'),
      paragraph('Dodge to the chalk and counter twice. Or step into his crouch, hit at the green clasps and follow him in. A win earns a pressed leaf for your workshop.'));
     const enter=document.createElement('button');
     enter.type='button';enter.className='destination';enter.textContent='Enter the safe clearing';
@@ -4232,6 +4272,7 @@ scene.onFrame = () => {
      stop?.id===CAVE_EXIT.id||stop?.id===HOLLOW_EXIT.id?'Return to Inkwood':
      stop?.id===BRIAR_PRACTICE_POST.id?briarPostAction():
      stop?.id===MOSSWARD_POST.id?(mosswardReady?'Start Mossward drill':'Inspect Mossward post'):
+     stop?.id==='west-bramble'?'Check brambles':stop?.id==='east-plum'?'Check plums':
      briarPress??homeReadingAction(stop);
     interactLabel.textContent = depthsAction??homeAction??(stop ? (stop.transition ? `Enter ${stop.transition === 'workshop' ? 'workshop' : stop.transition==='trail'?'trail':stop.transition==='glasshouse'?'nursery':stop.transition==='mossbank'?'Mossbank':stop.transition==='hidden-valley'?'Hidden Valley':stop.transition==='pumpworks'?'the Pumpworks':stop.transition==='garden'?'allotment':stop.transition==='neighborhood'?'street':'square'}` : 'Inspect') : 'Nothing nearby');
     if(stop?.id===LANDING_BENCH.id)interactLabel.textContent='Rest at bench';

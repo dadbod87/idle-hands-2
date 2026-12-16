@@ -5,7 +5,8 @@ import {ECHO_CLEFT} from './unclaimed-parcel.ts';
 import {meadowArrival} from './meadow-arrival.ts';
 import {MEADOW} from './stormhart.ts';
 import {LOWER_RECOVERY_STOP} from './lower-recovery.ts';
-import {BRIAR_HOLLOW,HOLLOW_START} from './briar-hollow-room.ts';
+import {patches} from './hollow-preserves.ts';
+import {BRIAR_HOLLOW,HOLLOW_START,HOLLOW_NORTH,HOLLOW_POSTS} from './briar-hollow-room.ts';
 import {DEPTHS_HATCH, START, LOWER_START, isLowerRoom} from './lower-pumpworks-room.ts';
 import {MOSSBANK_VALLEY_ROAD,VALLEY_ENTRY} from './hidden-valley-room.ts';
 import {SEWING_TABLE} from './tailoring.ts';
@@ -95,6 +96,7 @@ export class Session {
     if(this.pendingStop===LOWER_RECOVERY_STOP)this.stop();
     return true;
   }
+  private readonly fruitStops=[...worlds[BRIAR_HOLLOW].stops,...patches];
   private readonly mailTrail=[...worlds.trail.stops,ECHO_CLEFT];
   private teaTrail?:readonly Stop[];
   setTeaTin(stop:Stop|null){
@@ -103,6 +105,7 @@ export class Session {
     if(this.room==='trail'&&this.pendingStop&&!this.stops.some(s=>s.id===this.pendingStop))this.stop();
   }
   get stops(): readonly Stop[] {
+    if(this.room===BRIAR_HOLLOW&&this.hasLodging)return this.fruitStops;
     if(this.room==='trail'&&this.hasLodging)return this.teaTrail??this.mailTrail;
     if(this.room==='square')return this.squareStops;
     if(this.room==='workshop')return this.workshopStops;
@@ -155,7 +158,20 @@ export class Session {
   lock(value: boolean): void { this.locked = value; this.stop(); }
   walk(to: Point): boolean {
     if (this.locked) return false;
-    this.stop(); this.path = routeTo(this.room, this.position, to,this.roomGeometry());
+    this.stop();
+    let geometry=this.roomGeometry();
+    // Keep both legs of an assisted fruit trip clear of the dueling ring.
+    // Test coordinates because Places may pass a copy of a stop.
+    if(this.room===BRIAR_HOLLOW&&this.hasLodging){
+      const goal=(s:Stop)=>s.point.x===to.x&&s.point.y===to.y;
+      const inReach=patches.some(p=>Math.hypot(p.point.x-this.position.x,p.point.y-this.position.y)<1.5);
+      if(patches.some(goal)||inReach&&this.fruitStops.some(goal)){
+        const {left,right,y}=HOLLOW_POSTS,hollow=worlds[BRIAR_HOLLOW];
+        const outer:World={...hollow,blocked:[...hollow.blocked,[left+.5,HOLLOW_NORTH+.5,right-left,y-HOLLOW_NORTH]]};
+        if(canStand(this.room,this.position,outer)&&canStand(this.room,to,outer))geometry=outer;
+      }
+    }
+    this.path = routeTo(this.room, this.position, to,geometry);
     return this.path.length > 0;
   }
   walkPath(path: readonly Point[]): boolean {

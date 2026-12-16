@@ -21,6 +21,7 @@ const destinations={
 } as const;
 
 type BriarHooks={
+  healing?:()=>number;
   focus?:()=>boolean;
   playFlash?:(effectUntil:number)=>boolean;
   quickstep?:HTMLButtonElement;
@@ -40,6 +41,7 @@ export class BriarControls {
  private readonly meter=document.createElement('span');
  private readonly attack=document.createElement('button');
  private readonly snack=document.createElement('button');
+ private readonly rationName=document.createElement('span');
  private readonly rationCount=document.createElement('span');
  private readonly status=document.createElement('span');
  private readonly actions=document.createElement('div');
@@ -73,7 +75,8 @@ export class BriarControls {
   this.attack.setAttribute('aria-label','Swing');
   this.rationCount.className='briar-rations';
   this.rationCount.setAttribute('aria-hidden','true');
-  this.snack.append('Eat',this.rationCount);
+  this.rationName.textContent='Eat';
+  this.snack.append(this.rationName,this.rationCount);
   this.attack.setAttribute('aria-keyshortcuts','Space');
   this.snack.setAttribute('aria-keyshortcuts','R');
   this.attack.onclick=()=>void this.act('strike');
@@ -157,7 +160,8 @@ export class BriarControls {
   // Use the same windup as the simulation. A shared maximum scales the two openings.
   const remaining=open?Math.min(100,Math.ceil((view.foe.until-now)/briarOpeningMs(true)*20)*5):
    view&&warning?warningPercent(view.foe.until-now,warning.kind==='sweep'):0;
-  const key=[label,text,view?.snack,swing,eat,counter,canQueue,phase,remaining].join(':');
+  const healing=this.hooks.healing?.()??2;
+  const key=[label,text,view?.snack,healing,swing,eat,counter,canQueue,phase,remaining].join(':');
   if(key===this.key)return;
   this.key=key;
   if(this.state.textContent!==label)this.state.textContent=label;
@@ -171,7 +175,9 @@ export class BriarControls {
   this.attack.textContent=focus?'Flash':drive?'Drive':swing&&(counter||canQueue)?'Hit!':'Hit';
   this.snack.disabled=!eat;
   this.rationCount.textContent=view?.snack?'1':'0';
-  this.snack.setAttribute('aria-label',view?.snack?'Eat oatcake, one left':'Eat oatcake, none left');
+  const jam=healing>2;
+  this.rationName.textContent=jam?(view?.snack?'Jam +'+healing:'Empty'):'Eat';
+  this.snack.setAttribute('aria-label',(jam?'Eat jam oatcake, up to '+healing+' Health':'Eat oatcake')+(view?.snack?', one left':', none left'));
  }
  private paintSound(next:BriarPracticeView){
   const previous=this.lastView;

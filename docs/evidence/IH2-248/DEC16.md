@@ -149,3 +149,15 @@ Compared arrival, safe posts and windup in a clear day study at 360×740, 667×3
 In solo Moonpool Double entry, follow the cord between the raised arms, catch its loop, and reverse to the starting point before the pinch. The arms tangle. Once per run, actual feet only. A sidestep that already cleared the pair disables the trick. A missed reversal still costs a heart or a prepared sash. This can answer one pair toward existing enamel. No additional award or save data.
 
 24 Node and 14 production browser checks passed including loss and retry, sash, single clasp, Double entry both ways and an emulated stick reversal. With sound and controls hidden, tested 360×760 reduced motion, 667×375 touch and 1120×760 with keyboard reversal through the star and reload. In a separate prepared offline profile, parry → crossed claws → normal return earned star enamel. The 540×840 WebM decoded and sought successfully with 13.317 s video and 13.38 s live game audio, RMS 0.0190. No human difficulty or audibility judgment.
+
+## Preserving the evidence
+
+Try the west brambles or the east plum tree. Tap the fruit, check it in person, or pick a route in Journal. Assisted trips between these stops and back to the gate avoid the live ring. Steering away cancels the pickup. Bees visit harvested plants. These marks are permanent solo discoveries, independent of the tradeable inventory.
+
+At the work bench, follow the pan arrows or use the step buttons. Each jar counts once, in either fruit order. The two base methods unlock Contempt of tart. New Hollow bouts take a snapshot of the shelf. The single ration heals two normally, up to three with either preserve, four with the final blend. A recipe, a saved choice or another browser cannot refill an active bout. Shared practice keeps its original supplies.
+
+Automated in Chromium using an Inkwood pass at the Hollow sign, with no prior fruit, victory or preserve. At 360×740, 667×375 reduced motion and 1280×800, gather both without taking a hit, return home on foot, cook by pointer and keyboard and check the shelf after reload. At 360, walk back to the sign, enter, take two hits, use the jar and confirm 2 → 6 and an empty slot. A separate direct-tap test covers interrupted walking and repeat inspection. Gesture steps are exercised with mouse drags, navigation with emulated touch.
+
+An earlier suite found two simulated DOM failures and a missing Path2D method. The ration now uses an explicit label and cobbles also draw without roundRect (de1862ff). After correction all 11 focused checks passed and npm test passed 1,191 with 86 conditional skips.
+
+The final focused production browser run passed 12/12, including the direct patch, all three cooking sizes and both controller Bailiff routes.

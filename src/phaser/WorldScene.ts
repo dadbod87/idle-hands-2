@@ -10,6 +10,8 @@ import {lampMoths} from './LampMoths.ts';
 import {courtPearl} from './CourtPearl.ts';
 import {PicnicPerformance,pondGuest} from './PondPavilion.ts';
 import {pavilionStep,PavilionSong,PavilionHarmony} from '../game/pond-pavilion.ts';
+import {PreserveDisplay} from './Preserves.ts';
+import type {pantry,Patch} from '../game/hollow-preserves.ts';
 import {LampFlowers,type Flowers} from './LampFlowers.ts';
 import {LampLight} from './LampLight.ts';
 import {DaceTrail} from '../game/lantern-dace.ts';
@@ -317,6 +319,13 @@ export class WorldScene extends Phaser.Scene {
   private lamp?:Phaser.GameObjects.Image;
   private flowers?:LampFlowers;
   private finish:Flowers='none';
+  private goods?:PreserveDisplay;
+  private pantry?:ReturnType<typeof pantry>;
+  onFruit?:(patch:Patch)=>void;
+  setPantry(stock:ReturnType<typeof pantry>){
+    this.pantry=stock;
+    this.goods?.update(stock,this.room==='workshop');
+  }
   private lampLight?:LampLight;
   private moths?:ReturnType<typeof lampMoths>;
   travelLens:Lens|null=null;
@@ -2281,7 +2290,7 @@ export class WorldScene extends Phaser.Scene {
     this.glasshouseRevealAt=null;
     this.rugView=undefined;this.rugTrim=undefined;
     this.forestClock=undefined;
-    this.lamp=undefined;this.lampLight=undefined;this.flowers=undefined;this.pearlCase=undefined;
+    this.lamp=undefined;this.goods=undefined;this.lampLight=undefined;this.flowers=undefined;this.pearlCase=undefined;
     this.printTrim=undefined;
     this.workshopPrintFrame=undefined;
     this.workshopPrintArt=undefined;
@@ -2867,6 +2876,10 @@ export class WorldScene extends Phaser.Scene {
       this.caveArt=new MoonpoolArt(this);
     } else if(this.room===BRIAR_HOLLOW) {
       this.briarArt=new BriarHollowArt(this);
+      if(this.pantry){
+        this.goods=new PreserveDisplay(this,false);
+        this.setPantry(this.pantry);
+      }
       const {x:postX,y:postY}=BRIAR_PRACTICE_SIGN;
       const post=this.add.graphics().setPosition((postX+.5)*TILE,(postY+.5)*TILE).setDepth((postY+.5)*TILE-1);
       practiceMarker(post,false);
@@ -2982,6 +2995,10 @@ export class WorldScene extends Phaser.Scene {
         this.forestClock=this.add.image(15.93*TILE,4.88*TILE,'__WHITE').setVisible(false).setDepth(6.5*TILE);
         this.setInkwoodClock(this.clockModel);
         this.lamp=this.add.image(2.05*TILE,5.14*TILE,'__WHITE').setDepth(6.5*TILE);
+        if(this.pantry){
+          this.goods=new PreserveDisplay(this,true);
+          this.setPantry(this.pantry);
+        }
         this.lampLight=new LampLight(this);
         this.setMoonLamp(this.fittedLamp);
         this.workshopPrintArt=this.add.image(0,0,'__WHITE');
@@ -3108,6 +3125,10 @@ export class WorldScene extends Phaser.Scene {
         }
         if(this.room==='trail'&&this.visitorAnimal?.hit(pos)&&this.onAnimal?.(this.visitorAnimal.id))return;
         if(this.room==='trail'&&this.stumpMole?.hit(pos)&&this.onMole?.())return;
+        if(this.room===BRIAR_HOLLOW&&this.goods&&this.onFruit){
+          const patch=this.goods.hit(pos);
+          if(patch){this.onFruit(patch);return;}
+        }
         if(this.room===BRIAR_HOLLOW&&this.briarArt?.hitsBailiff(pos)&&this.onBailiffStrike?.())return;
         // A release on the moving shell uses the same strike as Space.
         // Leave the ground under its feet and all drag steering available.
@@ -3448,6 +3469,7 @@ export class WorldScene extends Phaser.Scene {
       this.printGuest.setVisible(visiting);
       if(visiting)this.printGuest.setRotation(this.ambientEnabled?.07*Math.sin(this.ambientMs*.004):0);
     }
+    this.goods?.visit(this.ambientMs,this.ambientEnabled);
     this.flowers?.update((this.session.position.x+.5)*TILE,(this.session.position.y+.5)*TILE,this.ambientEnabled);
     this.lampLight?.update(this.ambientMs,this.ambientEnabled,minute);
     this.paintPaperDuck();

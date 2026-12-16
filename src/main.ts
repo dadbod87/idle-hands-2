@@ -1,3 +1,4 @@
+import {cupState} from './game/second-cup.ts';
 import {freeRam,inYard,ramMark,ramReady,ramStart,ramStep,snag} from './game/hydraulic-ram.ts';
 import {SPRING,springState,springKey} from './game/willow-spring.ts';
 import {openSpring,storyBookmark} from './ui/willow-spring.ts';
@@ -373,7 +374,8 @@ function confirmedDoor(from='',to='') {
     return;
   }
   const roseGate=from==='square'&&to==='garden'||from==='garden'&&to==='square';
-  music.cue(roseGate?'rose-gate':'door');
+  const tune=!townMode&&to==='workshop'?cupState(morningStorage)?.tune:null;
+  if(!tune||!music.chime(tune,true))music.cue(roseGate?'rose-gate':'door');
   doorLight(roseGate);
 }
 
@@ -1761,12 +1763,18 @@ if(!townMode)scene.consumeStep=pumpworks.consumeStep;
 scene.pumpworksState=pumpworks.current;
 function refreshSpring(){
  scene.spring=springState(morningStorage);
- scene.ramFree=ramMark(morningStorage)==='free';wakeRender();
+ scene.ramFree=ramMark(morningStorage)==='free';
+ const cup=cupState(morningStorage);
+ scene.ivo=cup?.call??null;
+ scene.homeSong=cup?.tune||'';wakeRender();
 }
 function springHost(){
  return {
   body,storage:morningStorage,open:openPanel,close:closePanel,
   here:()=>session.room==='square'&&session.nearby()?.id===SPRING.id,
+  below:()=>session.room===MOONPOOL,
+  note:(i:number)=>music.cue(POND_NOTES[i]),
+  preview:(notes:string)=>music.chime(notes),
   ram:()=>{
    if(townMode||scene.ram||session.room!=='square'||!ramMark(morningStorage)||session.nearby()?.id!==SPRING.id)return;
    closePanel();

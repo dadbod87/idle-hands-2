@@ -1,3 +1,5 @@
+import {secondCup,type CupHost} from './second-cup.ts';
+import {cupState} from '../game/second-cup.ts';
 import {ramMark} from '../game/hydraulic-ram.ts';
 import {balanced,craftOptions,lead,restoreSpring,spokes,SPRING,springKey,springState,type Peg,type Style} from '../game/willow-spring.ts';
 import {pantry} from '../game/hollow-preserves.ts';
@@ -5,11 +7,10 @@ import {knowsGlaze,learnGlaze,type Pour} from '../game/willow-spring.ts';
 import {readParcel} from '../game/unclaimed-parcel.ts';
 import './willow-spring.css';
 
-type Host={
- ram:()=>void;
+type Host=CupHost&{
  body:HTMLElement;storage:Pick<Storage,'getItem'|'setItem'>;
  open:(title:string)=>void;close:()=>void;here:()=>boolean;
- walk:(room:'square'|'pumpworks'|'trail',id:string)=>void;
+ walk:(room:'square'|'pumpworks'|'trail'|'moonpool'|'workshop',id:string|null)=>void;
  post:()=>void;recover:()=>void;loom:()=>void;wax:()=>void;
  sound:(cue:'gear-mesh'|'gear-click'|'river-dip'|'jar-lid')=>void;
  changed:(text:string)=>void;
@@ -63,6 +64,8 @@ export function openSpring(h:Host){
  if(chapter==='hopper')go('Walk to the practice bell','pumpworks','pumpworks-bell');
  if(chapter==='seal')go('Walk to the inspection desk','pumpworks','pumpworks-report');
  if(chapter==='roof'||chapter==='wheel'||chapter==='return'){
+  const cup=chapter==='return'?cupState(s):null;
+  if(cup)add(cup.call?'The second cup · Ivo’s chimes':'Next story · The second cup',()=>secondCup(h));
   if(!h.here())go(chapter==='return'?'Visit Miri at the spring':'Walk to Willow spring','square',SPRING.id);
   else if(chapter==='return'){
    const thanks=document.createElement('p');

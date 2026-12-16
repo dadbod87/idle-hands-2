@@ -44,6 +44,14 @@ test('combat warnings survive a swing, contact and an unrelated pickup',async t=
  await muted;
  assert.equal(active.size,0);
  assert(sounds.enabled);
+ assert.equal(sounds.chime('02X1',true),undefined);
+ assert.equal(sounds.chime('0211',false),true);
+ const sample=[...active][0] as {buffer:{length:number}};
+ assert.equal(sounds.chime('0211',true),true);
+ assert.equal(active.size,1);
+ assert.ok(([...active][0] as typeof sample).buffer.length>sample.buffer.length);
+ sounds.play('door');assert.equal(active.size,1);
+ sounds.disable();await sounds.enable();
  sounds.play('lunge');
  const warning=[...active][0];
  sounds.play('swing');

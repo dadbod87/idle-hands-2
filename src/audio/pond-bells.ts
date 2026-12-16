@@ -27,3 +27,16 @@ export function renderPicnicChorus(notes:readonly number[],rate:number){
  }
  return out;
 }
+
+// The latch and the player's four notes share a single voice. Leaving
+// immediately replaces it with the ordinary door. No timer survives a mute.
+export function doorSong(notes:string,rate:number,door?:Float32Array){
+ if(!/^[012]{4}$/.test(notes))return null;
+ const melody=renderPicnicChorus([...notes].map(Number),rate);
+ if(!door)return melody;
+ const offset=Math.round(rate*.19);
+ const out=new Float32Array(Math.max(door.length,offset+melody.length));
+ out.set(door);
+ for(let i=0;i<melody.length;i++)out[offset+i]+=.83*melody[i];
+ return out;
+}

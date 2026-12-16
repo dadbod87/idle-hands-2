@@ -233,6 +233,7 @@ export function mountPlaceMusic({ autoMusic=false, room, position, settings, com
     },
     pause,
     setOutdoorDrizzle: (active:boolean) => effects.setOutdoorDrizzle(active),
+    chime:(notes:string,enter=false)=>effects.chime(notes,enter),
     cue: (cue: Parameters<WorldSounds['play']>[0]) => effects.play(cue),
   };
 }

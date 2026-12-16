@@ -823,3 +823,57 @@ for(const [width,height] of [[320,640],[667,375],[1280,800]]){
   }finally{await p.close();}
  });
 }
+
+import {doorSong} from '../src/audio/pond-bells.ts';
+for(const [width,height] of [[320,640],[667,375],[1280,800]]){
+ test('The second cup · call Ivo, write four notes and walk home · '+width,async({browser},info)=>{
+  const p=await browser.newPage({viewport:{width,height},hasTouch:true,reducedMotion:width===320?'reduce':'no-preference'});
+  const errors:string[]=[];p.on('pageerror',e=>errors.push(e.message));
+  const key='ih2:solo:willow-spring:v1';
+  const call=width===320?'stamp':'bells';
+  const shot=(name:string)=>p.screenshot({path:info.outputPath(name+'.png')});
+  const tap=(name:string)=>p.getByRole('button',{name,exact:true}).tap({timeout:6000});
+  await p.addInitScript(({k,via,mute})=>{
+   const played:number[]=[];(window as any).songs=played;
+   const start=AudioBufferSourceNode.prototype.start;
+   AudioBufferSourceNode.prototype.start=function(...args:Parameters<typeof start>){
+    if(!this.loop&&this.buffer)played.push(this.buffer.length);
+    start.apply(this,args);
+   };
+   if(localStorage.getItem(k))return;
+   localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'square',position:{x:39.5,y:70.15}}));
+   localStorage.setItem(k,'flow');localStorage.setItem(k+':roof','sail');
+   if(mute)localStorage.setItem('ih2:world-effects','off');
+   if(via==='bells')localStorage.setItem(k+':fleece','free');
+   else{
+    localStorage.setItem('ih2:solo:moonpool:v1:letter','1');
+    localStorage.setItem('ih2:solo:moonpool:v1:follow','0');
+   }
+  },{k:key,via:call,mute:width===667});
+  const visual=()=>p.evaluate(()=>(window as any).__pilot?.metrics().visual);
+  const chime=()=>p.evaluate(k=>localStorage.getItem(k+':second-cup:chime'),key);
+  try{
+   await p.goto('/');
+   await p.tap('#interact');await tap('Next story · The second cup');await shot('story');
+   await tap(call==='bells'?'Ring both bells for Ivo':'Send Stamp with the spare cup');
+   await expect.poll(async()=>(await visual())?.ivo).toBe(call);
+   await p.waitForTimeout(1520);await shot('cart');await p.waitForTimeout(2300);await shot('ivo');
+   await p.tap('#interact');await tap('The second cup · Ivo’s chimes');
+   await tap('Make a door chime');
+   await tap('Low');await tap('Middle');await tap('Undo a note');await tap('High');await tap('Middle');await tap('Low');
+   await expect.poll(chime).toBeNull();await tap('Hear the tune');await shot('tune');
+   await tap('Hang on my workshop door');
+   await expect.poll(chime).toBe('0210');
+   await tap('Walk home to hear it');
+   await expect.poll(async()=>(await visual())?.homeSong,{timeout:55000}).toBe('0210');
+   await p.waitForTimeout(780);await shot('door');
+   const plays=await p.evaluate(()=>(window as any).songs as number[]);
+   expect(plays.filter(length=>length===doorSong('0210',AUDIO_RATE,new Float32Array(1))!.length)).toHaveLength(width===667?0:1);
+   await p.reload();await expect.poll(async()=>(await visual())?.homeSong).toBe('0210');
+   await p.tap('#journal');await tap('Story · The dry address');await tap('The second cup · Ivo’s chimes');
+   await expect(p.getByRole('button',{name:'Visit Ivo to tune the workshop door'})).toBeVisible();
+   expect(await p.evaluate(()=>localStorage.getItem('ih2:solo:moonpool:v1:follow'))).toBe(call==='stamp'?'0':null);
+   expect(errors).toEqual([]);
+  }finally{await p.close();}
+ });
+}

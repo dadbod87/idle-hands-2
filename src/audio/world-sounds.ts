@@ -10,13 +10,13 @@ import {renderStep,steps,type Step} from './footfalls.ts';
 import {gearCues,gearSound,type GearCue} from './clock-gears.ts';
 import {DACE_CUES,CAVE_CUES,HEARING_CUES,caveSound,type CaveCue} from './moonpool.ts';
 import {renderTradeChime,type TradeCue} from './trade-chime.ts';
-import {POND_NOTES,renderPondBell,renderPicnicChorus,type PondNote} from './pond-bells.ts';
+import {doorSong,POND_NOTES,renderPondBell,renderPicnicChorus,type PondNote} from './pond-bells.ts';
 import {FIELD_CUES,renderFieldCue,type FieldCue} from './combat-cues.ts';
 
 import {GARDEN_CUES,renderGardenCue,type GardenCue} from './garden-cues.ts';
 import {RIVER_CUES,renderRiverCue,type RiverCue} from './river-cues.ts';
 
-export type WorldCue = KitchenCue | CounterCue | Call | 'gull-flight' | 'lamp-crossing' | ShuttleCue | Step | GearCue | CaveCue | 'door' | 'gather' | 'craft' | TradeCue | FieldCue | GardenCue | RiverCue | PondNote | 'picnic-chorus';
+export type WorldCue = KitchenCue | CounterCue | Call | 'gull-flight' | 'lamp-crossing' | ShuttleCue | Step | GearCue | CaveCue | 'door' | 'gather' | 'craft' | TradeCue | FieldCue | GardenCue | RiverCue | PondNote | 'picnic-chorus' | 'workshop-chime';
 
 export const EFFECT_CHANNELS=['combat','activity','weather'] as const;
 export type EffectChannel=typeof EFFECT_CHANNELS[number];
@@ -165,6 +165,7 @@ export class WorldSounds {
         bus.connect(gain);
         this.channels.set(channel,bus);
       }
+      this.chimeRate=AUDIO_RATE;
       const output=context;
       const add=(cue:WorldCue,samples:Float32Array<ArrayBuffer>)=>{
 
@@ -205,6 +206,22 @@ export class WorldSounds {
     }
   }
 
+  chime(notes:string,enter:boolean){
+    const ctx=this.context;
+    if(!ctx||!this.enabled||!this.volume||!this.levels.activity||document.hidden)return;
+    const key=String(enter)+notes;
+    if(this.lastChime!==key||!this.clips.has('workshop-chime')){
+      const samples=doorSong(notes,this.chimeRate,enter?this.clips.get('door')?.getChannelData(0):undefined);
+      if(!samples)return;
+      const clip=ctx.createBuffer(1,samples.length,this.chimeRate);
+      clip.copyToChannel(samples,0);
+      this.clips.set('workshop-chime',clip);
+      this.lastChime=key;
+    }
+    return this.play('workshop-chime');
+  }
+  private chimeRate=0;
+  private lastChime='';
   play(cue: WorldCue) {
     const context = this.context;
     // A tap can both unlock the context and finish a nearby interaction.

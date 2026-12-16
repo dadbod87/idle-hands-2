@@ -156,3 +156,29 @@ test('Three bumps, withdrawal and a failed save have no effect on the stall',()=
  assert.equal(freeRam({...s,setItem(){throw Error('full');}},{...ramStart(),caught:2,phase:'pluck'}),false);
  assert.equal(ramMark(s),'tangled');
 });
+
+import {cupState,cupKey,tuneKey,hangChime,callIvo} from '../src/game/second-cup.ts';
+import {lightKey as moonLetter} from '../src/game/moonpool.ts';
+test('The second cup accepts a detour and a resting moth, keeps the chosen messenger and rejects stale edits',()=>{
+ for(const via of ['bells','stamp'] as const){
+  const s=post();
+  assert.equal(callIvo(s,via),false);
+  s.setItem(wellKey,'flow');s.setItem(wellKey+':roof','lantern');
+  assert.equal(callIvo(s,via),false);
+  assert.equal(hangChime(s,'','0120'),false);
+  if(via==='bells')s.setItem(ramKey,'free');
+  else{s.setItem(moonLetter+'letter','1');s.setItem(moonLetter+'follow','0');}
+  assert.equal(callIvo(s,via),true);
+  s.setItem(ramKey,'free');s.setItem(moonLetter+'letter','1');
+  assert.equal(callIvo(s,via==='bells'?'stamp':'bells'),false);
+  assert.equal(cupState(s)?.call,via);
+  for(const bad of ['1','0123',' 121','2-12','0.03','01001'])assert.equal(hangChime(s,'',bad),false);
+  assert.equal(hangChime(s,'','2021'),true);
+  assert.equal(hangChime(s,'','1122'),false);
+  assert.equal(hangChime(s,'2021',''),true);
+  assert.equal(cupState(s)?.tune,'');
+  s.setItem(tuneKey,'later');assert.equal(hangChime(s,'','0122'),false);
+  assert.equal(s.getItem(tuneKey),'later');
+  s.setItem(cupKey,'later');assert.equal(cupState(s),null);
+ }
+});

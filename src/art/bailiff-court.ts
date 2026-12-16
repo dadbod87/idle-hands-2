@@ -1,3 +1,4 @@
+import {briarPaving} from './briar-paving.ts';
 import {fern,type Brush} from './woodland.ts';
 import {oval,light} from './woodland-ridge.ts';
 import {HOLLOW_WORLD} from '../game/briar-hollow-room.ts';
@@ -14,6 +15,7 @@ export function bailiffCourt(c:Brush){
   if(edge){c.strokeStyle=edge;c.lineWidth=width;c.stroke(p);}
  }
  const cx=HOLLOW_WORLD.width*TILE/2;
+ briarPaving(c,cx);
  c.save();c.lineJoin='round';c.lineCap='round';
  c.save();c.translate(cx,279);c.scale(1,.74);
  light(c,0,0,194,'#ffdd9259');

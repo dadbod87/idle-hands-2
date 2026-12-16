@@ -50,7 +50,19 @@ test('Solo Inkwood sparring earns one leaf and returns to the same workshop with
   await page.touchscreen.tap(tap.x,tap.y);
   await expect(page.locator('#feedback')).toContainText('Dodge onto the footprints');
   await page.screenshot({path:info.outputPath('dodge.png')});
-  for(let i=0;i<2;i++)await page.locator('[data-counter]:enabled').tap({timeout:3500});
+  // Wait on the live frame. Locator retry backoff can consume most of
+  // the opening, particularly when several town clients are rendering.
+  for(const hp of [7,3]){
+   const hit=await page.waitForFunction(hp=>{
+    const {foe}=(window as any).__pilot.briarPractice().field;
+    const button=document.querySelector('#briar-controls [data-counter]:enabled');
+    if(!button||foe.health!==hp||foe.phase!=='opening')return;
+    const box=button.getBoundingClientRect();
+    return {x:box.left+box.width/2,y:box.top+box.height/2};
+   },hp,{timeout:6500});
+   const at=await hit.jsonValue();
+   await page.touchscreen.tap(at.x,at.y);
+  }
   await expect.poll(async()=>(await field())?.foe.phase).toBe('cleared');
   expect((await field()).health).toBe(6);
   await expect(page.locator('#feedback')).not.toContainText('Dodge onto the footprints');

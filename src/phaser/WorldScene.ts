@@ -2903,7 +2903,9 @@ export class WorldScene extends Phaser.Scene {
       const compactLower=lowerWorks&&height<compactHeight;
       const compactPump=this.room==='pumpworks'&&height<260;
       const compactBriar=this.room===BRIAR_HOLLOW&&height<280;
-      const followY=compactBriar?20:compactLower?Math.min(22,(compactHeight-height)/2):
+      // A rush can start 2.55 tiles away. Leave room above its 72px
+      // count and below the player for a southern attacker’s paws.
+      const followY=this.room===BRIAR_HOLLOW?Math.max(0,Math.min(38,178-height/2)):compactLower?Math.min(22,(compactHeight-height)/2):
         this.room==='lodging'?this.lodgingFollow(height):this.room==='pumpworks'?Math.max(0,Math.min(34,(320-height)/2)):0;
       camera.setZoom(1).setFollowOffset(0,followY);if(this.room==='neighborhood'){const b=residentialFrame(width,height,1);camera.setBounds(b.x,b.y,b.width,b.height);return;}
       if(this.room==='square'||this.room==='mossbank'||this.room==='hidden-valley'){

@@ -2,6 +2,8 @@
 
 Playable 705af696 on feat/stormhart-footwork. The [noon checks](evidence/IH2-248/DEC16.md#the-western-approach) separate solo from private outings inside shared town. The larger regression run predates these changes. Keep IH2-248 open for human review and the final consolidated regression.
 
+The [ten-seat result](evidence/IH2-248/DEC16.md#arrival-and-ten-local-seats) passed admission and presence. Stormhart victory survived a host restart. In a separate run the last three welcome choices took over 11 seconds on one Mac. Resolve this before recommending world growth.
+
 ## December 16 · From the western wall to the window
 
 4dd791eb. See [the bee route and recordings](evidence/IH2-248/DEC16.md#trial-by-honey). The skep, taper and cheek interrupt are live in solo. Stamp turns early at signs. The Journal index only focuses existing entries. Shared gesture coverage is under review after an earlier fixture reused a resident during cooldown.

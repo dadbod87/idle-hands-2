@@ -4,6 +4,8 @@
 
 The hive hangs on the existing solid wall. A tap routes to a nearby walkable position and pauses there. No travel shortcut, collision exception or new save field. The workshop reconstructs the moth from saved wax and fruit state. In shared town, pressure and water motion derive from the local resident’s current view. No shared simulation or asset expansion is needed for the archive wall.
 
+Measure assisted starts on the actual shared host. [Ten local seats](../evidence/IH2-248/DEC16.md#arrival-and-ten-local-seats) exposed large gaps before canvas creation and again before an actionable welcome. Keep host load, browser resources and device count separate in the evidence. A synthetic map or an early canvas cannot establish readiness.
+
 ## December 16 · Carry the consequence across rooms
 
 The west skep uses existing wall geometry. Only earned comb and wick state persist across unloading. Reconstruct moths from the wick and individual fruit flags. Clear paused effects instead of simulating hidden time. Keep paths passable and guidance optional.

@@ -259,3 +259,31 @@ Local candidate 705af696a08311104c1d96f87b4ffebcf51caaca on feat/stormhart-footw
 - Earlier frozen aaa4ed42. The automated native browser shards finished at 257/257, 144/144 and 257/259, or 658/660 overall. The gesture case reused a resident during a live cooldown. 411bea2c respects the existing cooldown. Six focused native cases passed at 00ed65d0. The still bridge case tapped with a stale projection 18 ms after resize. e1620199 waits for both the camera and the displayed canvas to match the viewport. Both native cases and ten production-preview repetitions passed. No gameplay cooldown change. This is focused follow-up, not a complete rerun.
 - 705af696. Exact clean checkout passed 1,433 automated rules, persistence and server cases plus isolated PostgreSQL restart and all 25 native solo Hollow browser cases. Extracted ZIP SHA-256 `0d5212d5176342146a2c232dc7bb7791ba338824079ccb651013819b853f7e06`. Normal opening has a three-second scene lead. Sampled the actual media clock after it, at 390, 667 and 1280. Multiple letters were partially visible together. At 390, pause held the opacity counts and narration time, then resume advanced both. At 320 reduced motion showed readable text without the sweep. Entered the square and opened and closed Journal at all four widths offline. These are emulated Chrome viewports.
 - The two local 540 × 840 recordings capture actual game audio and automated touch in the extracted 705af696 solo build. Trial by honey starts with a pass at the trail gate, then enters, taps the hive, escapes a rush, counters, returns and lights a candle (22.023 s video, 22.080 s audio). Overtime uses a prepared rematch (14.703 s video, 14.760 s audio). Both decoded with nonzero audio and passed three seek checks. Local review only. No physical phone, human discovery, real controller or external network quality claim.
+
+### Arrival and ten local seats
+
+**Watch the canvas and the first usable choice separately.** An early canvas can coexist with a long wait for the welcome letter. Browser times below are specific to this Mac. All data is from disposable profiles. There was no public server or production data.
+
+Offline solo, Chrome 159.0.8154.59, touch emulation, reduced motion, clear daytime square study at (24,25). Alternating extracted cae8d6cd and 705af696 in both orders, six fresh contexts per build per width. Values in milliseconds from navigation to the next animation frame after game readiness. Last column is minimum vertical distance from the bottom of the location label to the top of the playfield in CSS pixels.
+
+| View | Dec 15 median | Dec 16 median | Dec 16 maximum | Clearance |
+| --- | ---: | ---: | ---: | ---: |
+| 320 × 640 | 518.3 | 500.4 | 557.6 | 20.1 |
+| 390 × 844 | 507.4 | 520.7 | 595.0 | 20.1 |
+| 667 × 375 | 521.1 | 503.9 | 602.0 | 12.6 |
+| 1280 × 800 | 497.6 | 518.8 | 573.7 | 21.1 |
+
+No general speedup. A separate 24-run alternating check under concurrent load also had no overlap, but the 320 median reached 719.7 ms. The December 15 baseline already had the card correction. Matched views check for regressions. Marlow's name and character at 667 and the boarding-house sign at 1280 remained readable. The 320 crop keeps the player, Pip and the three material depots visible.
+
+**Shared host.** Run the clean production build in an isolated clone with the local PostgreSQL 16 tools and `bash tools/check-company-local.sh --storm`. On 705af696 ten independent Chrome contexts saw nine other names each. The host refused an eleventh, wrong password and fixture access. The pair exercised mouse, touch, keyboard and emulated controller input in Stormhart. A late Spark left the next beat intact. Both residents retained their victory after host restart. This covers that pair, not a ten-player fight.
+
+The standard check times the first visible canvas from login submission. Slowest seat 14,039 ms on 2ba2f816 with other tests running and 7,559 ms on 705af696 under lighter load. Build, host pressure and run order varied. Do not attribute this difference to the last sound patch. The final candidate's first seven took 547–631 ms. The last three took 6,462–7,559 ms.
+
+For diagnosis, run the new-resident portion in a fresh isolated cluster, preserving the 1 + 3 + 3 + 3 join pattern in `tools/check-company.mjs`. In a disposable copy only, add the following instrumentation before navigation. Preserve the original admission, presence and bench assertions.
+
+1. Capture the wall clock before submit, URL commit and test observation of the canvas. Inside the play document convert relative times with performance.timeOrigin. Use a mutation observer for canvas insertion, requestAnimationFrame for first positive canvas width, and a second observer for the first enabled, positive-width button in .ferry-letter. Measure actual close separately. The first seat takes an extra screenshot before closing.
+2. Observe navigation and completed resource entries, long tasks and frame gaps. In a second pass time getContext calls on the canvas prototype while preserving the receiver and arguments. Observe long animation frames where supported. Keep these probes out of gameplay. Use only timing and asset paths, no session data.
+3. In the letter pass, the first seven choices appeared in 711–1,167 ms and the last three took 11,500–11,613 ms. On those three, tasks lasting 7,579–7,647 ms preceded the canvas. Snapshot requests began only around insertion. An earlier canvas-only probe did not reproduce this size of stall.
+4. In the renderer pass the last three choices appeared in 6,998–7,225 ms. Two synchronous WebGL context calls per late seat took 825–874 ms combined. Long frames near boot were 3,420–3,497 ms and another group was 2,556–2,791 ms. The timings overlap. They do not add up to a causal breakdown.
+
+Next isolate device contention. Compare the same join waves against staggered logins, split Chrome processes and separate physical clients. Record pre-canvas boot, texture work, first render, welcome visibility and successful dismissal. Preserve per-player views and the default renderer until a repeatable comparison justifies a change. No map growth on these results.

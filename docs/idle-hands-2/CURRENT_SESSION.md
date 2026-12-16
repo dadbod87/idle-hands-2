@@ -2,6 +2,8 @@
 
 Continue feat/stormhart-footwork from 705af696 or newer. Inspect git, local processes and the [noon evidence](../evidence/IH2-248/DEC16.md#the-western-approach) before any reruns. Keep the prior game folder and saves. No deployment, merge or portfolio changes. Confirm the new session’s authorized period.
 
+Before expanding maps, reproduce [uneven shared startup](../evidence/IH2-248/DEC16.md#arrival-and-ten-local-seats). Log the first usable letter and successful dismissal alongside the visible canvas. The last three local contexts sometimes stalled together. Test staggered and separate-device joins before changing rendering.
+
 For IH2-248, first observe the west approach from the gate without showing the guide. Can the player find the hive from the road, bait a charge, counter, roll the comb and use the moths to reach fruit? If they miss the wall, improve the scout’s silhouette and flight line from the approach. Preserve direct manual steering. Also check the archive pressure dial with text and sound off. Do not expand the maps yet.
 
 ## December 16 · Light the wick

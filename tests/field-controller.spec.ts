@@ -251,3 +251,33 @@ test('Standard controller · bait the mole through both seams using the stick an
  await expect(page.getByRole('heading',{name:'Grounds for complaint'})).toBeVisible();
  expect(errors).toEqual([]);
 });
+
+test('Standard controller · pull the Moonpool cord with a stick reversal',async({page,baseURL})=>{
+ await page.addInitScript(key=>localStorage.setItem(key,'worn'),bankKey);
+ const {errors,tap,press,set}=await controller(page,baseURL!,'cave');
+ await expect(page.locator('#interact')).toHaveAccessibleName('Inspect Echo Cleft');
+ await press(0);await tap('Descend to Moonpool');
+ await expect(page.locator('#interact')).toHaveAccessibleName('Return to Inkwood');
+ await page.locator('#places').click();await (await revealPlace(page,'[data-destination=mica-seam]')).click();
+ await page.waitForFunction(()=>(window as any).__pilot.snapshot().nearby==='mica-seam');
+ await page.locator('#interact').click();await tap('Double entry · Face both claws');
+ await page.addStyleTag({content:'#feedback,#interact{visibility:hidden!important}'});
+ const phase=(key:string)=>page.waitForFunction(key=>(window as any).__pilot.metrics().visual.bankRun?.phase===key,key,{timeout:6000});
+ const run=()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.bankRun);
+ for(const i of [0,1,2]){
+  await phase('tell');await set(1);
+  if(i===1){
+   await page.waitForFunction(()=>(window as any).__pilot.metrics().visual.bankRun?.hooked,null,{timeout:1250});
+  }else{
+   await page.waitForFunction(()=>{
+    const p=(window as any).__pilot;
+    return p.snapshot().position.x-p.metrics().visual.bankRun.target.x>1.86;
+   },null,{timeout:1400});
+   await set();await phase('return');
+  }
+  await set(-1);await phase('counter');await set();
+  if(i===1)expect(await run()).toMatchObject({crossedClaws:true,answered:1,counters:2,strikes:2});
+ }
+ await expect(page.getByRole('dialog',{name:'Return to sender'})).toContainText('Star enamel');
+ expect(errors).toEqual([]);
+});

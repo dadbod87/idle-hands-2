@@ -335,3 +335,33 @@ test('A planted strike at a raised wrist spends one single claw and cannot pay t
   assert.equal(pinch.hearts,1);
  }
 });
+
+test('Cross a pair of claws once by pulling the loose cord back before impact',async()=>{
+ const {cordPoint}=await import('../src/game/bank-run.ts');
+ for(const lastSide of [-1,1] as const){
+  const lock=finish({...startRun(here,true,false,false,{double:true,star:false}),lastSide,strikes:1,counters:1});
+  const cord=cordPoint(lock)!;
+  assert.ok(cord);
+  assert.equal(cordPoint({...lock,double:false}),undefined);
+  assert.equal(cordPoint({...lock,clearedAt:1}),undefined);
+  assert.equal(cordPoint({...lock,second:undefined}),undefined);
+  assert.equal(finish(lock,here).hearts,1);
+  const hooked=advanceRun(lock,cord,40);
+  assert.equal(hooked.hooked,true);
+  assert.equal(hooked.counters,1);
+  assert.equal(finish(hooked,cord).hearts,1);
+  assert.equal(advanceRun(hooked,here,0),hooked);
+  assert.equal(advanceRun(hooked,{x:1,y:1},10).phase,'left');
+  const late=advanceRun({...hooked,age:duration(hooked)-20},here,20);
+  assert.equal(late.phase,'impact');assert.equal(late.hearts,1);assert.equal(late.hooked,undefined);
+  const win=advanceRun(hooked,here,50);
+  assert.equal(win.phase,'counter');
+  assert.equal(win.counters,2);assert.equal(win.answered,1);assert.equal(win.hearts,2);
+  assert.equal(win.lastSide,-lastSide);
+  const next=finish(finish(win));
+  assert.ok(next.second);
+  assert.equal(next.hooked,undefined);
+  assert.equal(cordPoint(next),undefined);
+  assert.equal(advanceRun(next,cord,50).counters,2);
+ }
+});

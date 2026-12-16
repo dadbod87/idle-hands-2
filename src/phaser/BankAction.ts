@@ -3,7 +3,7 @@ import {bankHearts} from './BankHearts.ts';
 import {drawClerk,drawPincer} from '../art/counterclerk.ts';
 import type Phaser from 'phaser';
 import {bankLandings} from '../game/bank-footwork.ts';
-import {parrySide,canParry,atWrist,clawSide,baitDirection,clearOfClaw,closeShave,closeShaveMs,gripTime,duration,radius,stampFlightMs,type BankRun} from '../game/bank-run.ts';
+import {cordPoint,parrySide,canParry,atWrist,clawSide,baitDirection,clearOfClaw,closeShave,closeShaveMs,gripTime,duration,radius,stampFlightMs,type BankRun} from '../game/bank-run.ts';
 import {TILE,type Point} from '../game/world.ts';
 
 const ink=0x152137,white=0xfff5c5,red=0xff664f,gold=0xffc44d,foam=0x9cfff8;
@@ -67,7 +67,8 @@ export class BankAction{
   const x=(pt.x+.5)*TILE,y=(pt.y+.5)*TILE,reach=(counter?radius({...r,counters:r.counters-1}):radius(r))*TILE;
   if(!this.crab.visible||reduced)this.lastX=x;
   this.lastX+=(x-this.lastX)*clamp(delta/115);
-  const extra=(tell||impact)?r.second:undefined;
+  const knot=counter&&!!r.hooked;
+  const extra=(tell||impact||knot)?r.second:undefined;
   const side=extra?(extra.x>r.target.x?-1:1):counter&&r.volley?r.lastSide:clawSide(r);
   const secondX=extra?(extra.x+.5)*TILE:x,secondY=extra?(extra.y+.5)*TILE:y;
   const wind=tell?clamp(t/.8):0;
@@ -83,7 +84,7 @@ export class BankAction{
   for(let i=0;i<2;i++)g.lineStyle(2,foam,.54-i*.2).strokeEllipse(cx,cy+24,120+16*i+wake*40,17+10*i+wake*14);
   // A groove follows the actual reach. Jagged rock and droplets stay on
   // the bank after the arm withdraws and fade as the opening closes.
-  if(impact||open||counter&&!r.volley){
+  if(impact||open||counter&&!r.volley&&!knot){
    const fade=impact?1:open?1-t*.65:1-t;
    for(let i=0;i<9;i++){
     const a=i*2*Math.PI/9;
@@ -158,7 +159,7 @@ export class BankAction{
     }
    }
   }
-  if(extra&&!turning){
+  if(extra&&!turning&&!knot){
    // The X stays visible against the orange rim even without colour.
    g.fillStyle(red,.32).fillCircle(secondX,secondY,reach);
    g.lineStyle(5,ink).strokeCircle(secondX,secondY,reach).lineStyle(2.5,red).strokeCircle(secondX,secondY,reach);
@@ -173,7 +174,7 @@ export class BankAction{
   const texture=stung?'clerk-stung':extra?'clerk-lift-2':tell||impact?'clerk-lift-'+side:'clerk-waiting';
   if(this.crab.texture.key!==texture)this.crab.setTexture(texture);
   const flick=counter&&!!r.volley&&r.age<stampFlightMs;
-  this.pincer.setVisible(tell||impact||flick);
+  this.pincer.setVisible(tell||impact||flick||knot);
   if(flick){
    // Follow through at the resident’s wrist, then swing the deflected
    // limb wide while the wax travels back toward the crab.
@@ -218,6 +219,41 @@ export class BankAction{
    }
    if(extra)this.reach(this.other,-side,cx,cy,secondX,secondY,thrust,reduced,wind);
   }
+  const cord=cordPoint(r);
+  if(cord){
+   const endX=(cord.x+.5)*TILE,endY=(cord.y+.5)*TILE;
+   const u=r.hooked?(p.x+.5)*TILE:endX,v=r.hooked?(p.y+.5)*TILE+4:endY;
+   // A loose wax loop hangs from both wrists, then travels with the player.
+   const tip=r.hooked?x:endX,dir=Math.sign(secondX-x)*(r.hooked?-1:1);
+   for(const arm of [this.pincer,this.other]){
+    for(const [w,color] of [[5,ink],[2,r.hooked?foam:gold]])
+     g.lineStyle(w,color).lineBetween(arm.x,arm.y,u,v);
+   }
+   g.fillStyle(ink).fillCircle(u,v,11).fillStyle(r.hooked?foam:gold).fillCircle(u,v,9)
+    .fillStyle(ink).fillCircle(u,v,5);
+   for(const [w,color] of [[7,ink],[3,r.hooked?foam:white]]){
+    f.lineStyle(w,color).beginPath().moveTo(tip-dir*6,endY-11).lineTo(tip+dir*3,endY-5)
+     .lineTo(tip-dir*6,endY+1).strokePath();
+   }
+  }
+  if(knot){
+   // Both claws collide below the player, then stay crossed as the clerk reels.
+   const pull=reduced?1:clamp(r.age/stampFlightMs);
+   const jolt=reduced?0:Math.sin(pull*Math.PI);
+   const gap=54-75*pull;
+   for(const arm of [this.pincer,this.other]){
+    const d=arm===this.pincer?side:-side;
+    arm.setTexture('clerk-pressed');
+    this.reach(arm,d,cx,cy,cx+d*gap,cy-37-17*jolt,1,reduced,1);
+    arm.setRotation(-d*.72*pull);
+   }
+   f.lineStyle(5,ink).lineBetween(this.pincer.x,this.pincer.y,this.other.x,this.other.y);
+   f.lineStyle(2,gold).lineBetween(this.pincer.x,this.pincer.y,this.other.x,this.other.y);
+   if(pull>.6)for(let i=0;i<8;i++){
+    const a=i*Math.PI/4,dx=Math.cos(a),dy=Math.sin(a);
+    f.lineStyle(3,i%2?gold:white).lineBetween(cx+dx*29,cy-39+dy*23,cx+dx*41,cy-39+dy*33);
+   }
+  }
   if(r.guard==='caught'&&(impact||r.phase==='recover')){
    const px=(p.x+.5)*TILE,py=(p.y+.5)*TILE-24;
    const fade=reduced||impact?1:1-t*t;
@@ -243,7 +279,7 @@ export class BankAction{
   }
   if(open||counter){
    const size=.78*TILE;
-   if(!r.volley){
+   if(!r.volley&&!knot){
     g.fillStyle(0xe89c22,.7).fillCircle(x,y,size);
     g.lineStyle(3,white).strokeCircle(x,y,size);
     g.fillStyle(white).fillTriangle(x,y-14,x+10,y,x,y+14).fillTriangle(x,y-14,x-10,y,x,y+14);

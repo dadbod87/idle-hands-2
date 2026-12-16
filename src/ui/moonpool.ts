@@ -44,6 +44,7 @@ export function visitMoonpool(h:Host,stop:Stop){
     if(sealState(storage)){
      line('Double entry · The clerk remembers your last dodge. Leave both rings, then return to gold. Three returns, including one double.'+
       (starEarned(storage)?' Your pin already has its star.':' Win star enamel for your Tide pin.'));
+     line('Once per run, step between the raised claws to snag the cord, then double back before they snap. The clerk is his own worst enemy.');
      button('Double entry · Face both claws',h.rematch);
     }
    }

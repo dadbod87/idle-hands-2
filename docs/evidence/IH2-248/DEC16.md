@@ -143,3 +143,9 @@ The fox and owl watch from the blocked hedges. They crouch on a warning, lean in
 Compared arrival, safe posts and windup in a clear day study at 360×740, 667×375 and 1280×800. Moved both votes to the inside after the fox's sign clipped on portrait. First paint, counter, touch and controller coverage is automated.
 
 112 Node cases and 11 production browser checks passed on this change.
+
+## Countersigned
+
+In solo Moonpool Double entry, follow the cord between the raised arms, catch its loop, and reverse to the starting point before the pinch. The arms tangle. Once per run, actual feet only. A sidestep that already cleared the pair disables the trick. A missed reversal still costs a heart or a prepared sash. This can answer one pair toward existing enamel. No additional award or save data.
+
+24 Node and 14 production browser checks passed including loss and retry, sash, single clasp, Double entry both ways and an emulated stick reversal. With sound and controls hidden, tested 360×760 reduced motion, 667×375 touch and 1120×760 with keyboard reversal through the star and reload. In a separate prepared offline profile, parry → crossed claws → normal return earned star enamel. The 540×840 WebM decoded and sought successfully with 13.317 s video and 13.38 s live game audio, RMS 0.0190. No human difficulty or audibility judgment.

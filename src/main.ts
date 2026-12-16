@@ -3930,7 +3930,7 @@ function finishBank(run:BankRun){
   stallButton('Retry Double entry',()=>launchBank(true));return;
  }
  body.append(paragraph(run.double?(won?
-   '“I counted twice,” says the clerk. “That was my mistake.”':
+   run.crossedClaws?'The clerk tries to shake your hand. Untangling takes several minutes.':'“I counted twice,” says the clerk. “That was my mistake.”':
    'The clerk remembers which way you dodged. Leave both circles, then step on the gold seal.') :
    won?'“You cannot stamp a civil servant.” The clerk checks the bylaws. “Apparently you can.”':
    'The clerk files your appeal under Lunch. Move sideways when the ring turns red. Wait for gold before running back.'));
@@ -4063,12 +4063,13 @@ function tickBank(now:number){
  const next=advanceRun(run,session.position,elapsed);
  if(next.phase==='won'||next.phase==='lost'||next.phase==='left'){finishBank(next);return;}
  scene.bankRun=next;
+ if(next.hooked&&!run.hooked)music.cue('warp-set');
  if(next.phase==='tell'&&canParry(next,session.position)&&!canParry(run,session.position))music.cue('opening');
  if(next.phase!==run.phase){
   if(next.phase==='tell')music.cue(next.second?'double-knock':'tunnel-roll');
   if(next.phase==='impact')music.cue(next.guard==='caught'?'warp-set':next.dodged?'stone-step':'claw-snap');
   if(next.phase==='return')music.cue(closeShave(next)?'root-chord':'glass-east');
-  if(next.phase==='counter')music.cue('paper-wings');
+  if(next.phase==='counter')music.cue(next.hooked?'claw-snap':'paper-wings');
  }
  if(next.phase==='counter'&&run.age<stampFlightMs&&next.age>=stampFlightMs)music.cue('wax-crack');
  const note=bankHint(next,session.position);

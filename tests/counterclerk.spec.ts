@@ -491,3 +491,69 @@ for(const width of [320,667,1120])test('Meet the raised clasp and volley one sta
   expect(await page.evaluate(()=>localStorage.getItem('ih2:solo:moonpool:v1:bank-seal'))).toBeNull();
  }finally{await page.close();}
 });
+
+for(const width of [360,667,1120])test('Double entry · snag a cord and turn both claws against the clerk · '+width,async({browser,baseURL},info)=>{
+ const page=await browser.newPage({viewport:{width,height:width===667?375:760},hasTouch:true,reducedMotion:width===360?'reduce':'no-preference'});
+ const errors:string[]=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ const tap=(name:string)=>page.getByRole('button',{name,exact:true}).tap({timeout:15000});
+ const visual=()=>page.evaluate(()=>(window as any).__pilot.metrics().visual);
+ const phase=(name:string)=>page.waitForFunction(key=>(window as any).__pilot.metrics().visual.bankRun?.phase===key,name,{timeout:6500});
+ const shot=(name:string)=>page.screenshot({path:info.outputPath(name+'.png')});
+ try{
+  await page.addInitScript(()=>{
+   if(sessionStorage.getItem('double-entry'))return;
+   sessionStorage.setItem('double-entry','1');
+   localStorage.setItem('ih2:local-music','off');localStorage.setItem('ih2:world-effects','off');
+   localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'trail',position:{x:4,y:14}}));
+   for(const key of ['pass','trailhead','lookout','delivered','receipt','plate'])localStorage.setItem('ih2:solo:unclaimed:v1:'+key,'1');
+   for(const key of ['letter','mica'])localStorage.setItem('ih2:solo:moonpool:v1:'+key,'1');
+   localStorage.setItem('ih2:solo:moonpool:v1:bank-seal','worn');
+  });
+  await page.goto(baseURL+'/?sky-study=1&phase=night');
+  await page.waitForFunction(()=>(window as any).__pilot?.metrics().ready);
+  await page.locator('#interact').tap();await tap('Descend to Moonpool');
+  await expect(page.locator('#interact')).toHaveAccessibleName('Return to Inkwood');
+  await page.locator('#places').tap();
+  await (await revealPlace(page,'[data-destination=mica-seam]')).tap();
+  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.snapshot().nearby),{timeout:16000}).toBe('mica-seam');
+  await page.locator('#interact').tap();
+  await tap('Double entry · Face both claws');
+  // Sample both claws, cue and canvas in one frame. A separate locator
+  // round trip for each can spend the tell measuring instead of dodging.
+  const step=async(dx:number)=>{
+   const at=await page.evaluate(x=>{
+    const p=(window as any).__pilot,lock=p.metrics().visual.bankRun;
+    const t=lock.target,point=p.screenPoint(t.x+x,t.y);
+    const rect=document.querySelector('canvas')!.getBoundingClientRect();
+    return {x:rect.x+point.x,y:rect.y+point.y,lock,cue:document.querySelector('#feedback')?.textContent};
+   },dx);
+   await page.touchscreen.tap(at.x,at.y);
+   return at;
+  };
+  await page.addStyleTag({content:'#feedback,#interact{visibility:hidden!important}'});
+  await phase('tell');await step(2.45);await phase('return');await step(0);
+  await phase('counter');await phase('tell');
+  const r=(await visual()).bankRun;
+  expect(r.second.x).toBeGreaterThan(r.target.x);
+  if(width===1120)await page.keyboard.down('ArrowRight');
+  else await step((r.second.x-r.target.x)*.56);
+  try{
+   await page.waitForFunction(()=>(window as any).__pilot.metrics().visual.bankRun?.hooked,null,{timeout:1200});
+  }finally{await page.keyboard.up('ArrowRight');}
+  await shot('cord');
+  if(width===1120)await page.keyboard.down('ArrowLeft');
+  else await step(0);
+  try{await phase('counter');}finally{await page.keyboard.up('ArrowLeft');}
+  await shot('crossed');
+  expect((await visual()).bankRun).toMatchObject({counters:2,strikes:2,answered:1,hearts:2,crossedClaws:true});
+  await phase('tell');
+  const next=(await visual()).bankRun;
+  expect(next.second.x).toBeLessThan(next.target.x);
+  await step(2.45);await phase('return');await step(0);
+  await expect(page.locator('#panel-body')).toContainText('Star enamel');
+  await page.reload();await page.waitForFunction(()=>(window as any).__pilot?.metrics().ready);
+  expect(await page.evaluate(()=>localStorage.getItem('ih2:solo:moonpool:v1:bank-seal-star'))).toBe('1');
+  expect(errors).toEqual([]);
+ }finally{await page.close();}
+});

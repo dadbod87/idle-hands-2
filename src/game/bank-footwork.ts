@@ -1,6 +1,6 @@
 import {clearSegment,type Point} from './world.ts';
 import {CAVE,MICA_SEAM,MOONPOOL} from './moonpool.ts';
-import {canParry,onBank,clearOfClaw,radius,type BankRun} from './bank-run.ts';
+import {cordPoint,canParry,onBank,clearOfClaw,radius,type BankRun} from './bank-run.ts';
 import {drySteps} from './bank-steps.ts';
 
 export function bankLandings(run:BankRun){
@@ -21,6 +21,11 @@ export function bankTap(run:BankRun,feet:Point,tap:Point){
  const distance=(goal:Point)=>Math.hypot(goal.x-tap.x,goal.y-tap.y);
  if(canTurnBack(run)&&distance(run.target)<=.91&&clearSegment(MOONPOOL,feet,run.target,CAVE)){
   return run.target;
+ }
+ const cord=cordPoint(run);
+ if(cord){
+  const grip=run.hooked?run.target:cord;
+  if(distance(grip)<=.69&&clearSegment(MOONPOOL,feet,grip,CAVE))return grip;
  }
  if(run.phase==='tell'&&!clearOfClaw(run,feet)){
   return bankLandings(run).find(goal=>distance(goal)<=.70&&clearSegment(MOONPOOL,feet,goal,CAVE))??tap;

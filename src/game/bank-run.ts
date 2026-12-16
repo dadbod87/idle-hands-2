@@ -7,6 +7,7 @@ export const bankKey='ih2:solo:moonpool:v1:bank-seal';
 export const requiredCounters=3,maxStrikes=5;
 export type BankPhase='aim'|'tell'|'impact'|'return'|'counter'|'recover'|'won'|'lost'|'left';
 export type BankRun={
+ hooked?:true;crossedClaws?:true;
  parried?:true;volley?:Point;
  phase:BankPhase;age:number;target:Point;hearts:number;counters:number;strikes:number;
  double:boolean;star:boolean;answered:number;lastSide:-1|0|1;second?:Point;
@@ -114,6 +115,14 @@ export function parryStamp(r:BankRun,feet:Point):BankRun{
  return {...r,phase:'counter',age:0,parried:true,volley:{...feet},lastSide:clawSide(r),
   counters:r.counters+1,strikes:r.strikes+1};
 }
+// Once per Double entry the clerk leaves a loose cord between the arms.
+// Pick it up in the gap, then reverse direction before the jaws close.
+// Hits and counters still use actual feet, never a pointer destination.
+export function cordPoint(r:BankRun){
+ if(!r.double||!r.second||r.phase!=='tell'||r.crossedClaws||r.clearedAt!==undefined)return;
+ const a=r.target,b=r.second;
+ return {x:a.x+(b.x-a.x)*.56,y:a.y+(b.y-a.y)*.56};
+}
 export function bankHint(r:BankRun,feet?:Point){
  const tally=r.counters+'/3 · '+r.hearts+'♥ · ';
  switch(r.phase){
@@ -124,12 +133,13 @@ export function bankHint(r:BankRun,feet?:Point){
    return tally+(r.guard==='ready'?'Sash ready. Bait the claw.':'Bait the claw on the bank.');
   }
   case 'tell':
+   if(r.hooked&&cordPoint(r))return tally+'Pull back to cross the claws!';
    if(feet&&atWrist(r,feet))return tally+(canParry(r,feet)?'Strike the clasp!':'Wait for the clasp to open.');
    if(feet&&parrySide(r)&&!clearOfClaw(r,feet))return tally+(clawSide(r)>0?'Right claw.':'Left claw.')+' Dodge or meet the clasp.';
    return tally+(feet&&clearOfClaw(r,feet)?'Clear. Wait for gold.':r.second?(r.second.x>r.target.x?'Two claws! Dodge left.':'Two claws! Dodge right.'):'Dodge out of the red ring!');
   case 'impact':return tally+(r.guard==='caught'?'Sash caught the claw!':r.dodged?'Clear! Turn back.':'Pinched!');
   case 'return':return tally+(closeShave(r)?'Close shave! Gold +0.4s':'Step on the gold seal!');
-  case 'counter':return tally+(r.volley?'Objection sustained!':r.second?'Both claws outwitted!':'Stamp returned!');
+  case 'counter':return tally+(r.hooked?'The clerk has countersigned himself!':r.volley?'Objection sustained!':r.second?'Both claws outwitted!':'Stamp returned!');
   case 'recover':return tally+(r.guard==='caught'?'Sash spent. Dodge the next claw.':'Next claw follows your feet.');
   case 'left':return 'You left the bank. Retry at Moon mica.';
   case 'won':return 'Three stamps returned. The clerk objects.';
@@ -146,6 +156,15 @@ export function advanceRun(r:BankRun,feet:Point,dt:number):BankRun{
  const distance=Math.hypot(feet.x-r.target.x,feet.y-r.target.y);
  if(r.phase==='return'&&distance<=.78)return {...advance('counter'),counters:r.counters+1,answered:r.answered+Number(!!r.second)};
  const age=r.age+Math.min(dt,70);
+ const cord=cordPoint(r);
+ if(cord&&age<duration(r)){
+  if(r.hooked&&distance<=.46){
+   return {...advance('counter'),crossedClaws:true,counters:r.counters+1,answered:r.answered+1,
+    lastSide:r.second!.x>r.target.x?-1:1,strikes:r.strikes+1};
+  }
+  if(!r.hooked&&Math.hypot(feet.x-cord.x,feet.y-cord.y)<=.39)
+   return {...r,age,hooked:true};
+ }
  const crossed=r.phase==='tell'&&r.clearedAt===undefined&&clearOfClaw(r,feet);
  if(age<duration(r))return crossed?{...r,age,clearedAt:age}:{...r,age};
  switch(r.phase){
@@ -154,7 +173,7 @@ export function advanceRun(r:BankRun,feet:Point,dt:number):BankRun{
    // the opposite step is reachable over dry ground from the locked feet.
    const steps=r.double&&r.lastSide?drySteps(feet,radius(r)):[];
    const second=steps.length===2?steps.find(p=>Math.sign(p.x-feet.x)===r.lastSide):undefined;
-   return {...advance('tell'),volley:undefined,target:{...feet},second,dodged:false,guard:r.guard==='caught'?'spent':r.guard,clearedAt:undefined};
+   return {...advance('tell'),hooked:undefined,volley:undefined,target:{...feet},second,dodged:false,guard:r.guard==='caught'?'spent':r.guard,clearedAt:undefined};
   }
   case 'tell':{
    const dodged=clearOfClaw(r,feet);
@@ -162,7 +181,7 @@ export function advanceRun(r:BankRun,feet:Point,dt:number):BankRun{
    // or pausing mid-run cannot rearm the knot.
    const caught=!dodged&&r.guard==='ready';
    const lastSide=dodged?(feet.x<r.target.x?-1:1):r.lastSide;
-   return {...advance('impact'),dodged,lastSide,guard:caught?'caught':r.guard,clearedAt:crossed?duration(r):r.clearedAt,hearts:r.hearts-Number(!dodged&&!caught),strikes:r.strikes+1};
+   return {...advance('impact'),hooked:undefined,dodged,lastSide,guard:caught?'caught':r.guard,clearedAt:crossed?duration(r):r.clearedAt,hearts:r.hearts-Number(!dodged&&!caught),strikes:r.strikes+1};
   }
   case 'impact':return advance(!r.hearts?'lost':r.dodged?'return':'recover');
   case 'return':return advance('recover');

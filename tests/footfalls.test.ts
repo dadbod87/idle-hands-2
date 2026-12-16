@@ -103,3 +103,14 @@ test('walking off the orchard flags onto packed earth changes the next boot soun
  assert.equal(walk(99*32-92*32,22*32+25,1200),undefined);
  assert.equal(walk(7*32+40,22*32+25,1500),'stone-left');
 });
+
+test('Pumpworks footsteps change from dry tile to timber and from the wet bank to dry stone',()=>{
+ const steps=new Footfalls();
+ const step=(x:number,y:number,t:number)=>steps.advance('pumpworks',{x:x/32-.5,y:y/32-.5},t);
+ assert.equal(step(181,380,0),undefined);
+ assert.equal(step(220,380,300),'stone-right');
+ assert.equal(step(259,380,600),'board-left');
+ assert.equal(step(420,182,900),undefined);
+ assert.equal(step(459,182,1200),'pool-right');
+ assert.equal(step(498,182,1500),'stone-left');
+});

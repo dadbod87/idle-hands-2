@@ -1297,6 +1297,7 @@ export class WorldScene extends Phaser.Scene {
   private readonly warming=new Map<string,HTMLImageElement>();
   private readonly bluffRetention=new SceneryRetention({x:25.5,y:12.25},12);
   private readonly forestRetention=new SceneryRetention(worlds.square.stops.find(s=>s.id==='trail-gate')!.point,9);
+  private readonly pumpRetention=new SceneryRetention(PUMPWORKS_DOOR.point,8);
   private readonly gardenRetention=new SceneryRetention(WORKSHOP_FRONT,8);
   private readonly caveRetention=new SceneryRetention(ECHO_CLEFT.point,8);
   private releasedPaint=0;
@@ -1322,6 +1323,11 @@ export class WorldScene extends Phaser.Scene {
     if(this.caveRetention.due(now,this.room===MOONPOOL,trailFeet,cave)){
       this.releasePaint('moonpool-basalt');
       this.releasePaint('moonpool-basin');
+    }
+    if(this.pumpRetention.due(now,this.room==='pumpworks',feet,
+      this.textures.exists('pumpworks-sidelight')||this.textures.exists('pumpworks-millpond'))){
+      this.releasePaint('pumpworks-sidelight');
+      this.releasePaint('pumpworks-millpond');
     }
     if(this.gardenRetention.due(now,this.room==='workshop',feet,this.textures.exists('joinery-garden'))){
       this.releasePaint('joinery-garden');
@@ -2192,6 +2198,8 @@ export class WorldScene extends Phaser.Scene {
     const danger=visible&&!motion?.contact&&motion?.aim&&motion.origin&&(motion.phase==='windup'||motion.phase==='charge');
     const warning=this.hopperWarning;
     warning.clear();
+    const walker=this.session.position;
+    this.pumpDrive?.wetStep(warning,(walker.x+.5)*TILE,(walker.y+.5)*TILE,performance.now(),reduced);
     if(visible&&motion)drawLanding(warning,x,y,motion,reduced);
     const escape=this.splashGuide.exit(visible?motion:undefined,this.session.position);
     if(open&&motion&&state?.fight){
@@ -3628,6 +3636,7 @@ export class WorldScene extends Phaser.Scene {
     ford:this.ford?.activity,
     beltLens:this.travelLens,postmark:this.postmark,
     lampTrail:this.moths?.cut??null,
+    millPaint:['pumpworks-sidelight','pumpworks-millpond'].filter(key=>this.textures.exists(key)).length,
     cavePaint:['moonpool-basalt','moonpool-basin'].filter(key=>this.textures.exists(key)).length,
     trailPaint:['inkwood-ridge','inkwood-verge'].filter(key=>this.textures.exists(key)).length,
     benchMark:this.benchTray?.visibleMark??0,landingOffset:this.landingOffset,crossing:this.lastCrossing??null,doorOpening:this.thresholds.reduce((v,d)=>Math.max(v,d.opening),0),

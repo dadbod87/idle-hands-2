@@ -189,3 +189,42 @@ for(const miss of [false,true])test('cold workshop exit · '+(miss?'retry one fa
  await page.screenshot({path:info.outputPath('square.png')});
  expect(errors).toEqual([]);
 });
+
+test('Mill window light stays through a reversal, leaves with the pond and rebuilds on return',async({page},info)=>{
+ test.setTimeout(50000);
+ const errors:string[]=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ page.on('console',m=>{if(/texture.*(?:not found|missing|does not exist|already in use)/i.test(m.text()))errors.push(m.text());});
+ await page.setViewportSize({width:1280,height:800});
+ await page.addInitScript(()=>localStorage.setItem('ih2:pilot-position:v1',
+  JSON.stringify({version:1,room:'square',position:{x:36,y:69.5}})));
+ await page.goto('/?sky-study=1&phase=day&weather=clear');
+ const room=async(name:string)=>page.waitForFunction(room=>{
+  const p=(window as any).__pilot;
+  return p?.metrics().presentation?.presentedRoom===room&&p.snapshot().room===room;
+ },name,{timeout:9000});
+ const count=()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.millPaint);
+ const press=(name:string)=>page.getByRole('button',{name,exact:true}).click({timeout:4000});
+ const enter=async()=>{
+  await press('Enter the Pumpworks');await room('pumpworks');
+  expect(await count()).toBe(2);
+ };
+ const exit=async()=>{
+  await press('Places');await page.locator('[data-destination="pumpworks-exit"]').click({timeout:3000});
+  await press('Return to Willow meadow');await room('square');
+  expect(await count()).toBe(2);
+ };
+ await room('square');
+ await enter();await exit();await enter();await exit();
+ const walk=async(x:number)=>{
+  const point=await page.evaluate(x=>(window as any).__pilot.screenPoint(x,69.5),x);
+  await page.locator('canvas').click({position:point,timeout:2400});
+  await page.waitForFunction(x=>Math.abs((window as any).__pilot.snapshot().position.x-x)<.3,x,{timeout:7000});
+ };
+ await walk(26);
+ await expect.poll(count,{timeout:10000}).toBe(0);
+ await walk(36);
+ await enter();
+ await page.screenshot({path:info.outputPath('reentry.png')});
+ expect(errors).toEqual([]);
+});

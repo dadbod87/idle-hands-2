@@ -1,10 +1,12 @@
 import type Phaser from 'phaser';
+import {millSurface,SEEPAGE} from '../game/mill-floor.ts';
 import {TILE} from '../game/world.ts';
 import {wayplate} from './Wayplate.ts';
 
 // The cutaway sits in the mill pond. Draw beyond the room without extending
 // collision, travel or targeting into the water.
 export function pumpworksHall(scene:Phaser.Scene){
+ millLight(scene);
  const key='pumpworks-millpond',size=512;
  if(!scene.textures.exists(key)){
   const tile=scene.textures.createCanvas(key,size,size);
@@ -107,6 +109,27 @@ export class PumpDrive{
  private current:Phaser.GameObjects.Graphics;
  private last=-1;
  private running=false;
+ private ripple?:{x:number;y:number;start:number};
+ private tread?:{x:number;y:number};
+ wetStep(g:Phaser.GameObjects.Graphics,x:number,y:number,now:number,reduced:boolean){
+  if(reduced){this.ripple=undefined;return;}
+  const prev=this.tread;
+  if(!prev||Math.hypot(prev.x-x,prev.y-y)>52){
+   this.tread={x,y};this.ripple=undefined;return;
+  }
+  if(Math.hypot(prev.x-x,prev.y-y)>13){
+   this.tread={x,y};
+   if(millSurface(x,y)==='pool'&&(!this.ripple||now-this.ripple.start>225))this.ripple={x,y,start:now};
+  }
+  const ring=this.ripple;
+  if(!ring)return;
+  const t=(now-ring.start)/450;
+  if(t>=1){this.ripple=undefined;return;}
+  const width=11+t*31;
+  g.lineStyle(2,0x265758,.6*(1-t)).strokeEllipse(ring.x,ring.y+1,width,width*.42,16);
+  g.lineStyle(1.5,0xe0ffea,.88*(1-t)).strokeEllipse(ring.x,ring.y,width,width*.42,16);
+ }
+
 
  get sealReady(){return this.seal.visible;}
  get angle(){return this.rotor.rotation;}
@@ -185,4 +208,79 @@ export class PumpDrive{
    }
   }
  }
+}
+
+// The high windows sit above the cutaway. Cache the sill shadows, damp
+// mortar and reflected panes together. Neither bank changes collision.
+function millLight(scene:Phaser.Scene){
+ const key='pumpworks-sidelight';
+ if(!scene.textures.exists(key)){
+  const layer=scene.textures.createCanvas(key,832,576);
+  if(!layer)return;
+  const c=layer.context;
+  let seed=311;
+  const next=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+  const oval=(x:number,y:number,w:number,h:number,color:string)=>{
+   c.fillStyle=color;c.beginPath();c.ellipse(x,y,w,h,0,0,Math.PI*2);c.fill();
+  };
+  for(const [left,right] of [[31,248],[390,799]]){
+   c.save();c.beginPath();c.rect(left,64,right-left,473);c.clip();
+   c.fillStyle='#183c4b38';c.fillRect(left,64,right-left,473);
+   for(let y=64;y<540;y+=32)for(let x=0;x<800;x+=48){
+    if(x+48<left||x>right)continue;
+    c.fillStyle=next()<.5?'#59382a13':'#ffe69614';c.fillRect(x+1,y+1,46,30);
+    for(let i=0;i<5;i++)oval(x+next()*45,y+next()*30,next()*2+.4,1,'#4937291b');
+   }
+   for(const [x,y,dx,dy] of [[left,0,39,0],[right,0,-60,0],[0,64,0,79],[0,537,0,-34]]){
+    const shade=c.createLinearGradient(x,y,x+dx,y+dy);
+    shade.addColorStop(0,'#142d35a1');shade.addColorStop(1,'#18404800');
+    c.fillStyle=shade;c.fillRect(left,64,right-left,473);
+   }
+   for(const [x,y,w,h] of SEEPAGE){
+    if(x<left||x>right)continue;
+    // Puddles break across the grout. Keep them irregular and low contrast:
+    // a saturated circular patch here could read as an attack warning.
+    c.beginPath();
+    for(let i=0;i<16;i++){
+     const u=x+(next()-.5)*w*1.55,v=y+(next()-.5)*h;
+     c.moveTo(u,v);c.ellipse(u,v,w*(.1+next()*.34),h*(.16+next()*.36),0,0,Math.PI*2);
+    }
+    c.fillStyle='#24576463';c.fill();
+    c.save();c.clip();
+    c.transform(1,0,-.49,1,x,y);
+    for(let i=-2;i<=2;i++){
+     c.fillStyle='#bfe8d82f';c.fillRect(i*21,-h,15,2*h);
+    }
+    for(let i=0;i<32;i++){
+     c.fillStyle=i%4?'#99d4c22f':'#fff5c18c';
+     c.fillRect((next()-.5)*w*2,(next()-.5)*h*1.5,4+next()*16,1.5);
+    }
+    c.restore();
+   }
+   for(const [x,y] of [[169,243],[109,430],[477,164],[688,260],[603,451]]){
+    if(x<left||x>right)continue;
+    c.save();c.translate(x,y);c.transform(1,0,-.59,1,0,0);
+    const glow=c.createRadialGradient(0,0,8,0,0,131);
+    glow.addColorStop(0,'#ffde8d5e');glow.addColorStop(1,'#ffcf7300');
+    c.fillStyle=glow;c.fillRect(-135,-135,270,270);
+    c.shadowBlur=5;c.shadowColor='#fff6bd73';
+    c.fillStyle='#fff1b330';
+    for(let j=-1;j<=1;j++)for(let i=0;i<2;i++)c.fillRect(j*31-13,i*46-43,26,39);
+    c.restore();
+   }
+   for(const [x,y] of [[51,482],[221,114],[416,479],[775,206],[774,496]]){
+    if(x<left||x>right)continue;
+    c.fillStyle='#473f33';c.fillRect(x-14,y-10,28,20);
+    c.fillStyle='#ba9861';c.fillRect(x-13,y-9,26,17);
+    c.fillStyle='#254044';c.fillRect(x-11,y-7,22,13);
+    for(let i=-8;i<=8;i+=4){
+     c.fillStyle='#936d47';c.fillRect(x+i,y-7,2,13);
+     c.fillStyle='#d8aa68';c.fillRect(x+i,y-6,1,10);
+    }
+   }
+   c.restore();
+  }
+  layer.refresh();
+ }
+ scene.add.image(0,0,key).setOrigin(0).setDepth(-999.5);
 }

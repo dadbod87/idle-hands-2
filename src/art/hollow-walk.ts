@@ -38,7 +38,8 @@ export function hollowWalk(c:Brush){
   for(let j=-1;j<=1;j++){
    const u=j?2:-1,v=j*9+(i*13+j*7)%3;
    const slab=new Path2D();
-   slab.roundRect(u-5.8,v-3.8,11.6,7.6,2.5);
+   if(slab.roundRect)slab.roundRect(u-5.8,v-3.8,11.6,7.6,2.5);
+   else slab.rect(u-5.8,v-3.8,11.6,7.6);
    c.fillStyle=i%3?'#b0a382':'#9a9677';c.fill(slab);
    stroke(slab,'#5b594cb3',1.3);
    oval(c,u-1,v-2,3.9,.9,'#eed29c');

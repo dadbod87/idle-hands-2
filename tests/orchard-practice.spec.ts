@@ -1,6 +1,6 @@
 import {test,expect,type Page} from '@playwright/test';
 import {mkdirSync} from 'node:fs';
-import {BROWSER_ORCHARD_KEY,PACK_SNACK_MS} from '../src/game/orchard.ts';
+import {BROWSER_ORCHARD_KEY,PACK_SNACK_MS,APPLE_REGROW_MS} from '../src/game/orchard.ts';
 import {createWorkshop} from '../src/game/live-workshop.ts';
 
 const output='test-results/browser/orchard-practice';
@@ -54,7 +54,9 @@ test('browser orchard: pick along real paths, pack, explicitly collect and taste
  await expect(page.getByRole('dialog')).not.toBeVisible();
  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.variety.actorTexture),
   {intervals:[20,40,60]}).toBe('orchard-picking-devon');
+ const flowering=()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.floweringBranches.sort());
  expect((await pantry(page)).apples).toBe(1);
+ await expect.poll(flowering).toEqual(['low-branch']);
  await inspect(page);
  await expect(page.getByText(/^Ripens in /)).toBeVisible();
  await expect(page.getByRole('button',{name:'Pick an apple'})).toBeDisabled();
@@ -65,6 +67,8 @@ test('browser orchard: pick along real paths, pack, explicitly collect and taste
  await page.getByRole('button',{name:'Pick an apple'}).click();
  await expect(page.getByRole('dialog')).not.toBeVisible();
  expect((await pantry(page)).apples).toBe(2);
+ await expect(page.locator('#feedback')).toContainText('Two apples. Pack a snack at the striped cart.');
+ await expect.poll(flowering).toEqual(['low-branch','two-forks']);
  await walk(page,'Orchard walk','commons-orchard');
  await expect.poll(cart).toEqual({apples:2,step:'idle',text:'Pack snack'});
  await page.screenshot({path:output+'/desktop-at-table.png'});
@@ -118,6 +122,10 @@ test('browser orchard: pick along real paths, pack, explicitly collect and taste
  await expect(page.getByText(/^Orchard tastings: 1/)).toBeVisible();
  expect(await page.evaluate(key=>localStorage.getItem(key),workshopKey)).toBe(original);
  expect((await pantry(page)).snacks).toBe(0);
+ await expect.poll(flowering).toEqual(['low-branch','two-forks']);
+ await page.clock.setFixedTime(new Date(at+APPLE_REGROW_MS));
+ await expect.poll(flowering).toEqual([]);
+ expect((await pantry(page)).apples).toBe(0);
  expect(api).toEqual([]);
  expect(errors).toEqual([]);
 });

@@ -96,7 +96,11 @@ export function orchardAction<T extends OrchardPantry>(state: T, raw: OrchardAct
   next.ripeAt = {...state.ripeAt,[action.branch]:now+APPLE_REGROW_MS};
   next.apples++;
   next.picked++;
-  message = 'One apple in your basket. It passed inspection.';
+  message = next.apples===1?'One apple in your basket. It passed inspection.':
+   next.apples===APPLE_CAP?'Six apples. Your basket has filed for relief.':
+   next.apples===APPLES_PER_SNACK&&!next.parcel&&next.snacks+Number(reservedSlot)<SNACK_CAP?
+    'Two apples. Pack a snack at the striped cart.':
+    `${next.apples} apples in your basket. All accounted for.`;
   break;
  case 'pack':
   if (state.parcel) return {ok:false,message:'Collect your first parcel before packing another.'};

@@ -3,6 +3,7 @@ import {mkdirSync} from 'node:fs';
 
 const out='test-results/browser/shared-orchard-native';
 const pantry=(page:Page)=>page.evaluate(()=>(window as any).__pilot?.town()?.orchard);
+const crowns=(page:Page)=>page.evaluate(()=>(window as any).__pilot?.metrics().visual.floweringBranches);
 async function enter(page:Page,name:string){
  await page.bringToFront();
  await page.goto('/?town=1');
@@ -38,13 +39,16 @@ test('native shared orchard lets two residents pick the same branch independentl
   await first.bringToFront();
   await harvest(first);
   await pageStable(first);
+  await expect.poll(()=>crowns(first)).toEqual(['low-branch']);
   const saved=await pantry(first);
   expect(await pantry(second)).toBeNull();
   await second.bringToFront();
+  expect(await crowns(second)).toEqual([]);
   await harvest(second,true);
   expect(await pantry(first)).toEqual(saved);
   await second.reload();
   await expect.poll(()=>pantry(second)).toMatchObject({apples:1});
+  await expect.poll(()=>crowns(second)).toEqual(['low-branch']);
   await second.locator('#interact').tap();
   await expect(second.getByRole('button',{name:'Pick an apple'})).toBeDisabled();
   await expect(second.getByText(/^Ripens in /)).toBeVisible();

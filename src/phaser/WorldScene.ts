@@ -146,7 +146,8 @@ import {OrchardCart,cartDisplay} from './OrchardCart.ts';
 import {TownCommonsLife} from './TownCommonsLife.ts';
 import {commonsFrame,type CommonsSign} from '../art/commons-life.ts';
 import {drawMarketBunting,drawTownCommons} from './TownCommons.ts';
-import {ORCHARD_STOPS,orchardBranchFromStop,type OrchardPantry} from '../game/orchard.ts';
+import {showCrown,blossom} from './OrchardCrown.ts';
+import {ORCHARD_BRANCHES,ORCHARD_STOPS,orchardBranchFromStop,type OrchardPantry} from '../game/orchard.ts';
 import {COMMONS_STOPS,COMMONS_TREES,outdoorZoom} from '../game/town-expansion.ts';
 import {allotmentArt,finishPlant,harvestLamp,gardenBorder} from './AllotmentArt.ts';
 import {ALLOTMENT_LAYERS,ALLOTMENT_BED_FEET,allotmentCamera} from '../art/allotment.ts';
@@ -834,12 +835,14 @@ export class WorldScene extends Phaser.Scene {
   private orchardTableLabel?:OrchardTag;
   private orchardMotion:{started:number;facing:Facing}|null=null;
   private orchardLabels:Array<{stop:typeof ORCHARD_STOPS[number];tag:OrchardTag}>=[];
+  private harvestCrowns=new Map<string,Phaser.GameObjects.Image>();
   private orchardLabelTick=0;
   private paintOrchardTags(){
     if(this.room!=='square'||!this.orchardState)return;
     const state=this.orchardState();
     if(state===undefined){
       if(this.orchardLabels.length){
+        for(const tree of this.harvestCrowns.values())showCrown(tree,false);
         for(const item of this.orchardLabels)item.tag.destroy();
         this.orchardLabels=[];
         this.orchardTable?.destroy();
@@ -869,7 +872,10 @@ export class WorldScene extends Phaser.Scene {
       this.orchardTableLabel?.set('table',display.text);
       for(const {stop,tag} of this.orchardLabels){
         const id=orchardBranchFromStop(stop.id)!;
-        tag.set(state?(state.ripeAt[id]<=now?'ripe':'ripening'):'unknown');
+        const picked=!!state&&state.ripeAt[id]>now;
+        const tree=this.harvestCrowns.get(id);
+        if(tree)showCrown(tree,picked);
+        tag.set(state?(picked?'ripening':'ripe'):'unknown');
       }
     }
     const x=(this.session.position.x+.5)*TILE,y=(this.session.position.y+.5)*TILE;
@@ -2196,7 +2202,7 @@ export class WorldScene extends Phaser.Scene {
     this.workshopPrintFrame=undefined;
     this.workshopPrintArt=undefined;
     this.bedPose=undefined;this.bedQuilt=undefined;this.lodgingLabels=[];
-    this.orchardMotion=null;this.orchardLabels=[];this.orchardLabelTick=0;this.orchardTable=undefined;this.orchardTableLabel=undefined;
+    this.orchardMotion=null;this.harvestCrowns.clear();this.orchardLabels=[];this.orchardLabelTick=0;this.orchardTable=undefined;this.orchardTableLabel=undefined;
     this.outingPost=undefined;this.outingCrossing=undefined;this.outingKey='';this.depotViews=[];this.surveyLabels=[];
     this.bridgeRibbon=undefined;this.bridgeRibbonLabel=undefined;this.bridgeRevealAt=null;
     this.woodlandSigns=[];
@@ -2401,6 +2407,10 @@ export class WorldScene extends Phaser.Scene {
          .fillStyle(0x263d3c,.13).fillEllipse(footX+reach-5,footY+2,meta.width*.82,18)
          .fillStyle(0x192c2a,.18).fillEllipse(footX+4,footY+1,43,9);
         for(const layer of ['trunk','canopy']){const tree=this.add.image(footX,footY,'variety-tree-'+kind+'-'+layer).setOrigin(foot.x/meta.width,foot.y/meta.height).setDisplaySize(meta.width,meta.height).setDepth(footY+(layer==='canopy'?.1:0));
+         if(layer==='canopy'&&kind==='fruit'){
+          const branch=ORCHARD_BRANCHES.find(p=>p.x*TILE===footX&&p.y*TILE+4===footY);
+          if(branch)this.harvestCrowns.set(branch.id,tree);
+         }
          if(layer==='canopy'){this.canopies.push({key:kind,image:tree,phase:index*1.7,baseX:footX});const bounds=meta.occlusion??{x:4,y:0,width:meta.width-8,height:foot.y};this.occluders.push({image:tree,x:footX-foot.x+bounds.x,y:footY-foot.y+bounds.y+bounds.height,width:bounds.width,height:bounds.height});}}
       }
       for(const id of SURVEY_IDS){
@@ -3170,6 +3180,7 @@ export class WorldScene extends Phaser.Scene {
     cafeFront:this.cafeFront?.metrics()??null,
     paperDuck:!!this.paperDuckView?.visible,
     pavilion:{harmony:this.harmony.held,active:this.picnicSong.active,played:this.picnicSong.played,perched:!!this.printGuest?.visible},
+    floweringBranches:[...this.harvestCrowns].filter(([,image])=>image.texture.key===blossom).map(([id])=>id),
     packingCart:this.orchardTable?.stage,
     orchardKeeper:this.orchardKeeper?{x:this.orchardKeeper.actor.x,y:this.orchardKeeper.actor.y,frame:this.orchardKeeper.actor.frame.name}:null,
     fieldLantern:this.lantern?.visible===true&&this.lanternGlow?.visible===true,

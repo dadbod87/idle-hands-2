@@ -1,9 +1,22 @@
 import {test,expect,type Page} from '@playwright/test';
+import {WAVE_COOLDOWN_MS} from '../src/game/town-wave.ts';
 
 test.use({baseURL:process.env.IH2_CHAT_TEST_GAME_URL??'http://127.0.0.1:4208'});
 
 const button=(page:Page,name:string)=>page.getByRole('button',{name,exact:true});
+// A new browser context still signs in as the same fictional resident.
+// The server keeps the cooldown after a context closes. Only respect
+// successful gestures at login, never retry or mask a rejection in a test.
+const gestureReady=new Map<string,number>();
 const login=async(page:Page,name:string,baseURL:string|undefined,touch=false)=>{
+ const deadline=gestureReady.get(name)??0;
+ if(deadline>performance.now())await expect.poll(()=>performance.now(),{
+  timeout:WAVE_COOLDOWN_MS+1200,intervals:[100,250,500],
+ }).toBeGreaterThanOrEqual(deadline);
+ page.on('response',r=>{
+  if(r.ok()&&r.request().method()==='POST'&&new URL(r.url()).pathname==='/api/town/wave')
+   gestureReady.set(name,performance.now()+WAVE_COOLDOWN_MS);
+ });
  // Both fictional residents stay subscribed while browser control alternates between contexts.
  await page.addInitScript(()=>{
   if(!sessionStorage.getItem('respect-browser-visibility'))
@@ -286,7 +299,9 @@ test('Cheer and salute perform on both screens without sending a chat draft',asy
   expect(await local(box)).toBe(still);
   await box.screenshot({path:info.outputPath('cheer.png')});
   await button(nell,'Chat').click();
+  const salute=nell.waitForResponse(r=>r.request().method()==='POST'&&new URL(r.url()).pathname==='/api/town/wave');
   await button(nell,'Salute').click();
+  expect((await salute).status()).toBe(200);
   await expect(box.locator('.town-wave-announcement')).toHaveText('Nell salutes.');
   await expect.poll(()=>local(nell)).toBeGreaterThan(13);
   await expect.poll(()=>peer(box)).toBe(still);

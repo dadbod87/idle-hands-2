@@ -82,8 +82,17 @@ export class TownCommonsLife{
   if(this.floatFrame===key)return;
   this.floatFrame=key;
   const view=this.floatView??=this.view.scene.add.graphics().setDepth(-979);
-  const offset=motion?Math.sin(frame*Math.PI/6)*1.7:0;
+  const bob=motion?Math.sin(frame*Math.PI/6):0;
   view.setPosition(point.x,point.y).setVisible(true).clear();
+  const offset=bob*1.7+(ready?Math.max(0,bob)*3:0);
+  const drift=motion?Math.cos(frame*Math.PI/6)*4:0;
+  if(ready){
+   // The survey clerk cannot identify a wet boot until it breaks the surface.
+   view.fillStyle(0x153c45,.53).fillEllipse(drift+6,3,33,13)
+    .fillTriangle(drift+17,4,drift+28,-3,drift+28,8)
+    .lineStyle(1.5,0xbce9d9,.84).strokeCircle(-12,-5-offset,2.6).strokeCircle(-17,-10-offset,1.5)
+    .lineStyle(1.5,0xf8deb0,.6).strokeEllipse(0,2,30+frame,12+frame*.36);
+  }
   view.lineStyle(1.6,0xd5e6bf,.8).strokeEllipse(0,1,17+frame/2,7+frame/4);
   view.fillStyle(0xf3ddb4).fillRoundedRect(-4,-9+offset,8,13,3);
   view.fillStyle(0xbf704e).fillRoundedRect(-4,-9+offset,8,6,2);

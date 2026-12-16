@@ -1,3 +1,4 @@
+import {riverLanding} from './RiverLanding.ts';
 import {picnicGreens} from '../art/orchard-walk.ts';
 import {orchardWalk} from './OrchardWalk.ts';
 import {nearbyInk,streetDetail} from './StreetDetail.ts';
@@ -43,6 +44,7 @@ export function drawTownCommons(scene:Phaser.Scene,signs:CommonsSign[]=[],pondWa
  townWaterLayers(scene,width,-990);
  const ground=scene.add.graphics().setDepth(-990);
  postRoad(scene);
+ riverLanding(scene);
  const clearing=orchardWalk(scene);
  // Flower verges and civic shelters break up long lanes.
  for(const [x,y]of [[54,24],[77,24],[92,30],[96,42],[72,53],[43,65],[75,76],[100,73],[31,68]]){
@@ -90,7 +92,8 @@ export function drawTownCommons(scene:Phaser.Scene,signs:CommonsSign[]=[],pondWa
   if(stop.id===MARKET_SHELTER.id)continue;
   // Place the sign just west of the cart. Its enlarged hit area follows
   // the board, while the original approach remains the destination.
-  const post=stop.id==='commons-meadow'?{x:stop.point.x-4.1,y:stop.point.y-.9}:
+  const post=stop.id==='commons-riverwalk'?{x:stop.point.x,y:stop.point.y-1.65}:
+   stop.id==='commons-meadow'?{x:stop.point.x-4.1,y:stop.point.y-.9}:
    stop.id==='commons-orchard'?{x:stop.point.x-1.95,y:stop.point.y}:stop.point;
   const layout=commonsSignLayout(stop.id,stop.name,post),b=layout.board;signs.push(layout);
   const sign=scene.add.graphics().setDepth(layout.baseY-36);sign.fillStyle(0x967b56).fillRect(layout.x-3,b.y+b.height-2,6,layout.baseY-b.y-b.height+2);sign.fillStyle(0x193f37).fillRoundedRect(b.x,b.y,b.width,b.height,4).lineStyle(2,0xbd9559).strokeRoundedRect(b.x,b.y,b.width,b.height,4);

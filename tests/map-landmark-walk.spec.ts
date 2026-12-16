@@ -1051,6 +1051,10 @@ for(const [width,spot] of [[360,'riffle'],[390,'bridge'],[1280,'reeds']] as cons
    await expect.poll(()=>p.evaluate(()=>(window as any).__pilot?.metrics().ready)).toBe(true);
    expect(await float()).toBeNull();
    expect((await read()).recorded).toEqual([spot]);
+   const tin=await p.evaluate(()=>(window as any).__pilot.screenPoint(2350/32-.5,444/32-.5));
+   await p.locator('canvas').first().tap({position:tin});
+   await expect(p.getByRole('heading',{name:'Borrow a rod'})).toBeVisible();
+   expect((await read()).recorded).toEqual([spot]);
   }finally{await p.close();}
  });
 }

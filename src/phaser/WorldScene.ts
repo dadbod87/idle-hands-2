@@ -1,3 +1,4 @@
+import {onTackleTin} from './RiverLanding.ts';
 import {PlanterTenant} from './PlanterTenant.ts';
 import {HollowPicnic} from './HollowPicnic.ts';
 import type {SoloHollow} from '../game/solo-hollow.ts';
@@ -3220,7 +3221,8 @@ export class WorldScene extends Phaser.Scene {
           this.orchardTableLabel&&this.orchardTableLabel.label.alpha>.5&&this.gardenLabelHit(this.orchardTableLabel.label).contains(pos.x,pos.y);
         const depot=this.depotViews.find(({label,marker})=>label.alpha>.5&&(this.gardenLabelHit(label).contains(pos.x,pos.y)||
           marker.visible&&Phaser.Math.Distance.Squared(pos.x,pos.y,marker.x,marker.y)<9**2));
-        const target=label>=0?this.gardenLabelTargets[label]:depot?.resource??woodland?.id??branch?.stop.id??(table?'commons-orchard':sign?.id);
+        const tackle=this.room==='square'&&onTackleTin(pos);
+        const target=tackle?'commons-riverwalk':label>=0?this.gardenLabelTargets[label]:depot?.resource??woodland?.id??branch?.stop.id??(table?'commons-orchard':sign?.id);
         const accepted=target?this.session.approach(target):this.session.point(to);
         if(!accepted)this.onWalkFailure?.();
       }

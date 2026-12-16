@@ -78,3 +78,15 @@ test('each shore paints once at the first visible camera, survives reversals and
  assert(draw(0,400)[0]);
  assert.equal(layers[0].calls,river);
 });
+
+import {brushContour,commonsEdgeMarks} from '../src/art/commons-life.ts';
+test('a tile of overlap covers every painted bank and roadside contour, including across cell seams',()=>{
+ const marks=commonsEdgeMarks();
+ assert(marks.some(p=>p.kind==='bank')&&marks.some(p=>p.kind==='verge'));
+ for(const [i,p] of marks.entries()){
+  const x=p.x*TILE,y=p.y*TILE;
+  for(const point of brushContour(x,y,p.rx*TILE,p.ry*TILE,i)){
+   assert(Math.abs(point.x-x)<TILE&&Math.abs(point.y-y)<TILE);
+  }
+ }
+});

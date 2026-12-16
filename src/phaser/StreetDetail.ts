@@ -30,3 +30,21 @@ export function streetDetail(scene:Phaser.Scene,depth:number){
   return ink;
  };
 }
+
+// Use the camera about to draw the frame. No update listener, stale camera
+// snapshot or offscreen texture. The scene owns and destroys the commands.
+export function nearbyInk(scene:Phaser.Scene,depth:number,left:number,top:number,right:number,bottom:number,
+ paint:(ink:Phaser.GameObjects.Graphics)=>void){
+ const ink=scene.add.graphics().setDepth(depth);
+ const visible=ink.willRender;
+ let painted=false;
+ ink.willRender=function(camera){
+  const view=camera.worldView;
+  if(view.bottom<top||view.top>bottom||view.right<left||view.left>right||!visible.call(this,camera))return false;
+  if(!painted){
+   paint(ink);
+   painted=true;
+  }
+  return true;
+ };
+}

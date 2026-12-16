@@ -1,6 +1,6 @@
 import {picnicGreens} from '../art/orchard-walk.ts';
 import {orchardWalk} from './OrchardWalk.ts';
-import {streetDetail} from './StreetDetail.ts';
+import {nearbyInk,streetDetail} from './StreetDetail.ts';
 import {postRoad} from './PostRoad.ts';
 import {picnicShelter} from './PondPavilion.ts';
 import {commonsGrass} from './CommonsGrass.ts';
@@ -28,8 +28,17 @@ export function drawTownCommons(scene:Phaser.Scene,signs:CommonsSign[]=[],pondWa
  // Broad tonal islands group the existing trees; no extra blocking trunks.
  for(const [i,p]of COMMONS_MEADOWS.entries()){base.fillStyle(p.color,.8);brush(base,p.x*TILE,p.y*TILE,p.rx*TILE,p.ry*TILE,i);}
  for(const p of COMMONS_UNDERSTORY){base.fillStyle(p.color,.72);brush(base,p.x*TILE,p.y*TILE,p.rx*TILE,p.ry*TILE,p.seed);for(let i=0;i<7;i++)base.lineStyle(1,0x84936e,.55).lineBetween((p.x-.8+(i*17%47)/29)*TILE,(p.y-.25+(i%3)*.17)*TILE,(p.x-.8+(i*17%47)/29)*TILE+4,(p.y-.25+(i%3)*.17)*TILE-2);}
+ // These marks extend at most .7 tiles with 10.5% contour variation.
+ // Include a full tile on each side and keep the original global seeds.
+ for(const {left,top,marks} of vergeCells){
+  nearbyInk(scene,-990,left-TILE,top-TILE,left+cellSize+TILE,top+cellSize+TILE,ink=>{
+   for(const {i,p} of marks){
+    ink.fillStyle(p.kind==='bank'?0x98a87f:i%3?0xb5bc8e:0xa4b48a,.8);
+    brush(ink,p.x*TILE,p.y*TILE,p.rx*TILE,p.ry*TILE,i);
+   }
+  });
+ }
  const bed=scene.add.graphics().setDepth(-990);
- for(const [i,p]of commonsEdgeMarks().entries()){bed.fillStyle(p.kind==='bank'?0x98a87f:i%3?0xb5bc8e:0xa4b48a,.8);brush(bed,p.x*TILE,p.y*TILE,p.rx*TILE,p.ry*TILE,i);}
  drawTownRoads(bed,marketPaving(scene,plaza),streetDetail(scene,-990));
  townWaterLayers(scene,width,-990);
  const ground=scene.add.graphics().setDepth(-990);
@@ -115,3 +124,22 @@ export function drawMarketBunting(scene:Phaser.Scene){
  }
  return bunting.setVisible(false);
 }
+
+// Numeric placement only. Do not retain scene objects when the town closes.
+const cellSize=16*TILE;
+function groupVerges(){
+ type Mark={i:number;p:ReturnType<typeof commonsEdgeMarks>[number]};
+ const cells=new Map<string,{left:number;top:number;marks:Mark[]}>();
+ for(const [i,p] of commonsEdgeMarks().entries()){
+  const left=Math.floor(p.x*TILE/cellSize)*cellSize,top=Math.floor(p.y*TILE/cellSize)*cellSize;
+  const key=left+','+top;
+  let cell=cells.get(key);
+  if(!cell){
+   cell={left,top,marks:[]};
+   cells.set(key,cell);
+  }
+  cell.marks.push({i,p});
+ }
+ return [...cells.values()];
+}
+const vergeCells=groupVerges();

@@ -1,3 +1,4 @@
+import {nearbyInk} from './StreetDetail.ts';
 import type Phaser from 'phaser';
 import {brushContour,commonsShoreContour,riverCenter} from '../art/commons-life.ts';
 import {COMMONS_PONDS} from '../game/town-expansion.ts';
@@ -167,24 +168,10 @@ function drawPond(ground:Ground,[tx,ty,tw,th]:(typeof COMMONS_PONDS)[number],ind
 // and all its overlapping washes together. The extra margin includes
 // reeds, shelf shadows, glints and a tile of lead before the shore.
 export function townWaterLayers(scene:Phaser.Scene,width:number,depth:number){
- const layer=(left:number,top:number,right:number,bottom:number,paint:(ink:Ground)=>void)=>{
-  const ink=scene.add.graphics().setDepth(depth);
-  const visible=ink.willRender;
-  let painted=false;
-  ink.willRender=function(camera){
-   const view=camera.worldView;
-   if(view.bottom<top||view.top>bottom||view.right<left||view.left>right||!visible.call(this,camera))return false;
-   if(!painted){
-    paint(ink);
-    painted=true;
-   }
-   return true;
-  };
- };
  // The moving current has its own clock. Only the fixed ink is culled.
- layer(-96,352-112,width+96,352+112,g=>drawRiver(g,width));
+ nearbyInk(scene,depth,-96,352-112,width+96,352+112,g=>drawRiver(g,width));
  for(const [index,pond] of COMMONS_PONDS.entries()){
   const [x,y,w,h]=pond;
-  layer(x*TILE-96,y*TILE-96,(x+w)*TILE+96,(y+h)*TILE+96,g=>drawPond(g,pond,index));
+  nearbyInk(scene,depth,x*TILE-96,y*TILE-96,(x+w)*TILE+96,(y+h)*TILE+96,g=>drawPond(g,pond,index));
  }
 }

@@ -1561,6 +1561,8 @@ export class WorldScene extends Phaser.Scene {
   private fieldNumbers?:{player:HitLabel;enemy:HitLabel;last:number};
   private combatInk?:Phaser.GameObjects.Graphics;
   private hopperName?:Phaser.GameObjects.Text;
+  private practiceRack?:Phaser.GameObjects.Image;
+  private practiceArm?:Phaser.GameObjects.Graphics;
   private bridgeStuds?:Phaser.GameObjects.Graphics;
   private guideUntil=0;
   private litStud=-2;
@@ -1923,6 +1925,16 @@ export class WorldScene extends Phaser.Scene {
     this.pumpDrive?.paint(!!state?.cleared,!!state?.reported,this.reducedMotion.matches,performance.now());
     const weapon=state&&!state.fight&&!state.recovering?equippedFieldWeapon(state):null;
     const marks=weapon?state?.weaponPractice?.[weapon]:0;
+    if(this.practiceRack&&this.practiceArm&&this.practiceSign){
+      const dx=this.session.position.x-PRACTICE_BELL.x,dy=this.session.position.y-PRACTICE_BELL.y;
+      // A trainee can stand behind the arch or under the hanging sign.
+      // Keep the brass visible without drawing oak over their face.
+      const behind=dy<.35&&dy>-2.25;
+      this.practiceRack.setAlpha(behind&&Math.abs(dx)<1.08?.21:1);
+      const under=dx>.13&&dx<4.7&&dy>-2.34&&dy<.59;
+      this.practiceArm.setAlpha(under?.29:1);
+      this.practiceSign.setAlpha(under&&dx>1.13?.24:1);
+    }
     if(this.bridgeStuds){
       const hit=encounter?.impact;
       if(hit?.kind==='bell'&&!state?.cleared)this.guideUntil=hit.until+6500;
@@ -2445,7 +2457,7 @@ export class WorldScene extends Phaser.Scene {
     this.mossbankWren=undefined;this.mossbankValleySign=undefined;this.mossbankRipples=[];
     this.steam=undefined;
     this.depthsArt=undefined;this.lantern=undefined;this.lanternGlow=undefined;this.requestedLanternArt.clear();
-    this.hopperFall=undefined;this.hopper=undefined;this.pumpDrive=undefined;this.hopperGills=undefined;this.finSide=0;this.hopperShadow=undefined;this.hopperWarning=undefined;this.hopperName=undefined;this.lostPropertySign=undefined;this.practiceSign=undefined;this.bridgeStuds=undefined;
+    this.hopperFall=undefined;this.hopper=undefined;this.pumpDrive=undefined;this.hopperGills=undefined;this.finSide=0;this.hopperShadow=undefined;this.hopperWarning=undefined;this.hopperName=undefined;this.lostPropertySign=undefined;this.practiceSign=undefined;this.practiceRack=undefined;this.practiceArm=undefined;this.bridgeStuds=undefined;
     this.fieldNumbers=undefined;this.combatInk=undefined;this.soundingRod=undefined;this.fieldBow=undefined;this.fieldStaff=undefined;this.fieldBlade=undefined;this.fieldVest=undefined;this.engraving=undefined;this.vestWear=undefined;this.vestWearKey='';this.forgeGlow=undefined;this.fieldKerchief=undefined;this.peerLocalKerchief=undefined;this.localWorkshopCoat=undefined;this.localRainCape=undefined;this.localBuckler=undefined;this.localMaul=undefined;this.localPike=undefined;this.localRepeater=undefined;this.localStormglass=undefined;this.localPin=undefined;this.practiceBand=undefined;this.practiceBandWeapon=null;this.practiceBandReach=0;this.bootLayer=undefined;this.shirtLayer=undefined;this.trousersLayer=undefined;this.gloveLayer=undefined;
     this.tenant=undefined;
     this.decorationKey='';
@@ -2919,12 +2931,12 @@ export class WorldScene extends Phaser.Scene {
       wayplate(this,fx,3.03*TILE,FORGE_STOP.name);
       const bellX=(PRACTICE_BELL.x+.5)*TILE,bellY=(PRACTICE_BELL.y+.5)*TILE;
       this.practiceBand=this.add.graphics().setDepth(1).setVisible(false);
-      this.add.image(bellX,bellY,'pumpworks-practice-bell').setOrigin(.5,.95).setDepth(bellY);
+      this.practiceRack=this.add.image(bellX,bellY,'pumpworks-practice-bell').setOrigin(.5,.95).setDepth(bellY-1.5);
       // Hang the sign over the channel, clear of the chalk and the trainee's head.
-      const plaqueX=bellX+72,plaqueY=bellY-32;
-      const bracket=this.add.graphics().setDepth(bellY);
-      bracket.fillStyle(0x4b4032).fillRoundedRect(bellX+21,plaqueY-25,83,6,2);
-      bracket.fillStyle(0xb69562).fillRect(bellX+25,plaqueY-24,76,2);
+      const plaqueX=bellX+87,plaqueY=bellY-32;
+      const bracket=this.practiceArm=this.add.graphics().setDepth(bellY-1.5);
+      bracket.fillStyle(0x4b4032).fillRoundedRect(bellX+21,plaqueY-25,98,6,2);
+      bracket.fillStyle(0xb69562).fillRect(bellX+25,plaqueY-24,91,2);
       for(const hook of [-22,22])bracket.fillStyle(0x4b4032).fillRect(plaqueX+hook,plaqueY-20,3,8);
       bracket.fillStyle(0x4b4032).fillRoundedRect(plaqueX-33,plaqueY-16,66,42,3);
       this.guideUntil=0;this.litStud=-2;
@@ -3526,7 +3538,7 @@ export class WorldScene extends Phaser.Scene {
     depthsWaterLight:this.depthsArt?.waterLightState()??null,
     brassStuds:!!this.bridgeStuds&&this.litStud!==-2,
     practiceSign:this.practiceSign&&this.actor?{
-      sign:this.practiceSign.getBounds(),resident:this.actor.getBounds(),
+      sign:this.practiceSign.getBounds(),resident:this.actor.getBounds(),rack:this.practiceRack?.alpha,
     }:null,
     lostPropertySign:this.lostPropertySign&&this.actor?{
       sign:this.lostPropertySign.getBounds(),resident:this.actor.getBounds(),

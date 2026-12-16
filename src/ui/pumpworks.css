@@ -66,17 +66,12 @@
 .weapon-facts dd { font-weight:bold;font-variant-numeric:tabular-nums;color:#24372d;font-size:.9rem; }
 
 
-@media(max-width:650px), (max-height:480px) {
- #location[data-room=pumpworks] { padding:5px 8px; }
- #location[data-room=pumpworks] > :is(span,small) { display:none; }
-}
 @media(max-width:650px) {
  .pump-health { top:66px;bottom:auto;right:10px;width:100px; }
  .game-controls .pump-controls { flex:1 0 100%; }
 }
 @media(max-height:480px) and (min-width:651px) {
  .pump-health { top:6px;bottom:auto;right:9px;width:135px;font-size:.62rem; }
- #location[data-room=pumpworks] { top:6px;left:8px;max-width:38%;font-size:.74rem; }
  #panel:has(.pumpworks-panel) { width:min(680px,calc(100vw - 24px)); }
  #panel:has(.pumpworks-panel) .dialog-head { padding:6px 12px; }
  #panel:has(.pumpworks-panel) .dialog-head h2 { font-size:1.12rem; }
@@ -108,7 +103,7 @@
  .pump-action-row button { min-height:44px; }
 }
 
-.world-wrap:has(#location[data-room=pumpworks]) #stop-assisted-walk {
+.shell:has(#location[data-room=pumpworks]) #stop-assisted-walk {
  min-height:44px;padding:6px 9px;font-size:.8rem;
 }
 @media(max-height:480px) and (min-width:651px) {
@@ -163,7 +158,7 @@
 
 
 @media(max-width:650px) {
- .world-wrap:has(#location[data-room=pumpworks]) #stop-assisted-walk {
+ .shell:has(#location[data-room=pumpworks]) #stop-assisted-walk {
   top:56px;left:12px;right:auto;bottom:auto;
  }
 }
@@ -431,14 +426,6 @@
 .shift-slip[data-grade=spotless] strong { color:#155247; }
 .shift-slip em { font:italic .94rem/1.4 Georgia,serif; }
 
-/* On a phone the room plaque can cover the hopper's face and opening.
-   Keep the room name accessible and bring it back between fights. */
-@media(max-width:650px),(max-height:480px) {
- .shell:has(#pump-controls:not([hidden]) .pump-enemy-meter:not([hidden])) #location[data-room=pumpworks] {
-  clip-path:inset(50%);pointer-events:none;
- }
-}
-
 /* Keep a reconnect action inside the short field notes row on narrow screens. */
 .shell:has(:is(#depths-controls,#pump-controls):not([hidden])) > footer #feedback:has([data-resume-place]),
 .shell > footer #feedback:has([data-resume-place]) {
@@ -447,4 +434,13 @@
 }
 #feedback [data-resume-place].resume-thread {
   min-height:44px;
+}
+
+/* A second title line takes a whole stride out of the short combat view
+   with enlarged text. Put the room name beside the title instead. */
+@media(max-height:480px) and (min-width:651px) and (max-width:850px){
+ .shell > header .brand:has(> #location[data-room=pumpworks]){
+  display:flex;align-items:baseline;gap:12px;min-width:0;
+ }
+ .brand > #location[data-room=pumpworks]{min-width:0;flex:1 1 auto}
 }

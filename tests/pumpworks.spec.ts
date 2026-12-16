@@ -204,6 +204,10 @@ for(const shape of [{name:'desktop',width:1440,height:900,text:100,touch:false},
    await expect(page.locator('dialog')).toBeHidden();
    await expect(page.locator('#feedback')).toContainText('brass studs');
    await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.brassStuds)).toBe(true);
+   const bounds=await page.evaluate(()=>(window as any).__pilot.metrics().visual.practiceSign);
+   expect(bounds.sign.x).toBeGreaterThan(bounds.resident.x+bounds.resident.width);
+   expect(bounds.rack).toBeLessThan(.3);
+   await expect(page.locator('header #location')).toHaveAttribute('data-room','pumpworks');
    await capture('practice');
    // Accepted hits train the weapon; this dry-side swing left all marks alone.
    expect(beforePractice.weaponPractice).toBeUndefined();

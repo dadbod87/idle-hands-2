@@ -4511,7 +4511,7 @@ scene.onFrame = () => {
     if(location.dataset.room!==session.room){
       // Keep the live weather and practice label together, clear of the path to Moonpool.
       location.dataset.room=session.room;
-      if(session.room==='square'||session.room===MOONPOOL||session.room==='trail'||session.room===BRIAR_HOLLOW){
+      if(session.room==='square'||session.room===MOONPOOL||session.room==='trail'||session.room===BRIAR_HOLLOW||session.room==='pumpworks'){
         if(location.parentElement!==townHeading)townHeading.append(location);
       }
       else if(location.parentElement===townHeading)locationAnchor.after(location);

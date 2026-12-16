@@ -96,6 +96,11 @@ test('a northward turn prepares the far bank before the approach zone without en
  await page.goto('/?sky-study=1&phase=dusk&weather=clear');
  await page.waitForFunction(()=>(window as any).__pilot?.metrics().ready);
  await page.locator('canvas').focus();
+ await page.evaluate(()=>{
+  document.addEventListener('keyup',event=>{
+   if(event.key==='ArrowUp')(window as any).__releasedAt=(window as any).__pilot.snapshot().position;
+  },{capture:true});
+ });
  for(const key of ['ArrowDown','ArrowUp']){
   await page.keyboard.down(key);
   try{
@@ -107,7 +112,13 @@ test('a northward turn prepares the far bank before the approach zone without en
   if(key==='ArrowDown')expect(loads).toBe(0);
  }
  await expect.poll(()=>loads).toBe(1);
+ // Input ends on keyup. Walking reports the last simulation tick, which
+ // can predate keyup if the preload already completed during the turn.
+ const released=await page.evaluate(()=>(window as any).__releasedAt);
+ expect(released).toBeDefined();
+ await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.snapshot().walking),{timeout:1000,intervals:[16,32]}).toBe(false);
  const state=await page.evaluate(()=>(window as any).__pilot.snapshot());
+ expect(state.position).toEqual(released);
  expect(state.position.y).toBeGreaterThan(17.25);
  expect(state.room).toBe('square');
  expect(state.walking).toBe(false);

@@ -26,7 +26,9 @@ export const WORKSHOP_PRINTS: Record<WorkshopPrint, {name:string; art:string; st
 export const WORKSHOP_PRINT_STAND = {x:12.35,y:10.1} as const;
 export const WORKSHOP_PRINT_STOP: Stop = {
   id:'workshop-print',name:'Workshop print',text:'Look more closely at your chosen print.',
-  point:{x:11.85,y:11.55},
+  // Approach on the left so the resident can admire the entire picture.
+  // The previous standing point (11.85, 11.55) stays within inspection reach.
+  point:{x:10.65,y:11.55},
   doorArea:[WORKSHOP_PRINT_STAND.x-1.4,WORKSHOP_PRINT_STAND.y-1.1,2.8,2.6],
 };
 

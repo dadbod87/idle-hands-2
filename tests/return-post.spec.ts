@@ -5,7 +5,7 @@ import {postmarkKey} from '../src/game/return-post.ts';
 import {WORKSHOP_PRINT_KEY} from '../src/game/workshop-print.ts';
 import {FRAME_KEY} from '../src/game/print-frame.ts';
 
-for(const [width,height] of [[390,844],[667,375],[1280,800]])test('Return post · follow a light west, frame the reply and reload · '+width,async({browser,baseURL},info)=>{
+for(const [width,height] of [[320,568],[390,844],[667,375],[1280,800]])test('Return post · follow a light west, frame the reply and reload · '+width,async({browser,baseURL},info)=>{
  const page=await browser.newPage({viewport:{width,height},hasTouch:true,reducedMotion:width===667?'reduce':'no-preference'});
  const errors:string[]=[];
  page.on('pageerror',e=>errors.push(e.message));
@@ -42,6 +42,13 @@ for(const [width,height] of [[390,844],[667,375],[1280,800]])test('Return post �
   else await preview.tap();
   await expect(page.locator('#river-print-choice')).toHaveValue('post-boat');
   expect(await page.evaluate(k=>localStorage.getItem(k),WORKSHOP_PRINT_KEY)).toBeNull();
+  const art=page.locator('.workshop-postcard img');
+  await art.evaluate((img:HTMLImageElement)=>img.decode());
+  await expect(page.locator('.workshop-postcard figcaption')).toContainText('Tuesday');
+  const pictureBox=await art.boundingBox();
+  const header=await page.locator('#panel .dialog-head').boundingBox();
+  expect(pictureBox!.y).toBeGreaterThanOrEqual(header!.y+header!.height);
+  expect(pictureBox!.y+pictureBox!.height).toBeLessThan(height-16);
   await page.screenshot({path:info.outputPath('preview.png')});
   if(width===390){
    await tap('Close panel');
@@ -50,8 +57,15 @@ for(const [width,height] of [[390,844],[667,375],[1280,800]])test('Return post �
   }
   await tap('Display print');await tap('See it in the workshop');
   await page.waitForFunction(()=>(window as any).__pilot.metrics().visual.workshopPrint==='post-boat');
-  const picture=await page.evaluate(()=>(window as any).__pilot.screenPoint(11.85,9.6));
-  await page.locator('canvas').first().tap({position:picture});
+  await expect(page.locator('#feedback')).toContainText('Second-class passage');
+  await expect(page.locator('#panel')).not.toBeVisible();
+  expect(await page.evaluate(()=>(window as any).__pilot.snapshot().position.x)).toBeLessThan(10.25);
+  await page.screenshot({path:info.outputPath('beside-the-print.png')});
+  if(width===1280)await page.keyboard.press('e');
+  else if(width===390){
+   const picture=await page.evaluate(()=>(window as any).__pilot.screenPoint(11.85,9.6));
+   await page.locator('canvas').first().tap({position:picture});
+  }else await page.locator('#interact').tap();
   await expect(page.locator('.workshop-print-inspection')).toBeVisible();
   await page.locator('.print-frames summary').tap();await tap('Return postage');
   await tap('Close panel');await page.reload();await ready();

@@ -13,6 +13,8 @@ export class WorkshopPrintControls {
   private readonly status = document.createElement('p');
   private readonly mounted = document.createElement('p');
   private readonly preview = document.createElement('img');
+  private card = document.createElement('figure');
+  private story = document.createElement('figcaption');
   private earned = '';
   private sample:ReturnType<typeof previewToggle>;
   private album = document.createElement('section');
@@ -39,6 +41,8 @@ export class WorkshopPrintControls {
     this.preview.height = 80;
     this.preview.loading = 'lazy';
     this.preview.className = 'workshop-print-preview';
+    this.card.className='workshop-postcard';
+    this.card.append(this.preview,this.story);
     this.select.onchange = () => this.previewChoice();
     this.use.onclick = () => this.choose(this.select.value as WorkshopPrint);
     this.remove.onclick = () => this.choose(null);
@@ -57,7 +61,7 @@ export class WorkshopPrintControls {
       this.showAlbum();
     };
     this.sample=previewToggle(()=>actions.renderRoom(this.select.value as WorkshopPrint));
-    this.root.append(title, this.mounted, label, this.select, this.preview, this.sample.root, controls, this.status, this.visit,this.album);
+    this.root.append(title, this.mounted, label, this.select, this.card, this.sample.root, controls, this.status, this.visit,this.album);
   }
 
   private showAlbum(){
@@ -90,11 +94,20 @@ export class WorkshopPrintControls {
     }
     this.select.focus({preventScroll: true});
     this.select.scrollIntoView({block: 'center'});
+    // Keep the chosen title and artwork together below the sticky journal header.
+    const dialog=this.root.closest('dialog');
+    const header=dialog?.querySelector('.dialog-head');
+    if(dialog&&header){
+      const spare=this.select.getBoundingClientRect().top-header.getBoundingClientRect().bottom-8;
+      const overflow=this.use.getBoundingClientRect().bottom-dialog.getBoundingClientRect().bottom+12;
+      dialog.scrollTop+=Math.min(spare,Math.max(0,overflow));
+    }
   }
 
   private previewChoice() {
     const print = WORKSHOP_PRINTS[this.select.value as WorkshopPrint];
-    this.preview.hidden = !print;
+    this.card.hidden = this.preview.hidden = !print;
+    this.story.textContent=print?.story??'';
     if(print)this.sample.refresh();
     if (print && this.preview.getAttribute('src') !== print.art) this.preview.src = print.art;
   }

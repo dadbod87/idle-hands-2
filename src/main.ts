@@ -2246,7 +2246,11 @@ const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,rugs:townMode?undefined
   printRights.marigold=earned;
   refreshWorkshopPrint();
  }:undefined,
- prints:!town?{earned:()=>earnedWorkshopPrints(riverSurvey,printRights),selected:()=>workshopPrint,choose:print=>{
+ prints:!town?{visit:()=>goNamedDestination('workshop',WORKSHOP_PRINT_STOP.id,()=>{
+  if(workshopPrint&&session.room==='workshop'&&session.canInspect(WORKSHOP_PRINT_STOP)){
+   feedback.textContent=WORKSHOP_PRINTS[workshopPrint].name+' · Inspect the print to choose a frame.';
+  }
+ }),earned:()=>earnedWorkshopPrints(riverSurvey,printRights),selected:()=>workshopPrint,choose:print=>{
   try{
    const saved=setWorkshopPrint(localStorage,print,printRights);
    refreshWorkshopPrint();

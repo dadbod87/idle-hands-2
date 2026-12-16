@@ -334,6 +334,7 @@ export class WorldScene extends Phaser.Scene {
   private stumpMole?:StumpMole;
   guideInk:TrailInk|null=null;
   private leafTrail?:LeafTrail;
+  onAnimal?:(id:Animal)=>boolean;
   trackedAnimal:Animal|null=null;
   private ford?:FordCurrent;
   private visitorAnimal?:TrailWildlife;
@@ -3072,6 +3073,7 @@ export class WorldScene extends Phaser.Scene {
           if(!this.session.walk(target))this.onWalkFailure?.();
           return;
         }
+        if(this.room==='trail'&&this.visitorAnimal?.hit(pos)&&this.onAnimal?.(this.visitorAnimal.id))return;
         if(this.room===BRIAR_HOLLOW&&this.briarArt?.hitsBailiff(pos)&&this.onBailiffStrike?.())return;
         // A release on the moving shell uses the same strike as Space.
         // Leave the ground under its feet and all drag steering available.

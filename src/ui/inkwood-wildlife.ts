@@ -18,7 +18,7 @@ function plate(id:Animal){
  const c=picture.getContext('2d')!;
  c.scale(2,2);illustrate(c,id);return picture;
 }
-export function sketchLink(h:Host,place:Site|'journal'){
+export function sketchLink(h:Host,place:Site|'journal',observeNow=false){
  const book=readSketches(h.storage);
  if(!book)return;
  if(place!=='journal'&&place!=='lookout'&&(!book.active||sightings[book.active].site!==place))return;
@@ -76,5 +76,6 @@ export function sketchLink(h:Host,place:Site|'journal'){
    h.body.append(plate(id));say(sightings[id].name+' · '+sightings[id].note);
   }
  }
+ if(observeNow&&book.active&&sightings[book.active].site===place&&h.at(place)){show();return;}
  button('Inkwood sketchbook · '+book.pages.length+' / '+animals.length,show);
 }

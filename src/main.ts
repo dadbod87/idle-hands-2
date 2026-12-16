@@ -22,7 +22,7 @@ import {bestiaryLink} from './ui/inkwood-bestiary.ts';
 import {bindAtPress} from './ui/leaf-binding.ts';
 import {binding,bindingKey,trailInk,inkHint} from './game/leaf-binding.ts';
 import {sketchLink} from './ui/inkwood-wildlife.ts';
-import {readSketches,wildlifeKey,type Site} from './game/inkwood-wildlife.ts';
+import {readSketches,wildlifeKey,sightings,type Site} from './game/inkwood-wildlife.ts';
 import {lampLink} from './ui/moon-lamp.ts';
 import {crossing,readLamp,hasMica,cuts as lampCuts} from './game/moon-mica.ts';
 import {stampPortrait} from './art/tiny-tea.ts';
@@ -406,7 +406,16 @@ function refreshTracks(){
  scene.guideInk=townMode?null:trailInk(morningStorage);
  scene.trackedAnimal=readSketches(morningStorage)?.active??null;
 }
-function showSketchLink(place:Site|'journal'){
+scene.onAnimal=id=>{
+ if(townMode||session.room!=='trail'||readSketches(morningStorage)?.active!==id)return false;
+ const site=sightings[id].site;
+ goNamedDestination('trail',site,()=>{
+  // The traveler may steer away or complete a page in another tab.
+  if(session.room==='trail'&&readSketches(morningStorage)?.active===id)showSketchLink(site,true);
+ });
+ return true;
+};
+function showSketchLink(place:Site|'journal',observeNow=false){
  if(townMode)return;
  sketchLink({body,storage:morningStorage,open:openPanel,sky:()=>scene.climateState(),
   walk:(site,arrival)=>goNamedDestination('trail',site,()=>{
@@ -415,7 +424,7 @@ function showSketchLink(place:Site|'journal'){
    arrival();
   }),
   at:site=>session.room==='trail'&&session.stops.some(stop=>stop.id===site&&session.canInspect(stop)),
-  changed:()=>{refreshTracks();wakeRender();music.cue('gather');}},place);
+  changed:()=>{refreshTracks();wakeRender();music.cue('gather');}},place,observeNow);
 }
 function refreshTea(){
  const round=readRound(morningStorage);

@@ -205,3 +205,38 @@ test('Sew a leaf at the press, walk back to the fox and keep the print on reload
   await page.screenshot({path:info.outputPath('leaves.png')});
  }finally{await page.close();}
 });
+
+for(const id of ['fox','snail','owl'] as const)test('Touch the roaming '+id+' to walk to its sketch encounter',async({browser,baseURL},info)=>{
+ const page=await browser.newPage({viewport:{width:667,height:375},hasTouch:true});
+ const site=sightings[id].site;
+ try{
+  await page.addInitScript(({id,key,site})=>{
+   const position=site==='trailhead'?{x:11,y:18}:{x:8,y:12};
+   localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'trail',position}));
+   for(const mark of ['pass','trailhead','lookout','delivered','receipt'])localStorage.setItem('ih2:solo:unclaimed:v1:'+mark,'1');
+   localStorage.setItem(key,JSON.stringify({active:id,pages:[]}));
+  },{id,key:wildlifeKey,site});
+  await page.goto(baseURL+'/');
+  await page.waitForFunction(()=>(window as any).__pilot?.metrics().ready);
+  const spot=await page.evaluate(stump=>(window as any).__pilot.screenPoint(stump?8.9:9.1,stump?16.8:10.8),site==='trailhead');
+  const tap=()=>page.locator('canvas').first().tap({position:spot});
+  if(id==='fox'){
+   await tap();
+   await page.waitForFunction(()=>(window as any).__pilot.snapshot().walking,null,{timeout:1800});
+   await page.keyboard.down('ArrowDown');
+   await page.waitForFunction(()=>(window as any).__pilot.snapshot().position.y>18.25,null,{timeout:2000});
+   await page.keyboard.up('ArrowDown');
+   await expect(page.getByRole('dialog')).toBeHidden();
+   Object.assign(spot,await page.evaluate(()=>(window as any).__pilot.screenPoint(8.9,16.8)));
+  }
+  await tap();
+  const animal=sightings[id];
+  await expect(page.getByRole('dialog',{name:animal.name})).toBeVisible({timeout:5500});
+  expect(await page.evaluate(()=>(window as any).__pilot.snapshot().nearby)).toBe(site);
+  await page.screenshot({path:info.outputPath(id+'.png')});
+  await page.getByRole('button',{name:animal.miss,exact:true}).tap();
+  await expect(page.getByText(animal.wrong,{exact:true})).toBeVisible();
+  await page.getByRole('button',{name:animal.action,exact:true}).tap();
+  expect(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)!),wildlifeKey)).toEqual({active:null,pages:[id]});
+ }finally{await page.close();}
+});

@@ -24,6 +24,10 @@ export class TrailWildlife{
   this.y=point.y*TILE-4;
   this.image=scene.add.image(this.baseX,this.y,key,'0').setOrigin(.5,.85).setScale(id==='snail'?.19:.235).setDepth(this.y);
  }
+ // Aim at the moving portrait, independent of the underlying stop.
+ hit(point:{x:number;y:number}){
+  return this.image.visible&&Math.hypot((point.x-this.image.x)/27,(point.y-this.image.y+19)/23)<=1;
+ }
  update(ms:number,animate:boolean){
   const time=animate?ms%5400:0;
   const frame=time>4000&&time<4140?'2':time>1100&&time<2100?'1':'0';

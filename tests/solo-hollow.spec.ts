@@ -169,3 +169,34 @@ for(const touch of [true,false])test('Break the Bailiff guard and pursue on '+(t
   expect((await state()).health).toBe(6);
  }finally{await page.close();}
 });
+
+for(const [width,height] of [[360,740],[667,375],[1280,800]])test('The first painted clearing keeps the press under one tap · '+width,async({browser,baseURL})=>{
+ const page=await browser.newPage({viewport:{width,height},hasTouch:true});
+ try{
+  await page.addInitScript(position=>{
+   localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'trail',position}));
+   localStorage.setItem('ih2:solo:unclaimed:v1:pass','1');
+   localStorage.setItem('ih2:solo:briar:v1:won','1');
+  },INKWOOD_BRIAR_PATH.point);
+  await page.goto(baseURL+'/');
+  const tap=(name:string)=>page.getByRole('button',{name,exact:true}).tap({timeout:7000});
+  await tap('Inspect Briar Hollow');
+  await page.evaluate(()=>{
+   const w=window as any;
+   w.pressFrames=[];
+   const sample=()=>{
+    const pilot=w.__pilot;
+    if(pilot.metrics().presentation.presentedRoom==='briar-hollow')w.pressFrames.push(pilot.screenPoint(10.55,14.35));
+    if(w.pressFrames.length<6)requestAnimationFrame(sample);
+   };
+   sample();
+  });
+  await tap('Enter the safe clearing');
+  await page.waitForFunction(()=>(window as any).pressFrames.length===6,null,{timeout:5500});
+  const frames=await page.evaluate(()=>(window as any).pressFrames as {x:number;y:number}[]);
+  for(const point of frames)expect(Math.hypot(point.x-frames[0].x,point.y-frames[0].y)).toBeLessThan(2);
+  await page.locator('canvas').first().tap({position:frames[0]});
+  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.snapshot().nearby),{timeout:3000}).toBe('briar-print-press');
+  expect(await page.evaluate(()=>(window as any).__pilot.briarPractice().field.health)).toBe(6);
+ }finally{await page.close();}
+});

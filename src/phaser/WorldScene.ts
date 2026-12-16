@@ -3065,6 +3065,9 @@ export class WorldScene extends Phaser.Scene {
     window.addEventListener('blur', clear); document.addEventListener('visibilitychange', clear);
     document.addEventListener('freeze', clear);window.addEventListener('pagehide', clear);
     const pointAt = (screenX: number, screenY: number) => {
+      // The origin may still be on screen while the destination loads.
+      // Never treat its last tap as a walk or strike in the arriving room.
+      if(!this.roomReady||this.roomFrame)return;
       const pos = this.cameras.main.getWorldPoint(screenX, screenY);
       const to = { x: pos.x / TILE - .5, y: pos.y / TILE - .5 };
       if(!this.session.locked){
@@ -3148,7 +3151,7 @@ export class WorldScene extends Phaser.Scene {
         if(!dragSteering||event.target===canvas)cancelTouch();
         return;
       }
-      if(event.target!==canvas||this.session.locked)return;
+      if(event.target!==canvas||this.session.locked||!this.roomReady||this.roomFrame)return;
       // Suppress the compatibility mouse press for this same touch.
       event.preventDefault();
       touch={id:event.pointerId,x:event.clientX,y:event.clientY,at:event.timeStamp,steering:false};

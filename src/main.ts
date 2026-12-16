@@ -607,7 +607,10 @@ function wakeRender(){wakeRenderUntil=performance.now()+750;frameLimit(0);}
 window.addEventListener('pointerdown',wakeRender,{capture:true,passive:true});
 window.addEventListener('keydown',wakeRender,{capture:true});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)wakeRender();});
-let renderedFrames=0;game.events.on(Phaser.Core.Events.POST_RENDER,()=>{renderedFrames++;if(menuRenderPaused&&menuFrameBudget>0&&--menuFrameBudget===0)pauseMenuRender();});
+let presentedRoom:Room|null=null;
+let renderedFrames=0;game.events.on(Phaser.Core.Events.POST_RENDER,()=>{
+ presentedRoom=scene.roomReady?session.room:null;
+ renderedFrames++;if(menuRenderPaused&&menuFrameBudget>0&&--menuFrameBudget===0)pauseMenuRender();});
 scene.onWalkFailure=()=>{namedWalk=null;placeWalk=null;feedback.textContent='That spot cannot be reached. Try a clear patch of ground or tap a named prop.';};
 const worldContainer=document.querySelector<HTMLElement>('#world')!;
 const updateTextMode=()=>app.querySelector('.shell')?.classList.toggle('large-text',parseFloat(getComputedStyle(document.documentElement).fontSize)>20);
@@ -3312,6 +3315,9 @@ function activate(stop: Stop) {
      if(!localHollow||session.room!=='trail'||!session.canInspect(INKWOOD_BRIAR_PATH))return;
      closePanel();session.enter(BRIAR_HOLLOW,INKWOOD_BRIAR_PATH.arrival);
      localHollow.enter(session.position);
+     // Reserve the controls before the clearing's first camera layout.
+     // Otherwise a short phone recenters one frame after the bear appears.
+     briarControls.paint();worldResizePending=true;
      music.setLocation(BRIAR_HOLLOW,session.position);confirmedDoor();save();focusWorld();
      feedback.textContent=safeTrailHint;
     };
@@ -4198,7 +4204,7 @@ Object.defineProperty(window, '__pilot', { value: Object.freeze({
     // The probe can be polled before Phaser has installed the main camera.
     if(!ready)return {ready:false};
     const samples = scene.frameSamples.slice().sort((a, b) => a - b);
-    return { climate:scene.climateState(), ready, presentation:{menuBackdropPaused:menuRenderPaused,renderedFrames,idleFrameLimit:game.loop.fpsLimit,frameSamplePolicy:'Visible mixed normal and 10Hz idle intervals; modal gaps excluded'}, frameSamples: samples.length, p95FrameMs: samples[Math.floor(samples.length * .95)] ?? null, renderer: game.renderer?.type, renderOptions:{textureSmoothing:game.config.antialias,contextAntialias:game.renderer?.type===Phaser.WEBGL?(game.renderer as Phaser.Renderer.WebGL.WebGLRenderer).gl.getContextAttributes()?.antialias:null}, phaser: Phaser.VERSION, visual:scene.visualState() };
+    return { climate:scene.climateState(), ready, presentation:{presentedRoom:presentedRoom===session.room&&scene.roomReady?presentedRoom:null,menuBackdropPaused:menuRenderPaused,renderedFrames,idleFrameLimit:game.loop.fpsLimit,frameSamplePolicy:'Visible mixed normal and 10Hz idle intervals; modal gaps excluded'}, frameSamples: samples.length, p95FrameMs: samples[Math.floor(samples.length * .95)] ?? null, renderer: game.renderer?.type, renderOptions:{textureSmoothing:game.config.antialias,contextAntialias:game.renderer?.type===Phaser.WEBGL?(game.renderer as Phaser.Renderer.WebGL.WebGLRenderer).gl.getContextAttributes()?.antialias:null}, phaser: Phaser.VERSION, visual:scene.visualState() };
   },
   screenPoint: (x: number, y: number) => { const c = scene.cameras.main; const p=c.matrixCombined.transformPoint((x+.5)*32,(y+.5)*32);return {x:p.x,y:p.y}; }
 }), writable: false });

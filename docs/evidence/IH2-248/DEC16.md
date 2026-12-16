@@ -77,3 +77,15 @@ In an isolated Chrome profile the previous offline ZIP cae8d6cd started a brass 
 ## Return route
 
 On 5a69cf68 all 1,404 cases with the isolated database passed plus the restart proof. The first fresh offline trip got the real fox page after the guard break and binding. In the return visit the automated walk immediately used the old trail camera, walked into a practice fight and lost. The initial run is not a pass. The Journal now keeps the direct press route for bound guides. The newest sketch includes a visual brass sample and a route that checks the current Pumpworks state. Production Chromium walked from the stump across the square to the locker and the restored forge separately. Both trips kept the page. The binding and reload case passed again.
+
+## A steady first clearing frame
+
+From a copy of the fresh trail checkpoint, sample the screen coordinates of the stationary leaf press at every animation frame through entry. The old ready flag covered boot only. The updated probe also reports the room whose camera actually rendered. The departing camera cannot issue a new tap during the crossing.
+
+| Emulated viewport | First clearing frame before | Settled before | First and settled after |
+| --- | --- | --- | --- |
+| 360 × 740 | 116, 408 | 116, 366 | 116, 366 |
+| 667 × 375 | 276, 132 | 286, 108 | 286, 108 |
+| 1280 × 800 | 560, 459 | 560, 459 | 560, 459 |
+
+The controls are laid out before the first clearing paint. On all three sizes the first presented target stayed within two pixels over six frames and the original point reached the press at full health. 22 Chromium cases passed across the clearing, controller emulation and Inkwood. Four more passed across the deferred workshop, resized canvas and ford reversals. No deliberate transition delay. The earlier failed test targeted the old trail camera even before the first clearing frame, so the layout change alone does not account for the full error.

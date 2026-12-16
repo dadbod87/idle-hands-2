@@ -344,3 +344,15 @@ test('square heading stays clear of Marlow, the boarding house and street on rot
   await expect(page.locator('#location')).toContainText('Town square');
  }
 });
+
+test('town hands turn toward a visitor and go back to work without changing shared feet',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.setViewportSize({width:960,height:620});
+ await page.addInitScript(()=>localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'square',position:{x:19.82,y:25.3}})));
+ await openSky(page,'day');
+ const clerk=()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.townActors.find((actor:{id:string})=>actor.id==='clerk'));
+ await expect.poll(clerk).toMatchObject({attentive:true,facing:'east'});
+ await page.keyboard.down('ArrowRight');
+ try{await expect.poll(clerk).toMatchObject({attentive:false,facing:'south'});}
+ finally{await page.keyboard.up('ArrowRight');}
+});

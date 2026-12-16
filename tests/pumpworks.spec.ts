@@ -1908,5 +1908,14 @@ for(const [width,die] of [[320,'fox'],[667,'owl'],[1280,'snail']] as const)test(
   await expect(page.locator('.bag-gear-tile .die-mark')).toHaveAttribute('data-die',die);
   await portrait.scrollIntoViewIfNeeded();
   await page.screenshot({path:info.outputPath('portrait.png')});
+  // Isolate the recognition check from travel. Only change the saved feet.
+  await page.addInitScript(()=>localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'square',position:{x:32,y:25}})));
+  await page.reload();
+  await expect.poll(badge).toBe('brass-die-'+die);
+  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.snapshot().nearby)).toBe('caretaker');
+  await page.locator('#interact').click();
+  await expect(page.locator('.inkwood-news')).toContainText({fox:'brass paw',snail:'brass spiral',owl:'brass feather'}[die]);
+  expect((await read(page))!.state).toEqual(finished);
+  await page.screenshot({path:info.outputPath('jun.png')});
  }finally{await page.close();}
 });

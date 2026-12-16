@@ -3611,7 +3611,7 @@ function activate(stop: Stop) {
   const dialogue=dialogueFor(stop.id,{room:session.room==='square'?'square':'workshop',questStage:objective.id as DialogueContext['questStage'],job:job?.recipe??'none',jobReady:!!job&&job.readyAt<=(remoteWorkshop?.now()??Date.now()),bridgeRestored:scene.bridgeRestored,bridgePhase:scene.bridgePhase,trailStamps:town?.snapshot?.trail?.stamps.length??0,pennantOwned:town?.snapshot?.trail?.pennantOwned??false,maintenanceSatisfied:!!(town?.snapshot?.lesson?.redeemed||town?.snapshot?.lesson?.legacySatisfied),...(town?.snapshot?{guidance:sharedObjective(town.snapshot,town.serverNow())}:{}),shared:townMode,phase:scene.climateState()?.phase??'day'});
   if(dialogue){
     openPanel(dialogue.title);
-    const greeting=townMode?null:localGreeting(stop.id,localResident?.name,morningStorage);
+    const greeting=townMode?null:localGreeting(stop.id,localResident?.name,morningStorage,stop.id==='caretaker'?readPaperDoll().die:undefined);
     if(greeting)body.append(greeting.note);
     // Pip's old bear anecdote gives way to news. Keep work and save instructions.
     for(const line of greeting&&stop.id==='courier'?dialogue.lines.slice(2):dialogue.lines)body.append(paragraph(line));

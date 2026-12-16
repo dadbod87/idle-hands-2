@@ -70,3 +70,13 @@ test('Pip remembers the lamp, discovery and selected print without taking over a
  store.setItem(lightKey+'lamp','stored');values.delete(teaKey);
  assert.equal(ask()?.picture,'stamp');
 });
+
+test('Jun recognizes the worn brass animal over a later sketch, without inventing a missing page',()=>{
+ const {values,store}=setup();
+ store.setItem(wildlifeKey,JSON.stringify({active:null,pages:['snail','owl']}));
+ const before=[...values];
+ assert.match(townNews('caretaker','Fern',store,'snail')!.line,/Fern, your brass spiral/);
+ assert.equal(townNews('caretaker','Fern',store,'fox')?.picture,'owl');
+ assert.equal(townNews('caretaker','Fern',store)?.picture,'owl');
+ assert.deepEqual([...values],before);
+});

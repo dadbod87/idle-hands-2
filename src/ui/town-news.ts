@@ -6,8 +6,8 @@ import {readRound} from '../game/tiny-tea.ts';
 import {capState} from '../game/counterclerk.ts';
 import {pearlPrize} from '../art/counterclerk.ts';
 
-export function localGreeting(id:string,name:string|undefined,store:Pick<Storage,'getItem'|'setItem'>){
- const news=townNews(id,name,store);
+export function localGreeting(id:string,name:string|undefined,store:Pick<Storage,'getItem'|'setItem'>,die?:import('../game/inkwood-wildlife.ts').Animal){
+ const news=townNews(id,name,store,die);
  if(!news)return null;
  const note=document.createElement('p');
  note.className='inkwood-news';

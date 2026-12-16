@@ -13,7 +13,7 @@ type News={visit?:NewsStop;picture:Animal|'stamp'|'nest'|'pearl'|'postcard';line
 
 // Read the same milestones as the Journal. Nobody needs a second save or
 // an interaction counter to remember a story the player already finished.
-export function townNews(id:string,name:string|undefined,store:Store):News|null{
+export function townNews(id:string,name:string|undefined,store:Store,die?:Animal):News|null{
  const parcel=readParcel(store);
  if(!parcel?.has('receipt'))return null;
  const who=name??'Neighbor';
@@ -40,6 +40,14 @@ export function townNews(id:string,name:string|undefined,store:Store):News|null{
  }
  if(id==='caretaker'){
   const pages=readSketches(store)?.pages;
+  if(die&&pages?.includes(die)){
+   const brass={
+    fox:'that brass paw on your vest is an exact match. Would you mind standing by the henhouse? I need to take a rubbing.',
+    owl:'the owl saw that brass feather on your vest. She’s put in for a matching pair. Size small. Very small.',
+    snail:'your brass spiral made it back before its model. I’ll leave the gate open another week.',
+   };
+   return {picture:die,line:who+', '+brass[die]};
+  }
   const last=pages?.at(-1);
   if(last){
    const gossip={

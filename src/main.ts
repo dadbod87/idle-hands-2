@@ -1,3 +1,4 @@
+import {roomSample} from './ui/workshop-plan.ts';
 import {sealPrompt,sealStride} from './game/bank-footwork.ts';
 import {worldPad} from './ui/world-pad.ts';
 import {picnicStop,boardNames,knowsChorus,rememberChorus,chorusKey} from './game/pond-pavilion.ts';
@@ -611,7 +612,7 @@ if(townMode){
 }
 let glasshouseUI:GlasshouseBoard|undefined;
 let cafeUI:CafeUI|undefined;let snackShelfUI:SnackShelfUI|undefined;let gardenUI:GardenUI|undefined;let carpentryUI:CarpentryUI|undefined;let commissionUI:CommissionUI|undefined;
-let namedWalk:{room:Room;stopId:string;startedRoom:string;legName?:string;pearl?:boolean;owner:string;arrive?:()=>void}|null=null;
+let namedWalk:{room:Room;stopId:string|null;startedRoom:string;legName?:string;pearl?:boolean;owner:string;arrive?:()=>void}|null=null;
 let placeWalk:{room:Room;stopId:string;owner:string;retryUntil?:number;retried?:boolean;interrupted?:boolean}|null=null;
 let ready = false;
 let riverSurvey:RiverSurvey|null=null;
@@ -2329,7 +2330,7 @@ function yardBagAction(){
   goNamedDestination('square','plot',open);
  };
 }
-function goNamedDestination(room:Room,stopId:string,arrive?:()=>void){
+function goNamedDestination(room:Room,stopId:string|null,arrive?:()=>void){
  if(!routeAvailable())return;closePanel();placeWalk=null;
  const pearl=!townMode&&session.room===MOONPOOL&&room==='workshop'&&stopId==='bench'&&pearlEarned(morningStorage)&&readLamp(morningStorage)?.cut!=='pearl';
  namedWalk={room,stopId,pearl,startedRoom:'',owner:town?.snapshot?.playerId??'local',arrive};followNamedWalk();
@@ -2339,6 +2340,11 @@ function followNamedWalk(){
  if(namedWalk.owner!==(town?.snapshot?.playerId??'local')){namedWalk=null;return;}
  if(namedWalk.startedRoom===session.room)return;
  const target=namedWalk;
+ // A room itself can be the destination. Stop on the ordinary arrival
+ // tile, without depending on optional furniture or opening another panel.
+ if(target.room===session.room&&target.stopId===null){
+  namedWalk=null;target.arrive?.();return;
+ }
  const fromInkwoodSide=session.room===MOONPOOL||session.room==='glasshouse'||session.room===BRIAR_HOLLOW||(townMode&&session.room==='mossbank');
  const toNursery=target.room==='glasshouse',toMossbank=townMode&&target.room==='mossbank',toBriar=townMode&&target.room===BRIAR_HOLLOW;
  const toPumpworks=target.room==='pumpworks'&&(!townMode||town?.snapshot?.sharedPumpworks===true);
@@ -2645,6 +2651,11 @@ function openingFieldNote(state:WorkshopState,now:number):string{
     return note.text;
   }
   if(!townMode&&room===MOONPOOL)return moonpoolNote();
+  if(!townMode&&room==='trail'&&session.nearby()?.id===ECHO_CLEFT.id&&sealState(morningStorage)){
+    if(!starEarned(morningStorage))return 'Tide pin earned. Descend here for Double entry at Moon mica.';
+    return rugs.read()==='appeal'?'Echo Cleft · The clerk has lodged a complaint about your floor.':
+      'Star enamel earned. Nell’s Floor of appeals is in Journal → Workshop rugs.';
+  }
   if(!townMode&&room==='trail')return lampDirection()??inkwoodNote(readParcel(morningStorage),hasRootglass(morningStorage),readSash(morningStorage));
   if(room==='lodging')return scene.resting?'Get up when you’re ready.':'Read the note by the bed or step outside.';
   if(isLowerRoom(room))return 'Map in Places.';
@@ -3745,6 +3756,37 @@ function launchBank(double:boolean){
  scene.bankRun=startRun(session.position,pin==='worn',scene.mosswalkBoots,scene.sash===2,{double,star:starEarned(morningStorage)});
  bankTime=performance.now();music.cue('tunnel-roll');
 }
+function offerAppealRug(){
+ const current=rugs.read();
+ const rug=RUGS.find(r=>r.id==='appeal')!;
+ const preview=stallButton('Preview Floor of appeals',()=>{
+  if(!preview.isConnected||!rugRights().star)return;
+  const sample=roomSample(workshop.state,'appeal',workshopPrint);
+  const note=paragraph(rug.story);
+  note.role='status';
+  const wear=current!=='appeal';
+  const walk=stallButton(wear?'Lay rug and walk home':'Walk home to the rug',()=>{
+   if(!walk.isConnected||walk.disabled)return;
+   if(!rugRights().star||rugs.read()!==current){
+    note.textContent='The room changed. Check Workshop rugs in the Journal.';
+    walk.disabled=true;return;
+   }
+   if(wear&&!rugs.apply('appeal')){
+    note.textContent='Couldn’t save the rug. Check storage and try again.';return;
+   }
+   walk.disabled=true;
+   goNamedDestination('workshop',null,()=>{
+    if(rugs.read()==='appeal')feedback.textContent='Floor of appeals. Your objection has been walked all over.';
+   });
+  });
+  const cancel=stallButton(wear?'Keep my current rug':'Hide preview',()=>{
+   sample.replaceWith(preview);note.remove();walk.remove();cancel.remove();
+   preview.focus();
+  });
+  preview.replaceWith(sample,note,walk,cancel);
+  walk.focus({preventScroll:true});sample.scrollIntoView({block:'start'});
+ });
+}
 function finishBank(run:BankRun){
  scene.bankRun=undefined;feedback.textContent=bankHint(run);
  if(run.phase==='left')return;
@@ -3769,7 +3811,7 @@ function finishBank(run:BankRun){
    }else if(!awardSeal(morningStorage,run))return false;
    body.prepend(tidePresentation(starEarned(morningStorage)));
    tidePinControl();
-   if(run.double)body.append(paragraph('Nell made you a rug. Open Journal → Workshop rugs to try Floor of appeals.'));
+   if(run.double)offerAppealRug();
    return true;
   };
   if(!claim()){

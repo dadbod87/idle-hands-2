@@ -388,10 +388,30 @@ for(const width of [360,960])test('Double entry · outwit two claws and return w
   await expect(page.locator('#panel-body')).toContainText('Star enamel');
   await expect(page.locator('.tide-presentation svg[data-finish=star]')).toBeVisible();
   await shot('star');
-  await tap('Close panel');
+  const rug=()=>page.evaluate(()=>localStorage.getItem('ih2:workshop-rug:v1'));
+  await tap('Preview Floor of appeals');
+  await expect(page.locator('.room-plan-art')).toHaveAccessibleName(/Floor of appeals/);
+  await page.locator('.room-plan-art img').evaluateAll(images=>Promise.all(images.map(i=>(i as HTMLImageElement).decode())));
+  await expect(page.getByRole('button',{name:'Preview Floor of appeals'})).toHaveCount(0);
+  await shot('appeal');
+  expect(await rug()).toBeNull();
+  await tap('Keep my current rug');
+  expect(await rug()).toBeNull();
+  if(width===960){
+   await tap('Preview Floor of appeals');
+   await tap('Lay rug and walk home');
+   for(const room of ['trail','square','workshop']){
+    await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.snapshot().room),{timeout:16000}).toBe(room);
+   }
+   await expect(page.locator('#feedback')).toContainText('Your objection',{timeout:13000});
+   expect(await rug()).toBe('appeal');
+   await shot('appeal-home');
+  }else await tap('Close panel');
   await expect.poll(async()=>(await visual()).starPin).toBe(true);
   await page.reload();await page.waitForFunction(()=>(window as any).__pilot?.metrics().ready);
   await expect.poll(async()=>(await visual()).starPin).toBe(true);
+  if(width===960)expect(await rug()).toBe('appeal');
+  else await expect(page.locator('#feedback')).toContainText('Star enamel earned');
   await page.locator('#bag').tap();
   await page.locator('[data-bag-pocket=equipment]').tap();
   const card=page.locator('.tide-card');

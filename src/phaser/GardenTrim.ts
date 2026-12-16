@@ -226,7 +226,12 @@ export function allotmentWalk(scene:Phaser.Scene,x:number,y:number){
 export class HarvestArch{
  private tokens:Phaser.GameObjects.Image[]=[];
  notice='';
- constructor(private scene:Phaser.Scene,private x:number,private y:number){}
+ private readonly scene:Phaser.Scene;
+ private readonly x:number;
+ private readonly y:number;
+ constructor(scene:Phaser.Scene,x:number,y:number){
+  this.scene=scene;this.x=x;this.y=y;
+ }
  update(beds:readonly ({crop:'radish'|'marigold';readyAt:number}|null)[],now:number){
   const ready:string[]=[];
   for(let i=beds.length;i<this.tokens.length;i++)this.tokens[i]?.setVisible(false);
@@ -281,7 +286,10 @@ export class WelcomeBed{
  private wings?:Phaser.GameObjects.Graphics;
  private left:number;
  private top:number;
- constructor(private scene:Phaser.Scene,private view:Phaser.GameObjects.Image){
+ private readonly scene:Phaser.Scene;
+ private readonly view:Phaser.GameObjects.Image;
+ constructor(scene:Phaser.Scene,view:Phaser.GameObjects.Image){
+  this.scene=scene;this.view=view;
   this.left=view.x-view.displayOriginX;
   this.top=view.y-view.displayOriginY;
   const curb=scene.add.graphics().setDepth(-928).setPosition(this.left,this.top);

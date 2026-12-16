@@ -9,6 +9,7 @@ import {pearlEarned} from '../game/counterclerk.ts';
 import {drawMoonLamp} from '../art/moon-lamp.ts';
 
 export type LampHost={
+ bloom:boolean;
  tick:(ring:number)=>void;bank:()=>void;
  storage:Pick<Storage,'getItem'|'setItem'>;body:HTMLElement;
  open:(title:string)=>void;atBench:()=>boolean;walk:()=>void;
@@ -24,6 +25,7 @@ export function lampLink(h:LampHost,journal:boolean){
  if(journal){
   const p=document.createElement('p');
   p.textContent=fitted?'Moonpool lamp · '+cuts[fitted.cut].name+' fitted by the work bench.':'Moon mica · One flake ready for the work bench.';
+  if(fitted&&h.bloom)p.textContent+=' Mossward flowers open as you approach.';
   if(foundDace(h.storage)&&fitted?.cut!=='sunscale')p.textContent+=' Sunscale unlocked. A fish has licensed its likeness.';
   if(postmarked(h.storage))p.textContent+=' Post boat found · Return postage at the print stand.';
   else if(fitted&&lensQuality(h.storage,fitted.cut))p.textContent+=' Pause by the post boat west of the bridge.';
@@ -75,7 +77,7 @@ export function lampLink(h:LampHost,journal:boolean){
    work.hidden=!on;
    work.textContent=(quality?'Recut':'Make')+' a travel lens'+(on?' · '+cuts[on.cut].name:'');
    practice.textContent='Lampworking · '+rank.title+' · '+rank.rank+' / 6 cuts · '+rank.perfect+' precise. '+
-    (on?quality?'Wear the matching light while this lamp is fitted.':'Cut a matching belt light from the offcut.':'Fit a lamp to cut a belt light.')+(rank.perfect>=3?'':' Master three precise cuts for Keeper of the Small Hours.');
+    (on?quality?'Wear this light to flash the Mossward from the side in Briar Hollow.':'Cut a matching belt light from the offcut.':'Fit a lamp to cut a belt light.')+(rank.perfect>=3?'':' Master three precise cuts for Keeper of the Small Hours.');
   };
   const save=(lamp:Lamp|null)=>{
    if(!h.atBench()||!fitLamp(h.storage,h.skills(),lamp,prior)){

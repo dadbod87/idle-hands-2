@@ -124,7 +124,7 @@ export function cutLens(h:LampHost,cut:Cut){
   bank.hidden=postmarked(h.storage);
   frame.classList.add('lens-fitted');
   const progress=lampwright(h.storage);
-  status.textContent=progress.title+' · '+(moves.length===par?'Precision lens. Wider pool of light.':'Travel lens. Try '+par+' turns for a wider glow.')+' Fitted to your belt.'+(postmarked(h.storage)?' The moths have filed a flight plan.':' Pause beside the post boat west of the bridge.');
+  status.textContent=progress.title+' · '+(moves.length===par?'Precision lens. Wider pool of light.':'Travel lens. Try '+par+' turns for a wider glow.')+' Fitted to your belt. Circle the Mossward to flash its petals.'+(postmarked(h.storage)?' The moths have filed a flight plan.':' Pause beside the post boat west of the bridge.');
  });
  const bank=action('Walk to the bridge · Find the post boat',h.bank);
  bank.classList.add('lens-bank');

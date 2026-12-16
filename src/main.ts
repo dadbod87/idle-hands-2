@@ -8,7 +8,7 @@ import {tidePresentation} from './ui/tide-pin.ts';
 import {readSash,wearSash,type Sash} from './game/rootglass-sash.ts';
 import {bridgeCrossing} from './game/door-approach.ts';
 import {ReturnPost,besideSkiff,postmarked,postmarkKey} from './game/return-post.ts';
-import {travelLens} from './game/lampwright.ts';
+import {travelLens,lampwright} from './game/lampwright.ts';
 import {mothStop} from './game/lamp-trail.ts';
 import {gardenNote,inkwoodNote} from './game/return-notes.ts';
 import {advanceRun,canParry,parryStamp,awardSeal,awardStar,starEarned,bankHint,closeShave,stampFlightMs,onBank,sealState,startRun,wearSeal,type BankRun} from './game/bank-run.ts';
@@ -489,7 +489,8 @@ function refreshMoonpool(){
  scene.tidePin=sealState(morningStorage)==='worn';
  scene.starPin=scene.tidePin&&starEarned(morningStorage);
  scene.clerkStatus=!qualified(morningStorage)?'away':pearlEarned(morningStorage)?'approved':'waiting';
- scene.setMoonLamp(readLamp(morningStorage));
+ localHollow?.refresh();
+ scene.setMoonLamp(readLamp(morningStorage),!localHollow?.mossward?'none':lampwright(morningStorage).perfect>=3?'keeper':'briar');
  scene.travelLens=travelLens(morningStorage);
  scene.postmark=postmarked(morningStorage);
  scene.stampFollows=postMoth(morningStorage)==='following';
@@ -500,7 +501,7 @@ if(!townMode){
   if(!event.key||event.key.startsWith('ih2:solo:loom:')||event.key===rootglassKey||event.key.startsWith('ih2:solo:unclaimed:')){refreshSash();wakeRender();}
   if(!event.key||event.key===clockKey||event.key===wildlifeKey||event.key===bindingKey||event.key.startsWith('ih2:solo:briar:')||event.key.startsWith('ih2:solo:unclaimed:')){refreshTracks();wakeRender();}
  });
- window.addEventListener('storage',event=>{if(!event.key||event.key===teaKey||event.key.startsWith(lightKey)){refreshMoonpool();wakeRender();}});
+ window.addEventListener('storage',event=>{if(!event.key||event.key===teaKey||(event.key.startsWith(lightKey)||event.key.startsWith('ih2:solo:briar:v1:'))){refreshMoonpool();wakeRender();}});
 }
 const cleft=townMode?null:new EchoCleft({
  descend:()=>{
@@ -1882,7 +1883,7 @@ function showWorkshopDecor(journal:boolean){
  clockLink({body,storage:morningStorage,open:openPanel,atBench:atWorkshopBench,
   walk:()=>goNamedDestination('workshop','bench'),making:()=>workshop.state.skills.making,
   sound:cue=>music.cue(cue),minute:()=>scene.climateState()?.minute??0,changed:()=>{refreshTracks();wakeRender();music.cue('craft');}});
- lampLink({body,bank:walkToPostBank,tick:ring=>music.cue(ring===1?'glass-east':'glass-west'),storage:morningStorage,open:openPanel,atBench:atWorkshopBench,
+ lampLink({body,bloom:!!localHollow?.mossward,bank:walkToPostBank,tick:ring=>music.cue(ring===1?'glass-east':'glass-west'),storage:morningStorage,open:openPanel,atBench:atWorkshopBench,
   walk:()=>goNamedDestination('workshop','bench'),skills:()=>workshop.state.skills,
   changed:()=>{refreshMoonpool();wakeRender();music.cue('craft');}},journal);
 }
@@ -1964,7 +1965,13 @@ const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,rugs:townMode?undefined
   feedback.textContent=target===MOSSWARD_POST?'Choose Start Mossward drill when ready.':'Choose Pull woodland print when ready.';
  }):goNamedDestination('trail',INKWOOD_BRIAR_PATH.id);
  entry.append(title,paragraph(localHollow.printed?'Officially Outdoors · filed in Workshop prints.':'A leaf awaits your stamp at the woodland print press. No second duel required.'),
-  paragraph(localHollow.mossward?'Mossward drill passed. The hedge has applied for desk duty.':scene.travelLens?'Take your belt lens to the wide-sweep post. Circle the Mossward and flash the flower.':'Optional drill · dodge the Mossward’s fan or bring a travel lens to catch the light.'),next);
+  paragraph(localHollow.mossward?'Mossward drill passed. Your Moonpool lamp grows flowers. The hedge has applied for desk duty.':scene.travelLens?'Take your belt lens to the wide-sweep post. Circle the Mossward and flash the flower.':'Optional drill · dodge the Mossward’s fan or bring a travel lens to catch the light.'),next);
+ if(inside&&!localHollow.printed&&scene.travelLens){
+  const post=document.createElement('button');
+  post.type='button';post.className='destination';post.textContent='Walk to the wide-sweep post';
+  post.onclick=()=>goNamedDestination(BRIAR_HOLLOW,MOSSWARD_POST.id);
+  entry.append(post);
+ }
  if(scene.guideInk)entry.append(paragraph('Loose-leaf guide · '+inkHint[scene.guideInk]));
  if(binding(morningStorage)){
   if(!scene.guideInk)entry.append(paragraph('Bind a tracking guide at the woodland press. Your original print stays at home.'));
@@ -2663,7 +2670,10 @@ const briarControls=new BriarControls(document.querySelector('#briar-controls')!
  run:async intent=>{
   if(localHollow){
    const result=localHollow.act(intent);
-   if(localHollow.view?.field.foe.phase==='cleared')feedback.textContent=result.message;
+   if(localHollow.view?.field.foe.phase==='cleared'){
+    feedback.textContent=result.message;
+    if(localHollow.view.field.foe.variant==='mossward')refreshMoonpool();
+   }
    return result;
   }
   if(!town)throw Error('Enter shared practice first.');

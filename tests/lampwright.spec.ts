@@ -90,3 +90,51 @@ test('quick gear turns stay in sync, then the fitted light leads to the bank wit
  await page.locator('#world canvas').first().click({position:point});
  await expect.poll(async()=>(await view()).postmark,{timeout:9000}).toBe(true);
 });
+
+for(const [width,height] of [[360,740],[667,375],[1280,800]])test('Mossward flowers · no orphan drill, keeper crown and storage changes · '+width,async({browser,baseURL},info)=>{
+ const context=await browser.newContext({viewport:{width,height},hasTouch:true,reducedMotion:width===667?'reduce':'no-preference'});
+ const page=await context.newPage();
+ const bloom=()=>page.evaluate(()=>(window as any).__pilot?.metrics().visual?.lampFlowers);
+ const capture=async(name:string)=>{
+  await page.waitForFunction(()=>(window as any).__pilot?.metrics().presentation?.presentedRoom==='workshop');
+  await page.screenshot({path:info.outputPath(name+'.png')});
+ };
+ try{
+  await page.addInitScript(([lamp,mica])=>{
+   if(sessionStorage.getItem('planted'))return;
+   sessionStorage.setItem('planted','1');
+   localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'workshop',position:{x:5,y:5}}));
+   localStorage.setItem(mica,'1');localStorage.setItem(lamp,'lagoon/plain');
+   localStorage.setItem('ih2:solo:briar:v1:mossward','1');
+  },[lampKey,micaKey]);
+  await page.goto(baseURL+'/?sky-study=1&phase=day&weather=clear');
+  await capture('before');expect(await bloom()).toBe('none');
+  const other=await page.context().newPage();
+  await other.goto(baseURL+'/');
+  await other.evaluate(()=>localStorage.setItem('ih2:solo:briar:v1:won','1'));
+  await expect.poll(bloom).toBe('briar');
+  await capture('after');
+  await other.evaluate(()=>{
+   for(const cut of ['lagoon','amber','opal'])localStorage.setItem('ih2:solo:moonpool:v1:lens:'+cut,'2');
+  });
+  await expect.poll(bloom).toBe('keeper');
+  await other.close();
+  await page.reload();await capture('keeper');expect(await bloom()).toBe('keeper');
+  await page.locator('#interact').tap();
+  const tap=(name:string)=>page.getByRole('button',{name,exact:true}).tap();
+  await tap('Refit the Moonpool lamp');await tap('Put the lamp away');
+  await expect.poll(bloom).toBe('none');
+  await tap('Fit beside the work bench');await expect.poll(bloom).toBe('keeper');
+  await tap('Close panel');
+  const step=()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.petalStep);
+  await page.keyboard.down('ArrowRight');
+  try{
+   await page.waitForFunction(()=>(window as any).__pilot.snapshot().position.x>=8.25,null,{timeout:2500});
+  }finally{await page.keyboard.up('ArrowRight');}
+  await expect.poll(step).toBe(width===667?12:0);
+  await page.keyboard.down('ArrowLeft');
+  try{await expect.poll(step,{timeout:2500}).toBe(12);}
+  finally{await page.keyboard.up('ArrowLeft');}
+  expect(await page.evaluate(()=>localStorage.getItem('ih2:solo:briar:v1:mossward'))).toBe('1');
+ }finally{await page.context().close();}
+});

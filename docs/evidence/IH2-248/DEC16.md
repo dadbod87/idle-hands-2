@@ -129,3 +129,9 @@ Enter the hunt with a regular move. A joined, available player can then hit the 
 Solo Mossward now gives the fitted belt lens a combat use. Circle across the locked fan, catch a glint in either flower and tap it or strike. A flash opens the guard, then close in and hit the shell. Precision cuts work 200 ms earlier and reach 0.45 tile farther. The original no-lens route remains. No new save fields. The old turn and the shared practice rules are unchanged.
 
 119 focused Node cases passed. After an intermittent portrait miss, sample camera and viewport together and include the lowered shell out to the leaf tips. 12/12 repeats at 360×740, 667×375 and 1280×800 with controls hidden and audio off. After isolating the glass cue, the production solo Hollow and field controller suite passed 16/16. Prepared lens and prior Bailiff win, emulated touch, desktop keyboard and synthetic controller in the wider suite. No physical hardware or unaided player result.
+
+## A hedge applies for desk duty
+
+Defeat the solo Mossward by either route and fit a Moonpool lamp. Two matching flowers open as you approach. Three precise lens cuts crown them. Reduced motion holds them open. Existing drill, victory, lamp and mastery records are the only inputs. The Journal offers the drill directly to lens wearers in the Hollow even with an unclaimed print.
+
+Three production browser sizes passed separate-tab updates, orphan drill suppression, reload, packing, refitting and walking. Our first far sample at x=7 was still one step inside the threshold. Retested at 8.25 and back. Nine adjacent checks passed on the same source including the original lamp, Journal and Mossward. These are prepared local browser profiles.

@@ -127,3 +127,73 @@ test('Each jar requires its fruit, the full method and the prior recipes once',(
  assert.equal(pantry(s).rank,1);assert.ok(!gatherFruit(s,'plum'));
  assert.equal(s.getItem(preservesKey+'picked:plum'),'invalid');
 });
+
+import {hampers,throwCake} from '../src/game/hollow-picnic.ts';
+function picnic(rank:number){
+ const store=storage();
+ for(const id of ['berry','plum','both'] as const){
+  if(!rank--)break;
+  if(id!=='both')gatherFruit(store,id);
+  assert.ok(makePreserve(store,id,batches[id].steps));
+ }
+ const round=new SoloHollow(store);
+ round.enter(HOLLOW_START);
+ let now=0;
+ while(now<2200&&round.view!.field.foe.phase!=='warning'){
+  round.tick(now,{x:12.5,y:Math.max(10.5,HOLLOW_START.y-now*.00425)},false);now+=50;
+ }
+ assert.equal(round.view!.field.foe.phase,'warning');
+ return {round,store,tick:(p=round.view!.field.player)=>{round.tick(now,p,false);now+=50;}};
+}
+
+test('one real ration can lead the judge to either basket, then stick for one opening',()=>{
+ for(const side of [0,1] as const)for(const rank of [1,3]){
+  const {round,store,tick}=picnic(rank);
+  const saved=[...store.stamps];
+  for(let i=0;i<13;i++)tick();
+  assert.equal(round.offer(side),true);
+  assert.equal(round.toss(side),true);
+  assert.equal(round.view!.field.snack,false);
+  assert.deepEqual(round.view!.field.foe.warning?.target,hampers[side]);
+  assert.equal(round.toss(side?0:1),false);
+  const left=round.view!.field.foe.until-round.view!.serverAt;
+  assert.equal(left,935);
+  for(let i=0;i<19;i++)tick();
+  const {field,serverAt}=round.view!;
+  assert.equal(field.health,6);assert.equal(field.foe.health,7);
+  assert.equal(field.foe.phase,'opening');
+  assert.deepEqual(field.foe.position,hampers[side]);
+  assert.equal(field.foe.until-serverAt,1650+(rank===3?850:520));
+  tick();assert.equal(round.view!.field.foe.until,field.foe.until);
+  assert.deepEqual([...store.stamps],saved);
+  round.leave();assert.equal(round.picnic,undefined);assert.equal(round.toss(side),false);
+ }
+});
+
+test('a hungry bear still hits on the new line and a spent ration cannot heal',()=>{
+ const {round,tick}=picnic(3);
+ assert.ok(round.toss(0));
+ for(let i=0;i<24;i++)tick(hampers[0]);
+ assert.equal(round.view!.field.health,4);
+ assert.equal(round.picnic,undefined);
+ round.act({action:'eat',encounter:round.view!.encounter,id:crypto.randomUUID()});
+ assert.equal(round.view!.field.health,4);
+ assert.equal(round.view!.field.snack,false);
+ const cancel=picnic(2);
+ assert.ok(cancel.round.toss(1));cancel.tick(HOLLOW_START);
+ assert.equal(cancel.round.picnic,undefined);assert.equal(cancel.round.view!.field.snack,false);
+});
+
+test('no free diversion from unearned food, late taps, drills or an invalid target',()=>{
+ assert.equal(picnic(0).round.toss(0),false);
+ const late=picnic(1);
+ for(let i=0;i<18;i++)late.tick();
+ assert.equal(late.round.toss(0),false);
+ assert.ok(late.round.view!.field.snack);
+ const s=startHollow(),from={x:12.5,y:8},target={x:12.5,y:10};
+ s.player=target;s.foe={...s.foe,phase:'warning',warning:{kind:'lunge',from,target},until:1000,position:from};
+ assert.ok(throwCake(s,3,1));
+ for(const blocked of [{health:0},{snack:false},{rematch:'lunge' as const},{pairStep:1 as const},
+  {foe:{...s.foe,variant:'mossward' as const}},{player:HOLLOW_START},{at:711}])
+  assert.equal(throwCake({...s,...blocked},4,1),undefined);
+});

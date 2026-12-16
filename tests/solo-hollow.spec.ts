@@ -474,3 +474,68 @@ test('Touch the recovering Bailiff twice to follow through without a stray walk'
   await page.screenshot({path:info.outputPath('return-swing.png')});
  }finally{await page.close();}
 });
+
+for(const [width,height] of [[360,740],[667,375],[1280,800]])test('Spend one jam ration to turn the rush and counter at the basket · '+width,async({browser,baseURL},info)=>{
+ const page=await browser.newPage({hasTouch:true,viewport:{width,height},reducedMotion:width===667?'reduce':'no-preference'});
+ const faults:string[]=[];
+ page.on('pageerror',e=>faults.push(e.message));
+ page.on('request',r=>{if(r.url().includes('/api/'))faults.push(r.url());});
+ try{
+  await page.addInitScript(({entry,pad})=>{
+   const w=window as any;
+   w.key=-1;
+   if(pad){
+    localStorage.setItem('ih2:field-controller:v1','1');
+    Object.defineProperty(navigator,'getGamepads',{value:()=>[{mapping:'standard',axes:[0,0],connected:true,index:0,
+     buttons:Array.from({length:16},(_,i)=>({pressed:i===w.key,value:Number(i===w.key)}))}]});
+   }
+   localStorage.setItem('ih2:briar-chalk:v1','off');
+   localStorage.setItem('ih2:solo:unclaimed:v1:pass','1');
+   localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'trail',position:entry}));
+   for(const mark of ['picked:berry','made:berry'])localStorage.setItem('ih2:solo:preserves:v1:'+mark,'1');
+  },{entry:INKWOOD_BRIAR_PATH.point,pad:width===667});
+  await page.goto(baseURL+'/');
+  const field=()=>page.evaluate(()=>(window as any).__pilot.briarPractice().field);
+  const tap=async(x:number,y:number)=>{
+   const pt=await page.evaluate(p=>{
+    const spot=(window as any).__pilot.screenPoint(p.x,p.y);
+    const box=document.querySelector('canvas')!.getBoundingClientRect();
+    return {x:box.left+spot.x,y:box.top+spot.y};
+   },{x,y});
+   await page.touchscreen.tap(pt.x,pt.y);
+  };
+  await page.getByRole('button',{name:'Inspect Briar Hollow'}).tap();
+  await page.getByRole('button',{name:'Enter the safe clearing'}).tap();
+  await page.waitForFunction(()=>(window as any).__pilot.metrics().presentation?.presentedRoom==='briar-hollow'&&!document.querySelector('[data-room-frame]'));
+  await page.screenshot({path:info.outputPath('picnic.png')});
+  await tap(12.5,13.35);
+  await page.waitForFunction(()=>(window as any).__pilot.snapshot().position.y<13.6);
+  await tap(12.5,10.8);
+  await page.waitForFunction(()=>document.querySelector('#feedback')?.textContent?.startsWith('Throw jam'),null,{timeout:5800});
+  const x=width===360?9.6:15.4;
+  if(width===360)await tap(x,10.12);
+  if(width===1280)await page.keyboard.press('Digit2');
+  if(width===667)await page.evaluate(()=>{(window as any).key=1;});
+  await page.waitForFunction(()=>!(window as any).__pilot.briarPractice().field.snack,null,{timeout:1800});
+  await page.evaluate(()=>{(window as any).key=-1;});
+  await page.keyboard.press('Digit1');
+  const aimed=await field();
+  expect(aimed.foe.warning.target).toEqual({x,y:10.55});
+  await page.screenshot({path:info.outputPath('toss.png')});
+  await page.waitForFunction(()=>(window as any).__pilot.briarPractice().field.foe.phase==='opening',null,{timeout:5900});
+  const stuck=await field();
+  expect(stuck.health).toBe(6);expect(stuck.foe.health).toBe(7);
+  expect(stuck.foe.position).toEqual({x,y:10.55});
+  await page.screenshot({path:info.outputPath('sticky.png')});
+  await tap(x+(x<12.5?1.15:-1.15),10.55);
+  for(const hp of [7,3]){
+   await page.waitForFunction(hp=>(window as any).__pilot.briarPractice().field.foe.health===hp&&!!document.querySelector('#briar-controls [data-counter]:enabled'),hp,{timeout:4500});
+   await tap(x,9.7);
+  }
+  await page.waitForFunction(()=>(window as any).__pilot.briarPractice().field.foe.phase==='cleared',null,{timeout:2000});
+  expect((await field()).snack).toBe(false);
+  expect((await field()).health).toBe(6);
+  await page.screenshot({path:info.outputPath('won.png')});
+  expect(faults).toEqual([]);
+ }finally{await page.close();}
+});

@@ -1,3 +1,5 @@
+import {HollowPicnic} from './HollowPicnic.ts';
+import type {SoloHollow} from '../game/solo-hollow.ts';
 import {DepotStock} from './DepotStock.ts';
 import {yardTexture} from './CarpentersYard.ts';
 import {binTag,binClarity} from '../art/depot-plates.ts';
@@ -1664,6 +1666,9 @@ export class WorldScene extends Phaser.Scene {
   private localStormglass?:Phaser.GameObjects.Image;
   private localPin?:Phaser.GameObjects.Image;
   waterlinePin=false;
+  picnicRound?:SoloHollow;
+  tossCake?:(side:0|1)=>boolean;
+  private picnicArt?:HollowPicnic;
   private briarArt?:BriarHollowArt;
   briarView?:()=>BriarPracticeView|null;
   mossLight?:import('./MossLight.ts').MossLight;
@@ -2378,7 +2383,7 @@ export class WorldScene extends Phaser.Scene {
     const homeGround=this.textures.exists(this.loadedInteriorKey)?this.loadedInteriorKey:homeInterior(this.session.room==='home-expanded'?2:1);
     if(this.room.startsWith('home'))finishIllustration(this,homeGround,paintRoom);
     if(this.room==='lodging')finishIllustration(this,'lodging-rented-room',paintRoom);
-    this.briarArt=undefined;
+    this.briarArt=undefined;this.picnicArt=undefined;
     this.lensView=undefined;
     this.moths=undefined;
     this.briarGate=undefined;this.briarGarland=undefined;this.guildCloth=undefined;
@@ -2877,6 +2882,7 @@ export class WorldScene extends Phaser.Scene {
       this.caveArt=new MoonpoolArt(this);
     } else if(this.room===BRIAR_HOLLOW) {
       this.briarArt=new BriarHollowArt(this);
+      if(this.picnicRound)this.picnicArt=new HollowPicnic(this);
       if(this.pantry){
         this.goods=new PreserveDisplay(this,false);
         this.setPantry(this.pantry);
@@ -3131,6 +3137,10 @@ export class WorldScene extends Phaser.Scene {
           if(patch){this.onFruit(patch);return;}
         }
         if(this.room===BRIAR_HOLLOW&&this.briarArt?.hitsBailiff(pos)&&this.onBailiffStrike?.())return;
+        if(this.room===BRIAR_HOLLOW&&this.picnicArt&&this.picnicRound){
+          const side=this.picnicArt.hit(pos,this.picnicRound);
+          if(side!==undefined&&this.tossCake?.(side))return;
+        }
         // A release on the moving shell uses the same strike as Space.
         // Leave the ground under its feet and all drag steering available.
         if(this.room==='pumpworks'&&this.hopper?.visible&&this.onHopperStrike&&this.pumpworksState?.()?.fight){
@@ -3925,7 +3935,8 @@ export class WorldScene extends Phaser.Scene {
     this.lastFrame = this.samplePresentationFrames?time:0;
     this.updateDecorations(x,y);
     if(this.briarArt){
-      this.briarArt.paint(duel??null,duelNow,delta,this.reducedMotion.matches,this.briarPrintReady?.()??false,this.briarChalk,this.session.position,this.mossLight);
+      this.briarArt.paint(duel??null,duelNow,delta,this.reducedMotion.matches,this.briarPrintReady?.()??false,this.briarChalk,this.session.position,this.mossLight,!!this.picnicRound?.picnic?.stuck);
+      if(this.picnicArt&&this.picnicRound)this.picnicArt.paint(this.picnicRound,this.reducedMotion.matches);
       this.briarArt.paintFireflies(this.sky?.calmNight()??false,this.ambientEnabled,delta);
     }
     if(this.houseView)this.houseView.setVisible(true);this.drawNeighborhood();

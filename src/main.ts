@@ -2724,10 +2724,25 @@ const briarControls=new BriarControls(document.querySelector('#briar-controls')!
   return town.briarPractice(intent);
  },
 });
+function tossCake(side:0|1){
+ if(session.room!==BRIAR_HOLLOW||panel.open||session.locked||transitionBusy||document.hidden||
+    !scene.roomReady||!localHollow?.toss(side))return false;
+ music.cue('sling-cake');briarControls.paint();wakeRender();return true;
+}
+if(localHollow){
+ scene.picnicRound=localHollow;scene.tossCake=tossCake;
+ window.addEventListener('keydown',event=>{
+  if(event.defaultPrevented||event.repeat||event.ctrlKey||event.metaKey||event.altKey||
+     (event.code!=='Digit1'&&event.code!=='Digit2'))return;
+  if(event.target instanceof HTMLElement&&event.target.closest('button,input,select,textarea,dialog,[contenteditable]'))return;
+  if(tossCake(event.code==='Digit1'?0:1))event.preventDefault();
+ });
+}
 const fieldPad=worldPad({
  allowed:()=>ready&&scene.roomReady&&!panel.open&&!transitionBusy&&(!townMode||!needResync),
  steer:()=>scene.onSteer?.(),
  hunt:button=>{
+  if(session.room===BRIAR_HOLLOW&&(button===4||button===1))return tossCake(button===4?0:1);
   if(session.room!=='square'||!paintMeadow?.participating())return false;
   if(button===0||button===4||button===5){
    paintMeadow.contact(button===0?'spark':button===4?'shelter':'echo');
@@ -4136,7 +4151,7 @@ scene.onFrame = () => {
   // messages from the print press or the optional drill intact.
   if(session.room===BRIAR_HOLLOW&&!panel.open&&!session.locked&&scene.roomReady){
    const current=feedback.textContent??'';
-   const next=hollowHint(current,inHollow(session.position),briarView(),briarClock(),scene.briarChalk);
+   const next=hollowHint(current,inHollow(session.position),briarView(),briarClock(),scene.briarChalk,localHollow);
    if(next!==current)feedback.textContent=next;
   }
   briarControls.paint();

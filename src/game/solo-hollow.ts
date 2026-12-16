@@ -1,3 +1,4 @@
+import {canThrow,throwCake,type Side,type Picnic} from './hollow-picnic.ts';
 import {appealHint,HOLLOW_HEALTH,briarBoutFinished,snackHollow,startHollow,stepHollowAt,strikeHollow,type BriarState} from './briar-hollow.ts';
 import type {BriarIntent,BriarPracticeView} from './briar-practice-protocol.ts';
 import {travelLens,type Lens} from './lampwright.ts';
@@ -20,6 +21,19 @@ export class SoloHollow{
  printed=false;
  mossward=false;
  healing=2;
+ picnic?:Picnic;
+ offer(side:Side){
+  return !!this.view&&canThrow(this.state,this.healing,side);
+ }
+ toss(side:Side){
+  if(!this.view)return false;
+  const bait=throwCake(this.state,this.healing,side);
+  if(!bait)return false;
+  this.picnic=bait.picnic;
+  this.state=bait.next;
+  this.publish();
+  return true;
+ }
  lens:Lens|null=null;
  flashAt=-Infinity;
  get focused(){return !!this.view&&catchLight(this.state,this.lens);}
@@ -43,8 +57,9 @@ export class SoloHollow{
   this.refresh();
   this.begin(point,startHollow());
  }
- leave(){this.view=null;this.previous=null;this.lens=null;this.flashAt=-Infinity;}
+ leave(){this.picnic=undefined;this.view=null;this.previous=null;this.lens=null;this.flashAt=-Infinity;}
  private begin(point:Point,state:BriarState,lens:Lens|null=null){
+  this.picnic=undefined;
   this.encounter=crypto.randomUUID();
   this.lens=lens;
   this.healing=pantry(this.storage).healing;
@@ -68,7 +83,18 @@ export class SoloHollow{
   if(paused){this.previous=null;return;}
   const elapsed=this.previous===null?0:Math.max(0,Math.min(50,now-this.previous));
   this.previous=now;
-  this.state=stepHollowAt(this.state,this.state.at+elapsed,{...point});
+  const before=this.state;
+  this.state=stepHollowAt(before,before.at+elapsed,{...point});
+  // Only a missed charge at this basket sticks. A hit, retreat or
+  // shoulder break cancels the effect, and no later rush can inherit it.
+  if(this.picnic){
+   const {foe}=this.state;
+   if(foe.phase==='opening'&&before.foe.phase==='warning'&&this.state.at>=this.picnic.land){
+    this.picnic.stuck=true;
+    this.state={...this.state,foe:{...foe,until:foe.until+(this.healing===4?850:520)},
+     message:'His paws are stuck! Close in and strike.'};
+   }else if(foe.phase!=='warning'&&!(this.picnic.stuck&&foe.phase==='opening'))this.picnic=undefined;
+  }
   this.publish();
  }
  act(intent:BriarIntent){
@@ -77,6 +103,7 @@ export class SoloHollow{
   const before=this.state;
   const flash=intent.action==='strike'&&this.focused;
   this.state=flash?flashMoss(before,this.lens):intent.action==='strike'?strikeHollow(before):snackHollow(before);
+  if(this.picnic&&before.foe.phase!==this.state.foe.phase)this.picnic=undefined;
   if(flash)this.flashAt=before.at;
   if(intent.action==='eat'&&before.snack&&!this.state.snack&&this.healing>2){
    const heal=Math.min(this.healing,HOLLOW_HEALTH-before.health);

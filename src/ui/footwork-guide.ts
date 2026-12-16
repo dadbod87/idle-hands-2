@@ -20,13 +20,24 @@ const retry='Walk to the practice post to try again.';
 const retrySweep='Walk to the wide-sweep post to try again.';
 const circle='Circle behind and tug his tails, or step clear.';
 const tug='Tug his coat tails! Tap the bear before he turns.';
-const orientation=new Set([readRush,readPaw,circle,tug,appealHint,sweepInterrupted,safeTrailHint,ringHint,choice,guardBreak,firstHit,lastHit,singleHit,closed,closer,retry,retrySweep]);
+const toss='Tap a basket as he crouches to lure him.';
+const readyCake='Throw jam · basket 1 or 2. Costs your heal.';
+const thrown='Oatcake away! Stay clear.';
+const sticky='Paws stuck! Close in and hit twice.';
+const orientation=new Set([toss,readyCake,thrown,sticky,readRush,readPaw,circle,tug,appealHint,sweepInterrupted,safeTrailHint,ringHint,choice,guardBreak,firstHit,lastHit,singleHit,closed,closer,retry,retrySweep]);
 
 // Never take the feedback line back from a print, reward or a guided walk.
-export function hollowHint(current:string,inside:boolean,view:BriarPracticeView|null,now:number,painted=true){
+export function hollowHint(current:string,inside:boolean,view:BriarPracticeView|null,now:number,painted=true,
+ kitchen?:Pick<import('../game/solo-hollow.ts').SoloHollow,'healing'|'picnic'|'offer'>|null){
  if(!orientation.has(current))return current;
  const field=view?.field;
  if(field&&!field.health)return field.foe.variant?retrySweep:retry;
+ if(kitchen&&kitchen.healing>2&&field&&!field.foe.variant&&!field.rematch&&field.foe.phase!=='cleared'){
+  if(kitchen.picnic?.stuck&&field.foe.health===7)return sticky;
+  if(kitchen.picnic&&!kitchen.picnic.stuck)return thrown;
+  if(field.snack&&!inside)return toss;
+  if((kitchen.offer(0)||kitchen.offer(1))&&!canDriveBailiff(field.player,field.foe,now))return readyCake;
+ }
  if(!inside)return field?.rematch&&!field.pairStep?appealHint:safeTrailHint;
  if(field?.rematch&&field.foe.phase==='chase'&&field.message===sweepInterrupted)return sweepInterrupted;
  if(field?.rematch&&!field.pairStep&&field.foe.warning?.kind==='sweep'&&field.foe.phase==='warning'){
@@ -96,6 +107,11 @@ export function footworkGuide(access:Access,go:(walk:Walk)=>void,lines?:{on:bool
   };
   show(lines.on);toggle.onclick=()=>show(lines.toggle());
   guide.append(toggle,text);
+  if(!access.shared&&access.room===BRIAR_HOLLOW){
+   const picnic=document.createElement('p');
+   picnic.textContent='After cooking preserves, tap a lit basket in the first bout. The Bailiff charges the jam instead of you. It costs your only heal. Keys 1 and 2 or LB and B choose left and right.';
+   guide.append(picnic);
+  }
  }
  if(!access.shared&&document.querySelector('meta[name="ih2-briar-practice"][content="1"]')){
   const link=document.createElement('a'),text=document.createElement('p');

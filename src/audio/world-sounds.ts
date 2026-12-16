@@ -29,7 +29,7 @@ export function cueLane(cue:WorldCue){
   if(steps.some(step=>step===cue))return 'footfall';
   if(cue==='field-rank')return 'field-promotion';
   if(cue==='trade-rank'||cue==='trade-mastery')return 'promotion';
-  if(cue==='opening'||cue==='catch-cord')return 'opening';
+  if(cue==='opening'||cue==='sling-cake'||cue==='catch-cord')return 'opening';
   if(cue==='light-prism'||cue==='cross-claws'||cue==='clasp-riposte')return 'impact';
   if(cue==='tunnel-roll'||cue==='double-knock'||cue==='lunge'||cue==='double-croak'||cue==='splash'||cue==='briar-rustle'||cue==='sweep'||cue==='pressure')return 'warning';
   if(cue==='hart-reflect'||cue==='hart-dodge'||cue==='stamp'||cue==='seedpod'||cue==='contact'||cue==='block'||cue==='thud'||cue==='counter')return 'impact';

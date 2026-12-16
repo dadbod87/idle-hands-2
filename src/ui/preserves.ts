@@ -96,7 +96,7 @@ function cook(h:Host,id:Batch){
   const stock=pantry(h.storage);
   // The chime begins after a 240 ms rest, leaving the brass lid clear.
   h.sound('jar-lid');h.sound(stock.blend?'trade-mastery':'trade-rank');
-  note.textContent=stock.title+' · Preserving '+stock.rank+'/3. Your next Hollow oatcake restores up to '+stock.healing+' Health.'+
+  note.textContent=stock.title+' · Preserving '+stock.rank+'/3. Your next Hollow oatcake restores up to '+stock.healing+' Health. Or throw it into a basket to lure the Bailiff.'+
    (stock.blend?' The Bailiff has subpoenaed the spoon.':stock.rank===2?' Contempt of tart is ready to cook.':'');
   if(stock.ready.length)buttons(h,stock.ready);
   outing(h);

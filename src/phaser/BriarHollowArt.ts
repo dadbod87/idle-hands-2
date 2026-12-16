@@ -369,7 +369,7 @@ export class BriarHollowArt {
   if(safe)g.lineBetween(-4,10,-1,13).lineBetween(-1,13,4,7);
   else g.lineBetween(-3,7,3,13).lineBetween(3,7,-3,13);
  }
- paint(value:BriarPracticeView|null,now:number,delta:number,reduced:boolean,printReady:boolean,showSteps=true,traveler?:Point,light?:MossLight){
+ paint(value:BriarPracticeView|null,now:number,delta:number,reduced:boolean,printReady:boolean,showSteps=true,traveler?:Point,light?:MossLight,stuck=false){
   this.jury.paint(value,now,reduced);
   if(!printReady){
    if(this.pressMark.visible)this.pressMark.setVisible(false);
@@ -445,14 +445,14 @@ export class BriarHollowArt {
      const at=pixel(traveler??value.field.player);
      this.impact.setPosition(at.x,at.y-18).setDepth(at.y+64);
     }
-    if(result.dodge&&!reduced){
+    if(result.dodge&&!stuck&&!reduced){
      const point=pixel(value.field.player);
      this.dodgedAt=now;
      this.dust.setPosition(point.x,point.y).setDepth(point.y-.1);
     }
     if(result.player){
      this.dodgeVisible=!!result.dodge;
-     this.residentHit.show(now,labels.player,result.player,result.hurt?'#ff9580':'#96ffcf');
+     this.residentHit.show(now,labels.player,stuck&&result.dodge?'Baited!':result.player,result.hurt?'#ff9580':'#96ffcf');
     }
     if(result.enemy)this.enemyHit.show(now,labels.enemy,result.enemy,'#ffdf84');
     else if(contact==='miss'||contact==='guard')

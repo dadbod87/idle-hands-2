@@ -73,3 +73,13 @@ test('pond insects stay by their shore clues and settle under reduced motion',()
 test('the Commons workers stay on open scenery paths clear of the shelter and orchard props',()=>{
  for(const worker of COMMONS_WORKERS)assert.ok(clearSegment('square',worker.from,worker.to),worker.id);
 });
+
+test('basket carrier clears both the picnic bench and the personal packing sign',()=>{
+ const keeper=COMMONS_WORKERS.find(w=>w.id==='orchard-keeper')!;
+ // Feet include a half tile. The keeper has a 54px silhouette and
+ // the tag extends 18px below its centre at the cart.
+ for(const p of [keeper.from,keeper.to]){
+  assert.ok((p.y+.5)*32-54>(45+1.62)*32+18);
+  assert.ok((p.x+.5)*32-24>99*32+46);
+ }
+});

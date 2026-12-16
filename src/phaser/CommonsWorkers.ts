@@ -7,7 +7,7 @@ const FRAME_MS=100;
 export const COMMONS_WORKERS=[
   {id:'market-carrier',rig:'casey',from:{x:84.5,y:27.65},to:{x:92.5,y:27.65},
     phase:2700,parcel:'crate'},
-  {id:'orchard-keeper',rig:'bea',from:{x:98.5,y:47.35},to:{x:105.5,y:47.35},
+  {id:'orchard-keeper',rig:'bea',from:{x:101.5,y:48.65},to:{x:108.5,y:48.65},
     phase:6100,parcel:'basket'},
 ] as const satisfies ReadonlyArray<{
   id:string;rig:ResidentId;from:Point;to:Point;phase:number;parcel:'crate'|'basket';

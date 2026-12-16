@@ -1,3 +1,4 @@
+import {orchardWalk} from './OrchardWalk.ts';
 import {streetDetail} from './StreetDetail.ts';
 import {postRoad} from './PostRoad.ts';
 import {picnicShelter} from './PondPavilion.ts';
@@ -32,6 +33,7 @@ export function drawTownCommons(scene:Phaser.Scene,signs:CommonsSign[]=[],pondWa
  const ground=scene.add.graphics().setDepth(-990);
  drawTownWater(ground,width);
  postRoad(scene);
+ const clearing=orchardWalk(scene);
  // Flower verges and civic shelters break up long lanes.
  for(const [x,y]of [[54,24],[77,24],[92,30],[96,42],[72,53],[43,65],[75,76],[100,73],[31,68]]){
   wildflowers(scene,x*TILE,y*TILE,(x+y)%3);
@@ -50,7 +52,7 @@ export function drawTownCommons(scene:Phaser.Scene,signs:CommonsSign[]=[],pondWa
  }
  // Small picnic clearings: distinct activity spaces, not fake purchasable lots.
  for(const [x,y]of [[62,33],[99,49],[73,71],[97,84]]){
-  ground.fillStyle(0xc4c593).fillEllipse(x*TILE,y*TILE,240,160);
+  clearing(x,y);
   const bench=scene.add.graphics().setPosition((x===73?x-1.2:x)*TILE,y*TILE).setDepth(y*TILE);
   bench.fillStyle(0x3e4b3a,.26).fillEllipse(7,6,108,21);
   for(const leg of [-37,32]){

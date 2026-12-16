@@ -1,3 +1,7 @@
+## December 16 · A safe walk back
+
+[Afternoon evidence](evidence/IH2-248/DEC16-PM.md) covers the cuff, Bramley, moving draws and the recovery shortcut. [Story and restoration](idle-hands-2/STORY_AND_RESTORATION.md) records permanent owner direction. A liberated town is still a design goal.
+
 ## December 16 · Afternoon field work
 
 [Scout, spring reed and shared arrival measurements](evidence/IH2-248/DEC16-PM.md). Playable 02e1300a on feat/stormhart-footwork. The scout and interrupt are solo. The camera improvement reaches both modes. At the nine sampled positions, the median number of WebGL vertices submitted per frame fell by about half. Late arrivals improved in two local ten-resident comparisons. Hardware and unaided feedback are still pending.

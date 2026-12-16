@@ -34,6 +34,7 @@ The [machine-readable roadmap](ROADMAP.json) is authoritative for task status/de
 - [Expanded-world design package: systems, world map, content/art catalog, phone storyboards and pacing experiments](design/README.md)
 - [Approved development teaser and provenance](../marketing/teaser-provenance.json)
 - [Deep resource, growing, equipment, home and animation plan](DEEP_SYSTEMS_PLAN.md)
+- [Required story, free exploration, continuing play and town restoration](STORY_AND_RESTORATION.md)
 - [Living-town quests, skills and restoration design](LIVING_TOWN_SYSTEMS.md)
 
 - [Mandatory Actions usage and release rules](ACTIONS_USAGE_POLICY.md): read before PR updates, hosted tests or merges; standard public Ubuntu checks are authorized, with exact-head gates and paid-resource limits intact. The earlier private billing hold is historical.

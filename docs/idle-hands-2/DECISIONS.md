@@ -1,5 +1,9 @@
 # Decision log
 
+## December 16 · Permanent story direction
+
+Adopt [Story and restoration](STORY_AND_RESTORATION.md) for all regions. Preserve free roaming, a coherent optional story, a playable world after the ending, savings and lasting town recovery. Treat the proposed plot and settlement as design candidates.
+
 ## December 16 · Preserve the whole road
 
 Use conservative bounds around indivisible curves, shadows, slates and sign tips. Keep native visibility checks in the draw camera. Compare matched positions and moving frames before changing renderer settings. A paused-client diagnostic must never become a rule for a resident who is playing.

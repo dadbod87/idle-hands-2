@@ -1,3 +1,7 @@
+## December 16 · Bramley takes the late shift
+
+Turn a waxed cuff for movement or speed, walk straight from recovery to lost property, or challenge a fruit bat to finish a wrapping parcel. Solo changes only.
+
 ## December 16 · Clovers and cattails
 
 A bee offers a safe route from the Hollow gate to the western verge. A player with the field bow can draw the Hopper short, then split its spring reed before takeoff. In the square, the camera skips distant drawing work while keeping shadows and road edges whole.

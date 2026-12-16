@@ -1,5 +1,9 @@
 # A living world • permanent direction, December 15
 
+## December 16 · Persist the town beyond its viewport
+
+Follow [Story and restoration](STORY_AND_RESTORATION.md). Keep site phases independent of chunk presence. Verify the last defender and project contributions against durable state, then rebuild scenery, routes and services on return. Make late joins, retries and optional rematches safe.
+
 ## December 16 · Draw only what the camera reaches
 
 Preserve the three interleaved road paint passes, round joins, shadow extensions and current sign position. Existing graphics belong to the scene. Camera culling leaves discovery, gameplay and per-player cutaways alone. [Local arrival work](../evidence/IH2-248/DEC16-PM.md) supports this small step. Retest on distributed devices before scaling terrain.

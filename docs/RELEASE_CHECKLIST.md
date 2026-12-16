@@ -1,3 +1,8 @@
+## December 16 · After the detour
+
+- [x] Exercise orchard replay protection, mobile draw, loss and satchel pickup in solo Chromium.
+- [ ] Watch uncoached discovery after a detour, test physical phones and pads, revisit after the ending and verify restored services across reconnects.
+
 ## December 16 · Western edge and spring reed
 
 - [x] Leave the scout walk and try the hive unaided. Check the field bow with sound muted and the prompt hidden, including movement cancel. Compare town arrival at matched positions and repeat the late-seat stress run in both orders. Automated evidence in [DEC16-PM](evidence/IH2-248/DEC16-PM.md).

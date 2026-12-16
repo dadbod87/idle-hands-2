@@ -1,3 +1,7 @@
+## December 16 · After the detour
+
+Resume feat/stormhart-footwork at 0a2295c7 or newer. Check [afternoon evidence](../evidence/IH2-248/DEC16-PM.md). Read [Story and restoration](STORY_AND_RESTORATION.md) before scoping the next playable outcome. Preserve the shared ferry ending. Keep free travel, an optional story throughline, life after the ending and phased recovery of liberated towns as permanent requirements.
+
 ## December 16 · Afternoon checkpoint
 
 Continue feat/stormhart-footwork from 02e1300a or newer. Read [the afternoon evidence](../evidence/IH2-248/DEC16-PM.md) and inspect pending work and test processes. Follow the bee without opening a guide, then try the field bow on a first shift. Next connect the wild wax to Nell’s loom and give the player a useful equipment choice. Keep shared arrivals and the frozen regression separate from solo evidence.

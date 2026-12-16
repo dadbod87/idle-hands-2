@@ -1,5 +1,9 @@
 # December 15 · A trip worth making
 
+## December 16 · A reason to come back
+
+Use [Story and restoration](STORY_AND_RESTORATION.md). The cuff connects exploration and crafting to moving shots. The bat makes packing active. The recovery route avoids the fight. All three are solo. Carry the effects of victories back to actual residents, jobs and usable services.
+
 ## December 16 · The bee and the spring reed
 
 Solo combat has a safe scouting approach at the Hollow gate and a ranged alternative to the shoulder interrupt in the Pumpworks. Test free steering, interrupting the draw and a missed counter. The rod can cancel an Overtime splash on purpose. Test rejected shortcuts with actions that are actually disabled.

@@ -1,5 +1,9 @@
 # A town that slowly comes alive
 
+## December 16 · From liberation to local life
+
+[Permanent direction](STORY_AND_RESTORATION.md) connects settlement clearance, choice of repairs, returning residents and real services to optional story progression and continuing play after the ending.
+
 User direction captured 2026-11-09. Quests, gathering, crafting, skills and restoring discovered areas belong in the design. Detailed NPC hiring, shops, item/town upgrades and rare décor are working proposals, not all part of the next implementation task. Build on the slow persistent progression and housing brief, not a second unrelated game loop.
 
 ## Connected loop

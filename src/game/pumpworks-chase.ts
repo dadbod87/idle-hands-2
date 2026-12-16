@@ -258,10 +258,27 @@ export function canQueueHopper(m:HopperMotion,player:Point,weapon:FieldWeapon|nu
  return fieldReach(weapon,distance(player,m.aim),marks)==='ready';
 }
 
-export type HopperQueue={revision:number;weapon:FieldWeapon;expires:number};
+// Catch a rod swing started just short of the shell. The resident supplies
+// all travel. Store distance, never a route, and drop the swing on reversal.
+export const ROD_WIND_BACK_MS=360;
+export function canWindRod(m:HopperMotion,p:Point,marks=0){
+ if(!hopperOpen(m)||m.pattern!=='lunge'||m.contact||m.guard>0||m.returning||
+    m.strikeCooldown>0||!hopperLeash(p))return false;
+ const gap=distance(m.feet,p)-fieldReachLimit('rod',marks);
+ return gap>0&&gap<=.85;
+}
+
+export type HopperQueue={revision:number;weapon:FieldWeapon;expires:number;closing?:number};
 export function resolveHopperQueue(queue:HopperQueue,m:HopperMotion,player:Point,now:number,revision:number,weapon:FieldWeapon|null,marks=0){
  if(!weapon||weapon!==queue.weapon||revision!==queue.revision||now>queue.expires||m.contact||
     m.returning||!hopperLeash(player)||m.guard>0||m.strikeCooldown>0)return 'cancel';
+ if(queue.closing!==undefined){
+  if(weapon!=='rod'||!hopperOpen(m)||m.pattern!=='lunge')return 'cancel';
+  const range=distance(player,m.feet);
+  if(range>queue.closing+.01)return 'cancel';
+  if(fieldReach(weapon,range,marks)==='ready')return 'counter';
+  return canWindRod(m,player,marks)?'wait':'cancel';
+ }
  if(canQueueHopper(m,player,weapon,marks))return 'wait';
  return hopperOpen(m)&&fieldReach(weapon,distance(player,m.feet),marks)==='ready'?'counter':'cancel';
 }

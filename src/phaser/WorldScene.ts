@@ -1550,7 +1550,7 @@ export class WorldScene extends Phaser.Scene {
     this.depthsArt?.drawAnnex(next);
   }
   pumpworksState?:()=>PumpworksState|null;
-  pumpworksEncounter?:()=>{hopper:HopperMotion;impact:FieldImpact|null;draw:BowDraw|null;shot:BowTrace|null;sweep:RodSweep|null;pulse:StaffPulse|null;enemyHealth:number|null;recovering:boolean};
+  pumpworksEncounter?:()=>{wound?:boolean;hopper:HopperMotion;impact:FieldImpact|null;draw:BowDraw|null;shot:BowTrace|null;sweep:RodSweep|null;pulse:StaffPulse|null;enemyHealth:number|null;recovering:boolean};
   onHopperStrike?:()=>void;
   onLowerStrike?:()=>void;
   onParry?:()=>void;
@@ -2125,7 +2125,7 @@ export class WorldScene extends Phaser.Scene {
     const handedness=this.facing==='west'?-1:1;
     const sweep=encounter?.sweep;
     const sweepProgress=sweep?1-Math.max(0,sweep.until-performance.now())/ROD_SWEEP_MS:0;
-    this.soundingRod?.setRotation(!reduced&&sweep?handedness*(sweepProgress*1.2-.4):0);
+    this.soundingRod?.setRotation(encounter?.wound?-.85*handedness:!reduced&&sweep?handedness*(sweepProgress*1.2-.4):0);
     this.fieldBow?.setVisible(state?.bow==='equipped');
     this.fieldStaff?.setVisible(state?.staff==='equipped');
     this.fieldBlade?.setVisible(state?.blade==='equipped').setRotation(!reduced&&sweep?handedness*(sweepProgress*1.4-.5):0);

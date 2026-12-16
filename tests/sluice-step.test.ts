@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {canQueueHopper,resolveHopperQueue,freshHopper,stepHopper,clearOfHopper,swingFieldWeapon,type HopperMotion} from '../src/game/pumpworks-chase.ts';
+import {canWindRod,canQueueHopper,resolveHopperQueue,freshHopper,stepHopper,clearOfHopper,swingFieldWeapon,type HopperMotion} from '../src/game/pumpworks-chase.ts';
 import {SLUICE_STEP,SluiceStep,stepHeading} from '../src/game/sluice-step.ts';
 
 const player={x:15,y:9},zero={x:0,y:0};
@@ -195,4 +195,24 @@ test('Step samples the current training once per activation, including a buffere
  assert.ok(step.buffer(1500,player,windup,zero));
  assert.ok(step.release(1560,player,windup,zero));
  assert.equal(step.readyAt,3010);
+});
+
+test('Winding the rod never moves the resident, extends reach or strikes through a reversal',()=>{
+ const open:HopperMotion={...windup,phase:'recover',feet:player,origin:null,aim:null};
+ const approach={x:17.25,y:9};
+ const queue={weapon:'rod' as const,revision:7,expires:360,closing:2.25};
+ assert.ok(canWindRod(open,approach));
+ assert.equal(canWindRod(open,{x:17.66,y:9}),false);
+ assert.equal(canWindRod(open,{x:16.79,y:9}),false);
+ assert.equal(resolveHopperQueue(queue,open,approach,360,7,'rod'),'wait');
+ assert.equal(resolveHopperQueue(queue,open,{x:16.79,y:9},360,7,'rod'),'counter');
+ for(const m of [{...open,contact:true},{...open,guard:.2},{...open,counterUsed:true},
+  {...open,strikeCooldown:.01},{...open,pattern:'splash' as const},windup]){
+  assert.equal(canWindRod(m,approach),false);
+  assert.equal(resolveHopperQueue(queue,m,{x:16.6,y:9},51,7,'rod'),'cancel');
+ }
+ assert.equal(resolveHopperQueue({...queue,closing:2},open,approach,1,7,'rod'),'cancel');
+ assert.equal(resolveHopperQueue(queue,open,player,361,7,'rod'),'cancel');
+ assert.equal(resolveHopperQueue(queue,open,player,26,8,'rod'),'cancel');
+ assert.equal(resolveHopperQueue(queue,open,player,26,7,'blade'),'cancel');
 });

@@ -1517,7 +1517,7 @@ for(const [width,height] of [[320,640],[667,375],[1280,800]]){
    const cue=(label:string,timeout:number)=>page.waitForFunction(label=>
     [...document.querySelectorAll('.pump-control-status')].some(el=>el.getClientRects().length&&el.textContent===label),
     label,{timeout,polling:'raf'});
-   await cue('Move closer',3000);
+   await cue('Strike and close',3000);
    const open=(await read(page))!;
    const spot=lungeReturn(open.combat.hopper,open.position,'rod');
    expect(spot).toBeTruthy();
@@ -2108,4 +2108,47 @@ for(const fighting of [false,true])test('The dry address keeps the far bank afte
  expect(active.position.x).toBeGreaterThan(12.35);
  expect(active.walking).toBe(false);
  expect(!!active.state.fight).toBe(fighting);
+});
+
+for(const touch of [true,false])test('Rod wind back needs a real closing step · '+(touch?'touch':'keyboard'),async({browser},info)=>{
+ const page=await browser.newPage({hasTouch:touch,viewport:touch?{width:360,height:640}:{width:1280,height:800},reducedMotion:touch?'reduce':'no-preference'});
+ try{
+  await page.addInitScript(()=>{
+   localStorage.setItem('ih2:world-effects','off');
+   localStorage.setItem('ih2:local-music','off');
+   if(localStorage.getItem('ih2:pumpworks:v1'))return;
+   localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'pumpworks',position:{x:16.2,y:9.75}}));
+   localStorage.setItem('ih2:pumpworks:v1',JSON.stringify({
+    version:1,revision:1,health:8,rod:'equipped',oatcake:'packed',satchel:'carried',
+    fight:{health:9},recovering:false,cleared:false,reported:false,rematch:false,
+   }));
+  });
+  await page.goto('/?sky-study=1&phase=day&weather=clear');
+  await page.addStyleTag({content:'.pump-readout,#feedback{visibility:hidden!important}'});
+  const point=async(x:number,y:number)=>page.evaluate(({x,y})=>{
+   const at=(window as Window&{__pilot:Pilot}).__pilot.screenPoint(x,y);
+   const rect=document.querySelector('canvas')!.getBoundingClientRect();
+   return {x:at.x+rect.left,y:at.y+rect.top};
+  },{x,y});
+  await expect.poll(async()=>(await read(page))?.combat.hopper.phase,{intervals:[16]}).toBe('windup');
+  const side=await point(17.9,11.25);
+  if(touch)await page.touchscreen.tap(side.x,side.y);else await page.mouse.click(side.x,side.y);
+  const status=page.locator('#pump-controls .pump-control-status');
+  await expect(status).toHaveText('Strike and close',{timeout:2400});
+  const back=await point(16.75,10.25);
+  const strike=page.getByRole('button',{name:'Strike',exact:true});
+  if(touch)await strike.tap();else await page.keyboard.press('Space');
+  await page.waitForFunction(()=>document.querySelector('.pump-control-status')?.textContent==='Move in!',null,{timeout:300});
+  expect((await read(page))!.combat.enemyHealth).toBe(9);
+  if(touch)await page.touchscreen.tap(back.x,back.y);
+  else {await page.keyboard.down('a');await page.keyboard.down('w');}
+  await expect.poll(async()=>(await read(page))!.combat.enemyHealth,{intervals:[16],timeout:650}).toBe(5);
+  if(!touch){await page.keyboard.up('a');await page.keyboard.up('w');}
+  const hit=(await read(page))!;
+  expect(hit.state.health).toBe(8);
+  expect(hit.combat.hopper.counterUsed).toBe(true);
+  const swing=hit.combat.sweep!;
+  expect(Math.hypot(swing.from.x-swing.to.x,swing.from.y-swing.to.y)).toBeLessThanOrEqual(1.8);
+  await page.screenshot({path:info.outputPath('return.png')});
+ }finally{await page.close();}
 });

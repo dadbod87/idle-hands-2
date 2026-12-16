@@ -468,3 +468,21 @@ dialog:has(.atlas-index){scrollbar-gutter:stable;overflow-y:scroll}
     color:#f3d397;
   }
 }
+
+/* Text-only zoom may enlarge children without changing rem or viewport
+   queries. Let the toolbar wrap against the screen, not the title width. */
+@media(max-width:650px) {
+ .shell { grid-template-columns:minmax(0,1fr) }
+ .shell:not(.town-mode) > header .header-actions > #place-sound {
+  width:max-content;
+  min-width:60px;
+  padding-inline:3px;
+  height:auto;
+  min-height:44px;
+ }
+ .shell:not(.town-mode) > header .brand:has(> #location) { container-type:inline-size }
+ @container (max-width:4.5em) {
+  .brand:has(> #location) h1 { display:none }
+  .brand > #location { white-space:normal;overflow-wrap:anywhere }
+ }
+}

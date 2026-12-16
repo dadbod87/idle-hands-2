@@ -1,3 +1,4 @@
+import {gullFlight} from '../src/audio/quay-gulls.ts';
 import {renderStep,steps} from '../src/audio/footfalls.ts';
 import {AUDIO_RATE} from '../src/design/audio-sketch.ts';
 import {SCORE_FRAMES,SCORE_NAMES,scoreForRoom} from '../src/audio/score.ts';
@@ -239,6 +240,8 @@ test('place music cancels preparation and recovers after a worker load failure',
 });
 
 
+// The walk to scrap takes the player through the feeding gulls.
+const flight=gullFlight(AUDIO_RATE).length;
 const footfalls=new Set(steps.map(step=>renderStep(step,AUDIO_RATE).length));
 test('optional effects play once for saved gathering and door entry, with independent volume', async ({ page }) => {
   await instrument(page);
@@ -269,13 +272,13 @@ test('optional effects play once for saved gathering and door entry, with indepe
   const gathering=await evidence(page);
   expect(gathering.contexts).toBe(1);
   expect(gathering.effects.some((n:number)=>footfalls.has(n))).toBe(true);
-  expect(gathering.effects.filter((n:number)=>!footfalls.has(n))).toEqual([13451]);
+  expect(gathering.effects.filter((n:number)=>!footfalls.has(n))).toEqual([flight,13451]);
   await close.click();
 
   await openPlace('workshop', 'Enter workshop');
   await expect.poll(() => page.evaluate(() => (window as any).__pilot.snapshot().room)).toBe('workshop');
   const audible=(await evidence(page)).effects;
-  expect(audible.filter((n:number)=>!footfalls.has(n))).toEqual([13451,9041]);
+  expect(audible.filter((n:number)=>!footfalls.has(n))).toEqual([flight,13451,9041]);
 
   await sound.click();
   await page.getByRole('button', { name: 'Turn off effects' }).click();
@@ -907,7 +910,7 @@ for(const muted of [false,true]){
   await expect(page.locator('.collection-promotion')).toContainText('Twig Inspector');
   await collect.press('Enter');
   const effects=(await evidence(page)).effects;
-  expect(muted?effects:effects.filter((n:number)=>!footfalls.has(n))).toEqual(muted?[]:[13451,21168]);
+  expect(muted?effects:effects.filter((n:number)=>!footfalls.has(n))).toEqual(muted?[]:[flight,13451,21168]);
   await page.reload();
   await expect.poll(()=>page.evaluate(()=>(window as any).__pilot?.metrics().ready)).toBe(true);
   expect((await evidence(page)).effects).toEqual([]);
@@ -1005,7 +1008,7 @@ for(const mode of ['live','still','muted'])test('two quay gulls, one flight · '
  await page.setViewportSize({width:667,height:375});
  await page.emulateMedia({reducedMotion:mode==='still'?'reduce':'no-preference'});
  await instrument(page,mode==='muted');await ready(page);
- const calls=async()=>((await evidence(page)).effects as number[]).filter(n=>n===Math.ceil(.68*AUDIO_RATE)).length;
+ const calls=async()=>((await evidence(page)).effects as number[]).filter(n=>n===flight).length;
  const birds=()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.quayGulls);
  await page.locator('#bag').click();
  await page.getByRole('button',{name:'Close panel'}).click();

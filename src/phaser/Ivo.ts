@@ -82,13 +82,24 @@ export class Ivo{
   }else bell(g,16,-35,5);
  }
 }
-export function workshopSong(g:G,song:string){
+export function workshopSong(g:G,song:string,active:number){
  g.clear();
  if(!song)return;
- const rail=29;
- plank(g,-rail,-45,rail*2,6,wood);
+ g.fillStyle(ink,.26).fillEllipse(3,-2,84,13);
+ for(const side of [-1,1]){
+  const cx=side*33;
+  plank(g,cx-3,-49,6,46,wood);
+  plank(g,cx-8,-7,16,7,moss);
+  round(g,cx,-48,4,gold);
+ }
+ plank(g,-39,-45,78,6,wood);
+ for(const x of [-33,33])round(g,x,-42,2,gold);
  for(const [i,note] of [...song].entries()){
   const x=-21+i*14,y=-13-Number(note)*7;
+  if(active===i){
+   for(let radius=21;radius>=6;radius-=3)g.fillStyle(0xffda72,.16).fillCircle(x,y,radius);
+   g.lineStyle(1.6,light).strokeCircle(x,y,10);
+  }
   g.lineStyle(1.6,ink).lineBetween(x,-39,x,y);
   bell(g,x,y,6,[0xcf7031,gold,0x8ee3ce][Number(note)]);
  }

@@ -866,7 +866,9 @@ for(const [width,height] of [[320,640],[667,375],[1280,800]]){
    await expect.poll(chime).toBe('0210');
    await tap('Walk home to hear it');
    await expect.poll(async()=>(await visual())?.homeSong,{timeout:55000}).toBe('0210');
-   await p.waitForTimeout(780);await shot('door');
+   await p.waitForTimeout(280);await shot('door');
+   if(width===320)expect((await visual()).sounding).toBe(-1);
+   await expect.poll(async()=>(await visual()).sounding).toBe(-1);
    const plays=await p.evaluate(()=>(window as any).songs as number[]);
    expect(plays.filter(length=>length===doorSong('0210',AUDIO_RATE,new Float32Array(1))!.length)).toHaveLength(width===667?0:1);
    await p.reload();await expect.poll(async()=>(await visual())?.homeSong).toBe('0210');

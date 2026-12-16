@@ -375,6 +375,7 @@ function confirmedDoor(from='',to='') {
   }
   const roseGate=from==='square'&&to==='garden'||from==='garden'&&to==='square';
   const tune=!townMode&&to==='workshop'?cupState(morningStorage)?.tune:null;
+  if(tune)scene.chimeAt=performance.now();
   if(!tune||!music.chime(tune,true))music.cue(roseGate?'rose-gate':'door');
   doorLight(roseGate);
 }

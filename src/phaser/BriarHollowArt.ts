@@ -47,6 +47,7 @@ export class BriarHollowArt {
  private hurtAt=-Infinity;
  private readonly stamp:Phaser.GameObjects.Graphics;
  private stampHeading=0;
+ private backhand=false;
  private readonly swing:Phaser.GameObjects.Graphics;
  private proof?:{x:number;y:number;start:number};
  private readonly roller=pixel(BRIAR_PRINT_STOP.point);
@@ -493,8 +494,9 @@ export class BriarHollowArt {
     const angle=Math.atan2(to.y-from.y,to.x-from.x);
     this.swing.clear().setPosition(from.x,from.y-9).setDepth(Math.max(from.y,to.y)+2);
     const solid=contact==='hit'||contact==='counter';
+    this.backhand=solid&&foe.phase==='cleared'&&!value.field.rematch&&!foe.variant;
     const radius=solid?Math.max(19,Math.min(47,Math.hypot(to.x-from.x,to.y-from.y)-8)):19;
-    const color=contact==='counter'?0x98ffdb:solid?0xffdf82:0xc5cfc8;
+    const color=this.backhand?0xffcb54:contact==='counter'?0x98ffdb:solid?0xffdf82:0xc5cfc8;
     // A tiny brass seal on the practice rod. The print flashes only on
     // contact. Cache the ink once per swing, including a guarded attempt.
     this.stampHeading=angle;
@@ -611,7 +613,7 @@ export class BriarHollowArt {
    }
   }
   const refracting=lightLeaves(this.petals,light,now,reduced,foe.variant==='mossward'&&foe.phase==='warning'&&foe.health===HOLLOW_FOE_HEALTH,this.enemy,feet);
-  const pose=refracting?null:swingPose(value.field.effectUntil-now,reduced);
+  const pose=refracting?null:swingPose(value.field.effectUntil-now,reduced,this.backhand);
   if(pose){
    const heading=this.stampHeading+pose.turn;
    // Draw a backswing behind the head rather than across the face.

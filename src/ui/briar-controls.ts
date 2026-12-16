@@ -219,7 +219,11 @@ export class BriarControls {
   void this.act(action);
  }
  strikeBody(){
-  if(this.attack.disabled||!this.attack.hasAttribute('data-counter')||!this.hooks.canAct())return false;
+  if(!this.hooks.canAct()||!this.hooks.active())return false;
+  // A tap on the torso can buffer the return swing just like Space.
+  // During the buffer a third tap must neither steer nor stack a hit.
+  if(this.pending?.recovery)return true;
+  if(this.attack.disabled||!(this.attack.hasAttribute('data-counter')||this.attack.hasAttribute('data-follow-up')))return false;
   this.press('strike');
   return true;
  }

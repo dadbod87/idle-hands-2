@@ -382,3 +382,49 @@ test('Tapping fruit walks to it and steering away leaves the harvest intact',asy
  await expect(page.locator('#feedback')).toContainText('Already picked');
  expect(await fruit()).toBe('1');
 });
+
+test('Touch the recovering Bailiff twice to follow through without a stray walk',async({browser,baseURL},info)=>{
+ const page=await browser.newPage({viewport:{width:360,height:740},hasTouch:true});
+ try{
+  await page.addInitScript(position=>{
+   localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'trail',position}));
+   localStorage.setItem('ih2:solo:unclaimed:v1:pass','1');
+   localStorage.setItem('ih2:world-effects','off');
+  },INKWOOD_BRIAR_PATH.point);
+  await page.goto(baseURL+'/');
+  const tap=async(name:string)=>page.getByRole('button',{name,exact:true}).tap({timeout:9000});
+  await tap('Inspect Briar Hollow');await tap('Enter the safe clearing');
+  await expect(page.locator('.briar-phase')).toHaveText('Safe trail');
+  const walk=async(x:number,y:number)=>{
+   const position=await page.evaluate(p=>(window as any).__pilot.screenPoint(p.x,p.y),{x,y});
+   await page.locator('canvas').first().tap({position});
+  };
+  await walk(12.5,13.35);
+  await page.waitForFunction(()=>(window as any).__pilot.snapshot().position.y<13.6);
+  await walk(12.5,10.9);
+  const target=await page.waitForFunction(()=>{
+   const p=(window as any).__pilot;
+   const {foe,player}=p.briarPractice().field;
+   return foe.phase==='warning'&&player;
+  },null,{timeout:5500});
+  const feet=await target.jsonValue();
+  await walk(feet.x+1.17,feet.y);
+  for(const mode of ['data-counter','data-follow-up']){
+   const live=await page.waitForFunction(mode=>{
+    const p=(window as any).__pilot;
+    const {foe}=p.briarPractice().field;
+    if(foe.phase!=='opening'||!document.querySelector('#briar-controls ['+mode+']:enabled'))return;
+    const point=p.screenPoint(foe.position.x,foe.position.y-.85);
+    const box=document.querySelector('canvas')!.getBoundingClientRect();
+    return {x:box.left+point.x,y:box.top+point.y};
+   },mode,{timeout:3500});
+   const at=await live.jsonValue();
+   await page.touchscreen.tap(at.x,at.y);
+  }
+  await page.waitForFunction(()=>(window as any).__pilot.briarPractice().field.foe.phase==='cleared',null,{timeout:900});
+  const state=await page.evaluate(()=>(window as any).__pilot.briarPractice().field);
+  expect(state.health).toBe(6);
+  expect(state.player.x).toBeCloseTo(feet.x+1.17,1);
+  await page.screenshot({path:info.outputPath('return-swing.png')});
+ }finally{await page.close();}
+});

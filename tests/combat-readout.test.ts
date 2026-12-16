@@ -71,6 +71,10 @@ test('the strike follows a bounded arc and reduced motion gets one still',()=>{
  for(let remaining=270;remaining>0;remaining--){
   const pose=swingPose(remaining,false)!;
   assert.ok(pose.turn>=previous&&pose.turn<.56&&pose.scale>=.73&&pose.scale<=1.11&&pose.alpha>0&&pose.alpha<=1);
+  const back=swingPose(remaining,false,true)!;
+  assert.equal(back.turn,-pose.turn);
+  assert.ok(back.scale>pose.scale&&back.scale<=1.2);
+  assert.deepEqual(swingPose(remaining,true,true),swingPose(remaining,true));
   previous=pose.turn;
   assert.deepEqual(swingPose(remaining,true),{turn:0,scale:1,alpha:1});
  }

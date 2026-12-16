@@ -5,6 +5,7 @@ import {mouseHearing,residentDeeds} from './mouse-hearing.ts';
 import {titleOffice,selectedTitle,reviewTitle} from './title-office.ts';
 import type {Fitting} from './fitting.ts';
 import {roomSample} from './workshop-plan.ts';
+import {journalFinder} from './journal-finder.ts';
 import {journalRound} from './journal-round.ts';
 import {benchPlan,type Project} from './bench-plan.ts';
 import {roomPreview} from './workshop-plan.ts';
@@ -477,7 +478,7 @@ export class WorkshopUI {
  private toolSwitch(){
   const row=document.createElement('div');
   row.className='personal-tool-switch';
-  row.append(this.p('Notes & progress'),this.button('Open bag',()=>this.switchPersonalTool(()=>this.showInventory())));
+  row.append(journalFinder(this.host.body),this.button('Open bag',()=>this.switchPersonalTool(()=>this.showInventory())));
   return row;
  }
  get clerkCapOwned(){return this.host.townHeadwear?.()?.clerkOwned===true;}

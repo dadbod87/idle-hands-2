@@ -875,3 +875,12 @@
  #panel-body .lens-bench.lens-fitted > p[role=status],
  #panel-body .lens-bench.lens-fitted > button {grid-column:2}
 }
+
+.personal-tool-switch:has(.finding){display:grid;grid-template-columns:1fr auto;align-items:start}
+.personal-tool-switch .finding{display:contents}
+.personal-tool-switch .journal-finder{grid-column:1/-1;grid-row:2;min-width:0;padding:.55rem;border:1px solid #998366;background:#eee3c9;border-radius:6px}
+.journal-finder input{width:100%;min-height:44px;font:inherit;font-size:max(16px,1rem);padding:.4rem;color:#203d34;background:#fff9e6;border:2px solid #5a7462;border-radius:4px}
+.personal-tool-switch .journal-finder p{padding:.45rem 0}
+.journal-finder>div{display:grid;max-height:min(38dvh,20rem);overflow-y:auto;overscroll-behavior:contain;gap:.35rem}
+.personal-tool-switch .journal-finder button{text-align:left;overflow-wrap:anywhere;box-shadow:none}
+.notebook-dialog #panel-body .journal-found:focus{outline:3px solid #986714;outline-offset:1px}

@@ -296,3 +296,41 @@ for(const [width,height] of [[320,640],[667,375],[1280,800]]){
   }finally{await page.close();}
  });
 }
+
+for(const [width,height] of [[320,640],[667,375],[1280,800]]){
+ test('Journal index finds an existing page without starting an errand at '+width,async({browser},info)=>{
+  const p=await browser.newPage({viewport:{width,height},hasTouch:true});
+  try{
+   await p.goto('/');
+   await expect(p.locator('.pilot-tag span')).toContainText('saved here');
+   const before=await p.evaluate(()=>(window as any).__pilot.workshop().revision);
+   await p.locator('#journal').tap();
+   const open=p.getByRole('button',{name:'Find a page',exact:true});
+   await open.tap();
+   const input=p.getByRole('searchbox',{name:'Search journal pages'});
+   await expect(input).toBeFocused();
+   await input.fill('crab that is not here');
+   await expect(p.locator('.journal-finder')).toContainText('denies everything');
+   await input.press('Escape');
+   await expect(open).toBeFocused();
+   await open.tap();
+   await input.fill('garden');
+   await p.screenshot({path:info.outputPath('find.png')});
+   await input.press('Enter');
+   await expect(p.locator('.journal-finder button').first()).toBeFocused();
+   await p.keyboard.press('Enter');
+   await expect(p.locator('#panel-body button:focus')).toContainText(/allotment/i);
+   await expect(p.locator('#panel-body button:focus')).toBeInViewport();
+   await open.tap();
+   await input.fill('skills');
+   await p.locator('.journal-finder button').first().tap();
+   await expect(p.locator('.journal-progress summary').first()).toBeFocused();
+   await expect(p.locator('.journal-progress')).toHaveAttribute('open','');
+   await expect(p.locator('#panel-title')).toHaveText('Journal');
+   await p.screenshot({path:info.outputPath('skills.png')});
+   expect(await p.evaluate(()=>(window as any).__pilot.workshop().revision)).toBe(before);
+   expect(await p.evaluate(()=>(window as any).__pilot.snapshot().walking)).toBe(false);
+   expect(await p.locator('#panel-body').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+  }finally{await p.close();}
+ });
+}

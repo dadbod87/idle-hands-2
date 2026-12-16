@@ -40,7 +40,11 @@ for(const [width,height] of [[320,640],[667,375],[1160,800]]){
      }
     }
     await expect(frame.getByRole('status')).toContainText('Fine weave');
-    if(weave.id!=='burrow')await tap('Back to Nell');
+    await expect(frame.locator('.loom-fine img')).toHaveAccessibleName('Fine weave · '+weave.name+' sample');
+    if(weave.id!=='burrow'){
+     await tap('Back to Nell');
+     await expect(page.locator('.loom-desk .loom-fine')).toHaveCount(weave.id==='shuttle'?1:2);
+    }
    }
    await expect(page.locator('.loom-frame')).toContainText('Master of Loose Ends');
    await expect(page.locator('.loom-frame')).toContainText('your colors over the market');
@@ -104,4 +108,37 @@ test('Nell hangs the two cloths for three fine patterns only and folds them with
   await page.keyboard.up(key);
   await expect.poll(shown).toBe(outside);
  }
+});
+
+test('Nell’s shuttle moves a single notch across a wrap and stops for reduced motion',async({page})=>{
+ await page.emulateMedia({reducedMotion:'no-preference'});
+ await page.addInitScript(()=>localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({
+  version:1,room:'square',position:{x:89,y:25}
+ })));
+ await page.goto('/');
+ await page.waitForFunction(()=>(window as any).__pilot?.metrics()?.ready);
+ await page.locator('#interact').click();
+ await page.getByRole('button',{name:'Weave Flying shuttle'}).click();
+ const band=page.locator('.loom-band').first();
+ const shift=()=>band.evaluate(el=>{
+  // Sample in the input task so even a slow trace cannot miss the tween.
+  const strip=el.querySelector('span')!;
+  el.querySelectorAll('button')[1].click();
+  const effects=strip.getAnimations();
+  return effects.map(a=>{
+   a.pause();a.currentTime=0;
+   const start=parseFloat(getComputedStyle(strip).backgroundPositionX);
+   a.finish();
+   return parseFloat(getComputedStyle(strip).backgroundPositionX)-start;
+  });
+ });
+ await shift();
+ const wrap=await shift();
+ expect(wrap).toHaveLength(1);
+ const period=await band.evaluate(el=>(el.clientWidth-100)/5);
+ expect(wrap[0]).toBeCloseTo(period,0);
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await expect(page.locator('html')).toHaveAttribute('data-reduce-motion','');
+ expect(await shift()).toEqual([]);
+ await expect(band.locator('button').first()).toHaveAccessibleName(/1 left/);
 });

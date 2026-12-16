@@ -2,6 +2,7 @@ import {readSash,type Sash} from '../game/rootglass-sash.ts';
 import {bestMoves,finishWeave,lessonLock,shiftBand,solved,startWeave,threadQuality,weaves,weaving,
  type LoomAccess,type Pattern,type ThreadStore,type Weave} from '../game/loom.ts';
 import {RUGS} from '../game/workshop-rugs.ts';
+import {gameMotion} from './motion-preference.ts';
 import './loom.css';
 
 export type LoomHost={wear:(sash:Sash)=>boolean;refreshSash:()=>void;store:ThreadStore;access:()=>LoomAccess;active:()=>boolean;
@@ -14,6 +15,14 @@ function line(text:string){
  const p=document.createElement('p');p.textContent=text;return p;
 }
 const art=(id:Weave)=>RUGS.find(r=>r.id===id)!.art;
+function swatch(sample:HTMLImageElement,fine:boolean){
+ if(!fine)return sample;
+ const mount=document.createElement('span');
+ mount.className='loom-fine';
+ sample.alt='Fine weave · '+sample.alt;
+ mount.append(sample);
+ return mount;
+}
 export function weavingDesk(h:LoomHost){
  const desk=document.createElement('section');desk.className='loom-desk';
  const {rank,title,perfect}=weaving(h.store);
@@ -21,9 +30,9 @@ export function weavingDesk(h:LoomHost){
  for(const pattern of weaves){
   const {id,name}=pattern,q=threadQuality(h.store,id),lock=lessonLock(h.store,id,h.access());
   const card=document.createElement('div'),sample=document.createElement('img');
-  sample.src=art(id);sample.alt='';sample.width=112;sample.height=59;
+  sample.src=art(id);sample.alt=q===2?name:'';sample.width=112;sample.height=59;
   const start=button((q?'Reweave ':'Weave ')+name,()=>play(h,pattern));
-  start.disabled=!!lock;card.append(sample,start);
+  start.disabled=!!lock;card.append(swatch(sample,q===2),start);
   if(lock)card.append(line(id==='burrow'?'Rootglass sash · '+lock:lock));
   if(id==='orchard'&&lock&&threadQuality(h.store,'shuttle'))card.append(button('Walk to the work bench',h.visit));
   if(id==='burrow'&&!lock){
@@ -86,8 +95,19 @@ export function play(h:LoomHost,pattern:Pattern){
  function move(index:number,dir:-1|1){
   if(!frame.isConnected||!h.active()||solved(work)||route.length>=128)return;
   work=shiftBand(work,index,dir);route.push((index+1)*dir);
+  // The strip repeats every five steps. Slide one step from the previous
+  // image even across the wrap, never four steps in the opposite direction.
+  const strip=bands[index].strip;
+  strip.getAnimations().forEach(a=>a.cancel());
   paint();
-  if(!solved(work)){h.sound(work.offsets[index]?'shuttle-pass':'warp-set');return;}
+  if(!solved(work)){
+   if(!gameMotion().matches){
+    const from='calc('+(work.offsets[index]-dir)+' * (20cqw - 20px))';
+    strip.animate([{backgroundPositionX:from},{backgroundPositionX:strip.style.backgroundPositionX}],
+     {duration:145,easing:'cubic-bezier(.18,.7,.26,1)'});
+   }
+   h.sound(work.offsets[index]?'shuttle-pass':'warp-set');return;
+  }
   finish();
  }
  function finish(){
@@ -110,7 +130,7 @@ export function play(h:LoomHost,pattern:Pattern){
    if(!h.fit(pattern.id)){fit.textContent='Fit failed · retry';return;}
    fit.replaceWith(button('Visit workshop',h.visit));status.textContent='Fitted · '+pattern.name+' · '+skill.title;
   });
-  frame.replaceChildren(sample,status,line('“'+pattern.story+'”'),fit,reset,back);
+  frame.replaceChildren(swatch(sample,quality===2||previous===2),status,line('“'+pattern.story+'”'),fit,reset,back);
   h.refreshSash();
   if(skill.perfect===3)frame.insertBefore(line('“Look up on your way out. I hung your colors over the market.”'),fit);
   if(pattern.id==='burrow'){

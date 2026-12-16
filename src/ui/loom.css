@@ -22,3 +22,15 @@
  #panel-body .loom-frame:has(.loom-band)>button:nth-last-child(2){grid-area:4/1}
  #panel-body .loom-frame:has(.loom-band)>button:last-child{grid-area:5/1}
 }
+/* Brass corner plates mirror the fine rug fitted in the workshop. */
+#panel-body .loom-fine{display:block;position:relative;width:fit-content;max-width:100%;margin:auto;border-radius:5px;box-shadow:0 2px 3px #54311266}
+#panel-body .loom-fine::after{
+ content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+ --plate:#fff6b0 0 18%,#e6ac49 20% 35%,#8c4e26 37% 42%,#ffdd76 44% 50%,transparent 52%;
+ background:
+  linear-gradient(135deg,var(--plate)) left top,
+  linear-gradient(225deg,var(--plate)) right top,
+  linear-gradient(45deg,var(--plate)) left bottom,
+  linear-gradient(315deg,var(--plate)) right bottom;
+ background-repeat:no-repeat;background-size:clamp(10px,10%,22px) clamp(10px,19%,22px);
+}

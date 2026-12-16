@@ -1,3 +1,7 @@
+## December 16 · Try an unmarked bout
+
+Resume feat/stormhart-footwork at aaa4ed42 or newer. Read [the current evidence](../evidence/IH2-248/DEC16.md#reading-the-bear) and inspect live checkouts, active tests and origin before changing anything. First try the direct double tap and the red tails. Open Town field guide → Dodging and countering → Briar Hollow · Chalk guides. Test both settings and preserve the accessible default. Ask a new player to try a first appeal without instructions. Keep IH2-248 open pending human review. No portfolio, merge or deployment.
+
 ## December 16 · From brambles to the Bailiff
 
 Resume feat/stormhart-footwork at 3dfbd12d **or newer**. Inspect local changes, remote tip and incomplete runs first. [Evidence](../evidence/IH2-248/DEC16.md) separates seeded profiles, offline trips, synthetic controllers and shared encounters. Keep IH2-248 open for unaided play.

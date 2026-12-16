@@ -1,3 +1,8 @@
+## December 16 · Direct contact
+
+- [x] Automate touch and keyboard through a guard break, coat-tail interruption and rush counter. Check turn ownership and replay.
+- [ ] Uncoached players test the first two bouts and return to the preserve pan using the fork. Check a physical phone and pad. Keep previous saves separate for rollback.
+
 ## December 16 · Return trip
 
 - [x] Simulate both directions around the court, cancelled picking, cooking and reload. Use the ration in combat.

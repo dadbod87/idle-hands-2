@@ -1,3 +1,7 @@
+## December 16 · A problem with the judge’s coat
+
+In the first appeal, circle behind the raised paw and tug either red tail. Watch for the rush. In the first bout, tap the recovering bear twice for a return swing. Switch off Chalk guides in the field guide to fight by watching the bear. Back on the path, follow the enamel fruit signs to a harvest. Moonpool’s raised clasp now plays through the combat mixer.
+
 ## December 16 · Preserving the evidence
 
 Blackberries grow west of the Hollow and gold plums east. Try both in the workshop pan. Learn Contempt of tart to take a stronger oatcake into your next bout. The Bailiff has subpoenaed the spoon.

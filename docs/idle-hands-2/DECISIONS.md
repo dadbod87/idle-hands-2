@@ -1,5 +1,9 @@
 # Decision log
 
+## December 16 · Separate advice from hit resolution
+
+A local switch may hide the painted attack and chalk footprints. A threat at the character’s boots, the enemy’s stance, recovery, sound and the simulation remain available. An interrupted sweep must use real feet, facing, ownership and the same command as the accessible action. Keep the final appeal and lamp drill distinct.
+
 ## December 16 · Guard the route and the ration
 
 Use an additional obstacle only while planning a solo gathering trip between the verge and another stop. Check actual travel against the ordinary map and preserve manual movement. Fruit and recipes each use independent one-way marks. Derive shelf art and rank from valid prerequisites, and snapshot the food bonus when the next bout starts. A local marker cannot authorize a trade. A shared equivalent needs server-owned discovery and recipe records before giving gameplay credit.

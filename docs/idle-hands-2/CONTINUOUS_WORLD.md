@@ -1,5 +1,9 @@
 # A living world • permanent direction, December 15
 
+## December 16 · Preserve a deliberate tap
+
+An early tap on the recovering bear should wait for the same confirmed opening. Do not carry a buffered strike through a new encounter, a room change or time away. A fruit sign starts a real walk. Keep rewards conditional on arrival, including when another input interrupts the walk.
+
 ## December 16 · Walk around danger
 
 When a player chooses a gathering trip, avoid bringing them through a live arena. The Hollow uses a route-only exclusion for assisted trips with both endpoints outside the court. Manual movement can still cross into danger. Prove each direction, interrupted travel and the route out of the area before reusing this in a streamed region. Keep discovery state independent of rendered plants and award nothing until arrival.

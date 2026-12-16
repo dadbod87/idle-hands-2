@@ -1,3 +1,7 @@
+## December 16 · Reading the bear
+
+Playable source aaa4ed42 on feat/stormhart-footwork. See [December 16 evidence](evidence/IH2-248/DEC16.md#reading-the-bear) for touch recovery, the first appeal, optional chalk guides, return trails and the parry. Browser, restart and offline checks are separate. Hold consolidation until current evidence is reviewed.
+
 ## December 16 · From a hedge to the work bench
 
 [Combat, foraging and preserving evidence](evidence/IH2-248/DEC16.md) covers solo lens counters, lamp flowers, the woodland jury, the paired cord, three shelf jars and interaction sounds through 3dfbd12d. The personal pantry never grants shared goods. Joined Stormhart actions were checked with a pair in a local ten-seat rehearsal at 1fa6a5a2. The entire shard suite at 01c7f132 predates these features. IH2-248 still needs a first-time player.

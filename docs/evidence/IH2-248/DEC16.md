@@ -169,3 +169,17 @@ Five short synthesized activity cues cover the fruit pluck, crush, slice, wooden
 Nine mixer tests passed including independent mutes, warning survival and silent edges. Nine production browser journeys passed. Each of the three preserving runs logged the lengths of all five kitchen buffers starting. Peak magnitudes 0.108–0.170 for the eight source clips at 22,050 Hz. This does not measure perceived loudness.
 
 Recorded 540×840 offline browser runs with live game audio. The second Counterclerk cut includes the parry, cord and walking counter, 13.500 s video and 13.560 s audio. The second lens cut shows the jury, 8.703 and 8.760 s. Bramble to Bailiff walks from the safe posts through both crops, three jars, a return trip and a four-health recovery, 40.564 and 40.620 s. Chrome decoded and sought in all three. The starting profile had Inkwood access. The fights used existing pin or lens marks. No physical-device playtest.
+
+## Reading the bear
+
+The field guide’s Dodging and countering section can hide the chalk in the actual Hollow. Guides start on. The off setting removes the painted charge, sweep and footprints while keeping body cues and the danger sign at your boots. The preference is local and survives refresh when browser storage works. Separate Practice has its own controls.
+
+The first appeal now exposes two red coat tails. Move behind the raised paw and tap the bear or either tab as the clasps open. Space and the normal action use the same check. The opening runs from 910 to 200 ms before impact, requires a clear rear approach 0.58–1.65 tiles away, and interrupts only a sweep. The recovery gives the player 610 ms before the next rush can lock. A regular dodge still works. Final appeal, Mossward, win receipts and other residents’ bouts retain their rules.
+
+A direct second tap on the Bailiff used to start walking during the last 140 ms of rod recovery. Reproduced with emulated touch. The tap now queues the same single return swing as Space. Check the planted position before and after both taps and verify no queued walk. A successful first-bout finish sweeps back in gold. A Moonpool clasp return has a separate brass sound in the combat mix. A passive sash catch keeps its cloth sound.
+
+West and east fruit signs at the fork use the existing guided walk. The fruit is credited on arrival only. A picked trail loses its sign, and a picked plant attracts a bee. The signs are solo only.
+
+Automated checks on the way to aaa4ed42 included 114 Briar and guidance tests, nine parry and Double entry browser cases and four foraging checks. Six isolated touch and keyboard runs passed on the final combat path. Under concurrent CPU load, initial wall time limits expired even during a valid opening. Solo simulation advances at most 50 ms per frame. Wait for the presented room and use the confirmed opening and recovery. A separate assertion compared against a moving camera target to within 1.6 pixels. It now compares the exact planted position on both axes before and after two taps and checks for pending movement. No combat windows were lengthened for these tests.
+
+Private clip No-chalk-required.webm was captured from the extracted aaa4ed42 ZIP with chalk disabled, an existing Inkwood pass and no network. It includes a shoulder break, a chase, the next bout’s rear catch and a sidestep into a finishing counter. Decoded duration 14.763 seconds, audio 14.82 seconds, RMS 0.02194. The runner uses instrumented state to time inputs. This is not evidence of first-time comprehension.

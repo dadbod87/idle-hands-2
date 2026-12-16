@@ -1,5 +1,9 @@
 # December 15 · A trip worth making
 
+## December 16 · A second way past the paw
+
+Verified changes through aaa4ed42 include the actor-owned rear catch, direct recovery input, guidance toggle and foraging signs. Test in the main clearing. The separate practice tab is a different experience. Keep the passive sash, active clasp and two-claw cord distinct.
+
 ## December 16 · A second reason to walk home
 
 The fox and owl vote when a bout ends. Try the safe loop in either direction, bring both discoveries back to the copper pan and use the improved single ration on the next outing. Three recipes earn Keeper of the Lid. Three precise lens cuts crown a flowering lamp. Those professions have independent marks. The cord reversal in Double entry can earn an answer toward the existing Star. Shared Stormhart responds to the creature itself. The solo pantry, flowers and cord are not shared quest awards.

@@ -108,3 +108,21 @@ test('binding copies one earned leaf and follows the actual next clue across rel
  assert.equal(sewLeaf(store,stitches),false);
  assert.equal(data.get(bindingKey),'unknown');
 });
+
+import {calls,woodlandCall} from '../src/audio/inkwood-calls.ts';
+import {cueLane,effectChannel} from '../src/audio/world-sounds.ts';
+import {AUDIO_RATE} from '../src/design/audio-sketch.ts';
+test('each woodland visitor has its own quiet call away from footsteps and rewards',()=>{
+ const lengths=new Set<number>();
+ for(const cue of Object.values(calls)){
+  const wave=woodlandCall(cue,AUDIO_RATE);
+  const peak=wave.reduce((a,b)=>Math.max(a,Math.abs(b)),0);
+  lengths.add(wave.length);
+  assert.ok(peak>.008&&peak<.16);
+  assert.ok(Math.abs(wave[0])<.001&&Math.abs(wave.at(-1)!)<.001);
+  assert.equal(effectChannel(cue),'activity');
+  assert.notEqual(cueLane(cue),cueLane('gather'));
+  assert.notEqual(cueLane(cue),'footfall');
+ }
+ assert.equal(lengths.size,3);
+});

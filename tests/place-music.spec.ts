@@ -1094,3 +1094,29 @@ for(const muted of [false,true])test('one light latch per allotment crossing, bo
  await expect.poll(room).toBe('square');
  await expect.poll(heard).toEqual(muted?[]:[latch,latch]);
 });
+
+import {woodlandCall} from '../src/audio/inkwood-calls.ts';
+for(const muted of [false,true])test('Inkwood calls once on approach with saved mute '+muted,async({page})=>{
+ await instrument(page,muted);
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.addInitScript(()=>{
+  localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'trail',position:{x:11.8,y:15.3}}));
+  for(const mark of ['pass','trailhead','lookout','delivered','receipt'])localStorage.setItem('ih2:solo:unclaimed:v1:'+mark,'1');
+  localStorage.setItem('ih2:solo:field-sketches:v1',JSON.stringify({active:'fox',pages:[]}));
+ });
+ await ready(page);
+ const callFrames=woodlandCall('fox-chuff',AUDIO_RATE).length;
+ const count=async()=>((await evidence(page)).effects as number[]).filter(n=>n===callFrames).length;
+ const walk=async(x:number)=>{
+  const position=await page.evaluate(x=>(window as any).__pilot.screenPoint(x,15.3),x);
+  await page.locator('canvas').first().click({position});
+  await page.waitForFunction(x=>Math.abs((window as any).__pilot.snapshot().position.x-x)<.1,x,{timeout:4800});
+ };
+ expect(await count()).toBe(0);
+ await walk(10.8);await walk(11.8);await walk(10.8);
+ expect(await count()).toBe(muted?0:1);
+ await walk(13.8);await walk(10.8);
+ // Let the last call reach its audible beat, including the muted path.
+ await page.waitForTimeout(240);
+ expect(await count()).toBe(muted?0:2);
+});

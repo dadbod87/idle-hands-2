@@ -19,6 +19,7 @@ import {RUG_COUNTER} from './game/market-shelter.ts';
 import {RUGS,rugLock} from './game/workshop-rugs.ts';
 import {moleLink} from './ui/toll-mole.ts';
 import {bestiaryLink} from './ui/inkwood-bestiary.ts';
+import {calls as woodlandCalls} from './audio/inkwood-calls.ts';
 import {bindAtPress} from './ui/leaf-binding.ts';
 import {binding,bindingKey,trailInk,inkHint} from './game/leaf-binding.ts';
 import {sketchLink} from './ui/inkwood-wildlife.ts';
@@ -406,6 +407,7 @@ function refreshTracks(){
  scene.guideInk=townMode?null:trailInk(morningStorage);
  scene.trackedAnimal=readSketches(morningStorage)?.active??null;
 }
+scene.onAnimalCall=id=>music.cue(woodlandCalls[id]);
 scene.onAnimal=id=>{
  if(townMode||session.room!=='trail'||readSketches(morningStorage)?.active!==id)return false;
  const site=sightings[id].site;

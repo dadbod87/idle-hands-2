@@ -334,6 +334,7 @@ export class WorldScene extends Phaser.Scene {
   private stumpMole?:StumpMole;
   guideInk:TrailInk|null=null;
   private leafTrail?:LeafTrail;
+  onAnimalCall?:(id:Animal)=>void;
   onAnimal?:(id:Animal)=>boolean;
   trackedAnimal:Animal|null=null;
   private ford?:FordCurrent;
@@ -3551,6 +3552,10 @@ export class WorldScene extends Phaser.Scene {
     this.paintOrchardTags();
     const dx=this.session.position.x-before.x,dy=this.session.position.y-before.y;
     const moving=Math.hypot(dx,dy)>.00001;
+    if(this.room==='trail'&&this.visitorAnimal){
+      if(moving)this.visitorAnimal.notice(this.session.position,this.ambientMs,time);
+      if(this.visitorAnimal.callDue(time)&&!this.session.locked&&!document.hidden)this.onAnimalCall?.(this.visitorAnimal.id);
+    }
     if(moving)this.travelled+=Math.hypot(dx,dy)*TILE;
     this.facing=facingFor(dx,dy,this.facing);
     const duel=this.briarArt?this.briarView?.():null;

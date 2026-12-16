@@ -1,8 +1,33 @@
+import {FIELD_WEAPONS} from '../game/field-weapons.ts';
 import {BRIAR_HOLLOW,BRIAR_PRACTICE_POST,INKWOOD_BRIAR_PATH} from '../game/briar-hollow-room.ts';
+import type {BriarPracticeView} from '../game/briar-practice-protocol.ts';
+import {briarStrikeInReach} from '../game/briar-hollow.ts';
 import type {Room} from '../game/world.ts';
 
 export const safeTrailHint='You’re on the safe side. Cross the posts to spar with the Bailiff.';
 export const ringHint='Dodge onto the footprints. Step close to counter.';
+
+const firstHit='Diamonds by the paws. Hit now, then follow up.';
+const lastHit='One more. A gold notch queues it. Diamonds strike now.';
+const singleHit='Diamonds by the paws. Land one counter.';
+const closed='Guard returning. Get ready to dodge.';
+const closer='Step closer before the guard comes up.';
+const retry='Walk to the practice post to try again.';
+const retrySweep='Walk to the wide-sweep post to try again.';
+const orientation=new Set([safeTrailHint,ringHint,firstHit,lastHit,singleHit,closed,closer,retry,retrySweep]);
+
+// Never take the feedback line back from a print, reward or a guided walk.
+export function hollowHint(current:string,inside:boolean,view:BriarPracticeView|null,now:number){
+ if(!orientation.has(current))return current;
+ const field=view?.field;
+ if(field&&!field.health)return field.foe.variant?retrySweep:retry;
+ if(!inside)return safeTrailHint;
+ if(!field||field.foe.phase!=='opening'||now>=field.foe.until)return ringHint;
+ if((field.readyAt??0)>=field.foe.until)return closed;
+ if(!briarStrikeInReach(field.player,field.foe.position))return closer;
+ if(field.rematch||field.pairStep)return singleHit;
+ return field.foe.health<=FIELD_WEAPONS.rod.counter?lastHit:firstHit;
+}
 
 type Access={room:Room;shared:boolean;company:boolean;bridge:boolean;pumpworks:boolean;won:boolean};
 type Walk={room:Room;id:string;label:string;arrival:string};

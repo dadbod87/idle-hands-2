@@ -193,7 +193,7 @@ import {TownClient,TownUI,type TownSnapshot} from './ui/town.ts';
 import type { TownPlot } from './ui/town-client.ts';
 import {WorkshopUI,duration} from './ui/workshop.ts';
 import {contractPlan} from './design/housing-contract.ts';
-import {footworkGuide,safeTrailHint,ringHint} from './ui/footwork-guide.ts';
+import {footworkGuide,safeTrailHint,hollowHint} from './ui/footwork-guide.ts';
 import {fieldGuideContents} from './ui/field-guide.ts';
 import './ui/field-guide.css';
 const launchParams=new URLSearchParams(location.search);
@@ -3908,11 +3908,9 @@ scene.onFrame = () => {
   // Only replace the orientation line. Leave rewards, retries and
   // messages from the print press or the optional drill intact.
   if(session.room===BRIAR_HOLLOW&&!panel.open&&!session.locked&&scene.roomReady){
-   const current=feedback.textContent;
-   if(current===safeTrailHint||current===ringHint){
-    const next=inHollow(session.position)?ringHint:safeTrailHint;
-    if(next!==current)feedback.textContent=next;
-   }
+   const current=feedback.textContent??'';
+   const next=hollowHint(current,inHollow(session.position),briarView(),briarClock());
+   if(next!==current)feedback.textContent=next;
   }
   briarControls.paint();
   paintHomeOpening();

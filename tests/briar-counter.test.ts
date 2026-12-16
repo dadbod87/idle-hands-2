@@ -242,3 +242,21 @@ test('the paw marks show a viable follow-up, distinguish buffered and ready, and
   }
  }
 });
+
+import {hollowHint,ringHint,safeTrailHint} from '../src/ui/footwork-guide.ts';
+test('the orientation line follows the counter without replacing earned results or a walk',()=>{
+ const start=hollowHint(safeTrailHint,true,warning,920);
+ assert.equal(start,ringHint);
+ const first=hollowHint(start,true,open,1010);
+ assert.match(first,/Hit now/);
+ const second={...open,field:{...open.field,readyAt:1470,foe:{...open.field.foe,health:3}}};
+ const follow=hollowHint(first,true,second,1210);
+ assert.match(follow,/gold notch/);
+ assert.match(hollowHint(follow,true,{...open,field:{...open.field,rematch:true}},1310),/one counter/);
+ assert.match(hollowHint(follow,true,{...open,field:{...open.field,player:{x:16,y:11}}},1310),/closer/);
+ assert.match(hollowHint(first,true,{...open,field:{...open.field,readyAt:2680}},2410),/Guard returning/);
+ assert.equal(hollowHint(follow,true,second,2650),ringHint);
+ assert.equal(hollowHint(follow,false,second,1110),safeTrailHint);
+ assert.match(hollowHint(follow,true,{...open,field:{...open.field,health:0}},1310),/practice post/);
+ for(const note of ['Print hung','Walk to the press','Victory!'])assert.equal(hollowHint(note,true,open,1010),note);
+});

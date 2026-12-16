@@ -1,3 +1,7 @@
+## December 16 · Willow spring
+
+One optional chapter now ties the mail route and Pumpworks to a permanent solo restoration. See [afternoon checks](evidence/IH2-248/DEC16-PM.md). Town liberation and a complete campaign remain future work.
+
 ## December 16 · A safe walk back
 
 [Afternoon evidence](evidence/IH2-248/DEC16-PM.md) covers the cuff, Bramley, moving draws and the recovery shortcut. [Story and restoration](idle-hands-2/STORY_AND_RESTORATION.md) records permanent owner direction. A liberated town is still a design goal.

@@ -1,5 +1,9 @@
 # December 15 · A trip worth making
 
+## December 16 · Miri returns
+
+The Dry Address connects mail, combat, craft and a persistent service at Willow spring in solo play. The next restoration should show who moved back, how to help them and what they can do for a returning player.
+
 ## December 16 · A reason to come back
 
 Use [Story and restoration](STORY_AND_RESTORATION.md). The cuff connects exploration and crafting to moving shots. The bat makes packing active. The recovery route avoids the fight. All three are solo. Carry the effects of victories back to actual residents, jobs and usable services.

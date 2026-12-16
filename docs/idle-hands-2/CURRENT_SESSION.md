@@ -1,3 +1,7 @@
+## December 16 · A spring in the meadow
+
+Resume feat/stormhart-footwork at c38704d6 or newer. Read [afternoon evidence](../evidence/IH2-248/DEC16-PM.md) and [story direction](STORY_AND_RESTORATION.md). Try Journal → Story after a detour. Preserve the option to walk away, the player’s chosen stall and the shared Atlas ending. IH2-248 stays open. No merge or release.
+
 ## December 16 · After the detour
 
 Resume feat/stormhart-footwork at 0a2295c7 or newer. Check [afternoon evidence](../evidence/IH2-248/DEC16-PM.md). Read [Story and restoration](STORY_AND_RESTORATION.md) before scoping the next playable outcome. Preserve the shared ferry ending. Keep free travel, an optional story throughline, life after the ending and phased recovery of liberated towns as permanent requirements.

@@ -1,5 +1,9 @@
 # Decision log
 
+## December 16 · Restoration without a second quest save
+
+Derive the Journal lead from outcomes. Let prior victories count. Store only the new repairs, permanent choice and taught technique. Keep the pump running during optional rematches. Shared restoration still needs server authority and a policy for different personal story progress.
+
 ## December 16 · Permanent story direction
 
 Adopt [Story and restoration](STORY_AND_RESTORATION.md) for all regions. Preserve free roaming, a coherent optional story, a playable world after the ending, savings and lasting town recovery. Treat the proposed plot and settlement as design candidates.

@@ -1,3 +1,7 @@
+## December 16 · An address for running water
+
+Open the solo Journal to pick up Miri’s letter. Restore Willow spring at the Pumpworks, choose the stall you want in the meadow and ask her for a cooking lesson. Try the glaze on a jam lure in Briar Hollow.
+
 ## December 16 · Bramley takes the late shift
 
 Turn a waxed cuff for movement or speed, walk straight from recovery to lost property, or challenge a fruit bat to finish a wrapping parcel. Solo changes only.

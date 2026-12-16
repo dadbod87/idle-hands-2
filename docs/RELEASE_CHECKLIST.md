@@ -1,3 +1,8 @@
+## December 16 · The dry address
+
+- [x] Reopen a pre-chapter offline save, restore the wheel, meet Miri and test the learned glaze in the Hollow. Check three sizes in Chromium.
+- [ ] Test uncoached story discovery and real-device steering. Protect shared progression before opening a restoration to multiple residents.
+
 ## December 16 · After the detour
 
 - [x] Exercise orchard replay protection, mobile draw, loss and satchel pickup in solo Chromium.

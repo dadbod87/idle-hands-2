@@ -1,5 +1,9 @@
 # A living world • permanent direction, December 15
 
+## December 16 · Willow spring
+
+The approach stays on the square map. Rebuild the wheel, awning, resident and water from durable local state when returning. The Pumpworks entrance shares that approach and retains its separate underground room. Respect per-player visibility and never use whether a sprite exists to award progress.
+
 ## December 16 · Persist the town beyond its viewport
 
 Follow [Story and restoration](STORY_AND_RESTORATION.md). Keep site phases independent of chunk presence. Verify the last defender and project contributions against durable state, then rebuild scenery, routes and services on return. Make late joins, retries and optional rematches safe.

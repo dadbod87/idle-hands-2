@@ -72,6 +72,7 @@ import type {Clock} from '../game/inkwood-clock.ts';
 import {squareFront} from './SquareFront.ts';
 import {paintShiftBell} from '../art/shift-bell.ts';
 import {RUGS,type Rug} from '../game/workshop-rugs.ts';
+import {drawFit,type Cuff} from '../game/waxed-cuff.ts';
 import {canDrawOnReed} from '../game/spring-reed.ts';
 import {paintReed,ventJet,hopperOpening,drawLanding,hopperStride,hopperFlight,hopperTell,drawHopperTell} from './HopperTell.ts';
 import {HopperFall,hopperContact} from './HopperFall.ts';
@@ -296,6 +297,9 @@ export class WorldScene extends Phaser.Scene {
   onMole?:()=>boolean;
   bankRun?:BankRun;
   sash:0|1|2=0;
+  cuff:Cuff|null=null;
+  private cuffView?:Phaser.GameObjects.Graphics;
+  private cuffDesign='';
   private sashView?:Phaser.GameObjects.Graphics;
   private sashDesign='';
   tidePin=false;starPin=false;
@@ -1937,7 +1941,7 @@ export class WorldScene extends Phaser.Scene {
        kit&&motion&&hopperFlank(motion,this.session.position,kit,state.weaponPractice?.[kit])?
         (this.session.position.x<feet.x?-1:1):0;
       const reed=kit==='bow'&&state&&!state.overtime&&!this.session.sharedPumpworks&&motion&&
-        (encounter?.draw?.reed||!encounter?.draw&&canDrawOnReed(motion,this.session.position,state.weaponPractice?.bow));
+        (encounter?.draw?.reed||!encounter?.draw&&canDrawOnReed(motion,this.session.position,state.weaponPractice?.bow,drawFit(this.cuff).seconds));
       this.finSide=reed?(this.session.position.x<feet.x?1:-1):side;
       drawHopperTell(gills,tell,side);
       if(reed)paintReed(gills,this.finSide,-1,reduced);
@@ -2075,7 +2079,7 @@ export class WorldScene extends Phaser.Scene {
     if(draw){
       const px=(draw.from.x+.5)*TILE,py=(draw.from.y+.5)*TILE-45;
       ink.fillStyle(0x31473c,1).fillRoundedRect(px-15,py-3,30,7,2);
-      ink.fillStyle(0xffe6a6,1).fillRect(px-13,py-1,26*(1-draw.remaining/BOW_DRAW_SECONDS),3);
+      ink.fillStyle(0xffe6a6,1).fillRect(px-13,py-1,26*(1-draw.remaining/(draw.seconds??BOW_DRAW_SECONDS)),3);
     }
     const bowShot=encounter?.shot;
     if(bowShot){
@@ -2090,7 +2094,7 @@ export class WorldScene extends Phaser.Scene {
       ink.lineStyle(2,0xffe4a1,alpha).lineBetween(sx,sy,ex,ey);
       ink.fillStyle(0xffe4a1,alpha).fillCircle(ex,ey,3);
     }
-    this.fieldBow?.setRotation(!reduced&&draw?-handedness*.34*(1-draw.remaining/BOW_DRAW_SECONDS):0);
+    this.fieldBow?.setRotation(!reduced&&draw?-handedness*.34*(1-draw.remaining/(draw.seconds??BOW_DRAW_SECONDS)):0);
     const pulse=encounter?.pulse;
     if(pulse){
       const fraction=1-Math.min(1,Math.max(0,pulse.until-performance.now())/STAFF_PULSE_MS);
@@ -2425,7 +2429,7 @@ export class WorldScene extends Phaser.Scene {
     this.moths=undefined;
     this.briarGate=undefined;this.briarGarland=undefined;this.guildCloth=undefined;
     this.gulls=undefined;
-    this.ford=undefined;this.scouting=false;this.teaCase=undefined;this.visitorAnimal=undefined;this.leafTrail=undefined;this.stumpMole=undefined;this.moleArt=undefined;this.moleRun=undefined;this.trailSeals.clear();this.parcelNest=undefined;this.nightCourier=undefined;this.caveArt=undefined;this.bankRun=undefined;this.tideBrooch=undefined;this.sashView=undefined;this.sashDesign='';this.stamp=undefined;
+    this.ford=undefined;this.scouting=false;this.teaCase=undefined;this.visitorAnimal=undefined;this.leafTrail=undefined;this.stumpMole=undefined;this.moleArt=undefined;this.moleRun=undefined;this.trailSeals.clear();this.parcelNest=undefined;this.nightCourier=undefined;this.caveArt=undefined;this.bankRun=undefined;this.tideBrooch=undefined;this.cuffView=undefined;this.cuffDesign='';this.sashView=undefined;this.sashDesign='';this.stamp=undefined;
     if(this.room!==MOONPOOL&&!isLowerRoom(this.room)&&this.room!==BRIAR_HOLLOW)image(this.room==='neighborhood'?'connected-streets':this.room==='square'?'variety-town-terrain':this.room==='garden'?'garden-ground':this.room==='lodging'?'lodging-rented-room':this.room==='trail'?TRAIL_ART.ground:this.room==='glasshouse'?'glasshouse-interior':this.room==='pumpworks'?'pumpworks-floor':this.room==='mossbank'?'mossbank-ground':this.room==='hidden-valley'?'valley-ground':this.room.startsWith('home')?homeGround:'ground-workshop',0,0,-1000);
     const markSign=<T extends Phaser.GameObjects.Text|Phaser.GameObjects.Image>(sign:T)=>{
       this.flightSigns.push(sign);
@@ -3878,6 +3882,22 @@ export class WorldScene extends Phaser.Scene {
     const propDepth=y+(this.facing==='north'?-.25:1);
     this.placeHandProp(this.soundingRod,handX,y-3,propDepth,leftHand);
     this.placeHandProp(this.fieldBow,handX,y-5,propDepth,leftHand);
+    if(this.cuff?.state==='worn'&&!this.resting&&this.actor.visible){
+      const band=this.cuffView??=this.add.graphics();
+      const signature=this.cuff.face+this.cuff.quality;
+      if(signature!==this.cuffDesign){
+        this.cuffDesign=signature;
+        const swift=this.cuff.face==='swift',trim=this.cuff.quality===2?0xffe297:0xc38954;
+        band.clear().fillStyle(0x202332).fillRoundedRect(-6,-5,12,10,3);
+        band.fillStyle(swift?0xa8511b:0x156557).fillRect(-5,-4,10,8);
+        band.fillStyle(trim).fillRect(-5,-4,10,1).fillRect(-5,3,10,1);
+        band.fillStyle(swift?0xffc357:0x63dec5).fillEllipse(0,0,6,6);
+        band.fillStyle(0xfffbe5).fillCircle(-1,-1,1);
+      }
+      const side=leftHand?-1:1;
+      band.setPosition(x+side*12,y-19+(moving&&!reduced?this.frame%2:0)).setRotation(-side*.24)
+       .setVisible(true).setDepth(y+1.12);
+    }else this.cuffView?.setVisible(false);
     this.placeHandProp(this.fieldStaff,handX,y-1,propDepth,leftHand);
     this.placeHandProp(this.fieldBlade,handX,y-3,propDepth,leftHand);
     const practiceGear=this.pumpworksState?.();

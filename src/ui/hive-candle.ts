@@ -92,7 +92,14 @@ export function candleLink(h:PanHost){
    if(n<6){turn(n+1);return;}
    const ok=apply(n);
    action.remove();
-   if(ok)roll(g,n,true);
+   if(ok){
+    roll(g,n,true);
+    if(h.nell){
+     const link=document.createElement('button');link.type='button';
+     link.textContent='Visit Nell · Weave a waxed cuff for the field bow';
+     link.onclick=h.nell;controls.append(link);
+    }
+   }
    note.textContent=ok?'Honey moths visit your bench and mark ripe fruit in Briar Hollow. One has requested a salary.':'Check the shelf and reopen the bench. No extra candle was made.';
    note.tabIndex=-1;note.focus();
   };

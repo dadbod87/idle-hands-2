@@ -1,3 +1,4 @@
+import {cuffLesson} from './waxed-cuff.ts';
 import {readSash,type Sash} from '../game/rootglass-sash.ts';
 import {bestMoves,finishWeave,lessonLock,shiftBand,solved,startWeave,threadQuality,weaves,weaving,
  type LoomAccess,type Pattern,type ThreadStore,type Weave} from '../game/loom.ts';
@@ -26,6 +27,8 @@ function swatch(sample:HTMLImageElement,fine:boolean){
 export function weavingDesk(h:LoomHost){
  const desk=document.createElement('section');desk.className='loom-desk';
  const {rank,title,perfect}=weaving(h.store);
+ const offcut=cuffLesson(h);
+ if(offcut)desk.append(offcut);
  desk.append(line('Weaving '+rank+' / 3 · '+title+' · '+perfect+' fine'));
  for(const pattern of weaves){
   const {id,name}=pattern,q=threadQuality(h.store,id),lock=lessonLock(h.store,id,h.access());
@@ -140,6 +143,9 @@ export function play(h:LoomHost,pattern:Pattern){
    frame.insertBefore(next,fit);
   }
   h.refreshSash();
+  if(pattern.id==='shuttle'){
+   const offcut=cuffLesson(h);if(offcut)frame.insertBefore(offcut,fit);
+  }
   if(skill.perfect===3)frame.insertBefore(line('“Look up on your way out. I hung your colors over the market.”'),fit);
   if(pattern.id==='burrow'){
    const sash=readSash(h.store);

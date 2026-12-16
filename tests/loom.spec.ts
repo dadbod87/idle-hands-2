@@ -142,3 +142,57 @@ test('Nell’s shuttle moves a single notch across a wrap and stops for reduced 
  expect(await shift()).toEqual([]);
  await expect(band.locator('button').first()).toHaveAccessibleName(/1 left/);
 });
+
+for(const width of [320,667,1280])test('Weave once, reverse the waxed cuff and keep one after reload · '+width,async({browser,baseURL},info)=>{
+ const p=await browser.newPage({hasTouch:true,viewport:{width,height:width===320?640:width===667?375:800},reducedMotion:width===320?'reduce':'no-preference'});
+ const errors:string[]=[];p.on('pageerror',e=>errors.push(e.message));
+ try{
+  const ready=()=>p.waitForFunction(()=>(window as any).__pilot?.metrics()?.ready);
+  const press=async(name:string)=>{
+   const b=p.getByRole('button',{name,exact:true});
+   if(width===1280)await b.press('Enter',{timeout:4500});else await b.tap({timeout:4500});
+  };
+  const shot=(name:string)=>p.screenshot({path:info.outputPath(name+'.png')});
+  await p.addInitScript(()=>{
+   if(localStorage.getItem('ih2:pilot-position:v1'))return;
+   localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'square',position:{x:89,y:25}}));
+   localStorage.setItem('ih2:solo:briar:v1:comb','1');
+   localStorage.setItem('ih2:solo:preserves:v1:wax','lit');
+  });
+  await p.goto(baseURL+'/');await ready();await p.tap('#interact');
+  await expect(p.getByRole('button',{name:'Weave a waxed cuff'})).toHaveCount(0);
+  await press('Weave Flying shuttle');
+  for(const [i,v] of weaves[0].bands.entries())await p.locator('.loom-band').nth(i).locator('button').nth(v>0?0:1).tap();
+  await press('Weave a waxed cuff');
+  await press('Teal thread');
+  await expect(p.locator('.wax-loom')).toContainText('Try amber');
+  await press('Amber thread');
+  await press('Close panel');await p.reload();await ready();await p.tap('#interact');
+  await press('Weave a waxed cuff');
+  await expect(p.locator('.wax-loom')).toContainText('0 of 4');
+  for(const thread of ['Amber','Teal','Teal','Amber'])await press(thread+' thread');
+  await shot('faces');
+  await press('Swift stitch · 250 ms draw');
+  await expect(p.locator('.wax-loom')).toContainText('Waxed cuff worn');
+  await press('Close panel');
+  await p.waitForTimeout(350);await shot('worn');
+  const bag=async()=>{await p.tap('#bag');await p.tap('[data-bag-pocket=equipment]');};
+  await bag();
+  const card=p.locator('.cuff-card'),layer=p.locator('.bag-paper-portrait [data-outfit-layer=waxed-cuff]');
+  await expect(layer).toBeVisible();
+  await expect(card).toContainText('250 ms');
+  await card.scrollIntoViewIfNeeded();await shot('gear');
+  expect(await card.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
+  await press('Turn to walking stitch');
+  await expect(card).toContainText('2.2 tiles');
+  await press('Store the Waxed cuff');await expect(layer).toHaveCount(0);
+  await press('Wear the Waxed cuff');await expect(layer).toBeVisible();
+  await p.reload();await ready();await bag();
+  await expect(card).toContainText('Walking stitch · Worn');
+  await expect(layer).toHaveCount(1);
+  expect(await p.evaluate(()=>localStorage.getItem('ih2:solo:preserves:v1:wax'))).toBe('lit');
+  await press('Close panel');await p.tap('#interact');
+  await expect(p.getByRole('button',{name:'Weave a waxed cuff'})).toHaveCount(0);
+  expect(errors).toEqual([]);
+ }finally{await p.close();}
+});

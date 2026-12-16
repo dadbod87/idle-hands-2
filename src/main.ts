@@ -6,6 +6,8 @@ import {picnicStop,boardNames,knowsChorus,rememberChorus,chorusKey} from './game
 import {POND_NOTES} from './audio/pond-bells.ts';
 import {foundDace,glints} from './game/lantern-dace.ts';
 import {tidePresentation} from './ui/tide-pin.ts';
+import {wildComb} from './game/hollow-hive.ts';
+import {changeCuff,readCuff,type Cuff} from './game/waxed-cuff.ts';
 import {readSash,wearSash,type Sash} from './game/rootglass-sash.ts';
 import {bridgeCrossing} from './game/door-approach.ts';
 import {ReturnPost,besideSkiff,postmarked,postmarkKey} from './game/return-post.ts';
@@ -443,7 +445,7 @@ if(localHollow){
   });
  };
  scene.onFruit=patch=>goNamedDestination(BRIAR_HOLLOW,patch.id,()=>forage(patch));
- window.addEventListener('storage',e=>{if(!e.key||e.key.startsWith(preservesKey)){refreshJars();wakeRender();}});
+ window.addEventListener('storage',e=>{if(!e.key||e.key.startsWith(preservesKey)||e.key===wildComb){refreshJars();refreshSash();wakeRender();}});
 }
 function refreshTracks(){
  scene.moleAtStump=!!readParcel(morningStorage)?.has('receipt');
@@ -497,7 +499,13 @@ function refreshTea(){
  const round=readRound(morningStorage);
  session.setTeaTin(teaTin(round));scene.setTeaRound(round);
 }
+function adjustCuff(item:Cuff,action:'turn'|'wear'){
+ if(townMode||!changeCuff(morningStorage,item,action))return false;
+ refreshSash();wakeRender();music.cue('equip');
+ return true;
+}
 function refreshSash(){
+ scene.cuff=townMode?null:readCuff(morningStorage);
  scene.masterWeaver=!townMode&&weaving(morningStorage).perfect===3;
  const sash=townMode?null:readSash(morningStorage);
  scene.sash=sash?.state==='worn'?sash.quality:0;
@@ -1651,6 +1659,7 @@ const atTrainingBench=()=>session.room==='workshop'&&session.nearby()?.id==='ben
 const atFieldStation=(place:PumpworksPlace)=>place==='training'?atTrainingBench():session.stops.some(stop=>fieldStations[stop.id]===place&&session.canInspect(stop));
 let openRecovery=!!(fieldSave?.ok&&fieldSave.state.recovering);
 const pumpworks=createPumpworks({
+ cuff:()=>scene.cuff,
  steering:()=>scene.travelDirection(),
  stepStarted:()=>{
   if(!placeWalk&&!namedWalk)return;
@@ -1869,6 +1878,7 @@ function readPaperDoll():PaperDollView{
  const depths=town?.depthsView?.room===session.room?town.depthsView:undefined;
  const tide=!townMode?sealState(morningStorage):null;
  const sash=!townMode?readSash(morningStorage):null;
+ const cuff=!townMode?readCuff(morningStorage):null;
  const vest=state?equippedArmor(state):null;
  const weapon=depths?depths.weapon:state?equippedFieldWeapon(state):null;
  const maxHealth=depths?.maxHealth??trainingHealth(state?.training);
@@ -1885,6 +1895,7 @@ function readPaperDoll():PaperDollView{
   cape:scene.rainCape,
   boots:scene.mosswalkBoots,bankGrip:!townMode&&scene.mosswalkBoots,
   pin:scene.waterlinePin,
+  cuff:cuff?{...cuff,change:()=>adjustCuff(cuff,'wear'),turn:()=>adjustCuff(cuff,'turn')}:undefined,
   sash:sash?{...sash,change:()=>changeSash(sash)}:undefined,
   lens:scene.travelLens??undefined,
   tidePin:tide?{state:tide,star:starEarned(morningStorage),change:changeTidePin}:undefined,
@@ -1928,6 +1939,7 @@ const rugs={
 function showWorkshopDecor(journal:boolean){
  if(townMode)return;
  preserveLink({body,storage:morningStorage,open:openPanel,atBench:atWorkshopBench,
+  nell:()=>goNamedDestination('square',RUG_COUNTER.id,rugCounter),
   outing:session.room==='workshop'?()=>goNamedDestination('trail',INKWOOD_BRIAR_PATH.id):undefined,
   home:()=>goNamedDestination('workshop','bench',()=>{
    if(atWorkshopBench()){feedback.textContent='The pan is warm.';openPanel('Preserving');showWorkshopDecor(false);}

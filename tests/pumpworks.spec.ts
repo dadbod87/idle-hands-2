@@ -1978,11 +1978,17 @@ for(const [width,side] of [[360,1],[667,-1],[1280,1]] as const){
  });
 }
 
-for(const mode of ['touch','keyboard','cancel'])test('Spring reed before takeoff · '+mode,async({browser},info)=>{
- const touch=mode==='touch';
+for(const mode of ['touch','keyboard','cancel','stride','swift'])test('Spring reed before takeoff · '+mode,async({browser},info)=>{
+ const touch=mode==='touch'||mode==='stride';
  const page=await browser.newPage({hasTouch:touch,viewport:touch?{width:320,height:640}:{width:1280,height:800},reducedMotion:touch?'reduce':'no-preference'});
  try{
-  await page.addInitScript(()=>{
+  await page.addInitScript(face=>{
+   if(face==='stride'||face==='swift'){
+    localStorage.setItem('ih2:solo:loom:v1:shuttle:2','1');
+    localStorage.setItem('ih2:solo:briar:v1:comb','1');
+    localStorage.setItem('ih2:solo:preserves:v1:wax','cool');
+    localStorage.setItem('ih2:solo:loom:v1:waxed-cuff',face+'/worn');
+   }
    localStorage.setItem('ih2:world-effects','off');
    localStorage.setItem('ih2:local-music','off');
    if(localStorage.getItem('ih2:pumpworks:v1'))return;
@@ -1991,7 +1997,7 @@ for(const mode of ['touch','keyboard','cancel'])test('Spring reed before takeoff
     version:1,revision:1,health:8,rod:'packed',bow:'equipped',oatcake:'packed',satchel:'carried',
     fight:{health:9},recovering:false,cleared:false,reported:false,rematch:false,
    }));
-  });
+  },mode);
   await page.goto('/?sky-study=1&phase=day&weather=clear');
   await page.addStyleTag({content:'.pump-readout,#feedback{visibility:hidden!important}'});
   const point=async(x:number,y:number)=>page.evaluate(({x,y})=>{
@@ -2007,6 +2013,12 @@ for(const mode of ['touch','keyboard','cancel'])test('Spring reed before takeoff
   const reed=await point(17.15,7.13);
   if(touch)await page.touchscreen.tap(reed.x,reed.y);else await page.keyboard.press('Space');
   await expect.poll(async()=>(await read(page))?.combat.draw?.practice,{intervals:[16],timeout:290}).toBe(false);
+  if(mode==='swift')expect((await read(page))?.combat.draw).toMatchObject({seconds:.25,radius:.18});
+  if(mode==='stride'){
+   expect((await read(page))?.combat.draw).toMatchObject({seconds:.38,radius:2.2});
+   const side=await point(15.6,11.15);
+   await page.touchscreen.tap(side.x,side.y);
+  }
   if(mode==='cancel'){
    await page.keyboard.down('ArrowLeft');
    await page.waitForTimeout(190);
@@ -2025,6 +2037,7 @@ for(const mode of ['touch','keyboard','cancel'])test('Spring reed before takeoff
   const hit=(await read(page))!;
   expect(hit.combat.hopper).toMatchObject({phase:'recover',counterUsed:true,reedSplit:1,aim:null});
   expect(hit.state.health).toBe(8);
+  if(mode==='stride')expect(hit.position.x).toBeLessThan(15.8);
   expect(hit.walking).toBe(false);
   await page.screenshot({path:info.outputPath('split.png')});
   if(touch)await page.touchscreen.tap(reed.x,reed.y);else await page.keyboard.press('Space');

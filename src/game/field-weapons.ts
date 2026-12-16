@@ -55,6 +55,6 @@ export function wieldWeapon(gear:FieldLoadout,weapon:FieldWeapon):FieldLoadout{
 export const STAFF_PUSH=.9;
 export const STAFF_PULSE_MS=300;
 export type StaffPulse={from:Point;to:Point;until:number};
-export type BowDraw={from:Point;remaining:number;practice:boolean;reed?:boolean};
+export type BowDraw={from:Point;remaining:number;practice:boolean;reed?:boolean;seconds?:number;radius?:number};
 export type BowTrace={from:Point;to:Point;until:number};
 export type RodSweep={from:Point;to:Point;until:number};

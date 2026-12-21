@@ -2,6 +2,7 @@ import type Phaser from 'phaser';
 import {BEACH,onSignalBeach,MARKS,QUAY_FORK,QUAY_ROAD,STEPS,TIDE_MARKS,type Mark} from '../game/quay.ts';
 import {TILE} from '../game/world.ts';
 
+import type {GlassProgress} from '../game/salt-glass.ts';
 type Scene=Phaser.Scene;
 type Label=(x:number,y:number,value:string)=>Phaser.GameObjects.Text;
 export function coastPost(scene:Scene,label:Label){
@@ -14,6 +15,7 @@ export function coastPost(scene:Scene,label:Label){
 // the camera, avatar position or presence of another resident.
 export class Bellwether{
  private panes:Phaser.GameObjects.Graphics;
+ private glass:Phaser.GameObjects.Image[];
  private lamp:Phaser.GameObjects.Graphics;
  private beam:Phaser.GameObjects.Graphics;
  private surf:Phaser.GameObjects.Graphics;
@@ -38,6 +40,8 @@ export class Bellwether{
   at('bollard',893,263,382);
   at('shed',372,197,366);
   at('iona',438,309,382);
+  this.glass=[at('beach-glass',22,247,294),at('beach-glass',943,322,390)];
+  for(const piece of this.glass)piece.setDisplaySize(46,48);
   this.marks={
    wall:label(2.78,7,'Red line').setDepth(293),
    lamp:label(16,7.07,'Iona · lamp shop').setDepth(369),
@@ -76,7 +80,9 @@ export class Bellwether{
   this.guest=scene.add.image(600,593,'quay-secretary').setOrigin(.5,.82).setDepth(-948).setVisible(false);
   this.paint([]);
  }
- paint(saved:readonly Mark[]){
+ paint(saved:readonly Mark[],glass?:GlassProgress){
+  this.glass[0].setVisible(!!glass?.lit&&!glass.amber);
+  this.glass[1].setVisible(!!glass?.lit&&!glass.sea);
   this.lit=saved.length===3;
   this.beam.setVisible(this.lit);this.lamp.setVisible(this.lit);
   const titles={wall:'Red line',rope:'Mooring',lamp:'Iona · lamp shop'};

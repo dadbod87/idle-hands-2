@@ -43,6 +43,7 @@ import {WorkshopOwl} from './WorkshopOwl.ts';
 import {prepareGarden} from './WorkshopLight.ts';
 import {ThresholdDoor} from './ThresholdDoor.ts';
 import {boardingArt,joineryArt,headingOutside} from '../game/door-approach.ts';
+import type {GlassProgress} from '../game/salt-glass.ts';
 import {watchCrossing,type CrossingSample} from '../ui/room-crossing.ts';
 import {workshopRank} from '../game/workshop-trades.ts';
 import {GardenWren} from './GardenWren.ts';
@@ -2258,9 +2259,13 @@ export class WorldScene extends Phaser.Scene {
   ringShore(){this.coast?.ring();}
   shoreVisitor(until:number){this.coast?.visit(until);}
   private shoreMarks:readonly Mark[]=[];
-  setTideMarks(saved:readonly Mark[]){
+  private saltGlass?:GlassProgress;
+  private sunrise?:Phaser.GameObjects.Container;
+  setTideMarks(saved:readonly Mark[],glass:GlassProgress){
+    this.saltGlass=glass;
+    this.sunrise?.setVisible(glass.made);
     this.shoreMarks=saved;
-    this.coast?.paint(saved);
+    this.coast?.paint(saved,glass);
   }
   mossbankSurvey?:()=>MossbankSurvey|null;
   private mossbankMarks?:{windrow:Phaser.GameObjects.Text;flume:Phaser.GameObjects.Text};
@@ -2294,7 +2299,7 @@ export class WorldScene extends Phaser.Scene {
     const loadRoomArt=(key:string,url:string)=>this.queueRoomArt(key,url);
     if(companionRoom(room)&&this.coastalFriend)loadFriends(loadRoomArt);
     if(room==='quay'){
-      for(const id of ['strand','flood','shed','bollard','iona','answer','secretary'])loadRoomArt('quay-'+id,'/art/quay/'+id+'.svg');
+      for(const id of ['strand','flood','shed','bollard','iona','answer','secretary','beach-glass'])loadRoomArt('quay-'+id,'/art/quay/'+id+'.svg');
     }
     if(room==='mossbank'&&!this.session.hasLodging)loadRoomArt('quay-waypost','/art/quay/waypost.svg');
     const regionalArt=this.loadingRoom==='mossbank'?['ground','sawmill','alder','fir','wren','ripple',this.session.hasLodging?'road-west':'road-inkwood']
@@ -2363,6 +2368,7 @@ export class WorldScene extends Phaser.Scene {
       }
     }
     if(room==='workshop'){
+      if(this.saltGlass?.made)loadRoomArt('quay-salt-glass','/art/quay/salt-glass.svg');
       for(const icon of Object.values(HOME_ART.materials))loadRoomArt(icon,homeItemArt(icon));
     }
     if(this.loadingRoom==='workshop'){
@@ -2509,7 +2515,7 @@ export class WorldScene extends Phaser.Scene {
       this.requestedHomeArt.clear();
       this.requestedHomeFurniture.clear();
     });
-    this.coast=undefined;
+    this.coast=undefined;this.sunrise=undefined;
     this.mossbankMarks=undefined;
     this.mossbankWren=undefined;this.mossbankValleySign=undefined;this.mossbankRipples=[];
     this.steam=undefined;
@@ -2803,7 +2809,7 @@ export class WorldScene extends Phaser.Scene {
     } else if(this.room==='quay'){
       this.coast=new Bellwether(this,label);
       this.woodlandSigns.push(...this.coast.signs);
-      this.coast.paint(this.shoreMarks);
+      this.coast.paint(this.shoreMarks,this.saltGlass);
     } else if(this.room==='mossbank') {
       if(!this.session.hasLodging)this.woodlandSigns.push(coastPost(this,label));
       const point=(id:string)=>MOSSBANK_STOPS.find(stop=>stop.id===id)!.point;
@@ -3135,6 +3141,28 @@ export class WorldScene extends Phaser.Scene {
         this.paintRug();
       }
       image('bench',3*TILE,3*TILE,5*TILE).setDisplaySize(5*TILE,3*TILE);
+      if(this.saltGlass?.made&&this.textures.exists('quay-salt-glass')){
+        const glow=this.add.graphics();
+        for(const size of [71,58,46,35,29]){
+          glow.fillStyle(0xffc453,.10).fillCircle(0,4,size);
+          glow.fillStyle(0xffe7a0,.10).fillEllipse(-16,54,size*2.2,size*.65);
+        }
+        // A brass crook attached to the bench, with a hanging cap and finial.
+        const brass=0xe3a651,edge=0x423331;
+        for(const [width,color] of [[8,edge],[4,brass]]){
+          glow.lineStyle(width,color).lineBetween(-26,16,-26,-37);
+          glow.lineBetween(-26,-37,0,-37).lineBetween(0,-37,0,-28);
+        }
+        glow.fillStyle(edge).fillCircle(-26,-37,6).fillCircle(0,-30,5);
+        glow.fillStyle(0xffcf74).fillCircle(-26,-37,3);
+        glow.fillStyle(edge).fillTriangle(-26,-19,0,-33,26,-19);
+        glow.fillStyle(brass).fillTriangle(-18,-21,0,-29,18,-21);
+        glow.fillStyle(edge).fillRoundedRect(-22,-21,44,45,4).fillCircle(0,26,5);
+        glow.fillStyle(0xfed484).fillRoundedRect(-23,-22,46,4,2).fillRoundedRect(-22,21,44,4,2);
+        glow.fillStyle(brass).fillCircle(0,26,2.5);
+        const sun=this.add.image(0,1,'quay-salt-glass').setDisplaySize(40,40);
+        this.sunrise=this.add.container(8.35*TILE,4.48*TILE,[glow,sun]).setDepth(5*TILE+1);
+      }
       this.benchTray=new BenchTray(this,5.5*TILE,4.96*TILE,5*TILE+2);
       this.benchPiece=this.add.image(4.75*TILE,3.48*TILE,HOME_ART.materials.timber).setDepth(5*TILE+1).setVisible(false);
       this.benchCard=wayplate(this,6.4*TILE,3.1*TILE,'Work bench',false,{},6*TILE+2);
@@ -3676,7 +3704,7 @@ export class WorldScene extends Phaser.Scene {
     millPaint:['pumpworks-sidelight','pumpworks-millpond'].filter(key=>this.textures.exists(key)).length,
     cavePaint:['moonpool-basalt','moonpool-basin'].filter(key=>this.textures.exists(key)).length,
     trailPaint:['inkwood-ridge','inkwood-verge'].filter(key=>this.textures.exists(key)).length,
-    benchMark:this.benchTray?.visibleMark??0,landingOffset:this.landingOffset,crossing:this.lastCrossing??null,doorOpening:this.thresholds.reduce((v,d)=>Math.max(v,d.opening),0),
+    saltGlass:this.sunrise?.visible??false,benchMark:this.benchTray?.visibleMark??0,landingOffset:this.landingOffset,crossing:this.lastCrossing??null,doorOpening:this.thresholds.reduce((v,d)=>Math.max(v,d.opening),0),
     gardenFlowers:this.borderFlowers.length,wrenBed:this.gardenWren?.bed??null,guideInk:this.leafTrail?.kind??null,ram:this.ram??null,sheep:this.sheep,hoof:this.ramWalk?.spot??null,ramFree:this.ramFree,ivo:this.ivo,homeSong:this.hung,sounding:this.sounding,volley:this.volley??null,moleRun:this.moleRun??null,bankRun:this.bankRun??null,carryingPearl:!!this.pearlCase?.visible,tidePin:!!this.tideBrooch?.visible,starPin:this.starPin&&!!this.tideBrooch?.visible,sash:this.sashView?.visible?this.sash:0,
     fineRug:!!this.rugTrim?.visible,steering:!!this.fieldSteering,waveFrame:gestureFrame(this.actor),
     peerWaveFrames:[...this.residentViews.values()].map(view=>gestureFrame(view.image)).filter(frame=>frame>=0),

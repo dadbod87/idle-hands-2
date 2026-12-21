@@ -1,3 +1,4 @@
+import {glassProgress} from '../src/game/salt-glass.ts';
 import assert from 'node:assert/strict';
 import {existsSync} from 'node:fs';
 import {mkdir} from 'node:fs/promises';
@@ -454,6 +455,68 @@ async function play(){
      if(i<2)await button({wall:'West · red line',rope:'East · mooring',lamp:'Middle · Iona'}[order[i+1]]);
     }
     await shot('answer');
+    if(process.env.IH2_QUAY_SHADE==='1'){
+     const read=async()=>glassProgress((await snapshot()).quest.awarded);
+     assert(!(await read()).made);
+     await button('Make a salt-glass shade');
+     await p.locator('.glass-picture img').evaluate(img=>img.decode());
+     const choice=async label=>{
+      const b=p.getByRole('button',{name:label,exact:true});
+      await b.waitFor({timeout:18000});return b;
+     };
+     if(width===320){
+      await (await choice('Pick up amber glass')).waitFor();
+      await shot('glass');
+      await button('Pick up amber glass');
+      await choice('East · glass at the mooring');
+      await p.waitForFunction(()=>document.querySelector('.salt-glass')?.textContent.includes('Amber glass saved'));
+      assert((await read()).amber);
+      await p.reload();await ready('quay');await use(p.locator('#journal'));
+      await button('Find the last piece of glass');
+      await button('East · glass at the mooring');
+      await use(await choice('Pick up sea glass'));
+     }else{
+      await shot('glass');
+      await button('East · glass at the mooring');
+      await use(await choice('Pick up sea glass'));
+      await p.waitForFunction(()=>document.querySelector('.salt-glass')?.textContent.includes('Sea glass saved'));
+      await button('West · glass at the wall');
+      await use(await choice('Pick up amber glass'));
+     }
+     await use(await choice('Return to Iona'));
+     await choice('Line up one pane');
+     const tiles=p.locator('.glass-panes button');
+     const controls=await tiles.evaluateAll(list=>list.map(el=>{const b=el.getBoundingClientRect();return [b.width,b.height];}));
+     assert.equal(controls.length,4);
+     assert(controls.flat().every(n=>n>=44));
+     await p.waitForTimeout(350);await shot('panes');
+     assert.equal(await p.getByText('Fit above my bench').isVisible(),false);
+     for(const [i,n] of [3,1,2,3].entries()){
+      if(width===667)await button('Line up one pane');
+      else for(let j=0;j<n;j++)if(width>=1000)await tiles.nth(i).press('Enter');else await use(tiles.nth(i));
+     }
+     await choice('Fit above my bench');await shot('joined');
+     await button('Fit above my bench');
+     await choice('See my workshop light');
+     const fitted=await snapshot();
+     assert(glassProgress(fitted.quest.awarded).made);
+     assert.deepEqual(fitted.workshop.job,before.workshop.job);
+     assert.deepEqual(fitted.workshop.inventory,before.workshop.inventory);
+     await shot('glass-ready');
+     await button('See my workshop light');await ready('workshop');
+     await p.waitForFunction(()=>window.__pilot.metrics().visual.saltGlass&&window.__pilot.snapshot().nearby==='bench'&&!window.__pilot.snapshot().walking);
+     await p.waitForTimeout(650);await shot('sunrise');
+     await p.reload();await ready('workshop');
+     await p.waitForFunction(()=>window.__pilot.metrics().visual.saltGlass);
+     await p.waitForTimeout(500);await shot('reloaded');
+     const final=await snapshot();
+     assert.equal(final.workshop.revision,fitted.workshop.revision);
+     assert.deepEqual(final.workshop.job,before.workshop.job);
+     assert.deepEqual(final.workshop.inventory,before.workshop.inventory);
+     console.log(width,'Two finds, sunrise, workshop, reload, same job and stock.');
+     continue;
+    }
+
     if(width===320){
      await button('View print · Three bells at dusk');
      await p.locator('[data-field-print-preview]').waitFor();

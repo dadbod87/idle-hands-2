@@ -1,5 +1,7 @@
 import {lunchBreak} from './ui/lunch-break.ts';
 import {BEACH,markAt,onSignalBeach,ownsQuayPrint,QUAY_ROAD,STEPS,TIDE_MARKS,tideMarks,type Mark} from './game/quay.ts';
+import {glassProgress,GLASS_STOP} from './game/salt-glass.ts';
+import {showGlass,glassLabel} from './ui/salt-glass.ts';
 import {inspectTide,tideEntry,quayRoad} from './ui/tide-walk.ts';
 import {shepherd,befriend} from './game/bell-companion.ts';
 import {cupState} from './game/second-cup.ts';
@@ -1236,7 +1238,7 @@ const town=townMode?new TownClient({
  const pin=waterlinePin(survey).worn;
  if(scene.waterlinePin!==pin){scene.waterlinePin=pin;refreshMenuFrame(2);}
  body.querySelector('[data-waterline-pin]')?.dispatchEvent(new Event('confirmed-waterline-pin'));
- scene.setTideMarks(tideMarks(snapshot.quest.awarded));
+ scene.setTideMarks(tideMarks(snapshot.quest.awarded),glassProgress(snapshot.quest.awarded));
  mossbankSurvey=mossbankFromAwards(snapshot.quest.awarded);
  session.setHiddenValleyRoad(mossbankSurvey?.finished===true);
  scene.paintMossbankSurvey();
@@ -2384,7 +2386,7 @@ const workshop=new WorkshopUI({lunch:()=>playLunch(false),seedRoute:gardenSeedRo
   isLowerRoom(session.room));
  if(town?.snapshot?.bridge.phase==='open'&&!isLowerRoom(session.room)){
   tideEntry(body,tideMarks(town.snapshot.quest.awarded),walkToTide,walkToBeach,()=>previewFieldPrint('quay-print'),
-    session.room==='quay'?()=>goNamedDestination('workshop','bench'):undefined,!!town.snapshot.workshop.job);
+    session.room==='quay'?()=>goNamedDestination('workshop','bench'):undefined,!!town.snapshot.workshop.job,glassAction());
  }
  mossbank.journal(body);
  const dialUnlocked=town?.snapshot?.collectorGaugeOwned===true||town?.depthsView?.progress.collectorClaim!=null;
@@ -3671,12 +3673,50 @@ scene.onFloat=(cast,ready)=>{
 };
 function walkToBeach(){goNamedDestination('quay',BEACH.id,shoreWelcome);}
 function walkToTide(mark:Mark){goNamedDestination('quay',TIDE_MARKS[mark].id);}
+function glassAction(){
+ const owner=town?.snapshot?.playerId;
+ return {title:()=>glassLabel(glassProgress(town?.snapshot?.quest.awarded)),
+  open:()=>{if(owner&&owner===town?.snapshot?.playerId)openGlass();}};
+}
+function openGlass(){
+ if(!town?.snapshot)return;
+ const client=town,owner=town.snapshot.playerId;
+ const progress=()=>glassProgress(client.snapshot?.quest.awarded);
+ if(!progress().lit)return;
+ const here=()=>session.room==='quay'?markAt(session.nearby()?.id??''):undefined;
+ openPanel('Salt-glass shade');
+ showGlass({body,progress,here,
+  walk:mark=>goNamedDestination('quay',TIDE_MARKS[mark].id,()=>{
+   if(here()===mark&&client.snapshot?.playerId===owner)openGlass();
+  }),
+  home:()=>goNamedDestination('workshop','bench',()=>{
+   if(client.snapshot?.playerId===owner&&progress().made)feedback.textContent='Sunrise at your bench. Iona says this counts as a window.';
+  }),
+  save:async(step,turns,visible)=>{
+   const present=()=>visible()&&client.snapshot?.playerId===owner&&!needResync&&here()===GLASS_STOP[step];
+   if(!client.snapshot||!present())return {ok:false,message:'Walk back to the glass first.'};
+   if(client.retryAvailable){showPendingRequest();return {ok:false,message:'Check the last request.'};}
+   if(client.isSaving)return {ok:false,message:'Wait for your last change.'};
+   try{
+    const result=await client.saveGlass(step,turns,owner,client.snapshot.workshop.revision,present);
+    if(result.ok&&present()){
+     feedback.textContent=result.message;
+     music.cue(step==='shade'?'craft':'gather');
+    }
+    return result;
+   }catch(error){
+    if(client.retryAvailable&&visible())showPendingRequest();
+    throw error;
+   }
+  },
+ });
+}
 function openTide(mark:Mark){
  if(!town?.snapshot)return;
  const client=town,owner=town.snapshot.playerId;
  openPanel(TIDE_MARKS[mark].name);
  inspectTide(mark,{
-  body,marks:()=>tideMarks(client.snapshot?.quest.awarded),walk:walkToTide,
+  body,glass:glassAction(),marks:()=>tideMarks(client.snapshot?.quest.awarded),walk:walkToTide,
   home:()=>goNamedDestination('workshop','bench'),beach:walkToBeach,print:()=>previewFieldPrint('quay-print'),
   record:async visible=>{
    const present=()=>visible()&&client.snapshot?.playerId===owner&&!needResync&&

@@ -2,7 +2,9 @@ import {MARKS,TIDE_MARKS,type Mark} from '../game/quay.ts';
 import './tide-walk.css';
 
 type Walk=(mark:Mark)=>void;
+type Glass={title:()=>string;open:()=>void};
 type Visit={
+ glass:Glass;
  body:HTMLElement;
  marks:()=>readonly Mark[];
  walk:Walk;
@@ -27,7 +29,7 @@ function nextWalk(host:HTMLElement,saved:readonly Mark[],walk:Walk){
   if(!saved.includes(mark))host.append(action(direction[mark],()=>walk(mark)));
  }
 }
-export function tideEntry(body:HTMLElement,saved:readonly Mark[],walk:Walk,beach:()=>void,print:()=>void,home?:()=>void,working=false){
+export function tideEntry(body:HTMLElement,saved:readonly Mark[],walk:Walk,beach:()=>void,print:()=>void,home?:()=>void,working=false,glass?:Glass){
  const entry=document.createElement('details');
  entry.className='journal-progress tide-entry';
  entry.dataset.tideEntry='';
@@ -49,6 +51,7 @@ export function tideEntry(body:HTMLElement,saved:readonly Mark[],walk:Walk,beach
  }
  nextWalk(entry,saved,walk);
  if(saved.length===3)entry.append(action('View print · Three bells at dusk',print),action('Visit Iona',()=>walk('lamp')));
+ if(saved.length===3&&glass)entry.append(action(glass.title(),glass.open));
  entry.append(action('Walk to Signal beach',beach));
  if(home)entry.append(action('Walk to the work bench',home));
  entry.append(line('Trade waves on Signal beach to call the Secretary of Seals.'));
@@ -71,6 +74,7 @@ export function inspectTide(mark:Mark,h:Visit){
   controls.replaceChildren();
   status.textContent=marks.length===3?'Lamp lit! '+farLight:marks.length+'/3 saved · '+(marks.length===1?'Two marks left.':'One mark left.');
   if(marks.length===3)controls.append(action('See the light',h.beach),action('View print · Three bells at dusk',h.print));
+  if(marks.length===3)controls.append(action(h.glass.title(),h.glass.open));
   nextWalk(controls,marks,h.walk);
   controls.append(action('Walk to the work bench',h.home));
  }

@@ -1,4 +1,5 @@
 import {MARKS,VISIT_MS} from '../game/quay.ts';
+import type {GlassStep} from '../game/salt-glass.ts';
 import type {Mark} from '../game/quay.ts';
 import type {BorderFinish} from '../game/garden-fence.ts';
 import {readOutfits,type Dress} from '../game/traveler-style.ts';
@@ -522,6 +523,9 @@ export class TownClient {
   return result;
  }
 
+ saveGlass(step:GlassStep,turns:readonly number[]|undefined,expectedPlayerId:string,expectedRevision:number,present:()=>boolean){
+  return this.workshopOutcome(this.command({kind:'salt-glass',step,...(turns?{turns}:{}),expectedPlayerId,expectedRevision},present));
+ }
  recordTideMark(mark:Mark,expectedPlayerId:string,expectedRevision:number,present:()=>boolean){
   return this.workshopOutcome(this.command({kind:'quay-mark',mark,expectedPlayerId,expectedRevision},present));
  }

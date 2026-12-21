@@ -135,8 +135,29 @@ export function canStand(room: Room, p: Point, geometry?:World): boolean {
     !w.blocked.some(([x, y, width, height]) => cx + r > x && cx - r < x + width && cy + r > y && cy - r < y + height);
 }
 export function clearSegment(room: Room, from: Point, to: Point, geometry?:World): boolean {
-  const steps = Math.max(1, Math.ceil(Math.hypot(to.x - from.x, to.y - from.y) / .1));
-  for (let i = 0; i <= steps; i++) if (!canStand(room, { x: from.x + (to.x - from.x) * i / steps, y: from.y + (to.y - from.y) * i / steps },geometry)) return false;
+  if (!canStand(room,from,geometry) || !canStand(room,to,geometry)) return false;
+  // The outer bounds are convex. Against each obstacle, intersect the time
+  // intervals when the feet overlap its two axes. Sampling every tenth of
+  // a tile missed the flume corner on the long walk through Mossbank.
+  const dx=to.x-from.x,dy=to.y-from.y,cx=from.x+.5,cy=from.y+.5,r=FOOT_RADIUS;
+  for(const [x,y,width,height] of (geometry??worlds[room]).blocked){
+    let enter=0,leave=1;
+    if(dx===0){
+      if(cx+r<=x||cx-r>=x+width)continue;
+    }else{
+      const a=(x-(cx+r))/dx,b=(x+width-(cx-r))/dx;
+      enter=Math.max(enter,Math.min(a,b));leave=Math.min(leave,Math.max(a,b));
+      if(enter>=leave)continue;
+    }
+    if(dy===0){
+      if(cy+r<=y||cy-r>=y+height)continue;
+    }else{
+      const a=(y-(cy+r))/dy,b=(y+height-(cy-r))/dy;
+      enter=Math.max(enter,Math.min(a,b));leave=Math.min(leave,Math.max(a,b));
+    }
+    // As in canStand, touching a boundary without crossing it is legal.
+    if(enter<leave)return false;
+  }
   return true;
 }
 export function routeTo(room: Room, from: Point, to: Point, geometry?:World): Point[] {

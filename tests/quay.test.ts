@@ -75,3 +75,21 @@ test('A signal beach approach finishes beside a friend and stays on dry sand',()
  assert.deepEqual(game.position,second);
  assert.equal(game.takeArrival()?.id,BEACH.id);
 });
+
+test('The long Mossbank walk never clips the flume between movement packets',()=>{
+ const a={x:30,y:23},b={x:38,y:20};
+ assert.equal(clearSegment('mossbank',a,b),false);
+ assert.equal(clearSegment('mossbank',b,a),false);
+ for(const [start,finish] of [[MOSSBANK_ENTRY,QUAY_FORK],[QUAY_FORK,MOSSBANK_ENTRY]]){
+  let from=start;
+  const route=routeTo('mossbank',from,finish);
+  assert.deepEqual(route.at(-1),finish);
+  for(const to of route){
+   for(let i=0;i<=10000;i++){
+    const t=i/10000;
+    assert(canStand('mossbank',{x:from.x+(to.x-from.x)*t,y:from.y+(to.y-from.y)*t}));
+   }
+   from=to;
+  }
+ }
+});

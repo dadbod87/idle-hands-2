@@ -5,8 +5,20 @@ cd "$(dirname "$0")/.."
 pg=${IH2_NATIVE_PG_BIN:?Set IH2_NATIVE_PG_BIN to PostgreSQL 16 binaries}
 createdb=${IH2_NATIVE_CREATEDB:-createdb}
 umask 077
-work=$(mktemp -d /tmp/ih2-company.XXXXXX)
 host=''
+demo=''
+if [[ "${1:-}" == '--play-quay' ]]; then
+ demo=${2:-fork}
+ case "$demo" in
+  fork|bench|town|friends|home|check) ;;
+  *) echo "Choose fork, bench, town, friends, home or check."; exit 2 ;;
+ esac
+ if command -v lsof >/dev/null && lsof -n -iTCP:56379 -iTCP:4298 -sTCP:LISTEN >/dev/null; then
+  echo "Close the current Quay playtest first. Ports 4298 and 56379 must both be free."
+  exit 1
+ fi
+fi
+work=$(mktemp -d /tmp/ih2-company.XXXXXX)
 stop_host() {
  if [[ -n "$host" ]]; then
   kill -TERM "$host" 2>/dev/null || true
@@ -17,8 +29,15 @@ stop_host() {
 finish() {
  stop_host
  if [[ -s "$work/data/postmaster.pid" ]]; then "$pg/pg_ctl" -D "$work/data" -m fast -w stop; fi
+ if [[ -n "$demo" && "$work" =~ ^/tmp/ih2-company\.[a-zA-Z0-9]+$ && ! -e "$work/data/postmaster.pid" ]]; then
+  rm -rf -- "$work"
+ fi
 }
 trap finish EXIT
+if [[ -n "$demo" ]]; then
+ trap 'exit 130' INT
+ trap 'exit 143' TERM HUP
+fi
 secret() { node -e 'console.log(require("node:crypto").randomBytes(24).toString("hex"))'; }
 secret > "$work/password"
 "$pg/initdb" -D "$work/data" -U ih2 --auth=scram-sha-256 --pwfile="$work/password" --no-locale > "$work/init.log"
@@ -44,6 +63,14 @@ start_host() {
  done
  exit 1
 }
+if [[ -n "$demo" ]]; then
+ node --experimental-strip-types tools/check-company-quay.mjs --seed
+ start_host
+ echo "Bellwether Quay · Temporary town · Progress clears when the windows close."
+ echo "The bridge is open. The bench has a prior tutorial craft. All new work uses real time."
+ node --experimental-strip-types tools/check-company-quay.mjs --play "$demo"
+ exit 0
+fi
 if [[ "${1:-}" == '--quay' ]]; then
  node --experimental-strip-types tools/check-company-quay.mjs --seed
  start_host

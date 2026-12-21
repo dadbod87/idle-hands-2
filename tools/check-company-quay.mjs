@@ -484,7 +484,7 @@ async function play(){
       await use(await choice('Pick up amber glass'));
      }
      await use(await choice('Return to Iona'));
-     await choice('Line up one pane');
+     await choice('Help · Align one pane');
      const tiles=p.locator('.glass-panes button');
      const controls=await tiles.evaluateAll(list=>list.map(el=>{const b=el.getBoundingClientRect();return [b.width,b.height];}));
      assert.equal(controls.length,4);
@@ -492,7 +492,7 @@ async function play(){
      await p.waitForTimeout(350);await shot('panes');
      assert.equal(await p.getByText('Fit above my bench').isVisible(),false);
      for(const [i,n] of [3,1,2,3].entries()){
-      if(width===667)await button('Line up one pane');
+      if(width===667)await button('Help · Align one pane');
       else for(let j=0;j<n;j++)if(width>=1000)await tiles.nth(i).press('Enter');else await use(tiles.nth(i));
      }
      await choice('Fit above my bench');await shot('joined');

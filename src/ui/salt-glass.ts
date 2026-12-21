@@ -75,10 +75,10 @@ export function showGlass(h:Host){
    b.append(tile);
    return b;
   });
-  note('Tap a pane to turn it. Put all four green corners on the outside.');
+  note('Tap a pane to turn it. Move each dotted triangle to an outer corner.');
   actions.append(status);
   const fit=button('Fit above my bench',()=>{if(aligned(turns))void save('shade',[...turns]);});
-  const hint=button('Line up one pane',()=>{
+  const hint=button('Help · Align one pane',()=>{
    const i=turns.findIndex((turn,n)=>angle(n,turn)!==0);
    if(i===-1||busy)return;
    turns[i]=4-START_ANGLES[i];paintTurns();

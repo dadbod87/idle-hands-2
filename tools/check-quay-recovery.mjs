@@ -74,7 +74,7 @@ try{
    }
    for(const label of ['Make a salt-glass shade','East · glass at the mooring','Pick up sea glass',
     'West · glass at the wall','Pick up amber glass','Return to Iona'])await tap(label);
-   for(let i=0;i<4;i++)await tap('Line up one pane');
+   for(let i=0;i<4;i++)await tap('Help · Align one pane');
    await page.getByRole('button',{name:'Fit above my bench'}).waitFor();
   }
   const checkpoint=retained(await snapshot());

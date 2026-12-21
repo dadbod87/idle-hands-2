@@ -23,5 +23,6 @@
  <path d="M5 5h246v246H5z" fill="none" stroke-width="10"/>
  <path d="M12 12h232v232H12z" fill="none" stroke="#c68e45" stroke-width="5"/>
  <path d="M4 4h38L4 42zm248 0h-38l38 38zm0 248h-38l38-38zM4 252h38L4 214z" fill="#87d7b2"/>
+ <path d="M15 15h.1M241 15h.1M15 241h.1M241 241h.1" stroke-width="10" stroke="#143830"/>
 </g>
 </svg>

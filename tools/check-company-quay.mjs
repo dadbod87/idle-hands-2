@@ -264,7 +264,7 @@ async function duet(browser,errors){
    await a.screenshot({path:folder+'/320-company.png'});
    await b.screenshot({path:folder+'/667-company.png'});
   }
-  await a.locator('#quay-wave').tap();
+  await a.getByRole('button',{name:'Wave for a seal',exact:true}).tap();
   await b.locator('#wave-back').waitFor();
   assert.equal(await a.evaluate(()=>window.__pilot.metrics().visual.sealVisitor),false);
   await b.locator('#wave-back').tap();
@@ -468,6 +468,8 @@ async function play(){
     }else await button('See the light');
     await p.waitForFunction(()=>window.__pilot.snapshot().nearby==='quay-beach'&&!window.__pilot.snapshot().walking);
     await p.waitForTimeout(1850);assert.equal(await p.locator('dialog[open]').count(),0);await shot('lit');
+    assert.equal(await p.locator('#quay-wave:visible').count(),0);
+    await p.locator('#feedback').filter({hasText:'Wave appears when a friend joins you here.'}).waitFor();
     if(job){
      await use(p.locator('#interact'));
      await p.locator('[data-swim=up]').tap();

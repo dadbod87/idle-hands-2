@@ -221,10 +221,14 @@ for(const width of [390,1120])test('Moonpool bank run · dodge and return on foo
   await expect(page.getByText(/complaint about traction/)).toHaveCount(width===390?1:0);
   await tap('Bank run · Dodge the stamp');
   await expect(page.locator('#interact')).toHaveAccessibleName('Pause run');
-  await phase('tell');
-  await expect(page.locator('#interact')).toHaveAccessibleName('Dodge');
-  await expect(page.locator('#interact')).toBeDisabled();
+  // Take focus while the claw is aiming. Leave the entire tell for the
+  // disabled shortcut check, opening Places and walking out of danger.
   await page.locator('canvas').focus();
+  await phase('tell');
+  await Promise.all([
+   expect(page.locator('#interact')).toHaveAccessibleName('Dodge'),
+   expect(page.locator('#interact')).toBeDisabled(),
+  ]);
   await page.keyboard.press('e');
   await expect(page.locator('#panel')).not.toBeVisible();
   await page.locator('#places').tap();
@@ -491,16 +495,24 @@ for(const width of [320,667,1120])test('Meet the raised clasp and volley one sta
    },{x,y});
    await page.touchscreen.tap(tap.x,tap.y);
   };
-  await page.waitForFunction(()=>(window as any).__pilot.metrics().visual.bankRun?.phase==='tell');
   await page.addStyleTag({content:'#feedback{visibility:hidden!important}'});
+  await page.waitForFunction(()=>(window as any).__pilot.metrics().visual.bankRun?.phase==='tell');
   const target=(await run()).target;
   await point(target.x+.75,target.y);
   await page.waitForFunction(()=>document.querySelector('#interact')?.textContent?.includes('Parry'),null,{timeout:1800});
   // Keep the real screenshot without putting image encoding in the input path.
   const parry=async()=>{
    if(width===320)await point(target.x+70/32,166/32-.5);
-   else if(width===667)await tap('Parry');
-   else await page.keyboard.press('e');
+   else if(width===667){
+    // A locator tap spent 524 ms stabilizing in a 480 ms window.
+    // Aim at the accessible button, then send a trusted touch directly.
+    const at=await page.getByRole('button',{name:'Parry',exact:true}).evaluate(button=>{
+     const box=button.getBoundingClientRect();
+     if(button.matches(':disabled')||!box.width||!box.height)throw Error('No active Parry button');
+     return {x:box.left+box.width/2,y:box.top+box.height/2};
+    });
+    await page.touchscreen.tap(at.x,at.y);
+   }else await page.keyboard.press('e');
    await expect.poll(async()=>(await run())?.phase,{timeout:440,intervals:[14]}).toBe('counter');
   };
   await Promise.all([page.screenshot({path:info.outputPath('wrist.png')}),parry()]);

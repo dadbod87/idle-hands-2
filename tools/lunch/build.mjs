@@ -1,6 +1,7 @@
 // Run from the repository root with the same pinned Node as the game.
 import {mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {stripTypeScriptTypes} from 'node:module';
+import {HIGH} from './high-tide.mjs';
 import {inlineDrawing} from '../portable-svg.mjs';
 
 const read=file=>readFileSync(file,'utf8');
@@ -18,7 +19,7 @@ const observed=replaceOnce(game,'const done=!state.left.length;',
  'const done=!state.left.length;if(done)h.finished(round,path);');
 const ui=replaceOnce(observed,"'/art/quay/'+piece+'.svg'","art[piece]");
 const css=read('src/ui/lunch-break.css')+'\n'+read('tools/lunch/card.css');
-const script='const art='+JSON.stringify(art)+';\n'+stripTypeScriptTypes(logic+'\n'+ui)+'\n'+read('tools/lunch/card.js');
+const script='const HIGH='+JSON.stringify(HIGH)+';const art='+JSON.stringify(art)+';\n'+stripTypeScriptTypes(logic+'\n'+ui)+'\n'+read('tools/lunch/card.js');
 const html=replaceOnce(replaceOnce(read('tools/lunch/card.html'),'/*style*/',css),'/*script*/',script)
  .replaceAll(/\/art\/quay\/(\w+)\.svg/g,(_,name)=>{
   if(!art[name])throw Error('Missing '+name);

@@ -56,8 +56,29 @@ try{
   assert.deepEqual(await one('tbody tr:first-child td').allTextContents(),['2','2','2']);
   await action('#pass');
   assert(await one('.lunch-medal').isVisible());
+  await action('#turn');
+  await action('#tide');
+  await shot('high');
+  for(let i=1;i<=5;i++){
+   await win(i,2+i*2);
+   if(i<5)await action('button:text-is("Next pool")');
+  }
+  await page.reload();
+  await action('#turn');
+  assert.deepEqual(await one('tfoot td').allTextContents(),['40','40','–']);
+  await action('#tide');
+  assert(await one('.lunch-medal').isVisible());
+  await action('#turn');
+  await action('#pass');
+  for(let i=2;i<=5;i++){
+   await action('button:text-is("Next pool")');
+   await win(i,i*2);
+  }
+  await action('#turn');
+  await shot('tie');
+  assert.match(await one('#verdict').textContent(),/tie/);
   assert.deepEqual(issues,[]);
-  console.log(width,height,'30 moves, pass, reload, return, no outside requests');
+  console.log(width,height,'30 + 40 moves, pass, reload, return, tie, no outside requests');
   await context.close();
  }
 }finally{await browser.close();}

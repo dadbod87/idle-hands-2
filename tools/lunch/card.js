@@ -13,10 +13,13 @@ function write(k,v){
  try{window.sessionStorage.setItem(k,v);}catch{local=false;}
 }
 const sessionStorage={getItem:read,setItem:write};
+const original=POOLS.slice();
+let high=read(key+'tide')==='high';
+const course=()=>high?'high':'low';
 let player=read(key+'seat')==='Rue'?'Rue':'Pip';
 const select=q=>document.querySelector(q);
 const sheet=select('dialog'),turn=select('#turn'),body=select('#panel-body');
-const scoreKey=(who,i)=>key+who+':'+i;
+const scoreKey=(who,i)=>key+course()+':'+who+':'+i;
 function best(who,i){
  const run=resumePool(read(scoreKey(who,i)));
  return run.round===i&&!run.state.left.length?run.state.moves:null;
@@ -37,6 +40,8 @@ function row(name,par,values){
  return tr;
 }
 function ledger(){
+ select('#title').textContent=high?'High tide':'Low tide';
+ select('#tide').textContent=high?'Play low tide':'Play high tide';
  const alt=players.find(p=>p!==player);
  const scores=players.map(who=>POOLS.map((_,i)=>best(who,i)));
  const totals=scores.map(column=>column.every(Boolean)?column.reduce((a,b)=>a+b):null);
@@ -55,12 +60,18 @@ function ledger(){
  };
  sheet.showModal();
 }
+select('#tide').onclick=()=>{
+ high=!high;write(key+'tide',course());
+ sheet.close();play();
+};
 turn.onclick=ledger;
 select('#resume').onclick=()=>sheet.close();
 function play(){
+ POOLS.splice(0,POOLS.length,...(high?HIGH:original));
+ select('h1').textContent=high?'High tide':'Lunch break';
  turn.textContent=player+' ▾';
  turn.setAttribute('aria-label',player+' · Open lunch ledger');
  body.replaceChildren();
- lunchBreak({body,owner:'card-'+player,open(){},note(){},back:ledger,returnLabel:'Scorecard · Pass the seal',finished});
+ lunchBreak({body,owner:'card-'+course()+'-'+player,open(){},note(){},back:ledger,returnLabel:'Scorecard · Pass the seal',finished});
 }
 play();

@@ -175,27 +175,38 @@ for(const touch of [true,false])test('Break the Bailiff guard and pursue on '+(t
   await page.waitForFunction(()=>(window as any).__pilot.briarPractice().field.foe.phase==='warning',null,{timeout:4500});
   const {from,target}=(await state()).foe.warning;
   await walk(from.x+.52*(target.x-from.x),from.y+.52*(target.y-from.y));
-  const hit=async()=>{
-   // Solo caps elapsed combat time at 50 ms per frame. Busy renderers
-   // can take several wall seconds to paint one 1160 ms charge.
-   await page.waitForFunction(()=>!!document.querySelector('#briar-controls [data-counter]:enabled'),null,{timeout:8000});
+  const hit=async(drive=false)=>{
+   // Test the enabled cue and the end of the approach in the same frame.
+   // Project the bear with the camera that is current when we read its position.
+   await page.waitForFunction(drive=>{
+    const button=document.querySelector('#briar-controls [data-counter]:enabled');
+    return !!button&&(!drive||(!(window as any).__pilot.snapshot().walking&&button.textContent==='Drive'));
+   },drive,{timeout:drive?4800:8000});
    if(touch){
-    const bear=(await state()).foe.position;
-    await walk(bear.x,bear.y-.85);
+    const at=await page.evaluate(()=>{
+     const pilot=(window as any).__pilot;
+     const bear=pilot.briarPractice().field.foe.position;
+     const point=pilot.screenPoint(bear.x,bear.y-.85);
+     const box=document.querySelector('canvas')!.getBoundingClientRect();
+     return {x:box.left+point.x,y:box.top+point.y};
+    });
+    await page.touchscreen.tap(at.x,at.y);
    }else await page.keyboard.press('Space');
   };
-  // The rod does not cancel a walk. Finish the approach before measuring knockback.
-  await page.waitForFunction(()=>!(window as any).__pilot.snapshot().walking&&document.querySelector('#briar-controls [data-counter]')?.textContent==='Drive',null,{timeout:4800});
-  await hit();
+  await hit(true);
   await expect.poll(async()=>(await state()).foe.health,{timeout:1000}).toBe(3);
-  const field=await state();
+  const {field,votes}=await page.evaluate(()=>{
+   const pilot=(window as any).__pilot;
+   return {field:pilot.briarPractice().field,votes:pilot.metrics().visual.briarVotes};
+  });
   expect(field.health).toBe(6);
   const end=field.foe.position;
   expect(Math.hypot(end.x-field.player.x,end.y-field.player.y)).toBeCloseTo(2.35,1);
-  expect(await page.evaluate(()=>(window as any).__pilot.metrics().visual.briarVotes)).toBe(0);
-  await page.screenshot({path:info.outputPath('guard-broken.png')});
-  await walk((field.player.x+end.x)/2,(field.player.y+end.y)/2);
-  await hit();
+  expect(votes).toBe(0);
+  await Promise.all([
+   page.screenshot({path:info.outputPath('guard-broken.png')}),
+   walk((field.player.x+end.x)/2,(field.player.y+end.y)/2).then(()=>hit()),
+  ]);
   await expect.poll(async()=>(await state()).foe.phase).toBe('cleared');
   expect((await state()).health).toBe(6);
   await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.briarVotes)).toBe(2);
@@ -211,10 +222,10 @@ for(const touch of [true,false])test('Break the Bailiff guard and pursue on '+(t
   const a=Math.atan2(sweep.target.y-sweep.from.y,sweep.target.x-sweep.from.x);
   await walk(sweep.from.x-Math.cos(a)*1.12,sweep.from.y-Math.sin(a)*1.12);
   await page.waitForFunction(()=>document.querySelector('#briar-controls [data-counter]')?.textContent==='Tug',null,{timeout:4800});
-  await page.screenshot({path:info.outputPath('tails.png')});
-  if(touch)await walk(sweep.from.x+1.16,sweep.from.y-.65);
-  else await hit();
-  const turned=await state();
+  const [,turned]=await Promise.all([
+   page.screenshot({path:info.outputPath('tails.png')}),
+   (touch?walk(sweep.from.x+1.16,sweep.from.y-.65):hit()).then(state),
+  ]);
   expect(turned.foe.phase).toBe('chase');
   expect(turned.foe.health).toBe(3);
   expect(turned.health).toBe(6);
@@ -534,8 +545,10 @@ for(const [width,height] of [[360,740],[667,375],[1280,800]])test('Spend one jam
   const stuck=await field();
   expect(stuck.health).toBe(6);expect(stuck.foe.health).toBe(7);
   expect(stuck.foe.position).toEqual({x,y:10.55});
-  await page.screenshot({path:info.outputPath('sticky.png')});
-  await tap(x+(x<12.5?1.15:-1.15),10.55);
+  await Promise.all([
+   page.screenshot({path:info.outputPath('sticky.png')}),
+   tap(x+(x<12.5?1.15:-1.15),10.55),
+  ]);
   for(const hp of [7,3]){
    await page.waitForFunction(hp=>(window as any).__pilot.briarPractice().field.foe.health===hp&&!!document.querySelector('#briar-controls [data-counter]:enabled'),hp,{timeout:4500});
    await tap(x,9.7);
@@ -637,15 +650,19 @@ for(const [width,height] of [[320,640],[360,740],[667,375],[1280,800]])test('Lur
   await walk(9.25,10.12);
   await page.waitForFunction(()=>localStorage.getItem('ih2:solo:briar:v1:comb')==='1',null,{timeout:2400});
   await page.waitForTimeout(250);
-  await page.screenshot({path:info.outputPath('swarm.png')});
   const f=await field();
   expect(f.foe.health).toBe(7);
   expect(f.health).toBe(6);
   expect(f.snack).toBe(true);
-  for(const hp of [7,3]){
-   await page.waitForFunction(hp=>(window as any).__pilot.briarPractice().field.foe.health===hp&&!!document.querySelector('#briar-controls [data-counter]:enabled'),hp,{timeout:2000});
-   await tap(f.foe.position.x,f.foe.position.y-.85);
-  }
+  // The swarm screenshot alone took 842 ms on the public runner. Keep
+  // both real taps inside the same opening while encoding the image.
+  const counter=async()=>{
+   for(const hp of [7,3]){
+    await page.waitForFunction(hp=>(window as any).__pilot.briarPractice().field.foe.health===hp&&!!document.querySelector('#briar-controls [data-counter]:enabled'),hp,{timeout:2000});
+    await tap(f.foe.position.x,f.foe.position.y-.85);
+   }
+  };
+  await Promise.all([page.screenshot({path:info.outputPath('swarm.png')}),counter()]);
   await page.waitForFunction(()=>(window as any).__pilot.briarPractice().field.foe.phase==='cleared',null,{timeout:2000});
   await page.reload();
   await page.waitForFunction(()=>(window as any).__pilot?.metrics().ready);

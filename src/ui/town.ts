@@ -284,6 +284,7 @@ export class TownUI {
   frame.append(artwork);
   layout.className='keepsake-room-preview';
   const roomWidth=plot.level===2?768:576;
+  layout.style.aspectRatio=roomWidth+' / 512';
   const position=(node:HTMLElement,display:HomeDisplaySlot)=>{
    const {x,y,width}=HOME_DISPLAY_FRAMES[display];
    node.style.left=(100*x/roomWidth)+'%';
@@ -634,7 +635,11 @@ export class TownUI {
       if(target)requestAnimationFrame(()=>{
        if(!target.isConnected)return;
        target.focus({preventScroll:true});
-       this.revealHomeFocus(target);
+       // Opening the preview should reveal the artwork and its action,
+       // even on a starter plot where the frame follows the furniture list.
+       const dialog=target.closest('dialog'),head=dialog?.querySelector('.dialog-head');
+       if(dialog&&head)dialog.scrollTop+=target.getBoundingClientRect().top-head.getBoundingClientRect().bottom-8;
+       else this.revealHomeFocus(target);
       });
      }
     }else section.append(info,controls);

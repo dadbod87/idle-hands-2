@@ -7,7 +7,7 @@ import {TownStore} from '../server/live-store.ts';
 import {applyWorkshop,createWorkshop,RESOURCE_IDS} from '../src/game/live-workshop.ts';
 import {MOSSBANK_AWARDS} from '../src/game/mossbank.ts';
 import {TOWN_SCHEMA} from '../src/game/protocol-version.ts';
-import {QUAY_FORK,TIDE_MARKS,tideMarks} from '../src/game/quay.ts';
+import {QUAY_FORK,TIDE_AWARDS,TIDE_MARKS,tideMarks} from '../src/game/quay.ts';
 
 const url=new URL(process.env.IH2_DATABASE_URL);
 assert.equal(url.hostname,'127.0.0.1');
@@ -18,6 +18,7 @@ const pool=database(url.href);
 const password=process.env.IH2_TEST_PASSWORD;
 assert(password&&process.env.IH2_INVITE);
 const base='http://127.0.0.1:4298',folder='.local/quay';
+const house=[['Petal',320,640],['Dune',1280,800]];
 const pair=[
  ['Mallow',320,640,'quay',{x:15.5,y:4.55}],
  ['Clove',667,375,'quay',{x:15.5,y:4.55}],
@@ -58,6 +59,87 @@ async function seed(){
   apply({kind:'craft',recipe:'planter'});now+=5000;apply({kind:'claim'});
   await pool.query('update ih2.players set workshop=$1 where id=$2',[work,actor.id]);
  }
+ // A separate home fixture starts with the marks already recorded. No
+ // character from the live shore walk gets a house or an award here.
+ let plotId;
+ for(const [name] of house){
+  const actor=await company.authenticate({name,password,invite:process.env.IH2_INVITE,look:'casey'});
+  const store=new TownStore(pool);
+  const fresh=await store.ensurePlayer(actor.id,name);
+  if(!plotId){
+   plotId=(await pool.query('insert into ih2.plots(owner_id,level,placements) values($1,1,$2) returning id::text',
+    [actor.id,fresh.workshop.placements])).rows[0].id;
+   for(const award of Object.values(TIDE_AWARDS)){
+    await pool.query('insert into ih2.quest_awards(player_id,quest_id,content_version) values($1,$2,1)',[actor.id,award]);
+   }
+  }
+  await company.visit(actor.id,{room:'square',position:{x:27,y:62}});
+  await store.savePosition(actor.id,{room:'home',homePlotId:plotId,position:{x:name===house[0][0]?9:11,y:11}});
+ }
+}
+function monitor(p,errors){
+ p.on('pageerror',e=>errors.push(e.message));
+ p.on('response',r=>{
+  const path=new URL(r.url()).pathname;
+  if(r.status()===401&&path==='/api/town/atlas'&&!p.url().includes('/play'))return;
+  if(r.status()>=400)errors.push([r.status(),path]);
+ });
+ p.on('console',m=>{if(m.type()==='error'&&!m.text().includes('401'))errors.push(m.text().slice(0,120));});
+}
+async function signIn(p,name){
+ await p.goto(base);await p.locator('#begin').click();
+ await p.locator('[name=name]').fill(name);await p.locator('[name=password]').fill(password);
+ await p.locator('form button').first().click();await p.waitForURL('**/play?**');
+}
+async function frameVisit(browser,errors){
+ const pages=[];
+ try{
+  for(const [name,width,height] of house){
+   const p=await browser.newPage({viewport:{width,height},hasTouch:width<1000});
+   pages.push(p);p.setDefaultTimeout(10000);monitor(p,errors);
+   await signIn(p,name);
+   await p.waitForFunction(()=>window.__pilot?.metrics().presentation?.presentedRoom==='home');
+  }
+  const [owner,guest]=pages;
+  const action=label=>owner.getByRole('button',{name:label,exact:true}).tap();
+  const frame=texture=>guest.waitForFunction(id=>window.__pilot.metrics().visual.home.keepsakeTexture===id,texture);
+  await owner.locator('#journal').tap();await owner.locator('[data-tide-entry] summary').tap();
+  await action('View print · Three bells at dusk');
+  await owner.locator('[data-town-focus=preview-keepsake-details]:focus').waitFor();
+  await frame(null);
+  const checkPreview=async width=>{
+   const bounds=await owner.evaluate(()=>{
+    const dialog=document.querySelector('dialog[open]');
+    const top=dialog.querySelector('.dialog-head').getBoundingClientRect().bottom;
+    const bottom=dialog.getBoundingClientRect().bottom;
+    return [...dialog.querySelectorAll('[data-town-focus=preview-keepsake-details],.keepsake-frame-preview,[data-town-focus=hang-keepsake]')].map(node=>{
+     const r=node.getBoundingClientRect();return [Math.round(r.top-top),Math.round(bottom-r.bottom)];
+    });
+   });
+   await owner.screenshot({path:folder+'/'+width+'-preview.png'});
+   assert.equal(bounds.length,3);
+   assert(bounds.every(([a,b])=>a>=0&&b>=0),JSON.stringify(bounds));
+  };
+  await checkPreview(320);
+  await action('Display for visitors');
+  await frame('home-quay-print');
+  await guest.screenshot({path:folder+'/1280-visitor.png'});
+  await guest.reload();
+  await guest.waitForFunction(()=>window.__pilot?.metrics().presentation?.presentedRoom==='home');
+  await frame('home-quay-print');
+  await guest.locator('#journal').click();await guest.locator('[data-tide-entry] summary').click();
+  assert.equal(await guest.getByRole('button',{name:/View print · Three bells/}).count(),0);
+  await guest.getByRole('button',{name:'Close panel'}).click();
+  await action('Take down frame');await frame(null);
+  console.log('Private preview, public home, visitor reload, removal and no transferred marks');
+ }catch(e){
+  for(const [i,p] of pages.entries()){
+   console.log((await p.locator('body').innerText()).slice(0,640),errors);
+   await p.screenshot({path:folder+'/home-'+i+'-error.png'});
+  }
+  throw e;
+ }finally{await Promise.all(pages.map(p=>p.close()));}
+
 }
 async function duet(browser,errors){
  const pages=[];
@@ -65,10 +147,7 @@ async function duet(browser,errors){
   for(const [name,width,height] of pair){
    const p=await browser.newPage({viewport:{width,height},hasTouch:true,reducedMotion:width===667?'reduce':'no-preference'});
    pages.push(p);p.setDefaultTimeout(12000);
-   p.on('pageerror',e=>errors.push(e.message));
-   await p.goto(base);await p.locator('#begin').click();
-   await p.locator('[name=name]').fill(name);await p.locator('[name=password]').fill(password);
-   await p.locator('form button').first().click();await p.waitForURL('**/play?**');
+   monitor(p,errors);await signIn(p,name);
    await p.waitForFunction(()=>window.__pilot?.metrics().presentation?.presentedRoom==='quay');
    await p.locator('#journal').tap();await p.locator('[data-tide-entry] summary').tap();
    await p.getByRole('button',{name:'Walk to Signal beach',exact:true}).tap();
@@ -103,19 +182,15 @@ async function play(){
  const errors=[];
  await mkdir(folder,{recursive:true});
  try{
+  if(!process.env.IH2_QUAY_WIDTH)await frameVisit(browser,errors);
+  if(process.env.IH2_QUAY_FRAME_ONLY==='1'){assert.deepEqual(errors,[]);return;}
   if(process.env.IH2_QUAY_WIDTH)assert(people.some(([,width])=>width===Number(process.env.IH2_QUAY_WIDTH)));
   if(!process.env.IH2_QUAY_WIDTH)await duet(browser,errors);
   for(const [name,width,height,room] of people){
    if(process.env.IH2_QUAY_WIDTH&&width!==Number(process.env.IH2_QUAY_WIDTH))continue;
    const p=await browser.newPage({viewport:{width,height},hasTouch:width<1000,reducedMotion:width===667?'reduce':'no-preference'});
    p.setDefaultTimeout(9000);
-   p.on('pageerror',e=>errors.push(e.message));
-   p.on('response',r=>{
-    const path=new URL(r.url()).pathname;
-    if(r.status()===401&&path==='/api/town/atlas'&&!p.url().includes('/play'))return;
-    if(r.status()>=400)errors.push([r.status(),path]);
-   });
-   p.on('console',m=>{if(m.type()==='error'&&!m.text().includes('401'))errors.push(m.text().slice(0,120));});
+   monitor(p,errors);
    const snapshot=async()=>{
     const r=await p.request.get(base+'/api/town/snapshot',{headers:{origin:base,'x-ih2-schema':TOWN_SCHEMA}});
     assert.equal(r.status(),200);
@@ -144,12 +219,7 @@ async function play(){
    };
    const ready=async dest=>p.waitForFunction(id=>window.__pilot?.metrics().presentation?.presentedRoom===id&&!document.querySelector('[data-room-frame]'),dest,{timeout:room==='square'&&dest==='quay'?40000:20000});
    try{
-    await p.goto(base);
-    await p.locator('#begin').click();
-    await p.locator('[name=name]').fill(name);
-    await p.locator('[name=password]').fill(password);
-    await p.locator('form button').first().click();
-    await p.waitForURL('**/play?**');
+    await signIn(p,name);
     await ready(room);
     await p.waitForTimeout(450);
     await shot('start');

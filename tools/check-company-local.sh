@@ -10,8 +10,8 @@ demo=''
 if [[ "${1:-}" == '--play-quay' ]]; then
  demo=${2:-fork}
  case "$demo" in
-  fork|fair|return|bench|town|friends|home|check) ;;
-  *) echo "Choose fork, fair, return, bench, town, friends, home or check."; exit 2 ;;
+  fork|first|fair|return|bench|town|friends|home|check) ;;
+  *) echo "Choose fork, first, fair, return, bench, town, friends, home or check."; exit 2 ;;
  esac
  if command -v lsof >/dev/null && lsof -n -iTCP:56379 -iTCP:4298 -sTCP:LISTEN >/dev/null; then
   echo "Close the current Quay playtest first. Ports 4298 and 56379 must both be free."
@@ -63,6 +63,12 @@ start_host() {
  done
  exit 1
 }
+if [[ "${1:-}" == '--quay-first' || "$demo" == first ]]; then
+ start_host
+ echo "Fresh town · All projects closed. No points, materials or progress supplied."
+ node --experimental-strip-types tools/check-new-neighbor.mjs "${demo:-check}"
+ exit 0
+fi
 if [[ "${1:-}" == '--quay-fair' || "$demo" == fair || "$demo" == check ]]; then
  export IH2_QUAY_FAIR=1
  export IH2_QUAY_WIDTH=667

@@ -15,7 +15,7 @@ const bell=`<svg viewBox="0 0 330 82" aria-hidden="true" focusable="false">
 <path fill="none" stroke="#ffe5a2" d="M144 51Q165 45 186 51M153 34Q155 27 160 26"/>
 <path d="M165 30l5 7-5 7-5-7z" fill="#5daec2"/></g></svg>`;
 
-export function ferryLetter(page:HTMLElement,index:number,go:(room:Room,id:string)=>void,explore:()=>void){
+export function ferryLetter(page:HTMLElement,index:number,go:(room:Room,id:string)=>void,explore:()=>void,trade?:{material:string;start:()=>void}){
  const chapter=chapters[index];
  const finished=index===-1;
  if(!finished&&!chapter)return;
@@ -38,7 +38,18 @@ export function ferryLetter(page:HTMLElement,index:number,go:(room:Room,id:strin
  leave.onclick=explore;
  const hint=document.createElement('small');
  hint.textContent=finished?'All five letters are in your Atlas.':'Open Atlas to pick up the trail again.';
- page.append(label,heading,text,walk);
+ const story=document.createElement('div');
+ story.className='letter-story';
+ story.append(label,heading,text);
+ page.append(story);
+ if(trade){
+  const start=document.createElement('button');
+  start.type='button';start.className='letter-trade';
+  start.textContent='Mara’s planter · Find '+trade.material;
+  start.onclick=trade.start;
+  page.append(start);
+ }
+ page.append(walk);
  if(finished){
   const garden=document.createElement('button');
   garden.type='button';garden.textContent='Tend lantern flowers · Willow meadow';

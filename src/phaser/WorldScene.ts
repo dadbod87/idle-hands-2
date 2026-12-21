@@ -43,6 +43,7 @@ import {WorkshopOwl} from './WorkshopOwl.ts';
 import {prepareGarden} from './WorkshopLight.ts';
 import {ThresholdDoor} from './ThresholdDoor.ts';
 import {boardingArt,joineryArt,headingOutside} from '../game/door-approach.ts';
+import {prepareSquare} from './PrepareSquare.ts';
 import {watchCrossing,type CrossingSample} from '../ui/room-crossing.ts';
 import {workshopRank} from '../game/workshop-trades.ts';
 import {GardenWren} from './GardenWren.ts';
@@ -3518,6 +3519,7 @@ export class WorldScene extends Phaser.Scene {
       this.scale.off(Phaser.Scale.Events.RESIZE,resizeTouch);
       cancelTouch();touchRing?.remove();
     });
+    if(this.room==='workshop')prepareSquare(this);
     this.crossingTimer?.reveal();
     this.revealRoom();
     this.events.once('shutdown', () => { this.clearHomeOpening();this.reducedMotion.removeEventListener('change',motionChanged);document.removeEventListener('focusin',readingFocus);document.removeEventListener('keydown', onDown); document.removeEventListener('keyup', onUp); window.removeEventListener('blur', clear); document.removeEventListener('visibilitychange', clear);document.removeEventListener('freeze', clear);window.removeEventListener('pagehide', clear); });

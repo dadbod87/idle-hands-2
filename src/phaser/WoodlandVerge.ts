@@ -75,7 +75,7 @@ function clearing(c:Brush,forest:boolean){
  }
 }
 
-export function woodlandFloor(scene:Phaser.Scene,x:number,y:number,forest:boolean,flip=false){
+export function prepareFloor(scene:Phaser.Scene,forest:boolean){
  const key=forest?'pine-litter':'woodland-workyard';
  if(!scene.textures.exists(key)){
   const tex=scene.textures.createCanvas(key,300,160);
@@ -84,7 +84,12 @@ export function woodlandFloor(scene:Phaser.Scene,x:number,y:number,forest:boolea
   clearing(tex.context,forest);
   tex.refresh();
  }
- scene.add.image(x,y,key).setFlipX(flip).setDepth(-930);
+ return key;
+}
+
+export function woodlandFloor(scene:Phaser.Scene,x:number,y:number,forest:boolean,flip=false){
+ const key=prepareFloor(scene,forest);
+ if(key)scene.add.image(x,y,key).setFlipX(flip).setDepth(-930);
 }
 
 // The desk keeps its old 200 × 180 box and contact point. A map and a

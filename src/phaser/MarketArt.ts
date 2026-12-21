@@ -2,10 +2,10 @@ import type Phaser from 'phaser';
 
 // Original town illustrations. Paint once per texture manager, then use
 // ordinary world sprites so sorting, roof fading and lighting stay intact.
-function illustration(scene:Phaser.Scene,key:string,width:number,height:number,paint:(ctx:CanvasRenderingContext2D)=>void){
+function prepare(scene:Phaser.Scene,key:string,width:number,height:number,paint:(ctx:CanvasRenderingContext2D)=>void){
  if(!scene.textures.exists(key)){
   const texture=scene.textures.createCanvas(key,width*2,height*2);
-  if(!texture)throw Error('Cannot create '+key);
+  if(!texture)return null;
   const ctx=texture.getContext();
   ctx.scale(2,2);
   ctx.lineCap='round';
@@ -13,6 +13,11 @@ function illustration(scene:Phaser.Scene,key:string,width:number,height:number,p
   paint(ctx);
   texture.refresh();
  }
+ return key;
+}
+
+function illustration(scene:Phaser.Scene,key:string,width:number,height:number,paint:(ctx:CanvasRenderingContext2D)=>void){
+ if(!prepare(scene,key,width,height,paint))throw Error('Cannot create '+key);
  return scene.add.image(0,0,key).setOrigin(0).setScale(.5);
 }
 
@@ -68,8 +73,8 @@ function sampleLoom(c:CanvasRenderingContext2D,x:number,y:number){
 
 // The market occupies the existing nine by four tile footprint. Leave the
 // center of the counter quiet behind the traveler and the fair ribbon.
-export function marketHall(scene:Phaser.Scene,x:number,y:number){
- return illustration(scene,'market-hall-v1',320,220,c=>{
+export function prepareHall(scene:Phaser.Scene){
+ return prepare(scene,'market-hall-v1',320,220,c=>{
   c.translate(0,28);
   const {box,path,oval}=brushes(c);
   const ink='#413b34',dark='#593e32',wood='#986044',light='#dd9d60';
@@ -216,7 +221,13 @@ export function marketHall(scene:Phaser.Scene,x:number,y:number){
   }
   c.restore();
  }
- }).setPosition(x-16,y-74);
+ });
+}
+
+export function marketHall(scene:Phaser.Scene,x:number,y:number){
+ const key=prepareHall(scene);
+ if(!key)throw Error('Cannot create market-hall-v1');
+ return scene.add.image(x-16,y-74,key).setOrigin(0).setScale(.5);
 }
 
 export function wildflowers(scene:Phaser.Scene,x:number,y:number,seed:number){
@@ -242,8 +253,8 @@ export function wildflowers(scene:Phaser.Scene,x:number,y:number,seed:number){
 }
 
 // Persistent floor and counter. Never fade the exit with the roof.
-export function marketInside(scene:Phaser.Scene,x:number,y:number){
- return illustration(scene,'market-inside-v1',320,192,c=>{
+export function prepareInside(scene:Phaser.Scene){
+ return prepare(scene,'market-inside-v1',320,192,c=>{
   const {box,oval,path}=brushes(c);
   const ink='#382c30',oak='#975836',brass='#f8c675';
   box(16,40,288,134,'#563736',ink,5);
@@ -321,7 +332,13 @@ export function marketInside(scene:Phaser.Scene,x:number,y:number){
    box(202+i*2,65-i*5,39-i*2,6,dyes[i],ink,3);
    box(209+i*2,66-i*5,3,4,brass);
   }
- }).setPosition(x-16,y-46);
+ });
+}
+
+export function marketInside(scene:Phaser.Scene,x:number,y:number){
+ const key=prepareInside(scene);
+ if(!key)throw Error('Cannot create market-inside-v1');
+ return scene.add.image(x-16,y-46,key).setOrigin(0).setScale(.5);
 }
 
 // The two award cloths are a local view of existing fine-weave marks.

@@ -1,11 +1,10 @@
 import type Phaser from 'phaser';
 
 /** Reuse small meadow tiles beyond the original square. No per-frame brushwork. */
-export function commonsGrass(scene:Phaser.Scene,width:number,height:number){
- const size=512;
- for(let index=0;index<2;index++){
+const size=512;
+export function prepareGrass(scene:Phaser.Scene,index:0|1){
   const key='commons-grass-'+index;
-  if(scene.textures.exists(key))continue;
+  if(scene.textures.exists(key))return true;
   const texture=scene.textures.createCanvas(key,size,size);
   if(!texture)return;
   const c=texture.context;
@@ -34,7 +33,11 @@ export function commonsGrass(scene:Phaser.Scene,width:number,height:number){
    }
   }
   texture.refresh();
- }
+  return true;
+}
+
+export function commonsGrass(scene:Phaser.Scene,width:number,height:number){
+ if(!prepareGrass(scene,0)||!prepareGrass(scene,1))return;
  for(let y=0;y<height;y+=size)for(let x=0;x<width;x+=size){
   if(x<1536&&y<1536)continue;
   const col=x/size,row=y/size;

@@ -72,15 +72,20 @@ function rest(c:Brush){
  for(let i=0;i<6;i++)flags(c,25*(i-3)+12,32+Math.sin(i)*3,-.12,i);
 }
 
+function paint(scene:Phaser.Scene,key:string,w:number,h:number,draw:(c:Brush)=>void){
+ if(scene.textures.exists(key))return true;
+ const texture=scene.textures.createCanvas(key,w,h);
+ if(!texture)return false;
+ draw(texture.context);texture.refresh();return true;
+}
+
+export function prepareLane(scene:Phaser.Scene){
+ return paint(scene,'orchard-lane',512,576,lane);
+}
+
 export function orchardWalk(scene:Phaser.Scene){
- function paint(key:string,w:number,h:number,draw:(c:Brush)=>void){
-  if(scene.textures.exists(key))return true;
-  const texture=scene.textures.createCanvas(key,w,h);
-  if(!texture)return false;
-  draw(texture.context);texture.refresh();return true;
- }
- if(paint('orchard-lane',512,576,lane))scene.add.image(orchardOrigin.x,orchardOrigin.y,'orchard-lane').setOrigin(0).setDepth(-989);
- const hasRest=paint('bench-green',296,196,rest);
+ if(prepareLane(scene))scene.add.image(orchardOrigin.x,orchardOrigin.y,'orchard-lane').setOrigin(0).setDepth(-989);
+ const hasRest=paint(scene,'bench-green',296,196,rest);
  return (x:number,y:number)=>{
   if(hasRest)scene.add.image(x*TILE,y*TILE,'bench-green').setDepth(-989);
  };

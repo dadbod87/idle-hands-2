@@ -62,15 +62,20 @@ function clover(c:Brush,variant:number){
  }
 }
 
+function bake(scene:Phaser.Scene,key:string,w:number,h:number,draw:(c:Brush)=>void){
+ if(scene.textures.exists(key))return true;
+ const t=scene.textures.createCanvas(key,w,h);
+ if(!t)return false;
+ draw(t.context);t.refresh();return true;
+}
+
+export function preparePost(scene:Phaser.Scene){
+ return bake(scene,'post-road',256,320,lane);
+}
+
 export function postRoad(scene:Phaser.Scene){
- function bake(key:string,w:number,h:number,draw:(c:Brush)=>void){
-  if(scene.textures.exists(key))return true;
-  const t=scene.textures.createCanvas(key,w,h);
-  if(!t)return false;
-  draw(t.context);t.refresh();return true;
- }
- if(bake('post-road',256,320,lane))scene.add.image(672,384,'post-road').setOrigin(0).setDepth(-988);
- const edges=[0,1,2].map(v=>bake('clover-verge-'+v,200,88,c=>clover(c,v)));
+ if(preparePost(scene))scene.add.image(672,384,'post-road').setOrigin(0).setDepth(-988);
+ const edges=[0,1,2].map(v=>bake(scene,'clover-verge-'+v,200,88,c=>clover(c,v)));
  for(const [i,[x,y,scale]] of [
   [519,574,.68],[634,486,.79],[932,460,.64],[1150,612,.86],
   [345,689,.52],[436,937,.58],[1192,925,.8],[1281,667,.55],

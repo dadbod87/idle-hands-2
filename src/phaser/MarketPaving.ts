@@ -99,7 +99,7 @@ function pavement(c:Brush,w:number,h:number){
  c.restore();
 }
 
-export function marketPaving(scene:Phaser.Scene,[x,y,w,h]:readonly number[]){
+export function preparePaving(scene:Phaser.Scene,[,,w,h]:readonly number[]){
  const key='ledgerwick-market-paving';
  if(!scene.textures.exists(key)){
   const t=scene.textures.createCanvas(key,w,h);
@@ -107,6 +107,12 @@ export function marketPaving(scene:Phaser.Scene,[x,y,w,h]:readonly number[]){
   pavement(t.context,w,h);
   t.refresh();
  }
- scene.add.image(x,y,key).setOrigin(0).setDepth(-989);
+ return true;
+}
+
+export function marketPaving(scene:Phaser.Scene,box:readonly number[]){
+ const [x,y]=box;
+ if(!preparePaving(scene,box))return false;
+ scene.add.image(x,y,'ledgerwick-market-paving').setOrigin(0).setDepth(-989);
  return true;
 }

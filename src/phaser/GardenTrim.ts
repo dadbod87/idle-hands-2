@@ -170,7 +170,7 @@ export function surveyTag(scene:Phaser.Scene,post:Phaser.GameObjects.Image){
 
 // A worn garden path joins the main road. Ground only, with no change
 // to the walkable gate, study points or shared collision map.
-export function allotmentWalk(scene:Phaser.Scene,x:number,y:number){
+export function prepareAllotmentWalk(scene:Phaser.Scene){
  const key='allotment-walk';
  if(!scene.textures.exists(key)){
   const tex=scene.textures.createCanvas(key,520,172);
@@ -218,7 +218,12 @@ export function allotmentWalk(scene:Phaser.Scene,x:number,y:number){
   }
   tex.refresh();
  }
- scene.add.image(x-230,y-56,key).setOrigin(0).setDepth(-930);
+ return key;
+}
+
+export function allotmentWalk(scene:Phaser.Scene,x:number,y:number){
+ const key=prepareAllotmentWalk(scene);
+ if(key)scene.add.image(x-230,y-56,key).setOrigin(0).setDepth(-930);
 }
 
 // The three positions correspond to beds from left to right. These tokens

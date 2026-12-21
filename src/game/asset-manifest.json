@@ -30,6 +30,21 @@
       "kind": "original-svg"
     },
     {
+      "id": "quay-lunch",
+      "path": "art/quay/lunch.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "quay-paddler",
+      "path": "art/quay/paddler.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "quay-reef",
+      "path": "art/quay/reef.svg",
+      "kind": "original-svg"
+    },
+    {
       "id": "quay-secretary",
       "path": "art/quay/secretary.svg",
       "kind": "original-svg"

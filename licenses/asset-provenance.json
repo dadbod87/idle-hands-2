@@ -53,6 +53,36 @@
       "modifications": "Three bells at dusk, a linocut of Iona\u2019s lamp overlooking the bay."
     },
     {
+      "id": "quay-lunch",
+      "path": "public/art/quay/lunch.svg",
+      "sha256": "7825825f512c7619333b5817783f4f465012251deef113f41e53103de2540c89",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/quay/lunch.svg",
+      "date": "2026-12-21",
+      "modifications": "A floating tomato sandwich in a paper wrapper."
+    },
+    {
+      "id": "quay-paddler",
+      "path": "public/art/quay/paddler.svg",
+      "sha256": "0491335666b255ceccf702de799fb649b3d9a325f3ad81f405841236d43ee08e",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/quay/paddler.svg",
+      "date": "2026-12-21",
+      "modifications": "The Secretary of Seals on lunch duty."
+    },
+    {
+      "id": "quay-reef",
+      "path": "public/art/quay/reef.svg",
+      "sha256": "a86118bc4f4180c57df152a784ed4bbeca2a08b929900c66e48cf4fd77c96844",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/quay/reef.svg",
+      "date": "2026-12-21",
+      "modifications": "Wet basalt with limpets and a fringe of seaweed."
+    },
+    {
       "id": "quay-secretary",
       "path": "public/art/quay/secretary.svg",
       "sha256": "04cd55e30377cf939bfbd2720f431c95a8392a233014ed1d6478828da7facab1",

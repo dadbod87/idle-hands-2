@@ -4,7 +4,7 @@
   "authority": "docs/idle-hands-2/README.md",
   "tasks": [
     {
-      "id": "IH2-249",
+      "id": "IH2-260",
       "title": "Take a safe walk to Bellwether Quay while the workshop runs",
       "status": "in_progress",
       "owner_branch": "feat/dec21-outings",
@@ -16,7 +16,7 @@
         "Inspect desktop, narrow phone and short landscape. Run all three browser groups, database restart and exact candidate checks."
       ],
       "exclusions": ["Keep the packaged solo study separate. No new chart, ferry, saved services, paid usage or release."],
-      "evidence": ["docs/evidence/IH2-249/README.md", "tests/quay.test.ts", "tools/check-company-quay.mjs"]
+      "evidence": ["docs/evidence/IH2-260/README.md", "tests/quay.test.ts", "tools/check-company-quay.mjs"]
     },
     {
       "id": "IH2-243",

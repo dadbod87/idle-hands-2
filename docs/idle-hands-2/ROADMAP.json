@@ -6,7 +6,9 @@
     {
       "id": "IH2-260",
       "title": "Take a safe walk to Bellwether Quay while the workshop runs",
-      "status": "in_progress",
+      "status": "blocked",
+      "blocked_reason": "Draft #111 at f8a7274c failed browser-playtest. Inspect the Journal, combat and camera failures and two capped jobs before the next exact-source gate.",
+      "progress_note": "Three landmarks, a print, beach replies, a route home and the bench outing are playable. All five native Company journeys and 1,462 server and game tests passed. Check the separate recovery branch and see CHECKS.md before changing the PR.",
       "owner_branch": "feat/dec21-outings",
       "depends_on": ["IH2-243"],
       "goal": "Give the open bridge an optional shore walk, a reason to explore with a friend and something to take home.",
@@ -16,7 +18,7 @@
         "Inspect desktop, narrow phone and short landscape. Run all three browser groups, database restart and exact candidate checks."
       ],
       "exclusions": ["Keep the packaged solo study separate. No new chart, ferry, saved services, paid usage or release."],
-      "evidence": ["docs/evidence/IH2-260/README.md", "tests/quay.test.ts", "tools/check-company-quay.mjs"]
+      "evidence": ["docs/evidence/IH2-260/README.md", "docs/evidence/IH2-260/CHECKS.md", "docs/evidence/IH2-260/RECOVERY.md", "docs/evidence/IH2-260/SOLO.md", "tests/quay.test.ts", "tools/check-company-quay.mjs"]
     },
     {
       "id": "IH2-243",

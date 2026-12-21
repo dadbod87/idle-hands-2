@@ -1,6 +1,8 @@
 ## December 21 · Bellwether Quay
 
-Start with [the December 21 handoff](handoffs/2026-12-21-bellwether-quay.md). IH2-260 on feat/dec21-outings follows the December 16 spring and Company work. The December 11 review queue merged. Preserve the current gates and read the run record before opening or updating any PR.
+Read the [December 21 handoff](handoffs/2026-12-21-bellwether-quay.md), [evidence](../evidence/IH2-260/CHECKS.md) and [recovery notes](../evidence/IH2-260/RECOVERY.md). The December 11 queue merged through #110. Main ffd41f50 remains the accepted neighborhood. The playable Company outing is on feat/dec21-outings at f8a7274c. [Draft #111](https://github.com/dadbod87/idle-hands-2/pull/111) is blocked by browser-playtest. Do not merge. A push to its branch triggers the full workflow. Inspect existing runs and the Actions policy first.
+
+The native draft result is 715/717. The [delivered solo build](../evidence/IH2-260/SOLO.md) is on fix/dec21-depots at bd8cff20. The six test files at 037bf7b3 on tools/dec21-check-recovery are a separate follow-up. Keep real taps, real combat deadlines and the original visible cues. Reproduce the unaddressed failures, check the canceled jobs' time budget and run all three disposable groups on the combined correction before a single batched PR update. The four optional play studies are outside that review. No deployment or ongoing time authorization after December 21 at 15:00 Pacific.
 
 ## December 16 · December 16 verification
 

@@ -1,0 +1,71 @@
+{
+  "checkout": {
+    "commit": "f8a7274c63300d525d316a86bafc0d464aede040",
+    "trackedClean": true
+  },
+  "complete": false,
+  "uniqueCases": 717,
+  "shards": [
+    {
+      "id": "1",
+      "durationMs": 1875334,
+      "expected": 297,
+      "unexpected": 0,
+      "flaky": 0,
+      "skipped": 0
+    },
+    {
+      "id": "2",
+      "durationMs": 1941046,
+      "expected": 203,
+      "unexpected": 0,
+      "flaky": 0,
+      "skipped": 0
+    },
+    {
+      "id": "3",
+      "durationMs": 1953230,
+      "expected": 215,
+      "unexpected": 2,
+      "flaky": 0,
+      "skipped": 0
+    }
+  ],
+  "errors": [
+    "Shard 3 has unsuccessful cases or runner errors."
+  ],
+  "slowestFiles": [
+    {
+      "file": "pumpworks.spec.ts",
+      "durationMs": 384992
+    },
+    {
+      "file": "unclaimed-parcel.spec.ts",
+      "durationMs": 363847
+    },
+    {
+      "file": "counterclerk.spec.ts",
+      "durationMs": 301192
+    },
+    {
+      "file": "lower-pumpworks.spec.ts",
+      "durationMs": 295372
+    },
+    {
+      "file": "map-landmark-walk.spec.ts",
+      "durationMs": 230777
+    },
+    {
+      "file": "home-builders.spec.ts",
+      "durationMs": 195064
+    },
+    {
+      "file": "solo-hollow.spec.ts",
+      "durationMs": 176849
+    },
+    {
+      "file": "shared-trades.spec.ts",
+      "durationMs": 163227
+    }
+  ]
+}

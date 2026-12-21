@@ -8,7 +8,8 @@ assert.equal(target.host,'127.0.0.1:56379');
 assert.equal(target.pathname,'/ih2_company_test');
 assert(!target.search&&!target.hash);
 const check=process.argv[2]==='check';
-assert(check||process.argv[2]==='first');
+const arrival=process.argv.includes('--arrival');
+assert(check||process.argv[2]===(arrival?'arrival':'first'));
 const env=Object.fromEntries(Object.entries(process.env).filter(([key])=>!key.startsWith('IH2_')&&!key.startsWith('PG')));
 const browser=await chromium.launch({channel:existsSync(chromium.executablePath())?'chromium':'chrome',headless:check,env});
 const p=await browser.newPage(check?{viewport:{width:320,height:640},hasTouch:true}:{viewport:null});
@@ -17,7 +18,8 @@ const errors=[];
 p.on('pageerror',e=>errors.push(e.message));
 const button=name=>p.getByRole('button',{name,exact:true});
 const tap=name=>button(name).tap();
-const shot=tag=>p.screenshot({path:'.local/quay/320-first-'+tag+'.png'});
+const prefix=arrival?'arrival':'first';
+const shot=tag=>p.screenshot({path:'.local/quay/320-'+prefix+'-'+tag+'.png'});
 const state=()=>p.evaluate(()=>window.__pilot.town());
 async function start(){
  await p.goto('http://127.0.0.1:4298/');
@@ -37,7 +39,7 @@ async function start(){
  await mkdir('.local/quay',{recursive:true});
  const first=await state();
  assert.deepEqual(first.workshop.inventory,{scrap:0,timber:0,supplies:0});
- assert.equal(first.workshop.job,null);assert.notEqual(first.bridge.phase,'open');
+ assert.equal(first.workshop.job,null);assert.equal(first.bridge.phase==='open',arrival);
  assert.deepEqual(tideMarks(first.quest.awarded),[]);
  await shot('letter');
  await tap('Walk to the work bench');
@@ -93,6 +95,7 @@ async function start(){
  await p.locator('[data-lunch-break]').waitFor();
  const queued=await state();
  assert.equal(queued.workshop.job.readyAt-queued.workshop.job.startedAt,12*3600000);
+ if(arrival)return finishDay(queued,first);
  assert.equal(await button('Walk to Bellwether Quay').count(),0);
  await shot('working');
  await p.locator('[data-lunch-break]').tap();
@@ -114,6 +117,69 @@ async function start(){
  assert.equal(returned.workshop.placements['north-east'],'planter');
  assert.deepEqual(returned.bridge,first.bridge);
  console.log('Three depots, real craft, placement, twelve-hour kit, puzzle and reload. Bridge stayed closed.');
+}
+// Company account, no player seed. Combine the first job, the minute of
+// orientation and Bellwether without a time advance, teleport or reload grant.
+async function finishDay(queued,first){
+ const close=()=>tap('Close panel');
+ const inspect=()=>p.locator('#interact').tap();
+ const room=id=>p.waitForFunction(r=>window.__pilot?.metrics().presentation?.presentedRoom===r&&
+   !document.querySelector('[data-room-frame]'),id,{timeout:48000});
+ await button('Walk to Bellwether Quay').waitFor();
+ await close();await inspect();
+ await tap('Orientation maintenance');
+ await p.locator('[data-lesson-start]').tap();
+ await p.waitForFunction(()=>window.__pilot.town()?.lesson.startedAt!=null);
+ const paid=await state();
+ assert.equal(paid.lesson.readyAt-paid.lesson.startedAt,60000);
+ assert.equal(await p.locator('[data-lesson-complete]').isDisabled(),true);
+ await shot('upkeep');
+ await p.reload();await room('workshop');
+ await p.waitForFunction(()=>window.__pilot.snapshot().nearby==='bench');
+ await tap('Journal');
+ await p.getByText('Skills & town progress',{exact:true}).tap();
+ await tap('Since your last visit');
+ assert.match(await p.getByRole('dialog').innerText(),/bench job is still running/);
+ assert.match(await p.getByRole('dialog').innerText(),/paid orientation maintenance is (preparing|ready to collect)/);
+ await shot('recap');
+ console.log('Room, order and paid lesson recovered in the open town.');
+ await close();await inspect();
+ await tap('Walk to Bellwether Quay');
+ await room('quay');await p.waitForTimeout(550);
+ await shot('first-look');
+ console.log('Arrived on the coast',Date.now()-paid.lesson.startedAt,'ms after paying for upkeep');
+ const position=await p.evaluate(()=>window.__pilot.screenPoint(12.5,4.43));
+ await p.locator('#world canvas').first().tap({position});
+ for(const [i,mark] of ['wall','rope','lamp'].entries()){
+  const card=p.locator('[data-tide-mark='+mark+']');
+  await card.waitFor();await tap('Record tide mark');
+  await card.getByRole('status').filter({hasText:i===2?'Lamp lit':'saved'}).waitFor();
+  assert.equal(tideMarks((await state()).quest.awarded).length,i+1);
+  if(i<2)await tap(i?'Middle · Iona':'East · mooring');
+ }
+ await shot('lamp');
+ await tap('See the light');
+ await p.waitForFunction(()=>window.__pilot.snapshot().nearby==='quay-beach'&&!window.__pilot.snapshot().walking);
+ await p.waitForTimeout(1800);await shot('beach');
+ await tap('Journal');
+ await p.locator('[data-tide-entry][open]').getByRole('button',{name:'Walk to the work bench'}).tap();
+ await room('workshop');
+ await p.waitForFunction(()=>window.__pilot.snapshot().nearby==='bench'&&!window.__pilot.snapshot().walking);
+ console.log('Back at the bench',Date.now()-paid.lesson.startedAt,'ms after paying for upkeep');
+ await p.getByRole('dialog',{name:'Your work bench',exact:true}).waitFor();await shot('returned');
+ await tap('Orientation maintenance');
+ const complete=p.locator('[data-lesson-complete]');
+ await complete.tap({timeout:65000});
+ await p.waitForFunction(()=>window.__pilot.town()?.lesson.completed);
+ const result=await state();
+ assert.deepEqual(result.workshop.inventory,paid.workshop.inventory);
+ assert.deepEqual(result.workshop.job,queued.workshop.job);
+ assert.deepEqual(result.bridge,first.bridge);
+ assert.equal(result.workshop.placements['north-east'],'planter');
+ assert.equal(tideMarks(result.quest.awarded).length,3);
+ assert.equal(result.lesson.startedAt,paid.lesson.startedAt);
+ await shot('credit');
+ console.log('Foxglove made and placed the planter, took all three readings and collected upkeep. Same twelve-hour kit, supplies and bridge.');
 }
 try{await start();assert.deepEqual(errors,[]);}
 catch(e){

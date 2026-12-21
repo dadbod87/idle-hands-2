@@ -45,6 +45,7 @@ async function seed(){
  await migrate(pool);
  const company=await createCompany(pool,process.env.IH2_INVITE);
  await pool.query("update ih2.bridge set contributed=3,phase='open',grandfathered=true where id=1");
+ if(process.argv.includes('--bridge-only'))return;
  if(fair){
   // Stage a completed public fair, with nobody on display.
   const ready=Date.now()-10000;

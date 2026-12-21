@@ -10,8 +10,8 @@ demo=''
 if [[ "${1:-}" == '--play-quay' ]]; then
  demo=${2:-fork}
  case "$demo" in
-  fork|first|fair|return|bench|town|friends|home|check) ;;
-  *) echo "Choose fork, first, fair, return, bench, town, friends, home or check."; exit 2 ;;
+  fork|first|arrival|fair|return|bench|town|friends|home|check) ;;
+  *) echo "Choose fork, first, arrival, fair, return, bench, town, friends, home or check."; exit 2 ;;
  esac
  if command -v lsof >/dev/null && lsof -n -iTCP:56379 -iTCP:4298 -sTCP:LISTEN >/dev/null; then
   echo "Close the current Quay playtest first. Ports 4298 and 56379 must both be free."
@@ -63,6 +63,13 @@ start_host() {
  done
  exit 1
 }
+if [[ "${1:-}" == '--quay-arrival' || "$demo" == arrival ]]; then
+ node --experimental-strip-types tools/check-company-quay.mjs --seed --bridge-only
+ start_host
+ echo "An open town · Only the public bridge is prepared. Your resident starts from scratch."
+ node --experimental-strip-types tools/check-new-neighbor.mjs "${demo:-check}" --arrival
+ exit 0
+fi
 if [[ "${1:-}" == '--quay-first' || "$demo" == first ]]; then
  start_host
  echo "Fresh town · All projects closed. No points, materials or progress supplied."

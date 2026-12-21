@@ -58,7 +58,7 @@ test('a late visitor previews a free plant, retries the same receipt and keeps i
    const world=()=>page.evaluate(()=>(window as any).__pilot.snapshot());
    if(visitFromTown){
     await page.locator('#journal').click();
-    await page.locator('.journal-progress summary').click();
+    await page.getByText('Skills & town progress',{exact:true}).click();
     await button('Since your last visit').click();
     await expect(page.getByRole('dialog')).toContainText('free plant for every first visitor');
     await page.screenshot({path:out+'/return-nursery.png'});

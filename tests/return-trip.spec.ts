@@ -52,7 +52,7 @@ async function installFixture(page:Page){
 
 async function openReturns(page:Page){
  await page.locator('#journal').click();
- await page.locator('.journal-progress summary').click();
+ await page.getByText('Skills & town progress',{exact:true}).click();
  await page.getByRole('button',{name:'Since your last visit',exact:true}).click();
 }
 

@@ -50,10 +50,12 @@ bash tools/check-browser-disposable.sh focus tests/glasshouse-plant.spec.ts 'a l
 bash tools/check-browser-disposable.sh focus tests/return-trip.spec.ts 'return shortcuts travel'
 ```
 
-Still outside that follow-up are three failures. All passed locally on f8a7274c. Test again using the full native fixtures. Avoid a blind retry.
+Three failures lay outside that first set of 49. All passed locally on f8a7274c. Keep their hosted observations for the next slow-rendering comparison.
 
 1. Pumpworks chase, equipment and field seal on phone expected 4 and saw null. Establish the last confirmed action with the recorded touch path.
 2. Shared Briar Hollow expected a cleared practice fight and saw chase. Compare both inputs with the server-confirmed opening. Do not extend the server window.
 3. At 1280 the Bramley test expected a deliberate loss but saw a falling apple after ten seconds. Check progress and frame cadence on software rendering before assuming a rules error.
+
+On 037bf7b3 the native disposable browser launcher repeated both Journal failures successfully with all fixture services, then ran the three cases above individually. Each reported one pass on the same clean checkout. The phone chase took 40.3 seconds, the shared fight 55.0 and Bramley 25.4. Together the 49-case preview and five focused native runs cover 52 distinct identities, including all 31 hosted failures. The two Journal cases are common to both. This is local reproduction evidence. The difference in renderer load and the two job caps remain unresolved.
 
 There has been no full disposable or hosted run of the recovery branch. The two required checks still apply to the exact next candidate and then to main after any approved merge.

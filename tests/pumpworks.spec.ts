@@ -20,6 +20,18 @@ type Pilot={
  screenPoint(x:number,y:number):Point;
  metrics():{visual:{pumpSealReady:boolean;pumpAngle:number|null;facing:string;fieldArmorArt?:string|null;fieldArmorWearArt?:string|null;fieldArmorFrame?:{name:string|number;width:number}|null;workshopPrint:string|null;fieldEquipment:{vest:boolean;kerchief:string|null;blade:boolean}}};
 };
+// Read the live camera and canvas in one frame, then use the actual
+// input device. A separate locator stability pass can outlast the cue.
+async function aimAt(page:Page,point:Point,touch:boolean){
+ const at=await page.evaluate(({x,y})=>{
+  const p=(window as Window&{__pilot:Pilot}).__pilot.screenPoint(x,y);
+  const box=document.querySelector('canvas')!.getBoundingClientRect();
+  return {x:box.left+p.x,y:box.top+p.y};
+ },point);
+ if(touch)await page.touchscreen.tap(at.x,at.y);
+ else await page.mouse.click(at.x,at.y);
+}
+
 const read=(page:Page)=>page.evaluate(()=>{
  const pilot=(window as Window&{__pilot?:Pilot}).__pilot;
  return pilot?{...pilot.snapshot(),state:pilot.pumpworks(),combat:pilot.pumpworksMotion()}:null;
@@ -1275,11 +1287,7 @@ for(const width of [320,667,1280]){
    const b=page.getByRole('button',{name,exact:true});
    if(touch)await b.tap();else await b.click();
   };
-  const tap=async(p:Point)=>{
-   const position=await page.evaluate(pt=>(window as Window&{__pilot?:Pilot}).__pilot!.screenPoint(pt.x,pt.y),p);
-   const canvas=page.locator('canvas').first();
-   if(touch)await canvas.tap({position});else await canvas.click({position});
-  };
+  const tap=(p:Point)=>aimAt(page,p,touch);
   const capture=async(name:string)=>page.screenshot({path:info.outputPath('shift-'+name+'-'+width+'.png')});
   try{
    await page.addInitScript(()=>{
@@ -1312,14 +1320,12 @@ for(const width of [320,667,1280]){
     const wave=(await read(page))!;
     const out=splashExit(wave.combat.hopper,wave.position)!;
     expect(out).toBeTruthy();
-    if(health)await capture('escape');
-    await tap(out);
+    await Promise.all([health&&capture('escape'),tap(out)]);
     await expect.poll(phase,{intervals:[16]}).toBe('recover/splash');
     const dry=(await read(page))!;
     expect(dry.state.health).toBe(8);
     const back=splashReturn(dry.combat.hopper,dry.position,'rod')!;
-    if(health)await capture('return');
-    await tap(back);
+    await Promise.all([health&&capture('return'),tap(back)]);
     await expect(page.locator('#pump-controls')).toContainText('Counter now',{timeout:1000});
     await press('Strike');
     await expect.poll(async()=>(await read(page))?.state.fight?.health??0,{intervals:[20]}).toBe(health);
@@ -1354,8 +1360,9 @@ for(const width of [320,667,1280]){
    const step=page.getByRole('button',{name:'Step',exact:true});
    // Capture the brief disabled frame in the browser. A second trip
    // through the runner can arrive after a clean landing has reset Step.
-   await page.locator('[data-skim=now]').waitFor({timeout:8000});
-   await step.evaluate(button=>{
+   await page.waitForFunction(()=>{
+    const button=document.querySelector('button[data-skim=now]');
+    if(!button?.getClientRects().length||getComputedStyle(button).visibility==='hidden')return false;
     const observer=new MutationObserver(()=>{
      if(button.matches(':disabled')){
       button.setAttribute('data-tested-recovery','yes');
@@ -1363,7 +1370,8 @@ for(const width of [320,667,1280]){
      }
     });
     observer.observe(button,{attributes:true,attributeFilter:['disabled']});
-   });
+    return true;
+   },null,{timeout:8000});
    if(width===1280)await page.keyboard.press('q');else await step.tap();
    await expect(step).toHaveAttribute('data-tested-recovery','yes');
    await page.locator('[data-skim=ready]').waitFor({timeout:2500});
@@ -1518,11 +1526,7 @@ for(const [width,height] of [[320,640],[667,375],[1280,800]]){
      oatcake:'packed',satchel:'carried',fight:{health:9},recovering:false,cleared:false,reported:false,rematch:false}));
    });
    await page.goto('/?sky-study=1&phase=day&weather=clear');
-   const canvas=page.locator('canvas');
-   const walk=async(point:Point)=>{
-    const position=await page.evaluate(p=>(window as Window&{__pilot?:Pilot}).__pilot!.screenPoint(p.x,p.y),point);
-    if(width<1000)await canvas.tap({position});else await canvas.click({position});
-   };
+   const walk=(point:Point)=>aimAt(page,point,width<1000);
    await page.locator('[data-phase=windup][data-pattern=lunge]').waitFor();
    await walk({x:16.25,y:11.15});
    // Synchronize to the first visible frame. Backoff polling can spend
@@ -1534,10 +1538,12 @@ for(const [width,height] of [[320,640],[667,375],[1280,800]]){
    const open=(await read(page))!;
    const spot=lungeReturn(open.combat.hopper,open.position,'rod');
    expect(spot).toBeTruthy();
-   await page.screenshot({path:info.outputPath('return-'+width+'.png')});
-   await walk(spot!);
-   await cue('Counter now',1200);
-   if(width<1000)await page.getByRole('button',{name:'Strike',exact:true}).tap();else await page.keyboard.press('Space');
+   const closeAndStrike=async()=>{
+    await walk(spot!);
+    await cue('Counter now',1200);
+    if(width<1000)await page.getByRole('button',{name:'Strike',exact:true}).tap();else await page.keyboard.press('Space');
+   };
+   await Promise.all([page.screenshot({path:info.outputPath('return-'+width+'.png')}),closeAndStrike()]);
    await expect.poll(async()=>(await read(page))?.combat.enemyHealth,{timeout:900,intervals:[16]}).toBe(5);
    expect((await read(page))?.state.health).toBe(8);
   }finally{await page.close();}
@@ -1970,26 +1976,27 @@ for(const [width,side] of [[360,1],[667,-1],[1280,1]] as const){
      oatcake:'packed',satchel:'carried',fight:{health:9,dry:true},recovering:false,cleared:false,
      reported:true,rematch:true,overtime:true}));
    });
-   const touch=async(x:number,y:number)=>{
-    const at=await p.evaluate(([x,y])=>(window as any).__pilot.screenPoint(x,y),[x,y]);
-    await p.locator('canvas').first().tap({position:at});
-   };
+   const touch=(x:number,y:number)=>aimAt(p,{x,y},true);
    await p.goto('/');
    await p.waitForFunction(()=>(window as any).__pilot?.pumpworksMotion()?.hopper?.phase==='windup');
    await touch(16.2+side*1.42,10.4);
    await p.waitForFunction(()=>document.querySelector('#pump-controls .pump-control-status')?.textContent==='Pop the cheek',null,{timeout:4000});
    await expect(p.getByText(/Strike the gold cheek or run clear/)).toBeVisible();
-   await p.screenshot({path:info.outputPath('intake.png')});
-   if(width===1280)await p.keyboard.press('Space');else await touch(16.2+side,10.4-.72);
-   await p.waitForFunction(side=>(window as any).__pilot.pumpworksMotion().hopper.vented===side,side,{timeout:900});
-   const vent=await read(p);
+   const interrupt=async()=>{
+    if(width===1280)await p.keyboard.press('Space');else await touch(16.2+side,10.4-.72);
+    await p.waitForFunction(side=>(window as any).__pilot.pumpworksMotion().hopper.vented===side,side,{timeout:900});
+    return read(p);
+   };
+   const [,vent]=await Promise.all([p.screenshot({path:info.outputPath('intake.png')}),interrupt()]);
    expect(vent?.combat.hopper.phase).toBe('recover');
    expect(vent?.state.fight?.health).toBe(9);
    expect(vent?.state.health).toBe(8);
    await expect(p.getByText('Splash cancelled. The plumbing objects.',{exact:true})).toBeVisible();
-   await p.screenshot({path:info.outputPath('pop.png')});
-   await p.waitForFunction(()=>document.querySelector('#pump-controls .pump-control-status')?.textContent==='Counter now',null,{timeout:1000});
-   await touch(16.2,9.54);
+   const counter=async()=>{
+    await p.waitForFunction(()=>document.querySelector('#pump-controls .pump-control-status')?.textContent==='Counter now',null,{timeout:1000});
+    await touch(16.2,9.54);
+   };
+   await Promise.all([p.screenshot({path:info.outputPath('pop.png')}),counter()]);
    await expect.poll(async()=>(await read(p))?.state.fight?.health,{timeout:1400}).toBe(5);
    await p.keyboard.press('Space');
    await p.waitForTimeout(540);

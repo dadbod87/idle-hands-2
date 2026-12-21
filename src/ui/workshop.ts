@@ -606,7 +606,7 @@ export class WorkshopUI {
  }
  showPetition(){
   const owner=()=>this.host.owner?.()??'local';
-  this.host.open('A letter for you');
+  this.host.open('A tiny tenant');
   const note=mouseHearing(owner,()=>this.state,()=>this.host.changed(),stage=>this.hearingTrip(stage));
   note.classList.add('pot-letter');
   note.open=true;

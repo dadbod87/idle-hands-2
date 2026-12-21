@@ -52,6 +52,14 @@ try{
     await page.locator('canvas').first().tap({position:point});
    }
    await button('Ask for rent').waitFor();
+   await page.getByText(/Your reply changes the story/).waitFor();
+   await shot('choices');
+   const fits=await page.locator('.pot-letter section button').evaluateAll(items=>items.every(el=>{
+    const hit=el.getBoundingClientRect(),box=el.closest('dialog');
+    return hit.height>=44&&hit.top>=box.querySelector('header').getBoundingClientRect().bottom&&
+     hit.bottom<=box.getBoundingClientRect().bottom&&hit.width>=44;
+   }));
+   assert(fits,'Both choices should be visible without scrolling');
    if(index===0){
     await page.evaluate(key=>{
      const write=Storage.prototype.setItem;

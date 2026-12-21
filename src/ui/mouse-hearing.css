@@ -22,3 +22,4 @@
  #panel-body .pot-letter section:has(.destination) p{margin:0 0 4px;line-height:1.25}
  #panel-body .pot-letter .mouse-goal{padding:3px 6px;clear:both}
 }
+#panel-body .pot-letter .mouse-reply{font-size:.94em;line-height:1.25;color:#21594e;margin:5px 0}

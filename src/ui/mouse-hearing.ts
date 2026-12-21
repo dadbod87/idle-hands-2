@@ -48,6 +48,11 @@ export function mouseHearing(owner:()=>string,state:()=>WorkshopState,changed:()
   const task=document.createElement('p');
   task.textContent=item?(item.met?'✓ ':'')+item.goal:'Your title is ready. Open Title office to wear it.';
   task.className='mouse-goal';
+  // A furnished planter is already confirmed. Make the cost of the invitation explicit.
+  if(stage===0&&item?.met&&root.classList.contains('pot-letter')){
+   task.className='mouse-reply';
+   task.textContent='Your reply changes the story. No items spent.';
+  }
   const history=document.createElement('p');
   history.textContent=answers.join(' → ');history.hidden=!answers.length;
   const picture=document.createElement('img');
@@ -65,7 +70,7 @@ export function mouseHearing(owner:()=>string,state:()=>WorkshopState,changed:()
      localStorage.setItem(hearingKey(resident),next);
      if(votes(resident)!==next)throw Error();
     }catch{status.textContent='Could not file your choice. Check browser storage.';return;}
-    changed();paint('Filed on this browser.');
+    changed();paint('Reply filed · Saved in this browser.');
     panel.querySelector('h3')?.focus();
    };
    panel.append(b);

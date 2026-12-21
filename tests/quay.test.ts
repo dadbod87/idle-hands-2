@@ -93,3 +93,27 @@ test('The long Mossbank walk never clips the flume between movement packets',()=
   }
  }
 });
+
+test('Ten arrivals can stand by the bells without stacking or entering the water',()=>{
+ const residents:{id:string;room:string;position:{x:number;y:number}}[]=[];
+ for(let i=0;i<10;i++){
+  const game=new Session();
+  game.enter('quay',QUAY_ENTRY);
+  const id='coworker-'+i;
+  assert(game.approach(BEACH.id));
+  for(let frame=0;frame<300&&game.snapshot().walking;frame++){
+   game.shareBeach(id,residents);game.tick(40);
+  }
+  assert.ok(canStand('quay',game.position));
+  assert.ok(onSignalBeach(game.position));
+  assert.equal(game.nearby()?.id,BEACH.id);
+  assert.equal(game.takeArrival()?.id,BEACH.id);
+  for(const p of residents)assert(Math.hypot(game.position.x-p.position.x,game.position.y-p.position.y)>1);
+  residents.push({id,room:'quay',position:game.position});
+ }
+ assert.equal(onSignalBeach(TIDE_MARKS.lamp.point),false);
+ assert.equal(onSignalBeach({x:BEACH.point.x+3,y:BEACH.point.y}),false);
+ const wave=residents.map(p=>({...p,position:{x:18,y:11}}));
+ const targets=wave.map((p,i)=>beachApproach(p.id,i%2?wave:[...wave].reverse()));
+ assert.equal(new Set(targets.map(t=>JSON.stringify(t))).size,10);
+});

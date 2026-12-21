@@ -56,18 +56,27 @@ export const CALL_MS=15_000;
 export const VISIT_MS=10_000;
 type Feet={x:number;y:number};
 type Walker={id:string;room:string;position:Feet};
+// Two rows beneath the three bells can accommodate the whole company.
+// Arrival only proposes a free walking target. Every step still goes through
+// the usual collision, distance and server confirmation checks.
+const shoreSpots=[0,1.38].flatMap(dy=>[0,-1,1,-2,2].map(n=>({
+ x:BEACH.point.x+1.16*n,y:BEACH.point.y+dy,
+})));
 export function onSignalBeach(feet:Feet){
- return Math.hypot(feet.x-BEACH.point.x,feet.y-BEACH.point.y)<=1.85;
+ const dx=Math.abs(feet.x-BEACH.point.x),dy=feet.y-BEACH.point.y;
+ return Math.hypot(dx,dy)<=1.85||dx<=2.55&&dy>=-.4&&dy<=1.5;
 }
 export function beachApproach(id:string,peers:readonly Walker[]){
  const {x,y}=BEACH.point;
  const near=peers.filter(p=>p.id!==id&&p.room==='quay'&&Math.hypot(p.position.x-x,p.position.y-y)<5);
  if(!near.length)return;
- // Choose an open side when a coworker is already standing on the sand.
- // Residents approaching together break a tie by their stable IDs.
- const other=near.find(p=>onSignalBeach(p.position));
- const left=other?other.position.x>=x:near.every(p=>p.id>id);
- return {x:x+(left?-1.16:1.16),y};
+ const settled=near.filter(p=>onSignalBeach(p.position));
+ const open=shoreSpots.filter(spot=>settled.every(p=>
+  Math.hypot(p.position.x-spot.x,p.position.y-spot.y)>=1.05));
+ if(!open.length)return;
+ // Simultaneous arrivals use the same order regardless of packet order.
+ const rank=near.filter(p=>p.id<id&&!onSignalBeach(p.position)).length;
+ return open[rank%open.length];
 }
 export class ShoreGreetings{
  private waiting=new Map<string,number>();

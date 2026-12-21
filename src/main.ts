@@ -3617,7 +3617,7 @@ function openTide(mark:Mark){
 function shoreWelcome(){
  const lit=ownsQuayPrint(town?.snapshot?.quest.awarded);
  if(lit)scene.ringShore();
- feedback.textContent=lit?'Three bells! Play Lunch break or exchange waves here to call a seal.':'Light Iona’s lamp to hear the bells. Exchange waves here with a friend to call a seal.';
+ feedback.textContent=lit?'Three bells! Play Lunch break or trade waves for a seal.':'Light the lamp for bells. Trade waves for a seal.';
 }
 function activate(stop: Stop,hook?:NonNullable<RiverSurvey['cast']>) {
  if(session.room==='quay'&&stop.id===BEACH.id){

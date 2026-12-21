@@ -71,6 +71,12 @@ if [[ -n "$demo" ]]; then
  node --experimental-strip-types tools/check-company-quay.mjs --play "$demo"
  exit 0
 fi
+if [[ "${1:-}" == '--quay-crowd' ]]; then
+ node --experimental-strip-types tools/check-company-quay.mjs --seed --crowd
+ start_host
+ node --experimental-strip-types tools/check-company-quay.mjs --crowd
+ exit 0
+fi
 if [[ "${1:-}" == '--quay' ]]; then
  node --experimental-strip-types tools/check-company-quay.mjs --seed
  start_host

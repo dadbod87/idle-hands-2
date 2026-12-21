@@ -1,5 +1,5 @@
 import {Bellwether,coastPost} from './Bellwether.ts';
-import type {Mark} from '../game/quay.ts';
+import {BEACH,type Mark} from '../game/quay.ts';
 import {BellSheep} from './BellSheep.ts';
 import {Ivo,workshopSong} from './Ivo.ts';
 import {HydraulicRam} from './HydraulicRam.ts';
@@ -3773,7 +3773,12 @@ export class WorldScene extends Phaser.Scene {
       // of the return control as we step onto the sand. No zoom on arrival.
       const view=this.cameras.main;
       const headroom=Math.min(36,Math.max(0,view.height/view.zoom-320)*.53);
-      view.setFollowOffset(0,headroom*Math.max(0,Math.min(1,(this.session.position.y-12)/2)));
+      // Ease the bells into frame on both outer spots. Limit the lead
+      // to keep a manual walker in view beyond the seating area.
+      const approach=Math.max(0,Math.min(1,(this.session.position.y-12)/2));
+      const dx=this.session.position.x-BEACH.point.x;
+      const lead=Math.max(0,Math.min(1,(5-Math.abs(dx))/2.5));
+      view.setFollowOffset(dx*TILE*lead*approach*.8,headroom*approach);
       this.coast.update(this.ambientMs,this.ambientEnabled,this.waveTime(),this.session.position,this.onShoreNote);
     }
     for(const ripple of this.mossbankRipples){
@@ -4361,6 +4366,7 @@ export class WorldScene extends Phaser.Scene {
           top:cameraView.top+rect.top*cameraView.height,bottom:cameraView.top+rect.bottom*cameraView.height});
       }
       this.commonsLife?.reserveCaptions(bubbles);
+      if(this.coast?.visiting)bubbles.push(this.coast.visitorBounds);
       const positions=residentLabels(cameraView,{x,y,clearance:this.headClearance(this.residentId)},names,[...bubbles,...markerBounds]);
       for(const item of names){
         const {id,label}=item;

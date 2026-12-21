@@ -8,7 +8,7 @@ import {TownStore} from '../server/live-store.ts';
 import {applyWorkshop,createWorkshop,RESOURCE_IDS} from '../src/game/live-workshop.ts';
 import {MOSSBANK_AWARDS} from '../src/game/mossbank.ts';
 import {TOWN_SCHEMA} from '../src/game/protocol-version.ts';
-import {QUAY_FORK,TIDE_AWARDS,TIDE_MARKS,tideMarks} from '../src/game/quay.ts';
+import {BEACH,beachApproach,QUAY_FORK,TIDE_AWARDS,TIDE_MARKS,tideMarks} from '../src/game/quay.ts';
 
 // Prefer the pinned Playwright browser. On macOS a system Chrome updater
 // can inherit stderr and hold the launcher open after the last tab exits.
@@ -22,6 +22,8 @@ const pool=database(url.href);
 const password=process.env.IH2_TEST_PASSWORD;
 assert(password&&process.env.IH2_INVITE);
 const base='http://127.0.0.1:4298',folder='.local/quay';
+const crowd=process.argv.includes('--crowd');
+const spectators=['Rye','Beech','Cedar','Ash','Fir','Cress','Basil','Oak'];
 const house=[['Petal',320,640],['Dune',1280,800]];
 const pair=[
  ['Mallow',320,640,'quay',{x:15.5,y:4.55}],
@@ -40,7 +42,21 @@ async function seed(){
  await migrate(pool);
  const company=await createCompany(pool,process.env.IH2_INVITE);
  await pool.query("update ih2.bridge set contributed=3,phase='open',grandfathered=true where id=1");
- for(const [name,,,room,position] of [...people,...pair]){
+ if(crowd){
+  // Only the eight fictional observers start on the sand. Two real game
+  // clients must select free places, walk from the steps and wave.
+  const present=[];
+  let index=0;
+  for(const name of spectators){
+   const actor=await company.authenticate({name,password,invite:process.env.IH2_INVITE,look:['bea','aster','devon','casey'][index++%4]});
+   const position=beachApproach(actor.id,present)??BEACH.point;
+   const entry={room:'quay',position};
+   await new TownStore(pool).ensurePlayer(actor.id,name,undefined,entry);
+   await company.visit(actor.id,{room:'square',position:{x:27,y:62}});
+   present.push({...entry,id:actor.id});
+  }
+ }
+ for(const [name,,,room,position] of crowd?pair:[...people,...pair]){
   const actor=await company.authenticate({name,password,invite:process.env.IH2_INVITE,look:'casey'});
   assert(actor);
   await new TownStore(pool).ensurePlayer(actor.id,name,undefined,{room,position});
@@ -63,6 +79,7 @@ async function seed(){
   apply({kind:'craft',recipe:'planter'});now+=5000;apply({kind:'claim'});
   await pool.query('update ih2.players set workshop=$1 where id=$2',[work,actor.id]);
  }
+ if(crowd)return;
  // A separate home fixture starts with the marks already recorded. No
  // character from the live shore walk gets a house or an award here.
  let plotId;
@@ -145,6 +162,24 @@ async function frameVisit(browser,errors){
  }finally{await Promise.all(pages.map(p=>p.close()));}
 
 }
+async function crowdedShore(browser,errors){
+ const controller=new AbortController();
+ const observers=[];
+ try{
+  for(const name of spectators){
+   const login=await fetch(base+'/api/town/login',{method:'POST',
+    headers:{origin:base,'x-ih2-schema':TOWN_SCHEMA,'content-type':'application/json'},
+    body:JSON.stringify({name,password})});
+   assert.equal(login.status,200);
+   const cookie=login.headers.get('set-cookie').split(';')[0];await login.arrayBuffer();
+   const stream=await fetch(base+'/api/town/events?schema='+TOWN_SCHEMA,{signal:controller.signal,headers:{origin:base,cookie}});
+   assert.equal(stream.status,200);
+   observers.push(stream.body.pipeTo(new WritableStream()).catch(e=>{if(!controller.signal.aborted)errors.push(e.message);}));
+  }
+  await duet(browser,errors);
+  console.log('Eight live observers and two arrivals shared the dry sand.');
+ }finally{controller.abort();await Promise.all(observers);}
+}
 async function duet(browser,errors){
  const pages=[];
  try{
@@ -160,6 +195,24 @@ async function duet(browser,errors){
   const [a,b]=pages;
   const feet=await Promise.all(pages.map(p=>p.evaluate(()=>window.__pilot.snapshot().position)));
   assert(Math.abs(feet[0].x-feet[1].x)>1,'Residents should stand side by side');
+  if(crowd){
+   for(const p of pages){
+    // The second walker can still be crossing the back row in the
+    // first browser while their own client already has confirmation.
+    await p.waitForFunction(last=>{
+     const peers=window.__pilot.metrics().visual.peerMotion;
+     return peers.length===9&&peers.every(peer=>!peer.walking)&&
+      [window.__pilot.snapshot().position,...peers.map(q=>q.position)]
+       .some(pt=>Math.hypot(pt.x-last.x,pt.y-last.y)<.1);
+    },feet[1]);
+    const locations=await p.evaluate(()=>[window.__pilot.snapshot().position,...window.__pilot.metrics().visual.peerMotion.map(peer=>peer.position)]);
+    for(const [i,point] of locations.entries())for(const other of locations.slice(i+1)){
+     assert(Math.hypot(point.x-other.x,point.y-other.y)>1,JSON.stringify(locations));
+    }
+   }
+   await a.screenshot({path:folder+'/320-company.png'});
+   await b.screenshot({path:folder+'/667-company.png'});
+  }
   await a.locator('#quay-wave').tap();
   await b.locator('#wave-back').waitFor();
   assert.equal(await a.evaluate(()=>window.__pilot.metrics().visual.sealVisitor),false);
@@ -186,6 +239,7 @@ async function play(){
  const errors=[];
  await mkdir(folder,{recursive:true});
  try{
+  if(crowd){await crowdedShore(browser,errors);assert.deepEqual(errors,[]);return;}
   if(!process.env.IH2_QUAY_WIDTH)await frameVisit(browser,errors);
   if(process.env.IH2_QUAY_FRAME_ONLY==='1'){assert.deepEqual(errors,[]);return;}
   if(process.env.IH2_QUAY_WIDTH)assert(people.some(([,width])=>width===Number(process.env.IH2_QUAY_WIDTH)));

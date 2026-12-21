@@ -1,4 +1,4 @@
-import {BEACH,beachApproach,QUAY_ENTRY} from './quay.ts';
+import {BEACH,beachApproach,onSignalBeach,QUAY_ENTRY} from './quay.ts';
 import {hollowVerge} from './hollow-verge.ts';
 import {picnicStop,pavilion} from './pond-pavilion.ts';
 import {insideStall} from './walk-in.ts';
@@ -203,6 +203,7 @@ export class Session {
   canInspect(stop:Stop):boolean {
     // The conductor addresses the entire floor, including the far boards.
     if(stop.id===picnicStop.id)return this.room==='square'&&insideStall(pavilion,this.position);
+    if(stop.id===BEACH.id&&this.room==='quay')return onSignalBeach(this.position)&&clearSegment('quay',this.position,BEACH.point);
     if (Math.hypot(this.position.x-stop.point.x,this.position.y-stop.point.y)>1.25) return false;
     const needsClearSight=this.room==='quay'||stop.id==='mossbank-quay'||this.extraSquareStops?.includes(stop)||stop.id==='lodging-door';
     return !needsClearSight||clearSegment(this.room,this.position,stop.point,this.roomGeometry());

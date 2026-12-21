@@ -26,6 +26,7 @@ export class Bellwether{
  private visitUntil=0;
  private rang=-Infinity;
  private last=-1;
+ get visitorBounds(){return this.guest.getBounds();}
  get visiting(){return this.guest.visible;}
  visit(until:number){this.visitUntil=until;}
  ring(){this.rang=performance.now();this.last=-1;}
@@ -90,7 +91,13 @@ export class Bellwether{
   });
  }
  update(ms:number,moving:boolean,serverNow:number,feet:{x:number;y:number},note?: (i:number)=>void){
-  this.beachLabel.setAlpha(onSignalBeach(feet)?0:1);
+  const beach=onSignalBeach(feet);
+  this.beachLabel.setAlpha(beach?0:1);
+  // No duplicate signposts through the lamp beam or clipped fragments
+  // behind the home control when looking out to sea.
+  for(const {label} of this.signs){
+   if(label.y<6*TILE)label.setAlpha(feet.y>10?0:1);
+  }
   const age=performance.now()-this.rang;
   const slot=Math.floor(age/580);
   if(this.lit&&slot>=0&&slot<3&&this.last!==slot){

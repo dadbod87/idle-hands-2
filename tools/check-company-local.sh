@@ -75,6 +75,18 @@ if [[ -n "$demo" ]]; then
  node --experimental-strip-types tools/check-company-quay.mjs --play "$demo"
  exit 0
 fi
+if [[ "${1:-}" == '--quay-recovery' ]]; then
+ node --experimental-strip-types tools/check-company-quay.mjs --seed
+ start_host
+ node --experimental-strip-types tools/check-quay-recovery.mjs interrupt "$work"
+ stop_host
+ before=$(head -1 "$work/data/postmaster.pid")
+ "$pg/pg_ctl" -D "$work/data" -l "$work/pg.log" -m fast -w restart
+ [[ $(head -1 "$work/data/postmaster.pid") != "$before" ]]
+ start_host
+ node --experimental-strip-types tools/check-quay-recovery.mjs return "$work"
+ exit 0
+fi
 if [[ "${1:-}" == '--quay-crowd' ]]; then
  node --experimental-strip-types tools/check-company-quay.mjs --seed --crowd
  start_host

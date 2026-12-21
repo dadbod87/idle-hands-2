@@ -5,6 +5,11 @@
   "provenance": "licenses/asset-provenance.json",
   "assets": [
     {
+      "id": "quay-answer",
+      "path": "art/quay/answer.svg",
+      "kind": "original-svg"
+    },
+    {
       "id": "quay-bollard",
       "path": "art/quay/bollard.svg",
       "kind": "original-svg"
@@ -17,6 +22,11 @@
     {
       "id": "quay-iona",
       "path": "art/quay/iona.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "quay-secretary",
+      "path": "art/quay/secretary.svg",
       "kind": "original-svg"
     },
     {

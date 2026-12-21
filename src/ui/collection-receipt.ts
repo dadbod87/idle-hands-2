@@ -77,7 +77,20 @@ export class CollectionReceiptView {
   this.retry.setAttribute('aria-disabled',String(retry));
   this.retry.hidden=!showRetry;
  }
- focus(){const dialog=this.root.closest('dialog');if(dialog)dialog.scrollTop=0;this.collect.focus({preventScroll:true});this.uncover(this.collect);}
+ focus(){
+  const dialog=this.root.closest('dialog');
+  if(dialog)dialog.scrollTop=0;
+  this.collect.focus({preventScroll:true});
+  this.uncover(this.collect);
+  // On a short screen an empty bin used to open with its only useful
+  // instruction below the fold. Keep the focused button on screen too.
+  const header=dialog?.querySelector('header');
+  if(dialog&&header&&this.guiding&&!this.started&&this.collect.getAttribute('aria-disabled')==='true'){
+   const spare=this.collect.getBoundingClientRect().top-header.getBoundingClientRect().bottom-8;
+   const hidden=this.status.getBoundingClientRect().bottom-dialog.getBoundingClientRect().bottom+8;
+   if(spare>0&&hidden>0)dialog.scrollTop+=Math.ceil(Math.min(spare,hidden));
+  }
+ }
  uncover(target:HTMLElement){
   const dialog=this.root.closest('dialog'),head=dialog?.querySelector('header');
   if(!dialog||!head)return;

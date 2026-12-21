@@ -58,6 +58,8 @@ try{
     await expect(page.locator('#panel-title')).toHaveText(id[0].toUpperCase()+id.slice(1)+' depot');
     await expect(page.locator('[data-collect]')).toBeDisabled();
     await expect(receipt).toHaveText('This bin is empty. Check Journal for your next stop.');
+    await expect(receipt).toBeInViewport({ratio:1});
+    await expect(page.locator('[data-collect]')).toBeInViewport({ratio:1});
     if(id==='supplies')await shot('reopen');
     expect((await work()).inventory[id]).toBe(6);
     await button('Close panel');

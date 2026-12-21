@@ -127,6 +127,8 @@ async function finishDay(queued,first){
    !document.querySelector('[data-room-frame]'),id,{timeout:48000});
  await button('Walk to Bellwether Quay').waitFor();
  await close();await inspect();
+ await p.locator('.maintenance-note').filter({hasText:'1 of each material'}).waitFor();
+ await shot('offer');
  await tap('Orientation maintenance');
  await p.locator('[data-lesson-start]').tap();
  await p.waitForFunction(()=>window.__pilot.town()?.lesson.startedAt!=null);
@@ -144,6 +146,8 @@ async function finishDay(queued,first){
  await shot('recap');
  console.log('Room, order and paid lesson recovered in the open town.');
  await close();await inspect();
+ await p.locator('.maintenance-note').filter({hasText:'s left'}).waitFor();
+ await shot('countdown');
  await tap('Walk to Bellwether Quay');
  await room('quay');await p.waitForTimeout(550);
  await shot('first-look');
@@ -167,6 +171,18 @@ async function finishDay(queued,first){
  await p.waitForFunction(()=>window.__pilot.snapshot().nearby==='bench'&&!window.__pilot.snapshot().walking);
  console.log('Back at the bench',Date.now()-paid.lesson.startedAt,'ms after paying for upkeep');
  await p.getByRole('dialog',{name:'Your work bench',exact:true}).waitFor();await shot('returned');
+ const ticket=p.locator('.bench-maintenance.ready');
+ await ticket.waitFor({timeout:66000});
+ assert.match(await ticket.innerText(),/Collect your maintenance credit/);
+ assert.equal((await state()).lesson.completed,false);
+ for(const [width,height] of [[1280,800],[667,375],[568,320],[320,568]]){
+  await p.setViewportSize({width,height});
+  await p.waitForTimeout(320);
+  const box=await button('Orientation maintenance').boundingBox();
+  const head=await p.locator('dialog header').boundingBox();
+  await p.screenshot({path:'.local/quay/'+width+'-ready-minute.png'});
+  assert(box.y>=head.y+head.height&&box.height>=44&&box.y+box.height<height,'Ready credit in view '+width);
+ }
  await tap('Orientation maintenance');
  const complete=p.locator('[data-lesson-complete]');
  await complete.tap({timeout:65000});

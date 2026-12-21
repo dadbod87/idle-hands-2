@@ -58,7 +58,7 @@ export type RemoteWorkshopAdapter={hasSnapshot?:()=>boolean;ownsFirstPressing?:(
 type StarterDestination=typeof RESOURCE_IDS[number]|'bench';
 type WorkshopTrip={text:string;label:string;walk:()=>void};
 type MaterialRoute={depot:(resource:typeof RESOURCE_IDS[number],arrive:VoidFunction)=>void;bench:VoidFunction;furnishing?:(target:FurnishingRoute,recipe:RecipeId)=>void};
-type PanelHost={viewNook?:(spot:typeof PLACEMENT_SLOTS[number])=>void;lunch?:VoidFunction;parcelBench?:VoidFunction;parcelJournal?:VoidFunction;rugs?:RugControls;orchardFirst?:{read:()=>boolean;set:(value:boolean)=>boolean};alderBag?:()=>AlderBag|undefined;alderRack?:()=>void;birdBox?:()=>void;quayTrip?:()=>WorkshopTrip|undefined;marketTrip?:(recipe:RecipeId)=>WorkshopTrip|undefined;seedRoute?:(crop:CropId)=>{label:string;open:()=>void};benchAccess?:{at:()=>boolean;label:()=>string;walk:VoidFunction;directReturn?:()=>boolean};materialRoute?:MaterialRoute;supplyFavors?:()=>{open:VoidFunction;waiting:boolean}|undefined;nearbyChat?:()=>VoidFunction|undefined;fieldGear?:()=>HTMLElement[]|undefined;paperDoll?:()=>PaperDollView;fieldJournal?:(body:HTMLElement)=>void;inkmint?:()=>{state:Inkmint;tray:()=>void;pottery:()=>void;home?:()=>void}|undefined;nurseryPlant?:()=>{plant:GlasshousePlant;striped?:boolean;walk?:()=>void}|undefined;townHeadwear?:()=>TownHeadwear|undefined;readyWork?:(ready:boolean)=>void;recentFieldNotes?:()=>readonly FieldNote[];river?:{read:()=>RiverSurvey|null;walk:()=>void};savedMarigold?:(earned:boolean)=>void;prints?:{visit:VoidFunction;earned:()=>WorkshopPrint[];selected:()=>WorkshopPrint|null;choose:(print:WorkshopPrint|null)=>boolean};wardrobe?:()=>{label:string;open:()=>void};orchard?:()=>OrchardPantry|null|undefined;orchardWalk?:()=>void;walkToOrchardBranch?:(branch:BranchId)=>void;cafeParcels?:()=>void;cue?:(cue:WorldCue)=>void;outings?:()=>void;pondWatch?:()=>void;pondTrip?:()=>WorkshopTrip|undefined;woodlandTrip?:()=>WorkshopTrip|undefined;owner?:()=>string;rig?:()=>string;open:(heading:string)=>void;body:HTMLElement;feedback:(message:string)=>void;inside:()=>boolean;changed:()=>void;teaching?:()=>void;discoveries?:()=>void;returns?:()=>void;home?:()=>void;homeAvailable?:()=>boolean;yard?:()=>((id:PropId)=>void)|undefined;objective?:()=>{title:string;detail:string;complete?:boolean};commission?:()=>void;finishing?:()=>void;carpentry?:()=>void;garden?:()=>void;atStation?:(id:'bench'|'garden-beds')=>boolean;walkToPlanter?:(arrive:()=>void)=>void;walkToWorkshop?:()=>void;walkToStarter?:(destination:StarterDestination)=>void;walkToStudy?:(id:SurveyId)=>void;walkToCafe?:()=>void;walkToAllotment?:()=>void;kitUse?:()=>string};
+type PanelHost={viewNook?:(spot:typeof PLACEMENT_SLOTS[number])=>void;lunch?:VoidFunction;parcelBench?:VoidFunction;parcelJournal?:VoidFunction;rugs?:RugControls;orchardFirst?:{read:()=>boolean;set:(value:boolean)=>boolean};alderBag?:()=>AlderBag|undefined;alderRack?:()=>void;birdBox?:()=>void;quayTrip?:()=>WorkshopTrip|undefined;marketTrip?:(recipe:RecipeId)=>WorkshopTrip|undefined;seedRoute?:(crop:CropId)=>{label:string;open:()=>void};benchAccess?:{at:()=>boolean;label:()=>string;walk:VoidFunction;directReturn?:()=>boolean};materialRoute?:MaterialRoute;supplyFavors?:()=>{open:VoidFunction;waiting:boolean}|undefined;nearbyChat?:()=>VoidFunction|undefined;fieldGear?:()=>HTMLElement[]|undefined;paperDoll?:()=>PaperDollView;fieldJournal?:(body:HTMLElement)=>void;inkmint?:()=>{state:Inkmint;tray:()=>void;pottery:()=>void;home?:()=>void}|undefined;nurseryPlant?:()=>{plant:GlasshousePlant;striped?:boolean;walk?:()=>void}|undefined;townHeadwear?:()=>TownHeadwear|undefined;readyWork?:(ready:boolean)=>void;recentFieldNotes?:()=>readonly FieldNote[];river?:{read:()=>RiverSurvey|null;walk:()=>void};savedMarigold?:(earned:boolean)=>void;prints?:{visit:VoidFunction;earned:()=>WorkshopPrint[];selected:()=>WorkshopPrint|null;choose:(print:WorkshopPrint|null)=>boolean};wardrobe?:()=>{label:string;open:()=>void};orchard?:()=>OrchardPantry|null|undefined;orchardWalk?:()=>void;walkToOrchardBranch?:(branch:BranchId)=>void;cafeParcels?:()=>void;cue?:(cue:WorldCue)=>void;outings?:()=>void;pondWatch?:()=>void;pondTrip?:()=>WorkshopTrip|undefined;woodlandTrip?:()=>WorkshopTrip|undefined;owner?:()=>string;rig?:()=>string;open:(heading:string)=>void;body:HTMLElement;feedback:(message:string)=>void;inside:()=>boolean;changed:()=>void;teaching?:()=>void;maintenance?:()=>number|'offer'|'collected'|undefined;discoveries?:()=>void;returns?:()=>void;home?:()=>void;homeAvailable?:()=>boolean;yard?:()=>((id:PropId)=>void)|undefined;objective?:()=>{title:string;detail:string;complete?:boolean};commission?:()=>void;finishing?:()=>void;carpentry?:()=>void;garden?:()=>void;atStation?:(id:'bench'|'garden-beds')=>boolean;walkToPlanter?:(arrive:()=>void)=>void;walkToWorkshop?:()=>void;walkToStarter?:(destination:StarterDestination)=>void;walkToStudy?:(id:SurveyId)=>void;walkToCafe?:()=>void;walkToAllotment?:()=>void;kitUse?:()=>string};
 export type WorkshopCommandResult={ok:boolean;message:string;state:WorkshopState;retry:boolean};
 export class WorkshopUI {
  state:WorkshopState;
@@ -448,7 +448,15 @@ export class WorkshopUI {
    const recipes=cards.map(card=>card.section.dataset.recipeCard as RecipeId);
    cards[0]!.section.before(this.recipePin.picker(this.host.owner?.()??'local',recipes));
   }
-  if(this.host.teaching)b.append(this.button('Orientation maintenance',()=>this.host.teaching?.(),'destination'));
+  if(this.host.teaching){
+   const action=this.button('Orientation maintenance',()=>this.host.teaching?.(),'destination');
+   const line=this.p('','maintenance-note');
+   line.id='bench-maintenance-note';
+   action.setAttribute('aria-describedby',line.id);
+   const ticket=document.createElement('div');
+   ticket.className='bench-maintenance';
+   ticket.append(line,action);b.append(ticket);
+  }
   const activities=document.createElement('details'),summary=document.createElement('summary');activities.className='bench-activities';summary.textContent='Other things to do';activities.append(summary);
   if(this.host.commission)activities.append(this.button('Pip’s post · route & letterbox',()=>this.host.commission!(),'destination'));
   activities.append(this.button('While work runs · town sketchbook',()=>this.showSketchbook(),'destination'));if(this.host.carpentry)activities.append(this.button('Pine workshop · tools, easels & hampers',()=>this.host.carpentry!()));if(this.host.garden)activities.append(this.button('While work runs · your allotment',()=>this.host.garden?.(),'destination'));b.append(activities);
@@ -1141,6 +1149,26 @@ export class WorkshopUI {
    this.bag.updateHeadwear(this.host.townHeadwear?.(),blocked);
   }
   const now=this.remote?.now()??Date.now(),b=this.host.body;
+  const ticket=b.querySelector<HTMLElement>('.bench-maintenance');
+  if(ticket){
+   const stage=this.host.maintenance?.();
+   const intro=b.querySelector<HTMLElement>('.bench-intro');
+   if(intro){
+    const phrase=stage!==undefined?'Maintenance leaves the bench free to work.':'One job at a time. The forms can wait.';
+    if(intro.textContent!==phrase)intro.textContent=phrase;
+   }
+   const line=ticket.querySelector<HTMLElement>('.maintenance-note')!;
+   const target=b.querySelector(stage==='offer'?'[data-bench-outing]':'.bench-materials');
+   // Keep keyboard focus and scroll position stable across countdown ticks.
+   if(stage!==undefined&&target&&ticket.nextElementSibling!==target&&!ticket.contains(document.activeElement))target.before(ticket);
+   if(line.hidden!==(stage===undefined))line.hidden=stage===undefined;
+   const seconds=typeof stage==='number'?Math.max(0,Math.ceil((stage-now)/1000)):0;
+   const text=stage===undefined?'':stage==='offer'?'A town job · 1 minute · 1 of each material':
+    stage==='collected'?'Take your credit to the bridge.':
+    seconds?'Maintenance · '+seconds+'s left':'Ready · Collect your maintenance credit';
+   if(line.textContent!==text)line.textContent=text;
+   ticket.classList.toggle('ready',stage!==undefined&&typeof stage==='number'&&!seconds);
+  }
   this.updateInkmintJournal(now);
   const river=b.querySelector<HTMLElement>('[data-river-entry]');
   const riverState=this.host.river?.read();

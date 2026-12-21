@@ -908,3 +908,15 @@
 @container order (min-width:32rem){
  #panel-body .bench-output{height:1.4em}
 }
+
+#panel-body .bench-maintenance:has(.maintenance-note:not([hidden])){
+ display:grid;grid-template-columns:1fr;gap:5px;margin:8px 0;
+ padding:8px;background:#ece2c6;border-left:4px solid #91622d;
+}
+#panel-body .bench-maintenance .maintenance-note{margin:0;font-weight:bold;line-height:1.2}
+#panel-body .bench-maintenance button{margin:0;min-height:44px}
+#panel-body .bench-maintenance.ready:has(.maintenance-note:not([hidden])){background:#dfedd9;border-color:#18514a}
+#panel-body .bench-maintenance.ready button{background:#1c5149;color:#fff4d7}
+@media(min-width:560px){
+ #panel-body .bench-maintenance:has(.maintenance-note:not([hidden])){grid-template-columns:1fr 1fr;align-items:center}
+}

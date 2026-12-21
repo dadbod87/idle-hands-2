@@ -893,3 +893,16 @@
  #panel-body [data-journal-guidance] .lesson-stock img{display:none}
  #panel-body [data-journal-guidance] .lesson-reward{padding:3px 5px}
 }
+
+/* Reserve the same collecting target through the handoff to Bag. Allow
+   more lines when text is enlarged instead of pushing every outing down. */
+.bench-work{container:order / inline-size}
+@container order (min-width:14rem){
+ #panel-body .bench-work h3{min-height:1.4em}
+ #panel-body .bench-clock{height:1.4em}
+ #panel-body .bench-output{height:2.8em}
+ #panel-body .bench-work button{height:3.6em;min-height:44px}
+}
+@container order (min-width:32rem){
+ #panel-body .bench-output{height:1.4em}
+}

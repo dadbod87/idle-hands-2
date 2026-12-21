@@ -239,7 +239,7 @@ async function duet(browser,errors){
    pages.push(p);p.setDefaultTimeout(12000);
    monitor(p,errors);await signIn(p,name);
    await p.waitForFunction(()=>window.__pilot?.metrics().presentation?.presentedRoom==='quay');
-   await p.locator('#journal').tap();await p.locator('[data-tide-entry] summary').tap();
+   await p.locator('#journal').tap();await p.locator('[data-tide-entry][open]').waitFor();
    await p.getByRole('button',{name:'Walk to Signal beach',exact:true}).tap();
    await p.waitForFunction(()=>window.__pilot.snapshot().nearby==='quay-beach'&&!window.__pilot.snapshot().walking);
   }
@@ -296,7 +296,7 @@ async function showAtFair(browser,errors,maker){
   await guest.locator('#interact').tap();
   await tap(guest,'Browse the fair exhibits');
   await guest.locator('.market-exhibition-gallery').waitFor();
-  await maker.locator('#journal').tap();await maker.locator('[data-tide-entry] summary').tap();
+  await maker.locator('#journal').tap();await maker.locator('[data-tide-entry][open]').waitFor();
   await tap(maker,'View print · Three bells at dusk');
   await tap(maker,'Walk to the fair exhibits');
   const choice=maker.getByRole('combobox',{name:'Keepsake to exhibit'});
@@ -448,7 +448,7 @@ async function play(){
      assert.deepEqual(saved.workshop.inventory,before.workshop.inventory);
      if(i===0&&width===320){
       await p.reload();await ready('quay');
-      await use(p.locator('#journal'));await use(p.locator('[data-tide-entry] summary'));
+      await use(p.locator('#journal'));await p.locator('[data-tide-entry][open]').waitFor();
       await shot('journal');
      }
      if(i<2)await button({wall:'West · red line',rope:'East · mooring',lamp:'Middle · Iona'}[order[i+1]]);
@@ -463,7 +463,7 @@ async function play(){
      await use(p.locator('#stop-assisted-walk'));
      await p.waitForFunction(()=>!window.__pilot.snapshot().walking);
      assert.equal((await state()).room,'quay');
-     await use(p.locator('#journal'));await use(p.locator('[data-tide-entry] summary'));
+     await use(p.locator('#journal'));await p.locator('[data-tide-entry][open]').waitFor();
      await button('Walk to Signal beach');
     }else await button('See the light');
     await p.waitForFunction(()=>window.__pilot.snapshot().nearby==='quay-beach'&&!window.__pilot.snapshot().walking);
@@ -478,7 +478,7 @@ async function play(){
      await button('Back to the beach');
      assert.deepEqual((await snapshot()).workshop.job,job);
      await use(p.locator('#journal'));
-     await use(p.locator('[data-tide-entry] summary'));
+     await p.locator('[data-tide-entry][open]').waitFor();
      await use(p.locator('[data-tide-entry]').getByRole('button',{name:'Walk to the work bench'}));
      await ready('workshop');
      await p.waitForFunction(()=>window.__pilot.snapshot().nearby==='bench');
@@ -487,7 +487,7 @@ async function play(){
     }else if(fair){
      await showAtFair(browser,errors,p);
     }else if(width===320){
-     await use(p.locator('#journal'));await use(p.locator('[data-tide-entry] summary'));
+     await use(p.locator('#journal'));await p.locator('[data-tide-entry][open]').waitFor();
      await button('View print · Three bells at dusk');
      await button('Walk home with the print');
      await p.waitForFunction(()=>window.__pilot.snapshot().room==='neighborhood',null,{timeout:45000});

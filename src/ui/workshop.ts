@@ -781,8 +781,12 @@ export class WorkshopUI {
     b.insertBefore(parcel,guidance);
    }else b.append(parcel);
   }
+  // Keep confirmed collections first, then pick up the current walk
+  // before suggesting unrelated orientation work.
+  const shore=b.querySelector('[data-on-shore]');
+  if(shore)b.insertBefore(shore,guidance);
   // Keep finished work ahead of optional errands even when storage is full.
-  if(notes.some(note=>note.phase==='ready'||note.phase==='blocked'))b.insertBefore(this.notebook.root,guidance);
+  if(notes.some(note=>note.phase==='ready'||note.phase==='blocked'))b.insertBefore(this.notebook.root,shore??guidance);
   if(this.host.paperDoll){
    const owner=()=>this.host.owner?.()??'local';
    const office=()=>titleOffice(owner,()=>residentDeeds(owner(),this.state,this.host.paperDoll?.().deeds,!this.remote));

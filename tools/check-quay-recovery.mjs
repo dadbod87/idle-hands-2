@@ -57,7 +57,7 @@ try{
   await tap('Walk to Bellwether Quay');
   await ready('quay');
   await page.locator('#journal').tap();
-  await page.locator('[data-tide-entry] summary').tap();
+  await page.locator('[data-tide-entry][open] [data-job]').filter({hasText:'remaining'}).waitFor();
   await tap('West · red line');
   await page.locator('[data-tide-mark=wall]').waitFor();
   const before=retained(await snapshot());
@@ -80,9 +80,10 @@ try{
   assert.deepEqual(saved.marks,['wall']);
   assert.deepEqual(saved.job,before.job);
   assert.deepEqual(saved.inventory,before.inventory);
+  await page.getByText('High-water line · No reply from the town.',{exact:true}).waitFor();
   await shot('dropped');
   await tap('Retry the same request');
-  await page.locator('dialog[open]').waitFor({state:'hidden'});
+  await page.locator('[data-tide-mark=wall] [role=status]').filter({hasText:'1/3 saved'}).waitFor();
   assert.equal(commands.length,2);
   assert.deepEqual(commands[0],commands[1]);
   assert.deepEqual(lost,['net::ERR_CONNECTION_RESET']);
@@ -94,7 +95,7 @@ try{
   await ready('quay');
   assert.deepEqual(retained(await snapshot()),saved);
   await page.locator('#journal').tap();
-  await page.locator('[data-tide-entry] summary').tap();
+  await page.locator('[data-tide-entry][open] [data-job]').filter({hasText:'remaining'}).waitFor();
   await page.getByText(/✓ High-water line/).waitFor();
   await shot('resumed');
   for(const label of ['East · mooring','Middle · Iona']){

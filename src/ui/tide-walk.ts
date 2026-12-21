@@ -27,18 +27,32 @@ function nextWalk(host:HTMLElement,saved:readonly Mark[],walk:Walk){
   if(!saved.includes(mark))host.append(action(direction[mark],()=>walk(mark)));
  }
 }
-export function tideEntry(body:HTMLElement,saved:readonly Mark[],walk:Walk,beach:()=>void,print:()=>void,home?:()=>void){
+export function tideEntry(body:HTMLElement,saved:readonly Mark[],walk:Walk,beach:()=>void,print:()=>void,home?:()=>void,working=false){
  const entry=document.createElement('details');
  entry.className='journal-progress tide-entry';
  entry.dataset.tideEntry='';
  const title=document.createElement('summary');
  title.textContent='Bellwether Quay · '+(saved.length===3?'Lamp lit':saved.length+'/3 tide marks');
- entry.append(title,line(saved.length===3?farLight:'Help Iona aim the shore light. Check the three marks in any order. The safe road branches off at Mossbank.'));
- for(const mark of saved)entry.append(line('✓ '+TIDE_MARKS[mark].name+' · '+TIDE_MARKS[mark].text));
+ entry.append(title);
+ const notes=saved.map(mark=>line('✓ '+TIDE_MARKS[mark].name+' · '+TIDE_MARKS[mark].text));
+ if(home){
+  entry.open=true;
+  entry.dataset.onShore='';
+  if(working){
+   const clock=line('');
+   clock.dataset.job='';
+   entry.append(clock);
+  }
+  if(saved.length<3)entry.append(line('Help Iona aim the light. Check the marks in any order.'));
+ }else{
+  entry.append(line(saved.length===3?farLight:'Help Iona aim the shore light. Check the three marks in any order. The safe road branches off at Mossbank.'),...notes);
+ }
  nextWalk(entry,saved,walk);
  if(saved.length===3)entry.append(action('View print · Three bells at dusk',print),action('Visit Iona',()=>walk('lamp')));
- entry.append(line('Wave to a friend on Signal beach. A wave back might bring the Secretary of Seals.'),action('Walk to Signal beach',beach));
+ entry.append(action('Walk to Signal beach',beach));
  if(home)entry.append(action('Walk to the work bench',home));
+ entry.append(line('Trade waves on Signal beach to call the Secretary of Seals.'));
+ if(home)entry.append(...notes);
  body.append(entry);
 }
 export function inspectTide(mark:Mark,h:Visit){

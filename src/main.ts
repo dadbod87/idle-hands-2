@@ -2382,7 +2382,7 @@ const workshop=new WorkshopUI({lunch:()=>playLunch(false),seedRoute:gardenSeedRo
   isLowerRoom(session.room));
  if(town?.snapshot?.bridge.phase==='open'&&!isLowerRoom(session.room)){
   tideEntry(body,tideMarks(town.snapshot.quest.awarded),walkToTide,walkToBeach,()=>previewFieldPrint('quay-print'),
-    session.room==='quay'?()=>goNamedDestination('workshop','bench'):undefined);
+    session.room==='quay'?()=>goNamedDestination('workshop','bench'):undefined,!!town.snapshot.workshop.job);
  }
  mossbank.journal(body);
  const dialUnlocked=town?.snapshot?.collectorGaugeOwned===true||town?.depthsView?.progress.collectorClaim!=null;
@@ -3201,7 +3201,35 @@ async function enterNeighborhood(block:string,homeAfter?:string){
  if(homeAfter&&town.snapshot?.playerId===playerId&&session.room==='neighborhood'&&districtId===block)await enterHome(homeAfter);
 }
 function showPendingRequest(message='Resolve the previous request before walking.'){
- if(!town)return;openPanel('Confirm pending request');body.append(paragraph(message),paragraph('The change may already be saved. Retrying uses the same request and cannot spend or enter twice.'));const retry=document.createElement('button');retry.type='button';retry.className='destination';retry.textContent=town.retryAvailable?'Retry the same request':'Refresh confirmed position';retry.onclick=()=>{retry.disabled=true;void(town.retryAvailable?town.retry():town.load()).then(snapshot=>{adoptTownPosition(snapshot);closePanel();feedback.textContent=town.lastMessage||'Confirmed position restored.';}).catch(error=>{retry.disabled=false;feedback.textContent=error.message;});};body.append(retry);
+ if(!town)return;
+ const mark=town.pendingTideMark;
+ if(mark){
+  const name=TIDE_MARKS[mark].name;
+  openPanel('Check tide mark');
+  feedback.textContent='Waiting for the town to confirm the tide mark.';
+  body.append(paragraph(name+' · No reply from the town.'),
+   paragraph('It may already be in your Journal. Retry to check without recording it twice.'));
+ }else{
+  openPanel('Confirm pending request');
+  body.append(paragraph(message),paragraph('The change may already be saved. Retrying uses the same request and cannot spend or enter twice.'));
+ }
+ const retry=document.createElement('button');retry.type='button';retry.className='destination';
+ retry.textContent=town.retryAvailable?'Retry the same request':'Refresh confirmed position';
+ retry.onclick=()=>{
+  retry.disabled=true;
+  void(town.retryAvailable?town.retry():town.load()).then(snapshot=>{
+   const resume=mark&&panel.open&&retry.isConnected;
+   adoptTownPosition(snapshot);
+   closePanel();
+   feedback.textContent=town.lastMessage||'Confirmed position restored.';
+   if(resume&&mark&&session.room==='quay'&&session.nearby()?.id===TIDE_MARKS[mark].id&&
+    tideMarks(snapshot.quest.awarded).includes(mark))openTide(mark);
+  }).catch(error=>{
+   retry.disabled=false;
+   feedback.textContent=mark?'Still waiting for the tide mark. Try again when connected.':error.message;
+  });
+ };
+ body.append(retry);
 }
 async function enterHome(plotId:string){
  if(town?.isSaving){feedback.textContent='Finish confirming the current change before entering.';return;}

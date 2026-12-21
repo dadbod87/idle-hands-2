@@ -4,9 +4,25 @@
   "authority": "docs/idle-hands-2/README.md",
   "tasks": [
     {
+      "id": "IH2-261",
+      "title": "Study a salt-glass shade for the rented workshop",
+      "status": "in_progress",
+      "owner_branch": "design/dec21-salt-glass",
+      "depends_on": ["IH2-243"],
+      "goal": "Use the safe shore for a lampmaking errand on a separate playtest branch.",
+      "acceptance": [
+        "Find two personal pieces after lighting the lamp, turn the panes and bring a finished shade to the work bench.",
+        "Check authority, duplicate submissions, interrupted saves, fresh entry and a second resident.",
+        "Inspect the light and the puzzle on phone, short landscape and desktop. Keep this study separate from the candidate."
+      ],
+      "exclusions": ["No paid work, shared inventory, travel expansion or release."],
+      "evidence": ["docs/evidence/IH2-261/README.md"]
+    },
+    {
       "id": "IH2-260",
       "title": "Take a safe walk to Bellwether Quay while the workshop runs",
-      "status": "in_progress",
+      "status": "blocked",
+      "blocked_reason": "The independent shade study leaves full browser acceptance and hosted checks on feat/dec21-outings.",
       "owner_branch": "feat/dec21-outings",
       "depends_on": ["IH2-243"],
       "goal": "Give the open bridge an optional shore walk, a reason to explore with a friend and something to take home.",

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+<title>Salt-glass sunrise with a fishing boat under three wheeling gulls</title>
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#d5613e"/><stop offset=".55" stop-color="#ffc65a"/><stop offset="1" stop-color="#fff4bc"/></linearGradient>
+ <linearGradient id="sea" x2="0" y2="1"><stop stop-color="#79e5bf"/><stop offset=".5" stop-color="#1e9a9b"/><stop offset="1" stop-color="#264c69"/></linearGradient>
+</defs>
+<g fill="url(#sky)" stroke="#363838" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+ <rect width="256" height="256"/>
+ <path d="M128 122 4 69V4h53zm0 0L99 4h57zm0 0L200 4h52v65z" fill="#f5a143"/>
+ <path d="M0 90 128 122 256 90v68H0z" fill="#ffe490"/>
+ <circle cx="128" cy="122" r="55" fill="#ffed77"/>
+ <circle cx="128" cy="122" r="42" fill="#fff9c4" stroke="#e69642" stroke-width="4"/>
+ <path d="M0 127q31-16 64 0t64 0 64 0 64 0v129H0z" fill="url(#sea)"/>
+ <path d="M1 142q36-15 61 4t61 2 67-1 66-8v15q-34-7-61 11t-67 0-61 3-66-5Z" fill="#bff8cd"/>
+ <path d="M0 197q31-22 64-7t64 0 64 0 64 0v58H0z" fill="#3286a1"/>
+ <path d="M0 211q24-17 55-3t59 5 71 1 71-5v47H0z" fill="#285176"/>
+ <path d="M125 160q24-10 40 0l-8 17-29 12 11 8-19 14 16 9 15-7-11-9 28-12-3-11 23-17-16-7 9-8-49-6z" fill="#ffdf73" stroke="none"/>
+ <path d="M16 200q22-6 44 4t46 3m79 5q21 8 46-6M21 234l26 8m133-4 25-4" fill="none" stroke="#8ed5dc" stroke-width="6"/>
+ <path d="M33 167h73l-13 17H49z" fill="#b5553b"/>
+ <path d="M70 164v-57l-32 49h32m7-33 22 33H77z" fill="#fff2c7"/>
+ <path d="M71 100v16l19-9z" fill="#d56648" stroke-width="3"/>
+ <path d="M164 63q10-2 16 9 5-12 17-12m-3 27q6-1 11 6 4-9 12-9M37 43q7-1 13 8 3-9 12-11" fill="none" stroke-width="6"/>
+ <path d="M5 5h246v246H5z" fill="none" stroke-width="10"/>
+ <path d="M12 12h232v232H12z" fill="none" stroke="#c68e45" stroke-width="5"/>
+ <path d="M4 4h38L4 42zm248 0h-38l38 38zm0 248h-38l38-38zM4 252h38L4 214z" fill="#87d7b2"/>
+</g>
+</svg>

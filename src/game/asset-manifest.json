@@ -10,6 +10,11 @@
       "kind": "original-svg"
     },
     {
+      "id": "quay-beach-glass",
+      "path": "art/quay/beach-glass.svg",
+      "kind": "original-svg"
+    },
+    {
       "id": "quay-bollard",
       "path": "art/quay/bollard.svg",
       "kind": "original-svg"
@@ -52,6 +57,11 @@
     {
       "id": "quay-reef",
       "path": "art/quay/reef.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "quay-salt-glass",
+      "path": "art/quay/salt-glass.svg",
       "kind": "original-svg"
     },
     {

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="76" height="80" viewBox="0 0 76 80">
+<title>Two wave-polished pieces of sea glass, amber and green</title>
+<ellipse cx="36" cy="64" rx="33" ry="9" fill="#593c30" opacity=".28"/>
+<g stroke="#383e36" stroke-width="4" stroke-linejoin="round">
+<path fill="#dc792f" d="M28 63 22 41 45 19 63 32 66 52 49 66Z"/>
+<path fill="#ffd65e" d="M28 57 22 41 45 19 62 32 47 54Z"/>
+<path fill="#15948b" d="M6 49 24 31 45 46 37 67 13 64Z"/>
+<path fill="#80e2b7" d="M6 49 24 31 45 46 30 58 12 56Z"/>
+<path d="M33 10 37 21 49 24 37 28 33 40 29 28 17 24 29 21Z" fill="#fffbd9" stroke-width="2"/>
+<path fill="none" stroke="#faffcc" d="M16 48 23 41m32-5-6 8"/>
+</g>
+</svg>

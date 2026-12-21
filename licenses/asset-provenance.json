@@ -13,6 +13,16 @@
       "modifications": "Floating brass bell and amber lens."
     },
     {
+      "id": "quay-beach-glass",
+      "path": "public/art/quay/beach-glass.svg",
+      "sha256": "72b5eb9e2bd4f37642cb4072df3aafa572c7d52e21cdcb3f615aad23d9be4623",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/quay/beach-glass.svg",
+      "date": "2026-12-21",
+      "modifications": "Two wave-polished pieces of sea glass, amber and green."
+    },
+    {
       "id": "quay-bollard",
       "path": "public/art/quay/bollard.svg",
       "sha256": "a941736bd3a4b41e6970890f707e7cf165986482259e69c4f3ff36342315156b",
@@ -101,6 +111,16 @@
       "source": "public/art/quay/reef.svg",
       "date": "2026-12-21",
       "modifications": "Wet basalt with limpets and a fringe of seaweed."
+    },
+    {
+      "id": "quay-salt-glass",
+      "path": "public/art/quay/salt-glass.svg",
+      "sha256": "cf9527cfb761125bd21b9f327cb1fff93aa242f247a487fcf975a7ab294f0807",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/quay/salt-glass.svg",
+      "date": "2026-12-21",
+      "modifications": "Salt-glass sunrise with a fishing boat under three wheeling gulls."
     },
     {
       "id": "quay-secretary",

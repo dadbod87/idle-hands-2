@@ -41,7 +41,7 @@ function row(name,par,values){
 }
 function ledger(){
  select('#title').textContent=high?'High tide':'Low tide';
- select('#tide').textContent=high?'Play low tide':'Play high tide';
+ select('#tide').textContent=high?'Low tide · Easier':'High tide · Harder';
  const alt=players.find(p=>p!==player);
  const scores=players.map(who=>POOLS.map((_,i)=>best(who,i)));
  const totals=scores.map(column=>column.every(Boolean)?column.reduce((a,b)=>a+b):null);

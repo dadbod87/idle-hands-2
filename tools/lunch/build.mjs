@@ -17,7 +17,10 @@ function replaceOnce(source,match,replacement){
 // point as the in-town medal. Apply this observer only to the standalone copy.
 const observed=replaceOnce(game,'const done=!state.left.length;',
  'const done=!state.left.length;if(done)h.finished(round,path);');
-const ui=replaceOnce(observed,"'/art/quay/'+piece+'.svg'","art[piece]");
+const intro=replaceOnce(observed,
+ 'Tap an arrow to swim straight to it. Pick up every sandwich along the way.',
+ 'Tap an arrow. Glide to a rock or shore. Catch every sandwich on the way.');
+const ui=replaceOnce(intro,"'/art/quay/'+piece+'.svg'","art[piece]");
 const css=read('src/ui/lunch-break.css')+'\n'+read('tools/lunch/card.css');
 const script='const HIGH='+JSON.stringify(HIGH)+';const art='+JSON.stringify(art)+';\n'+stripTypeScriptTypes(logic+'\n'+ui)+'\n'+read('tools/lunch/card.js');
 const html=replaceOnce(replaceOnce(read('tools/lunch/card.html'),'/*style*/',css),'/*script*/',script)

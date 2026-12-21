@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="236" height="230" viewBox="0 0 236 230">
+<title>Sandwich service medal with five stars and a pair of seaweed ribbons</title>
+<defs>
+ <linearGradient id="gold" x2=".25" y2="1">
+  <stop stop-color="#fff4b3"/><stop offset=".43" stop-color="#ffc654"/><stop offset=".9" stop-color="#c87627"/><stop offset="1" stop-color="#ffe391"/>
+ </linearGradient>
+ <path id="fluke" d="M0-10 3-4 10-3 5 2 6 9 0 6-6 9-5 2-10-3-3-4Z" fill="#ffe593" stroke="#573941" stroke-width="1.5"/>
+</defs>
+<g stroke="#352f38" stroke-width="4" stroke-linejoin="round">
+ <path fill="#bf4532" d="m59 126-22 86 34-14 17 27 29-85 29 85 18-27 34 14-22-86Z"/>
+ <path d="m68 140-12 49 19-8 10 15 17-49m63-7 13 49-19-8-10 15-17-49" stroke="#ffb45b" fill="none"/>
+ <path fill="url(#gold)" d="m118 4 18 9 18-2 13 13 19 5 7 17 13 11-1 21 8 16-8 17 1 21-13 11-7 18-19 5-13 13-18-2-18 9-18-9-19 2-13-13-19-5-7-18-13-11 1-21-8-17 8-16-1-21 13-11 7-17 19-5 13-13 19 2Z"/>
+ <circle cx="118" cy="95" r="75" fill="#09616a"/>
+ <circle cx="118" cy="95" r="67" fill="none" stroke="#fff0a9" stroke-width="2" stroke-dasharray="2 6"/>
+ <path fill="#65b8aa" stroke="none" d="M47 112q10-7 25 1t25-1q10-7 23 1t26-1q12-7 23 0t20 1a73 73 0 0 1-142-1Z"/>
+</g>
+<g xmlns:xlink="http://www.w3.org/1999/xlink">
+ <use xlink:href="#fluke" transform="translate(62 71) rotate(-30) scale(.8)"/>
+ <use xlink:href="#fluke" transform="translate(85 49) rotate(-18)"/>
+ <use xlink:href="#fluke" transform="translate(118 40) scale(1.18)"/>
+ <use xlink:href="#fluke" transform="translate(151 49) rotate(18)"/>
+ <use xlink:href="#fluke" transform="translate(174 71) rotate(30) scale(.8)"/>
+</g>
+<path d="m8 73 4 12 10 4-10 4-4 13-3-13-5-4 5-4zm217 42 3 10 8 4-8 4-3 13-3-13-8-4 8-4z" fill="#fff8b9"/>
+</svg>

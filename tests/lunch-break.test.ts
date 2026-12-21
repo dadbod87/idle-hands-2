@@ -35,3 +35,16 @@ test('Pass over food to collect it, stop at a rock, and allow a fresh board afte
  assert.deepEqual(startSwim(pool),initial);
  assert.equal(lunchHint({...pool,rocks:[17,21,23]},initial),null);
 });
+
+import {resumePool} from '../src/game/lunch-break.ts';
+test('A pool can resume and undo legal strokes but a malformed bookmark never supplies a board',()=>{
+ const turn=resumePool('1:ru');
+ assert.equal(turn.round,1);
+ assert.equal(turn.state.moves,2);
+ assert.equal(turn.history.length,2);
+ assert.deepEqual(turn.history[1],resumePool('1:r').state);
+ assert.deepEqual(resumePool('0:ul').state.left,[]);
+ for(const value of [null,'5:u','1:uu','0:l','0:ulr','0:lr','1:x','1:'+'ud'.repeat(257)]){
+  assert.deepEqual(resumePool(value),resumePool('0:'));
+ }
+});

@@ -2082,7 +2082,9 @@ function showWorkshopDecor(journal:boolean){
   changed:()=>{refreshMoonpool();wakeRender();music.cue('craft');}},journal);
 }
 function playLunch(atBeach:boolean){
- lunchBreak({body,open:openPanel,note:n=>scene.onShoreNote?.(n),
+ const resident=townMode?town?.snapshot?.playerId:'solo';
+ if(!resident)return;
+ lunchBreak({body,open:openPanel,owner:townMode?'town:'+resident:'solo',note:n=>scene.onShoreNote?.(n),
   returnLabel:atBeach?'Back to the beach':'Back to the bench',
   back:atBeach?closePanel:()=>workshop.showBench()});
 }

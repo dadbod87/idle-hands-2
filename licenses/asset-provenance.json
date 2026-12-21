@@ -23,6 +23,16 @@
       "modifications": "Green band on the old mooring."
     },
     {
+      "id": "quay-citation",
+      "path": "public/art/quay/citation.svg",
+      "sha256": "1c3413e6007d940e041454cef709fe74801f8de315edd2310440bbe7338ba4d4",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/quay/citation.svg",
+      "date": "2026-12-21",
+      "modifications": "Sandwich service medal with five stars and a pair of seaweed ribbons."
+    },
+    {
       "id": "quay-flood",
       "path": "public/art/quay/flood.svg",
       "sha256": "b8cbf7df80cdd0eb0180eb9d28904856f22bde569f0462fd98015af0e967d1e7",

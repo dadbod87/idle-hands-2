@@ -52,3 +52,20 @@ export function lunchHint(pool:Pool,state:Swim):Direction|null{
  }
  return null;
 }
+
+// A tab-local bookmark. Rebuild from legal strokes instead of trusting
+// serialized coordinates or counts. It awards nothing in the town.
+export function resumePool(saved:string|null){
+ const fresh=()=>({round:0,path:'',state:startSwim(POOLS[0]),history:[] as Swim[]});
+ if(!saved||saved.length>514||!/^[0-4]:[ulrd]*$/.test(saved))return fresh();
+ const round=Number(saved[0]),pool=POOLS[round],path=saved.slice(2);
+ const history:Swim[]=[];
+ let state=startSwim(pool);
+ for(const code of path){
+  const d=DIRECTIONS.find(dir=>dir[0]===code);
+  const next=d&&swim(pool,state,d);
+  if(!next)return fresh();
+  history.push(state);state=next;
+ }
+ return {round,path,state,history:history.slice(-64)};
+}

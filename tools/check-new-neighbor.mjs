@@ -77,9 +77,18 @@ async function start(){
  await p.locator('[data-slot=north-east]').tap();
  await tap('Place here');
  await p.waitForFunction(()=>window.__pilot.town()?.workshop.placements['north-east']==='planter');
- await tap('Close panel');
+ await button('Walk over to Optimistic planter').waitFor();
+ await p.waitForTimeout(300);await shot('confirmed');
+ const visit=await button('Walk over to Optimistic planter').boundingBox();
+ const head=await p.locator('dialog header').boundingBox();
+ assert(visit.y>=head.y+head.height&&visit.y+visit.height<p.viewportSize().height-16,'Visit the saved planter without scrolling');
+ await tap('Walk over to Optimistic planter');
+ await p.waitForFunction(()=>{
+  const {walking,position}=window.__pilot.snapshot();
+  return !walking&&Math.hypot(position.x-13,position.y-8)<2;
+ });
  await p.waitForTimeout(500);await shot('placed');
- await p.locator('#interact').tap();
+ await tap('Back to the work bench');
  await p.locator('[data-craft=bridge-kit]').tap();
  await p.locator('[data-lunch-break]').waitFor();
  const queued=await state();

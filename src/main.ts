@@ -2550,6 +2550,24 @@ const workshop=new WorkshopUI({lunch:()=>playLunch(false),seedRoute:gardenSeedRo
   else goNamedDestination('garden','garden-beds',()=>gardenUI?.showBeds(back,'marigold'));
  }},
  atStation:id=>session.nearby()?.id===id,
+ viewNook:spot=>{
+  if(session.room!=='workshop'||!routeAvailable())return;
+  const owner=town?.snapshot?.playerId;
+  closePanel();
+  // Leave room for the player to see the object and its neighbor.
+  const target={x:spot.x+1.45,y:spot.y+.75};
+  if(!session.walk(target)&&Math.hypot(session.position.x-target.x,session.position.y-target.y)>.3){
+   feedback.textContent='Choose a clear spot next to the furniture.';return;
+  }
+  const back=document.createElement('button');
+  back.type='button';back.className='resume-thread';back.dataset.planterWalk='bench';
+  back.textContent='Back to the work bench';
+  back.onclick=()=>{
+   if(back.isConnected&&session.room==='workshop'&&owner===town?.snapshot?.playerId)
+    goNamedDestination('workshop','bench');
+  };
+  feedback.replaceChildren(back);focusWorld();
+ },
  walkToPlanter:arrive=>goNamedDestination('workshop','bench',arrive),
  walkToStarter:target=>target==='bench'?goNamedDestination('workshop','bench'):goNamedDestination('square',target),owner:()=>town?.snapshot?.playerId??'local',rig:()=>scene.residentId,commission:()=>commissionUI?.showPip(),finishing:()=>carpentryUI?.showRack(),carpentry:()=>carpentryUI?.showDesk(),garden:()=>gardenUI?.showBeds(),walkToStudy:(id:SurveyId)=>goNamedDestination('square','survey-'+id),walkToCafe:()=>goNamedDestination('square','cafe'),walkToAllotment:()=>goNamedDestination('garden','garden-beds'),open:openPanel,body,feedback:message=>feedback.textContent=message,inside:()=>session.room==='workshop',changed:()=>{scene.refreshDecorations();scene.refreshGarden();scene.refreshCarpentry();cafeUI?.refresh();paintCafeFront();gardenUI?.refresh();carpentryUI?.refresh();commissionUI?.refresh();},...(town?{cafeParcels:()=>showCafeParcelNote({open:openPanel,body,walk:()=>goNamedDestination('square','cafe')},town),objective:()=>currentObjective(),kitUse:()=>town.snapshot&&town.snapshot.bridge.contributed>=town.snapshot.bridge.target?'Bridge funding is complete. Save ordinary kits for housing: '+PLOT_CLAIM_KITS+' to claim, '+PLOT_UPGRADE_KITS+' more to expand.':'Bring a finished ordinary kit to the collecting bridge committee.',teaching:()=>townUI?.showLesson(),discoveries:()=>townUI?.showTrail(),returns:()=>town?.snapshot&&townUI?.showReturns(previousVisit(town.snapshot.playerId)),yard:yardBagAction,homeAvailable:()=>session.room.startsWith('home'),home:()=>{if(session.room.startsWith('home'))townUI?.showPlots(homePlotId);else feedback.textContent='Enter a house to arrange or inspect its furnishings.';}}:{})},remoteWorkshop);
 const atCafe=()=>session.room==='square'&&Math.hypot(session.position.x-30,session.position.y-22)<=1.4;

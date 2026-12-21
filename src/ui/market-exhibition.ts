@@ -9,9 +9,10 @@ type Host={
  body:HTMLElement;
  atMarket:()=>boolean;
  back:()=>void;
+ quay:()=>void;
 };
 
-export function showMarketExhibition(host:Host,town:TownClient){
+export function showMarketExhibition(host:Host,town:TownClient,requested?:MarketExhibitId){
  const owner=town.snapshot?.playerId;
  if(!owner||!town.snapshot?.marketExhibition||!host.atMarket())return;
  host.open('Makers’ Fair exhibits');
@@ -23,7 +24,7 @@ export function showMarketExhibition(host:Host,town:TownClient){
  const heading=document.createElement('h3');
  heading.textContent='Your exhibit';
  const explanation=document.createElement('p');
- explanation.textContent='Choose one earned keepsake to show. It stays yours and can stay on your wall at home.';
+ explanation.textContent='Choose one keepsake. You keep the original.';
  const yourExhibit=document.createElement('p');
  const select=document.createElement('select');
  select.setAttribute('aria-label','Keepsake to exhibit');
@@ -38,7 +39,7 @@ export function showMarketExhibition(host:Host,town:TownClient){
   element.onclick=activate;
   return element;
  };
- const exhibit=button('Display at the fair',()=>{
+ const exhibit=button('Exhibit with my name',()=>{
   const result=marketExhibitId.safeParse(select.value);
   if(result.success)void change(result.data);
  });
@@ -64,7 +65,12 @@ export function showMarketExhibition(host:Host,town:TownClient){
  const galleryNote=document.createElement('p');
  galleryNote.textContent='The five most recent exhibits.';
  const display=document.createElement('ul');
- gallery.append(galleryHeading,galleryNote,display);
+ const coast=button('Walk to Bellwether Quay',()=>{
+  if(present()&&town.snapshot?.bridge.phase==='open')host.quay();
+ });
+ const clue=document.createElement('p');
+ clue.textContent='Want your own print? Help Iona light the lamp. Find three tide marks at the Quay.';
+ gallery.append(galleryHeading,galleryNote,display,clue,coast);
  controls.append(heading,explanation,yourExhibit,select,exhibit,remove,retry,status);
  panel.append(front,jump,controls,gallery);
  let busy=false;
@@ -78,13 +84,22 @@ export function showMarketExhibition(host:Host,town:TownClient){
    quay:ownsQuayPrint(snapshot.quest.awarded),sketches:snapshot.workshop.sketches,key:!!snapshot.filterMiteKeyOwned,chart:!!snapshot.archiveChartOwned,gauge:!!snapshot.collectorGaugeOwned});
   const options=items.join(',');
   if(lastOptions!==options){
-   const selected=select.value;
+   const selected=requested??select.value;
+   requested=undefined;
    select.replaceChildren(...items.map(item=>new Option(HOME_KEEPSAKES[item].name,item)));
    if(items.includes(selected as MarketExhibitId))select.value=selected;
    lastOptions=options;
   }
+  yourExhibit.hidden=items.length>0&&!wall.own;
   yourExhibit.textContent=wall.own?'You’re showing '+HOME_KEEPSAKES[wall.own].name+'.':
-   items.length?'You haven’t put anything on display yet.':'Bring a ribbon, field certificate, dungeon keepsake or Bellwether print.';
+   'Bring a ribbon, field certificate, dungeon keepsake or Bellwether print to exhibit here.';
+  const visitor=!items.length&&!wall.own;
+  heading.hidden=visitor;
+  explanation.hidden=visitor;
+  // Put the artwork and its outing ahead of the maker instructions
+  // when a visitor has nothing to post.
+  if(visitor&&controls.nextElementSibling===gallery)panel.insertBefore(gallery,controls);
+  if(!visitor&&gallery.nextElementSibling===controls)panel.insertBefore(controls,gallery);
   select.hidden=!items.length;
   exhibit.hidden=!items.length;
   remove.hidden=wall.own===null;
@@ -94,6 +109,8 @@ export function showMarketExhibition(host:Host,town:TownClient){
   exhibit.disabled=blocked||!select.value||select.value===wall.own;
   remove.disabled=blocked;
   retry.disabled=busy;
+  coast.hidden=clue.hidden=snapshot.bridge.phase!=='open'||items.includes('quay-print')||
+   !wall.display.some(work=>work.keepsake==='quay-print');
   const picture=JSON.stringify(wall.display);
   if(picture===lastDisplay)return;
   lastDisplay=picture;
@@ -139,5 +156,14 @@ export function showMarketExhibition(host:Host,town:TownClient){
   if(!panel.isConnected){unsubscribe();observer.disconnect();}
  });
  observer.observe(host.body,{childList:true});
+ const fromPrint=requested==='quay-print';
  render();
+ if(fromPrint&&!select.hidden)requestAnimationFrame(()=>{
+  if(!present())return;
+  select.focus({preventScroll:true});
+  const dialog=panel.closest('dialog');
+  const edge=dialog?.querySelector('.dialog-head')?.getBoundingClientRect().bottom;
+  if(dialog&&edge)dialog.scrollTop+=heading.getBoundingClientRect().top-edge-8;
+  else select.scrollIntoView({block:'center'});
+ });
 }

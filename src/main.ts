@@ -80,6 +80,7 @@ import {ANNEX_ACTIONS,ANNEX_STOPS,DRAINAGE_PERMIT,emptyAnnex,type AnnexAction} f
 import {showSurveyAnnex,surveyAnnexJournal} from './ui/survey-annex.ts';
 import {marketFairOpen} from './game/market-fair.ts';
 import {MAKERS_RIBBON,MARKET_PROOFS_REQUIRED,MARKET_SHELTER,marketProofs,ownsMakersRibbon,type MarketProof} from './game/market-shelter.ts';
+import {showMarketExhibition} from './ui/market-exhibition.ts';
 import {showMarketShelter} from './ui/market-shelter.ts';
 import {wornGloves} from './game/copperwork-gloves.ts';
 import {SoloHollow} from './game/solo-hollow.ts';
@@ -1526,7 +1527,19 @@ function previewFieldPrint(id:'pond-print'|'briar-print'|'mossward-plaque'|'rive
   next.textContent=plot?'Find my home':'Walk to Housing Registry';
   next.onclick=()=>plot?townUI?.showPlots(plot.id):goNamedDestination('square','plot');
  }
- body.append(art,paragraph(print.story),next);
+ body.append(art,paragraph(print.story));
+ if(id==='quay-print'&&snapshot.marketExhibition&&session.room==='quay'){
+  const fair=document.createElement('button');
+  fair.type='button';fair.className='destination';fair.textContent='Walk to the fair exhibits';
+  fair.onclick=()=>goNamedDestination('square',MARKET_SHELTER.id,()=>{
+   if(!town||town.snapshot?.playerId!==snapshot.playerId)return;
+   showMarketExhibition({open:openPanel,body,
+    atMarket:()=>session.room==='square'&&session.nearby()?.id===MARKET_SHELTER.id,
+    back:()=>openMarket(),quay:()=>goNamedDestination('quay',null),
+   },town,'quay-print');
+  });
+  if(plot)body.append(next,fair);else body.append(fair,next);
+ }else body.append(next);
 }
 // Keep the walk interruptible on both sides of the gate. Only show
 // the private preview after the ordinary door confirms the same owner.
@@ -3457,7 +3470,7 @@ function openMarket(returnToBench?:VoidFunction){
  if(!town)openSharedTownChoice(MARKET_SHELTER.name,'The makers’ board records your shared-town work.');
  else showMarketShelter({open:openPanel,body,
   atMarket:()=>session.room==='square'&&session.nearby()?.id===MARKET_SHELTER.id,
-  walk:walkToMarketProof,journal:()=>workshop.showJournal(),pending:showPendingRequest,returnToBench,
+  quay:()=>goNamedDestination('quay',null),walk:walkToMarketProof,journal:()=>workshop.showJournal(),pending:showPendingRequest,returnToBench,
  },town);
  if(!townMode)stallButton('Walk inside to Nell’s rug counter',()=>goNamedDestination('square',RUG_COUNTER.id,rugCounter));
 }

@@ -498,6 +498,8 @@
 .market-exhibition>button,.market-exhibition select,.market-exhibition section button{
  width:100%;min-height:44px;overflow-wrap:anywhere;
 }
+#panel-body .market-exhibition section{display:grid;min-width:0;gap:8px}
+#panel-body .market-exhibition :is(h3,p,button,select){margin:0}
 .market-exhibition select{padding:8px;font:inherit;margin-bottom:6px}
 .market-exhibition [role=status]:empty{display:none}
 .market-exhibition-gallery ul{display:grid;gap:6px;list-style:none;margin:0;padding:0}

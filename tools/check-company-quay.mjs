@@ -7,6 +7,7 @@ import {database,migrate} from '../server/db.ts';
 import {createCompany} from '../server/company.ts';
 import {TownStore} from '../server/live-store.ts';
 import {applyWorkshop,createWorkshop,RESOURCE_IDS} from '../src/game/live-workshop.ts';
+import {MARKET_SHELTER} from '../src/game/market-shelter.ts';
 import {MOSSBANK_AWARDS} from '../src/game/mossbank.ts';
 import {TOWN_SCHEMA} from '../src/game/protocol-version.ts';
 import {BEACH,beachApproach,QUAY_FORK,TIDE_AWARDS,TIDE_MARKS,tideMarks} from '../src/game/quay.ts';
@@ -23,6 +24,7 @@ const pool=database(url.href);
 const password=process.env.IH2_TEST_PASSWORD;
 assert(password&&process.env.IH2_INVITE);
 const base='http://127.0.0.1:4298',folder='.local/quay';
+const fair=process.env.IH2_QUAY_FAIR==='1';
 const crowd=process.argv.includes('--crowd');
 const spectators=['Rye','Beech','Cedar','Ash','Fir','Cress','Basil','Oak'];
 const house=[['Petal',320,640],['Dune',1280,800]];
@@ -43,6 +45,11 @@ async function seed(){
  await migrate(pool);
  const company=await createCompany(pool,process.env.IH2_INVITE);
  await pool.query("update ih2.bridge set contributed=3,phase='open',grandfathered=true where id=1");
+ if(fair){
+  // Stage a completed public fair, with nobody on display.
+  const ready=Date.now()-10000;
+  await pool.query('update ih2.market_fair set makers=3,started_at=$1,ready_at=$2 where id=1',[ready-3600000,ready]);
+ }
  if(crowd){
   // Only the eight fictional observers start on the sand. Two real game
   // clients must select free places, walk from the steps and wave.
@@ -57,7 +64,7 @@ async function seed(){
    present.push({...entry,id:actor.id});
   }
  }
- for(const [name,,,room,position] of crowd?pair:[...people,...pair,['Fennel',1280,800,'square',{x:27,y:62}]] ){
+ for(const [name,,,room,position] of crowd?pair:[...people,...pair,['Fennel',1280,800,'square',fair?MARKET_SHELTER.point:{x:27,y:62}]] ){
   const actor=await company.authenticate({name,password,invite:process.env.IH2_INVITE,look:'casey'});
   assert(actor);
   await new TownStore(pool).ensurePlayer(actor.id,name,undefined,{room,position});
@@ -278,6 +285,54 @@ async function duet(browser,errors){
   throw e;
  }finally{for(const p of pages)await p.close();}
 }
+async function showAtFair(browser,errors,maker){
+ const guest=await browser.newPage({viewport:{width:320,height:640},hasTouch:true});
+ monitor(guest,errors);guest.setDefaultTimeout(16000);
+ const tap=(p,name)=>p.getByRole('button',{name,exact:true}).tap();
+ const card=guest.locator('.market-exhibition-gallery li');
+ try{
+  await signIn(guest,'Fennel');
+  await guest.waitForFunction(()=>window.__pilot?.snapshot().nearby==='commons-market');
+  await guest.locator('#interact').tap();
+  await tap(guest,'Browse the fair exhibits');
+  await guest.locator('.market-exhibition-gallery').waitFor();
+  await maker.locator('#journal').tap();await maker.locator('[data-tide-entry] summary').tap();
+  await tap(maker,'View print · Three bells at dusk');
+  await tap(maker,'Walk to the fair exhibits');
+  const choice=maker.getByRole('combobox',{name:'Keepsake to exhibit'});
+  await choice.waitFor({timeout:48000});
+  assert.equal(await choice.inputValue(),'quay-print');
+  assert.equal(await card.count(),0);
+  await maker.waitForTimeout(450);
+  await maker.screenshot({path:folder+'/667-fair.png'});
+  for(const control of [choice,maker.getByRole('button',{name:'Exhibit with my name'})]){
+   assert(await control.evaluate(node=>{
+    const rect=node.getBoundingClientRect(),dialog=node.closest('dialog');
+    return rect.height>=44&&rect.top>=dialog.querySelector('.dialog-head').getBoundingClientRect().bottom&&
+     rect.bottom<=dialog.getBoundingClientRect().bottom;
+   }));
+  }
+  await tap(maker,'Exhibit with my name');
+  await card.getByText('Shown by Bayleaf').waitFor();
+  await card.locator('img').evaluate(img=>img.decode());
+  assert.equal(await guest.getByRole('combobox',{name:'Keepsake to exhibit'}).count(),0);
+  await guest.locator('.market-exhibition-gallery').scrollIntoViewIfNeeded();
+  await guest.screenshot({path:folder+'/320-fair.png'});
+  await guest.setViewportSize({width:1280,height:800});
+  await guest.waitForTimeout(400);
+  await guest.screenshot({path:folder+'/1280-fair.png'});
+  await tap(guest,'Walk to Bellwether Quay');
+  await guest.waitForFunction(()=>window.__pilot.metrics().presentation?.presentedRoom==='quay',null,{timeout:48000});
+  assert.deepEqual(tideMarks(await guest.evaluate(()=>window.__pilot.town().quest.awarded)),[]);
+  await tap(maker,'Take down your exhibit');
+  await guest.waitForFunction(()=>window.__pilot.town().marketExhibition?.display.length===0);
+  assert.equal(tideMarks(await maker.evaluate(()=>window.__pilot.town().quest.awarded)).length,3);
+  console.log('Open fair, voluntary print, visitor walked to the shore, exhibit withdrawn');
+ }catch(e){
+  console.log((await guest.locator('body').innerText()).slice(-620),errors);
+  await guest.screenshot({path:folder+'/fair-error.png'});throw e;
+ }finally{await guest.close();}
+}
 async function play(){
  const browser=await chromium.launch({channel});
  const errors=[];
@@ -429,6 +484,8 @@ async function play(){
      await p.waitForFunction(()=>window.__pilot.snapshot().nearby==='bench');
      await shot('back');
      assert.deepEqual((await snapshot()).workshop.job,job);
+    }else if(fair){
+     await showAtFair(browser,errors,p);
     }else if(width===320){
      await use(p.locator('#journal'));await use(p.locator('[data-tide-entry] summary'));
      await button('View print · Three bells at dusk');
@@ -452,7 +509,7 @@ async function play(){
      await use(p.locator('#quay-steps'));await ready('mossbank');
      assert.deepEqual((await snapshot()).position,{room:'mossbank',position:QUAY_FORK});
     }
-    console.log(width,(await state()).room,'three marks, supplies unchanged',job?.readyAt??(width===320?'walked home and hung the earned print':'fork confirmed'));
+    console.log(width,(await state()).room,'three marks, supplies unchanged',job?.readyAt??(width===320?'walked home and hung the earned print':fair?'shown at the fair':'fork confirmed'));
    }catch(e){
     await shot('error');
     console.log(await state(),(await p.locator('body').innerText()).slice(0,550),errors);throw e;
@@ -464,6 +521,7 @@ async function play(){
 async function rehearsal(scene){
  const walks={
   fork:{names:['Sorrel'],room:'mossbank',hint:'Enter Bellwether Quay at the striped sign. Find three marks in any order.'},
+  fair:{names:['Bayleaf','Fennel'],room:'mossbank',hint:'The fair is staged open. Earn the print with Bayleaf, then walk to the exhibits. Fennel can browse at the market.'},
   return:{names:['Teasel'],room:'mossbank',hint:'You have an empty house. Earn the print and choose Walk home with the print.'},
   town:{names:['Laurel'],room:'square',hint:'Open Places and search for coast. Stop to explore at any point.'},
   bench:{names:['Kestrel'],room:'workshop',hint:'Inspect the bench. Start another planter and choose a walk while you wait.'},
@@ -480,11 +538,12 @@ async function rehearsal(scene){
    const pages=[];
    console.log(hint);
    for(const name of names){
+    const start=name==='Fennel'?'square':room;
     const page=await browser.newPage({viewport:null});
     pages.push(page);
     await signIn(page,name);
-    await page.waitForFunction(expected=>window.__pilot?.metrics().presentation?.presentedRoom===expected,room);
-    if(check)assert.equal(await page.locator('#location').getAttribute('data-room'),room);
+    await page.waitForFunction(expected=>window.__pilot?.metrics().presentation?.presentedRoom===expected,start);
+    if(check)assert.equal(await page.locator('#location').getAttribute('data-room'),start);
    }
    await pages[0].bringToFront();
    if(check){

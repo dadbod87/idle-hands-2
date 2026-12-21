@@ -7,6 +7,7 @@ type Host={
  open:(title:string)=>void;
  body:HTMLElement;
  atMarket:()=>boolean;
+ quay:()=>void;
  walk:(proof:MarketProof)=>void;
  journal:()=>void;
  pending:()=>void;
@@ -51,7 +52,7 @@ export function showMarketShelter(host:Host,town:TownClient){
  const exhibits=document.createElement('button');
  exhibits.type='button';exhibits.className='destination';exhibits.textContent='Browse the fair exhibits';exhibits.hidden=true;
  exhibits.onclick=()=>showMarketExhibition({open:host.open,body:host.body,atMarket:host.atMarket,
-  back:()=>showMarketShelter(host,town)},town);
+  quay:host.quay,back:()=>showMarketShelter(host,town)},town);
  const walkLabels:Record<MarketProof,string>={make:'Walk to the work bench',grow:'Walk to the allotment',study:'Walk to the next tree'};
  function render(focus=false){
   const snapshot=town.snapshot;

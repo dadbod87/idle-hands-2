@@ -1,3 +1,4 @@
+import {onSignalBeach,ShoreGreetings,VISIT_MS} from '../src/game/quay.ts';
 import {crewArea} from '../src/game/river-crew.ts';
 import {isBreezePreparation} from '../src/game/breeze-spells.ts';
 import {isFieldDressingAction} from '../src/game/field-dressing.ts';
@@ -93,6 +94,7 @@ export function createTownServer(options:{pool:Pool;secret:string;company?:Compa
  type Connection={id:string;res:ServerResponse;stream:BoundedStream};
  const connections=new Set<Connection>();
  const interruptedFields=new Set<string>();
+ const beachCalls=new ShoreGreetings();
  const limits=new Map<string,number[]>(),waves=new Map<string,{waveUntil:number;gesture?:typeof otherGestures[number]}>();let dirty=false;
  let presenceGate=Promise.resolve();
  const pendingBodies=new Map<string,number>();
@@ -490,6 +492,7 @@ export function createTownServer(options:{pool:Pool;secret:string;company?:Compa
     const connection={id,res,stream:null as unknown as BoundedStream};connection.stream=new BoundedStream(res,session.expires,now,reason=>{release();connections.delete(connection);dirty=true;
     const room=residents.get(id)?.value.room;
     if(room&&!fieldConnected(id)){
+     if(room==='quay')beachCalls.leave(id);
      if(room==='pumpworks')interruptedFields.add(id);
      if(isLowerRoom(room))depths.leave(id);
      if(room===BRIAR_HOLLOW)briar.pause(id);
@@ -557,11 +560,18 @@ export function createTownServer(options:{pool:Pool;secret:string;company?:Compa
      if(!rate(id,'wave',1,WAVE_COOLDOWN_MS))return json(res,429,{message:'Give your waving arm a moment.'});
      const waveUntil=at+WAVE_VISIBLE_MS;
      waves.set(id,gesture?{waveUntil,gesture}:{waveUntil});dirty=true;
+     if(room==='quay'&&!gesture){
+      const here=new Set(active.filter(item=>onSignalBeach(residents.get(item.id)!.value.position)).map(item=>item.id));
+      const peer=beachCalls.wave(id,at,here);
+      if(peer)for(const item of active){
+       if(item.id===id||item.id===peer)send(item,'quay-visit',{peer:item.id===id?peer:id,until:at+VISIT_MS});
+      }
+     }
      return json(res,200,{waveUntil});
     }finally{release();}
    }
    const current=await resident(id);
-   if(path==='/api/town/logout'&&req.method==='POST'){company?.revoke(id);waves.delete(id);res.setHeader('Set-Cookie',`${COOKIE}=; HttpOnly; SameSite=Strict; Path=/api/town; Max-Age=0${secure}`);for(const c of connections)if(c.id===id)c.stream.close();return json(res,200,{ok:true});}
+   if(path==='/api/town/logout'&&req.method==='POST'){company?.revoke(id);waves.delete(id);beachCalls.leave(id);res.setHeader('Set-Cookie',`${COOKIE}=; HttpOnly; SameSite=Strict; Path=/api/town; Max-Age=0${secure}`);for(const c of connections)if(c.id===id)c.stream.close();return json(res,200,{ok:true});}
    if(path==='/api/town/movement'&&req.method==='POST'){
     if(!rate(id,'movement',10,1000))return json(res,429,{message:'Movement is arriving too quickly.'});
     return await serial(id,res,async()=>{
@@ -640,6 +650,7 @@ export function createTownServer(options:{pool:Pool;secret:string;company?:Compa
      for(const peer of connections)send(peer,'pond-charms',charms);
     }
     if(crossing)waves.delete(id);
+    if(previous.room==='quay'&&(crossing||!onSignalBeach(next.position)))beachCalls.leave(id);
     if(usesBriar){
      briar.leave(id);
      sendBriar(id,next.room===BRIAR_HOLLOW?briar.snapshot(id,next,now()):null);

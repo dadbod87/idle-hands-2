@@ -2254,6 +2254,9 @@ export class WorldScene extends Phaser.Scene {
     }
   }
   private coast?:Bellwether;
+  onShoreNote?:(i:number)=>void;
+  ringShore(){this.coast?.ring();}
+  shoreVisitor(until:number){this.coast?.visit(until);}
   private shoreMarks:readonly Mark[]=[];
   setTideMarks(saved:readonly Mark[]){
     this.shoreMarks=saved;
@@ -2291,7 +2294,7 @@ export class WorldScene extends Phaser.Scene {
     const loadRoomArt=(key:string,url:string)=>this.queueRoomArt(key,url);
     if(companionRoom(room)&&this.coastalFriend)loadFriends(loadRoomArt);
     if(room==='quay'){
-      for(const id of ['strand','flood','shed','bollard','iona'])loadRoomArt('quay-'+id,'/art/quay/'+id+'.svg');
+      for(const id of ['strand','flood','shed','bollard','iona','answer','secretary'])loadRoomArt('quay-'+id,'/art/quay/'+id+'.svg');
     }
     if(room==='mossbank'&&!this.session.hasLodging)loadRoomArt('quay-waypost','/art/quay/waypost.svg');
     const regionalArt=this.loadingRoom==='mossbank'?['ground','sawmill','alder','fir','wren','ripple',this.session.hasLodging?'road-west':'road-inkwood']
@@ -3215,6 +3218,14 @@ export class WorldScene extends Phaser.Scene {
       camera.setZoom(1).setFollowOffset(0,followY);if(this.room==='neighborhood'){const b=residentialFrame(width,height,1);camera.setBounds(b.x,b.y,b.width,b.height);return;}
       if(this.room==='square'||this.room==='mossbank'||this.room==='quay'||this.room==='hidden-valley'){
         // Keep at least six tiles of vertical space on short screens.
+        if(this.room==='quay'&&height<356){
+          // Keep the lamp and its answer visible at the same time.
+          const zoom=Math.max(.70,height/356,width/(w.width*TILE));
+          camera.setZoom(zoom);
+          for(const sign of this.coast?.signs??[])sign.label.setScale(1/zoom);
+          return;
+        }
+        if(this.room==='quay')for(const sign of this.coast?.signs??[])sign.label.setScale(1);
         const detail=this.closerView?Math.min(1.5,height/(6*TILE)):1;
         camera.setZoom(Math.max(detail,outdoorZoom(width,height,w.width*TILE,w.height*TILE)));
         return;
@@ -3655,7 +3666,7 @@ export class WorldScene extends Phaser.Scene {
     squareGroundReady:this.textures.exists('variety-town-terrain'),
     briarVotes:this.briarArt?.jury.votes,briarProof:this.briarArt?.proofState,
     briarWreath:!!this.briarGarland?.visible,
-    quayGulls:this.gulls?.state,
+    sealVisitor:this.coast?.visiting,quayGulls:this.gulls?.state,
     bluffReady:this.textures.exists('post-bluff'),
     plotMarker:this.plotMarker?.visible?this.plotMarker.texture.key:null,
     gardenReady:this.textures.exists('joinery-garden'),releasedPaint:this.releasedPaint,
@@ -3757,7 +3768,14 @@ export class WorldScene extends Phaser.Scene {
       if(ember.visible!==show)ember.setVisible(show);
       if(show)ember.setAlpha(this.ambientEnabled?.18+.09*Math.sin(this.ambientMs/280):.18);
     }
-    this.coast?.update(this.ambientMs,this.ambientEnabled);
+    if(this.coast){
+      // A small lead toward the shop keeps Iona above the bells and clear
+      // of the return control as we step onto the sand. No zoom on arrival.
+      const view=this.cameras.main;
+      const headroom=Math.min(36,Math.max(0,view.height/view.zoom-320)*.53);
+      view.setFollowOffset(0,headroom*Math.max(0,Math.min(1,(this.session.position.y-12)/2)));
+      this.coast.update(this.ambientMs,this.ambientEnabled,this.waveTime(),this.session.position,this.onShoreNote);
+    }
     for(const ripple of this.mossbankRipples){
       const active=this.ambientEnabled&&visible(ripple.image.x,ripple.y);
       if(ripple.image.visible!==active)ripple.image.setVisible(active);

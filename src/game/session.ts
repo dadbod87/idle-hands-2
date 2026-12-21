@@ -1,4 +1,4 @@
-import {QUAY_ENTRY} from './quay.ts';
+import {BEACH,beachApproach,QUAY_ENTRY} from './quay.ts';
 import {hollowVerge} from './hollow-verge.ts';
 import {picnicStop,pavilion} from './pond-pavilion.ts';
 import {insideStall} from './walk-in.ts';
@@ -206,6 +206,12 @@ export class Session {
     if (Math.hypot(this.position.x-stop.point.x,this.position.y-stop.point.y)>1.25) return false;
     const needsClearSight=this.room==='quay'||stop.id==='mossbank-quay'||this.extraSquareStops?.includes(stop)||stop.id==='lodging-door';
     return !needsClearSight||clearSegment(this.room,this.position,stop.point,this.roomGeometry());
+  }
+  shareBeach(id:string,peers:Parameters<typeof beachApproach>[1]){
+    if(this.locked||this.room!=='quay'||this.pendingStop!==BEACH.id||this.path.length!==1)return;
+    if(!this.walkingTo(BEACH.point)||Math.hypot(this.position.x-BEACH.point.x,this.position.y-BEACH.point.y)>4)return;
+    const spot=beachApproach(id,peers);
+    if(spot&&clearSegment('quay',this.position,spot))this.path[0]=spot;
   }
   shareMeadowApproach(id:string,peers:Parameters<typeof meadowArrival>[1]){
     if(this.locked||this.room!=='square'||this.pendingStop!==MEADOW.id||this.path.length!==1)return;

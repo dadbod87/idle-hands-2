@@ -9,7 +9,7 @@ export const meetings={
  ],
  quay:[
   {id:'quay-lamp',place:'the lamp shop',line:'Meet me under Iona’s lamp? We can wave to the soup.'},
-  {id:'quay-rope',place:'the striped mooring',line:'Meet me by the green stripe? The crab has saved us a spot.'},
+  {id:'quay-beach',place:'Signal beach',line:'Meet me at Signal beach? Wave back and watch the water.'},
  ],
  mossbank:[
   {id:'mossbank-mill',place:'the sawmill',line:'Meet me at the sawmill? I think Wren saw us coming.'},

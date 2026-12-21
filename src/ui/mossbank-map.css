@@ -43,3 +43,37 @@
 @media (max-height:480px) and (min-width:651px) {
  .mossbank-map-sketch { width:min(100%,18rem,54dvh); }
 }
+
+/* Spread adjacent stops just enough for two thumbs. The triangle always
+   uses the resident’s actual coordinates. Keep the road labels inside. */
+.mossbank-map-sketch[data-coastal-map] .mossbank-map-pin {
+ width:44px;
+ height:44px;
+ padding:0;
+ left:clamp(23px,var(--pin-x,var(--map-x)),calc(100% - 23px));
+ top:clamp(23px,var(--pin-y,var(--map-y)),calc(100% - 23px));
+ font-size:12px;
+}
+[data-coastal-map="quay"] [data-map-destination="quay-beach"] {
+ --pin-y:max(76%,calc(50% + 47px));
+}
+[data-coastal-map="quay"] [data-map-destination="quay-lamp"] {
+ --pin-y:50%;
+}
+[data-coastal-map="mossbank"] [data-map-destination="mossbank-hidden-valley"] {
+ --pin-y:min(45%,calc(60% - 47px));
+}
+[data-coastal-map="mossbank"] [data-map-destination="mossbank-flume"],
+[data-coastal-map="mossbank"] [data-map-destination="mossbank-nursery"] {
+ --pin-x:min(72%,calc(100% - 71px));
+}
+[data-coastal-map="mossbank"] [data-map-destination="mossbank-windrow"] {
+ --pin-y:min(38%,calc(67% - 47px));
+ --pin-x:min(42%,calc(100% - 118px));
+}
+[data-coastal-map="mossbank"] [data-map-destination="mossbank-mill"] {
+ --pin-x:max(33%,70px);
+}
+@media (max-height:480px) {
+ .mossbank-map-sketch[data-coastal-map] {width:min(100%,260px)}
+}

@@ -7,7 +7,7 @@ import type {MapResident} from './town-map.ts';
 import './mossbank-map.css';
 
 const labels:Record<string,string>={
- 'quay-steps':'Steps','quay-lamp':'Lamp','quay-wall':'Wall','quay-rope':'Rope',
+ 'quay-steps':'Steps','quay-lamp':'Lamp','quay-wall':'Wall','quay-rope':'Rope','quay-beach':'Bells',
  'mossbank-quay':'Quay',
  'mossbank-return':'Road',
  'mossbank-mill':'Mill',
@@ -53,6 +53,7 @@ export function regionalMap(
   const figure=document.createElement('figure');
   const sketch=document.createElement('nav');
   sketch.className='mossbank-map-sketch';
+  if(room==='quay'||stops.some(stop=>stop.id==='mossbank-quay'))sketch.dataset.coastalMap=room;
   sketch.setAttribute('aria-label',name+' map destinations');
   sketch.style.aspectRatio=geometry.width+' / '+geometry.height;
   const floor=document.createElement('img');

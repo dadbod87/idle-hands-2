@@ -7,7 +7,7 @@ type Visit={
  marks:()=>readonly Mark[];
  walk:Walk;
  home:()=>void;
- free:()=>void;
+ beach:()=>void;
  record:(present:()=>boolean)=>Promise<{ok:boolean;message:string}>;
 };
 
@@ -20,13 +20,13 @@ function line(text:string){
  const p=document.createElement('p');p.textContent=text;return p;
 }
 const direction={wall:'West · red line',rope:'East · mooring',lamp:'Middle · Iona'};
-const farLight='Three flashes answer from the bay. Iona grins. “That’s my apprentice. He’s been trying to signal us with a sandwich.”';
+const farLight='Three bells answer from the bay. Iona grins. “That’s my apprentice. He’s been trying to signal us with a sandwich.”';
 function nextWalk(host:HTMLElement,saved:readonly Mark[],walk:Walk){
  for(const mark of MARKS){
   if(!saved.includes(mark))host.append(action(direction[mark],()=>walk(mark)));
  }
 }
-export function tideEntry(body:HTMLElement,saved:readonly Mark[],walk:Walk,home?:()=>void){
+export function tideEntry(body:HTMLElement,saved:readonly Mark[],walk:Walk,beach:()=>void,home?:()=>void){
  const entry=document.createElement('details');
  entry.className='journal-progress tide-entry';
  entry.dataset.tideEntry='';
@@ -36,6 +36,7 @@ export function tideEntry(body:HTMLElement,saved:readonly Mark[],walk:Walk,home?
  for(const mark of saved)entry.append(line('✓ '+TIDE_MARKS[mark].name+' · '+TIDE_MARKS[mark].text));
  nextWalk(entry,saved,walk);
  if(saved.length===3)entry.append(action('Visit Iona',()=>walk('lamp')));
+ entry.append(line('Wave to a friend on Signal beach. A wave back might bring the Secretary of Seals.'),action('Walk to Signal beach',beach));
  if(home)entry.append(action('Walk to the work bench',home));
  body.append(entry);
 }
@@ -54,7 +55,7 @@ export function inspectTide(mark:Mark,h:Visit){
   const marks=h.marks();
   controls.replaceChildren();
   status.textContent=marks.length===3?'Lamp lit! '+farLight:marks.length+'/3 saved · '+(marks.length===1?'Two marks left.':'One mark left.');
-  if(marks.length===3)controls.append(action('See the light',h.free));
+  if(marks.length===3)controls.append(action('See the light',h.beach));
   nextWalk(controls,marks,h.walk);
   controls.append(action('Walk to the work bench',h.home));
  }

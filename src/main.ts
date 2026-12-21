@@ -1,4 +1,4 @@
-import {markAt,QUAY_ROAD,STEPS,TIDE_MARKS,tideMarks,type Mark} from './game/quay.ts';
+import {BEACH,markAt,onSignalBeach,QUAY_ROAD,STEPS,TIDE_MARKS,tideMarks,type Mark} from './game/quay.ts';
 import {inspectTide,tideEntry} from './ui/tide-walk.ts';
 import {shepherd,befriend} from './game/bell-companion.ts';
 import {cupState} from './game/second-cup.ts';
@@ -289,7 +289,7 @@ const app = document.querySelector<HTMLDivElement>('#app')!;
 app.innerHTML = `
 <main class="shell ${townMode?'town-mode':''}">
  <header><div class="brand-mark" aria-hidden="true">II</div><div class="brand"><p class="eyebrow">THE PATRON GROUP · A NEW CHAPTER</p><h1>Idle Hands <span>2</span></h1></div><div class="pilot-tag">${companyMode?'COMPANY OF TEN':townMode?'NEIGHBORHOOD STUDY':'<strong id="local-resident-badge" dir="auto">NEIGHBORHOOD STUDY</strong>'}<span>Local workshop · saved here</span></div><div class="header-actions">${townMode?'<button id="resident" type="button" aria-label="Choose practice resident">Resident</button><button id="nearby-chat-toggle" type="button" hidden>Chat</button>':''}<button id="field-guide" aria-label="Open field guide" title="Town field guide"><svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true"><path d="M3 4q5-2 9 1 4-3 9-1v16q-5-2-9 1-4-3-9-1ZM12 5v16" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div></header>
- <section class="world-wrap" aria-label="Neighborhood playfield"><div id="world"></div><div id="door-light" aria-hidden="true"></div><div class="location-tag" id="location">Town square<span>Under new mismanagement.</span></div><button id="place-sound" class="sound-icon" type="button" aria-label="Sound settings"></button><button id="quay-steps" type="button" hidden>↑ Mossbank</button><button id="stop-assisted-walk" type="button" aria-keyshortcuts="Escape" hidden>Stop walking</button><button id="wake-resident" class="primary" type="button" hidden>Get up</button><aside class="pump-health" id="pump-health" aria-label="Field health" hidden></aside><p class="world-note" id="instructions">Tap the floor to walk.<span>WASD / arrows · E to interact</span></p><p class="boot" id="boot" role="status">Opening the town. Finding the keys.</p></section>
+ <section class="world-wrap" aria-label="Neighborhood playfield"><div id="world"></div><div id="door-light" aria-hidden="true"></div><div class="location-tag" id="location">Town square<span>Under new mismanagement.</span></div><button id="place-sound" class="sound-icon" type="button" aria-label="Sound settings"></button><button id="quay-wave" type="button" hidden>Wave to a friend</button><button id="quay-steps" type="button" hidden>↑ Mossbank</button><button id="stop-assisted-walk" type="button" aria-keyshortcuts="Escape" hidden>Stop walking</button><button id="wake-resident" class="primary" type="button" hidden>Get up</button><aside class="pump-health" id="pump-health" aria-label="Field health" hidden></aside><p class="world-note" id="instructions">Tap the floor to walk.<span>WASD / arrows · E to interact</span></p><p class="boot" id="boot" role="status">Opening the town. Finding the keys.</p></section>
  <footer><div class="context"><span class="eyebrow">FIELD NOTES</span><p id="feedback" role="status" aria-live="polite" tabindex="0" data-ui-scroll="true" title="Scroll field notes to read longer messages.">${FIRST_DEPOT_HINT}</p>${townMode?'<button type="button" id="wave-back" aria-label="Wave back" title="Wave to everyone in this room" hidden><svg aria-hidden="true" width="26" height="26" viewBox="0 0 32 32"><path fill="#fff9db" stroke="#403927" stroke-width="1.8" stroke-linejoin="round" d="M12 25Q5 20 4 14Q4 11 7 13L10 16L7 7Q8 4 10 6L14 13L13 4Q15 1 17 4L18 13L20 5Q22 3 23 6L22 14L25 10Q29 9 28 13L24 23L22 25Z"/><path fill="#397164" stroke="#243c37" stroke-width="1.8" d="M10 24L24 22L25 28L11 30Z"/></svg><span>Wave back</span></button>':''}</div><nav class="game-controls" aria-label="Game controls"><section class="pump-controls" id="pump-controls" aria-label="Combat controls" hidden></section><section class="pump-controls" id="depths-controls" aria-label="Lower Pumpworks combat" hidden></section><section class="pump-controls" id="briar-controls" aria-label="Woodland practice controls" hidden></section><button id="places"><span aria-hidden="true">⌖</span> Places</button><button id="bag" title="Bag (B) · Gear (C)" aria-keyshortcuts="B C"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M8 7V5a4 4 0 0 1 8 0v2M5 7h14l1 14H4ZM8 12h8v5H8Z" fill="none" stroke="currentColor" stroke-width="2"/></svg>Bag</button><button id="journal" title="Journal (J)" aria-keyshortcuts="J"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 3h14v18H5ZM3 7h4m-4 5h4m-4 5h4m3-10h6m-6 5h6" fill="none" stroke="currentColor" stroke-width="2"/></svg>Journal<span class="journal-ready-mark" id="journal-ready-mark" aria-hidden="true" hidden></span></button><button id="interact" class="primary" data-size-label="Enter workshop" disabled><span id="interaction-label">Nothing nearby</span></button></nav><span id="journal-ready-description" hidden>Work is ready to check in the Journal.</span><span class="town-wave-announcement" role="status" aria-live="polite"></span>${townMode?'<span id="town-connection" class="visually-hidden" role="status" aria-label="Town connection"></span>':''}</footer>
 </main>
 <dialog id="panel" aria-labelledby="panel-title"><form method="dialog"><header class="dialog-head"><div><p class="eyebrow">TOWN INFORMATION SERVICES</p><h2 id="panel-title">Places to go</h2></div><div class="dialog-actions"><button id="quick-music" class="sound-icon" type="button" hidden></button><button aria-label="Close panel" value="close">×</button></div></header><div id="panel-body"></div></form></dialog>`;
@@ -423,6 +423,17 @@ const sky = document.createElement('small');
 sky.id = 'town-sky';
 sky.setAttribute('aria-label', 'Town time and weather');
 const scene = new WorldScene(session);
+const beachWave=document.querySelector<HTMLButtonElement>('#quay-wave')!;
+beachWave.onclick=async()=>{
+ if(!town||panel.open||beachWave.disabled||session.room!=='quay'||!onSignalBeach(session.position)||needResync)return;
+ beachWave.disabled=true;
+ try{
+  await flushMovement(true);
+  if(session.room==='quay'&&onSignalBeach(session.position)&&!needResync)await waveHere();
+ }catch{feedback.textContent='Wait for a friend on Signal beach and wave again.';}
+ finally{beachWave.disabled=false;}
+};
+scene.onShoreNote=i=>music.cue(i===0?'pond-low':i===1?'pond-mid':'pond-high');
 const quaySteps=document.querySelector<HTMLButtonElement>('#quay-steps')!;
 quaySteps.onclick=()=>{if(session.room==='quay')goNamedDestination('quay',STEPS.id);};
 const localHollow=townMode?null:new SoloHollow(morningStorage);
@@ -1301,6 +1312,12 @@ const town=townMode?new TownClient({
  },
  onMill:phase=>{
   if(companyMode&&(!scene.mill||phase.version>=scene.mill.version))scene.mill=phase;
+ },
+ onQuayVisit:(peer,until)=>{
+  if(session.room!=='quay'||needResync||nearbyChat?.isMuted(peer))return;
+  scene.shoreVisitor(until);wakeRender();clearWaveReply();
+  music.cue('river-dip');
+  feedback.textContent='Two waves! The Secretary of Seals accepts the sandwich.';
  },
  onPresence:presence=>{
   scene.residents=Array.isArray(presence)?presence:[];
@@ -2320,7 +2337,7 @@ const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,rugs:townMode?undefined
   ()=>isLowerRoom(session.room)?showPlaces():goNamedDestination('pumpworks',FORGE_STOP.id),
   isLowerRoom(session.room));
  if(town?.snapshot?.bridge.phase==='open'&&!isLowerRoom(session.room)){
-  tideEntry(body,tideMarks(town.snapshot.quest.awarded),walkToTide,
+  tideEntry(body,tideMarks(town.snapshot.quest.awarded),walkToTide,walkToBeach,
     session.room==='quay'?()=>goNamedDestination('workshop','bench'):undefined);
  }
  mossbank.journal(body);
@@ -2677,6 +2694,7 @@ function placeArrival(stop:Stop){
  }
  if(stop.id===LOWER_RECOVERY_STOP){feedback.textContent='At your pickup. Choose Recover '+recoveryName(currentLowerRecovery()?.item??'oatcake')+'.';return;}
  stop=resolvedStop(stop);if(stop.id==='home-door'&&stop.transition==='neighborhood'){feedback.textContent='At the front door. Choose Enter street.';return;}
+ if(stop.id===BEACH.id&&session.room==='quay'){activate(stop);return;}
  if(stop.id==='lodging-door'){feedback.textContent='At the boarding house. Choose Enter lodging.';return;}
  if(stop.id==='lodging-exit'){feedback.textContent='At the door. Choose Step outside.';return;}
  if(stop.id==='depths-spillway'&&town?.depthsView&&!town.depthsView.progress.collectorCleared){
@@ -3067,6 +3085,7 @@ document.querySelector('#field-guide')!.addEventListener('click',()=>{
   body.querySelector('#guide-workshop')!.addEventListener('click',()=>{
    if(session.room==='square'){goNamedDestination('square','workshop');return;}
    if(session.room==='workshop'){goNamedDestination('workshop','bench');return;}
+   if(session.room==='quay'){goNamedDestination('workshop','bench');return;}
    if(session.room==='glasshouse'||session.room==='mossbank'){goNamedDestination('square','workshop');return;}
    const exit=worlds[session.room].stops.find(stop=>stop.transition==='square');if(exit)goNamedDestination(session.room,exit.id);
   });
@@ -3081,7 +3100,9 @@ async function waveHere(gesture:Gesture='wave'){
  clearWaveReply();
  if(source?.isConnected)closePanel();
  wakeRender();
- feedback.textContent=gestureLabels[gesture].done;
+ if(room==='quay'&&gesture==='wave'&&onSignalBeach(session.position)){
+  if(!feedback.textContent?.startsWith('Two waves!'))feedback.textContent='You waved! A wave back on the beach within 15 seconds calls a seal.';
+ }else feedback.textContent=gestureLabels[gesture].done;
 }
 function showPlaces(focusDestination?:string){
   openPanel(isLowerRoom(session.room)?'Route card':'Places to go');
@@ -3555,6 +3576,7 @@ scene.onFloat=(cast,ready)=>{
  };
  goNamedDestination('square',post.id,open);
 };
+function walkToBeach(){goNamedDestination('quay',BEACH.id);}
 function walkToTide(mark:Mark){goNamedDestination('quay',TIDE_MARKS[mark].id);}
 function openTide(mark:Mark){
  if(!town?.snapshot)return;
@@ -3562,7 +3584,7 @@ function openTide(mark:Mark){
  openPanel(TIDE_MARKS[mark].name);
  inspectTide(mark,{
   body,marks:()=>tideMarks(client.snapshot?.quest.awarded),walk:walkToTide,
-  home:()=>goNamedDestination('workshop','bench'),free:closePanel,
+  home:()=>goNamedDestination('workshop','bench'),beach:walkToBeach,
   record:async visible=>{
    const present=()=>visible()&&client.snapshot?.playerId===owner&&!needResync&&
     session.room==='quay'&&session.nearby()?.id===TIDE_MARKS[mark].id;
@@ -3574,7 +3596,7 @@ function openTide(mark:Mark){
     if(receipt.ok&&present()){
      const done=tideMarks(client.snapshot.quest.awarded).length===3;
      music.cue(done?'craft':'gather');
-     feedback.textContent=done?'Lamp lit · Three flashes from the bay.':'Tide mark saved in your Journal.';
+     feedback.textContent=done?'Lamp lit · Listen at Signal beach.':'Tide mark saved in your Journal.';
     }
     return receipt;
    }catch(error){
@@ -3585,6 +3607,12 @@ function openTide(mark:Mark){
  });
 }
 function activate(stop: Stop,hook?:NonNullable<RiverSurvey['cast']>) {
+ if(session.room==='quay'&&stop.id===BEACH.id){
+  const lit=tideMarks(town?.snapshot?.quest.awarded).length===3;
+  if(lit)scene.ringShore();
+  feedback.textContent=(lit?'Three bells answer. ':'Light Iona’s lamp to hear the bells. ')+'Exchange waves here with a friend to call a seal.';
+  return;
+ }
  if(session.room==='quay'){const mark=markAt(stop.id);if(mark){openTide(mark);return;}}
  if(!townMode&&stop.id===SPRING.id){openSpring(springHost());return;}
  if(companyMode&&stop.id==='commons-meadow'){
@@ -4517,6 +4545,11 @@ scene.onFrame = () => {
   }
   if(companyMode&&town?.snapshot&&scene.residents.length)session.shareMeadowApproach(town.snapshot.playerId,scene.residents);
   quaySteps.hidden=session.room!=='quay'||!scene.roomReady||transitionBusy;
+  if(session.room==='quay'&&town?.snapshot)session.shareBeach(town.snapshot.playerId,scene.residents);
+  const canGreet=session.room==='quay'&&town?.snapshot&&!needResync&&scene.roomReady&&!transitionBusy&&
+    onSignalBeach(session.position)&&!replyToWave&&scene.localWaveUntil+WAVE_COOLDOWN_MS-WAVE_VISIBLE_MS<=town.serverNow()&&
+    scene.residents.some(p=>p.room==='quay'&&onSignalBeach(p.position)&&!nearbyChat?.isMuted(p.id));
+  if(beachWave.hidden===!!canGreet)beachWave.hidden=!canGreet;
   const arrival = session.takeArrival();
   if(arrival)finishNamedArrival(arrival);
   followNamedWalk();paintPlaceArrival();

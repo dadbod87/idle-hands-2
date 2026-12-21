@@ -24,6 +24,12 @@ export const TIDE_MARKS={
  lamp:{id:'quay-lamp',name:'Iona · lamp shop',point:{x:16,y:12.35},doorArea:[11.75,6.25,8.5,5.85],
   text:'Iona angles the brass hood toward the bay. “It used to point at my kitchen. Very safe for the soup.”'},
 } satisfies Record<Mark,Stop>;
+const beachPoint={x:18.25,y:14.35};
+export const BEACH={
+ id:'quay-beach',name:'Signal beach',point:beachPoint,standAt:beachPoint,
+ doorArea:[15.65,15.22,6.2,4.55],
+ text:'Two waves bring the Secretary of Seals. He accepts all official sandwiches.',
+} satisfies Stop;
 export const QUAY_WORLD:World={
  width:32,height:22,
  blocked:[
@@ -32,7 +38,7 @@ export const QUAY_WORLD:World={
   [0,7.5,4.65,1.55],[28.1,10.6,3.9,1.45],
   [11.9,8.45,8.2,3.1],[14,11.55,1.35,.48],
  ],
- stops:[STEPS,...MARKS.map(id=>TIDE_MARKS[id])],
+ stops:[STEPS,...MARKS.map(id=>TIDE_MARKS[id]),BEACH],
 };
 export const TIDE_AWARDS={
  wall:'quay-wall-v1',rope:'quay-rope-v1',lamp:'quay-lamp-v1',
@@ -42,3 +48,36 @@ export function tideMarks(awards:unknown){
  return MARKS.filter(mark=>awards.includes(TIDE_AWARDS[mark]));
 }
 export function markAt(id:string){return MARKS.find(mark=>TIDE_MARKS[mark].id===id);}
+
+// A brief shared greeting. The server pairs two distinct, present residents.
+// A visit never earns another player's readings or changes the workshop.
+export const CALL_MS=15_000;
+export const VISIT_MS=10_000;
+type Feet={x:number;y:number};
+type Walker={id:string;room:string;position:Feet};
+export function onSignalBeach(feet:Feet){
+ return Math.hypot(feet.x-BEACH.point.x,feet.y-BEACH.point.y)<=1.85;
+}
+export function beachApproach(id:string,peers:readonly Walker[]){
+ const {x,y}=BEACH.point;
+ const near=peers.filter(p=>p.id!==id&&p.room==='quay'&&Math.hypot(p.position.x-x,p.position.y-y)<5);
+ if(!near.length)return;
+ // Choose an open side when a coworker is already standing on the sand.
+ // Residents approaching together break a tie by their stable IDs.
+ const other=near.find(p=>onSignalBeach(p.position));
+ const left=other?other.position.x>=x:near.every(p=>p.id>id);
+ return {x:x+(left?-1.16:1.16),y};
+}
+export class ShoreGreetings{
+ private waiting=new Map<string,number>();
+ leave(id:string){this.waiting.delete(id);}
+ wave(id:string,now:number,here:ReadonlySet<string>){
+  this.leave(id);
+  if(!here.has(id))return;
+  for(const [peer,end] of this.waiting){
+   this.leave(peer);
+   if(end>now&&here.has(peer))return peer;
+  }
+  this.waiting.set(id,now+CALL_MS);
+ }
+}

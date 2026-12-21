@@ -1,8 +1,23 @@
 {
   "schema_version": 1,
-  "updated": "2026-12-16",
+  "updated": "2026-12-21",
   "authority": "docs/idle-hands-2/README.md",
   "tasks": [
+    {
+      "id": "IH2-249",
+      "title": "Take a safe walk to Bellwether Quay while the workshop runs",
+      "status": "in_progress",
+      "owner_branch": "feat/dec21-outings",
+      "depends_on": ["IH2-243"],
+      "goal": "Give the open bridge an optional shore walk, a reason to explore with a friend and something to take home.",
+      "acceptance": [
+        "Find and record three landmarks with ordinary movement and real server receipts. Resume after a reload and return to an unchanged bench deadline.",
+        "Show two residents the signal, keep discoveries personal, and let the owner preview and display the earned print for a visitor.",
+        "Inspect desktop, narrow phone and short landscape. Run all three browser groups, database restart and exact candidate checks."
+      ],
+      "exclusions": ["Keep the packaged solo study separate. No new chart, ferry, saved services, paid usage or release."],
+      "evidence": ["docs/evidence/IH2-249/README.md", "tests/quay.test.ts", "tools/check-company-quay.mjs"]
+    },
     {
       "id": "IH2-243",
       "title": "Verify the December neighborhood and first session",
@@ -28,7 +43,8 @@
     {
       "id": "IH2-248",
       "title": "Make moving, dodging and countering worth learning",
-      "status": "in_progress",
+      "status": "blocked",
+      "blocked_reason": "The remaining acceptance needs an uncoached person playing the combat cues. Preserve the December 16 observations until that session.",
       "owner_branch": "feat/stormhart-footwork",
       "depends_on": ["IH2-243"],
       "goal": "Make enemy intent readable from the creature and the ground. Reward movement through real combat outcomes while keeping deliberate guard play viable.",

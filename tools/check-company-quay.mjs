@@ -233,10 +233,11 @@ async function crowdedShore(browser,errors){
 }
 async function tradeNotes(pages){
  const requests=[];
- const clues=[];
- for(const p of pages){
+ const clues=[],songs=[];
+ for(const [seat,p] of pages.entries()){
   p.on('request',r=>{if(r.method()==='POST'&&/command|chat/.test(new URL(r.url()).pathname))requests.push(r.url());});
   await p.getByRole('button',{name:'Beach encore',exact:true}).tap();
+  assert((await p.locator('.encore-clue').innerText()).includes('Read to '+pair[1-seat][0]));
   const clue=(await p.locator('[data-tell]').innerText()).replace(/[^123]/g,'');
   assert.equal(clue.length,3);clues.push(clue);
   await p.locator('.encore img').evaluateAll(images=>Promise.all(images.map(i=>i.decode())));
@@ -250,15 +251,24 @@ async function tradeNotes(pages){
   const bell=n=>panel.locator('[data-bell="'+n+'"]');
   const notes=clues[1-i];
   await bell(Number(notes[0])%3+1).tap();
-  assert.match(await panel.innerText(),/sour note/);
+  assert.match(await panel.innerText(),/Sour note/);
   if(i){
    await p.getByRole('button',{name:'Ask Iona'}).tap();
    assert((await panel.innerText()).includes(notes.split('').join(' · ')));
    await capture('hint');
    await bell(1).focus();
   }
-  for(const n of notes)if(i)await p.keyboard.press(n);else await bell(n).tap();
+  for(const [index,n] of [...notes].entries()){
+   if(i)await p.keyboard.press(n);else await bell(n).tap();
+   const response=await panel.getByRole('status').innerText();
+   assert(response.includes(index===2?'Your part is complete!':(index+1)+'/3 correct'));
+   if(index===1)await capture('progress');
+  }
   await p.getByRole('button',{name:'Play both parts'}).waitFor();
+  await panel.locator('img').first().evaluate(image=>image.decode());
+  const score=await p.locator('[data-score]').filter({hasText:'Play both parts'}).getAttribute('data-score');
+  assert([clues.join(''),[...clues].reverse().join('')].includes(score));
+  songs.push(score);
   await capture('done');
   await p.getByRole('button',{name:'Play both parts'}).tap();
   await p.locator('.encore .ring').waitFor();
@@ -267,10 +277,16 @@ async function tradeNotes(pages){
    await p.waitForTimeout(300);
    await p.screenshot({path:folder+'/1280-encore-done.png'});
   }
+  if(i){
+   await panel.getByText('Your turn. Play any tune you like.').waitFor();
+   await bell(2).tap();
+   assert.match(await panel.innerText(),/Free play · 2 · Mid/);
+  }
   await p.getByRole('button',{name:'Back to beach'}).tap();
   assert.deepEqual(tideMarks(await p.evaluate(()=>window.__pilot.town().quest.awarded)),[]);
  }
  assert.deepEqual(requests,[]);
+ assert.equal(songs[0],songs[1]);
  await pages[0].reload();
  await pages[0].waitForFunction(()=>window.__pilot?.metrics().presentation?.presentedRoom==='quay');
  assert.equal(await pages[0].getByRole('button',{name:'Beach encore',exact:true}).count(),0);
@@ -574,7 +590,7 @@ async function rehearsal(scene){
   return:{names:['Teasel'],room:'mossbank',hint:'You have an empty house. Earn the print and choose Walk home with the print.'},
   town:{names:['Laurel'],room:'square',hint:'Open Places and search for coast. Stop to explore at any point.'},
   bench:{names:['Kestrel'],room:'workshop',hint:'Inspect the bench. Start another planter and choose a walk while you wait.'},
-  friends:{names:pair.map(([name])=>name),room:'quay',hint:'Two separate windows. Meet on Signal beach. Wave with one resident and answer with the other.'},
+  friends:{names:pair.map(([name])=>name),room:'quay',hint:'Two separate windows. Meet on Signal beach. Trade waves, open Beach encore and play each other’s three numbers.'},
   home:{names:house.map(([name])=>name),room:'home',hint:'A staged home and completed survey. As Petal, open the Bellwether Journal entry and display the print for Dune.'},
  };
  const check=scene==='check';

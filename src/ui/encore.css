@@ -27,3 +27,4 @@
  .encore>p:nth-child(5){grid-column:2;grid-row:3}
  #panel-body .encore-bells button{font-size:15px}
 }
+.encore-clue p{min-width:0;overflow-wrap:anywhere}

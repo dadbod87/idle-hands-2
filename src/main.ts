@@ -1360,7 +1360,10 @@ const town=townMode?new TownClient({
      session.snapshot().walking&&!transitionBusy&&!panel.open){
    placeWalk.interrupted=true;
   }
-  if(message.includes('interrupted')){needResync=true;session.lock(true);scene.residents=[];scene.localWaveUntil=0;clearWaveReply();refreshPlaces?.(null);}
+  if(message.includes('interrupted')){
+   beachSong=undefined;
+   if(panel.open&&body.querySelector('.encore'))closePanel();
+   needResync=true;session.lock(true);scene.residents=[];scene.localWaveUntil=0;clearWaveReply();refreshPlaces?.(null);}
  },
  beforeCommand:()=>flushMovement(true)
 }):null;
@@ -3721,7 +3724,9 @@ function activate(stop: Stop,hook?:NonNullable<RiverSurvey['cast']>) {
  if(session.room==='quay'&&stop.id===BEACH.id){
   const song=currentSong();
   const lit=ownsQuayPrint(town?.snapshot?.quest.awarded);
-  if(song)encore(song,{body,open:openPanel,back:closePanel,live:()=>panel.open&&currentSong()===song,
+  if(song)encore(song,{body,open:openPanel,back:closePanel,
+   partner:scene.residents.find(p=>p.id===song.peer&&p.room==='quay')?.name,
+   live:()=>panel.open&&currentSong()===song,
    note:i=>scene.onShoreNote?.(i),lunch:lit?()=>playLunch(true):undefined});
   else if(lit)playLunch(true);
   else shoreWelcome();

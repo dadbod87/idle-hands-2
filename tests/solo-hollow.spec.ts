@@ -696,17 +696,35 @@ for(const [width,height] of [[320,640],[667,375],[1280,800]])test('Roll wild wax
   await page.waitForFunction(()=>(window as any).__pilot?.metrics().ready);
   expect(await status()).toBe('lit');
   await page.waitForTimeout(425);await shot('home');
-  const wick=async()=>{
-   const at=await page.evaluate(()=>(window as any).__pilot.screenPoint(8.5,2.75));
-   await page.locator('canvas').first().tap({position:at});
-  };
-  await wick();
-  await expect.poll(status,{timeout:2200}).toBe('cool');
-  await wick();
+  // The wick is stationary at home. A locator stability wait and a
+  // cross-process status read can exceed the entire 440 ms double-tap
+  // guard on software graphics. Check the intermediate save in the page
+  // as the next trusted pointer arrives, before the game sees that tap.
+  const wick=await page.evaluate(()=>{
+   const canvas=document.querySelector('canvas')!;
+   const point=(window as any).__pilot.screenPoint(8.5,2.75);
+   const rect=canvas.getBoundingClientRect();
+   const hits:{at:number;wax:string|null}[]=[];
+   (window as any).wickHits=hits;
+   canvas.addEventListener('pointerdown',e=>{
+    if(e.isTrusted&&e.pointerType==='touch')hits.push({
+     at:performance.now(),wax:localStorage.getItem('ih2:solo:preserves:v1:wax'),
+    });
+   },true);
+   return {x:rect.x+point.x,y:rect.y+point.y};
+  });
+  const tapWick=()=>page.touchscreen.tap(wick.x,wick.y);
+  await tapWick();
+  await page.waitForTimeout(90);
+  await tapWick();
+  const hits=await page.evaluate(()=>(window as any).wickHits as {at:number;wax:string|null}[]);
+  expect(hits.map(hit=>hit.wax)).toEqual(['lit','cool']);
+  expect(hits[1].at-hits[0].at).toBeLessThan(440);
   expect(await status()).toBe('cool');
   await page.waitForTimeout(500);
+  expect(await status()).toBe('cool');
   await shot('cool');
-  await wick();
+  await tapWick();
   await expect.poll(status,{timeout:2200}).toBe('lit');
   const played=await heard();
   for(const id of ['strike-match','snuff'] as const){

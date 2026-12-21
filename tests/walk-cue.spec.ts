@@ -49,13 +49,24 @@ test('walk mark follows accepted ground routes and disappears when travel stops'
     else await page.mouse.click(tap.x,tap.y);
    };
    const near = (v:{x:number;y:number}|null, x:number, y:number, tolerance=.12) => !!v && Math.hypot(v.x-x,v.y-y)<tolerance;
-   const seekMark = (x:number,y:number,tolerance?:number) => expect.poll(async () => near(await mark(),x,y,tolerance), {intervals:[20,30,50],timeout:1000}).toBe(true);
+   // The marker clears on arrival. Capture the coordinate that passed
+   // the proximity check before returning across the browser boundary.
+   const seekMark = async (x:number,y:number,tolerance?:number) => {
+    let accepted:{x:number;y:number}|null=null;
+    await expect.poll(async()=>{
+     const sample=await mark();
+     if(!near(sample,x,y,tolerance))return false;
+     accepted=sample;
+     return true;
+    },{intervals:[20,30,50],timeout:1000}).toBe(true);
+    return accepted as {x:number;y:number}|null;
+   };
    await expect.poll(mark).toBeNull();
    await ground(28,26);
    const tapTolerance=size.name==='short'?.95:.35;
-   await seekMark(28,26,tapTolerance);
-   const accepted=await mark();
+   const accepted=await seekMark(28,26,tapTolerance);
    expect(accepted).not.toBeNull();
+   if(!accepted)throw Error('Walk mark missing');
    await page.screenshot({path:out+'/'+size.name+'.png'});
    await expect.poll(() => page.evaluate(() => (window as any).__pilot.snapshot().walking)).toBe(false);
    expect(near(await position(),accepted.x,accepted.y)).toBe(true);
@@ -65,7 +76,9 @@ test('walk mark follows accepted ground routes and disappears when travel stops'
    expect(places).not.toBeNull();
    await ground(24,25);
    await seekMark(24,25,tapTolerance);
-   await ground(size.name==='phone'?29:32, size.name==='phone'?29:24.5);
+   // Leave enough eastward distance for a moving phone camera. Aim
+   // farther into the same accepted area, inside the rendered canvas.
+   await ground(size.name==='phone'?30.5:32, size.name==='phone'?29:24.5);
    // The rendered camera is advancing during this tap. The new endpoint must
    // be on the east side of the courtyard, away from the westbound route.
    // The stationary tap above separately checks exact endpoint and arrival.

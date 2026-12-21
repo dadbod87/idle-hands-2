@@ -1065,28 +1065,41 @@ for(const [width,height] of [[1280,800],[320,640],[390,844],[667,375],[844,390]]
    await page.goto('/?sky-study=1&phase=day&weather=clear');
    const step=page.getByRole('button',{name:'Step',exact:true});
    const phase=async()=>(await read(page))?.combat.hopper.phase;
-   await expect.poll(phase,{intervals:[16]}).toBe('windup');
-   const before=(await read(page))!.position;
+   let before:Point|undefined;
+   await expect.poll(async()=>{
+    const sample=await read(page);
+    before=sample?.position;
+    return sample?.combat.hopper.phase;
+   },{intervals:[16]}).toBe('windup');
    if(width>=1000)await page.keyboard.press('q');
    else await step.tap();
-   await expect(step).toBeDisabled();
-   await expect.poll(async()=>{
-    const end=(await read(page))!.position;
-    return Math.hypot(end.x-before.x,end.y-before.y);
-   },{intervals:[20]}).toBeCloseTo(1.26,2);
-   const bounds=await step.boundingBox();
-   expect(bounds!.height).toBeGreaterThanOrEqual(44);
-   expect(bounds!.x+bounds!.width).toBeLessThanOrEqual(width);
-   expect(bounds!.y+bounds!.height).toBeLessThanOrEqual(height);
-   await page.screenshot({path:info.outputPath('clear-'+width+'.png')});
-   if(width===1280||width===390){
-    await page.waitForFunction(()=>document.querySelector('#pump-controls .pump-control-status')?.textContent==='Queue hit');
-    if(width===1280)await page.keyboard.press('Space');
-    else await page.getByRole('button',{name:'Strike',exact:true}).tap();
-   }else{
-    await expect.poll(phase,{intervals:[16]}).toBe('recover');
-    await page.getByRole('button',{name:'Strike',exact:true}).click();
-   }
+   // Start watching for Queue hit as soon as the step lands. Previously
+   // the full-page screenshot could finish after the prompt had gone.
+   const counter=async()=>{
+    if(width===1280||width===390){
+     await page.waitForFunction(()=>document.querySelector('#pump-controls .pump-control-status')?.textContent==='Queue hit');
+     if(width===1280)await page.keyboard.press('Space');
+     else await page.getByRole('button',{name:'Strike',exact:true}).tap();
+    }else{
+     await expect.poll(phase,{intervals:[16]}).toBe('recover');
+     await page.getByRole('button',{name:'Strike',exact:true}).click();
+    }
+   };
+   const checkStep=async()=>{
+    await expect(step).toBeDisabled();
+    const bounds=await step.boundingBox();
+    expect(bounds!.height).toBeGreaterThanOrEqual(44);
+    expect(bounds!.x+bounds!.width).toBeLessThanOrEqual(width);
+    expect(bounds!.y+bounds!.height).toBeLessThanOrEqual(height);
+   };
+   const distance=async()=>{
+    await expect.poll(async()=>{
+     const end=(await read(page))!.position;
+     return Math.hypot(end.x-before!.x,end.y-before!.y);
+    },{intervals:[20]}).toBeCloseTo(1.26,2);
+    await page.screenshot({path:info.outputPath('clear-'+width+'.png')});
+   };
+   await Promise.all([counter(),checkStep(),distance()]);
    expect((await read(page))!.state.health).toBe(8);
    await expect.poll(async()=>(await read(page))?.state.fight?.health).toBe(5);
    await expect(step).toBeEnabled();

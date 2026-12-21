@@ -477,21 +477,27 @@ for(const width of [320,667,1120])test('Meet the raised clasp and volley one sta
   await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.snapshot().nearby),{timeout:16000}).toBe('mica-seam');
   await page.locator('#interact').tap();
   await tap('Bank run · Dodge the stamp');
+  const point=async(x:number,y:number)=>{
+   const tap=await page.evaluate(p=>{
+    const at=(window as any).__pilot.screenPoint(p.x,p.y);
+    const box=document.querySelector('canvas')!.getBoundingClientRect();
+    return {x:box.x+at.x,y:box.y+at.y};
+   },{x,y});
+   await page.touchscreen.tap(tap.x,tap.y);
+  };
   await page.waitForFunction(()=>(window as any).__pilot.metrics().visual.bankRun?.phase==='tell');
   await page.addStyleTag({content:'#feedback{visibility:hidden!important}'});
   const target=(await run()).target;
-  const point=async(x:number,y:number)=>{
-   const at=await page.evaluate(p=>(window as any).__pilot.screenPoint(p.x,p.y),{x,y});
-   const box=(await page.locator('canvas').boundingBox())!;
-   await page.touchscreen.tap(box.x+at.x,box.y+at.y);
-  };
   await point(target.x+.75,target.y);
   await page.waitForFunction(()=>document.querySelector('#interact')?.textContent?.includes('Parry'),null,{timeout:1800});
-  await page.screenshot({path:info.outputPath('wrist.png')});
-  if(width===320)await point(target.x+70/32,166/32-.5);
-  else if(width===667)await tap('Parry');
-  else await page.keyboard.press('e');
-  await expect.poll(async()=>(await run())?.phase,{timeout:440,intervals:[14]}).toBe('counter');
+  // Keep the real screenshot without putting image encoding in the input path.
+  const parry=async()=>{
+   if(width===320)await point(target.x+70/32,166/32-.5);
+   else if(width===667)await tap('Parry');
+   else await page.keyboard.press('e');
+   await expect.poll(async()=>(await run())?.phase,{timeout:440,intervals:[14]}).toBe('counter');
+  };
+  await Promise.all([page.screenshot({path:info.outputPath('wrist.png')}),parry()]);
   expect(await run()).toMatchObject({hearts:2,strikes:1,counters:1,parried:true,answered:0});
   await page.screenshot({path:info.outputPath('volley.png')});
   await page.keyboard.press('e');
@@ -550,11 +556,14 @@ for(const width of [360,667,1120])test('Double entry · snag a cord and turn bot
   else await step((r.second.x-r.target.x)*.56);
   try{
    await page.waitForFunction(()=>(window as any).__pilot.metrics().visual.bankRun?.hooked,null,{timeout:1200});
-  }finally{await page.keyboard.up('ArrowRight');}
-  await shot('cord');
-  if(width===1120)await page.keyboard.down('ArrowLeft');
-  else await step(0);
-  try{await phase('counter');}finally{await page.keyboard.up('ArrowLeft');}
+  }finally{if(width===1120)await page.keyboard.up('ArrowRight');}
+  // The captured hook lasts less than a round trip through a slow screenshot.
+  const cross=async()=>{
+   if(width===1120)await page.keyboard.down('ArrowLeft');
+   else await step(0);
+   try{await phase('counter');}finally{if(width===1120)await page.keyboard.up('ArrowLeft');}
+  };
+  await Promise.all([shot('cord'),cross()]);
   await shot('crossed');
   expect((await visual()).bankRun).toMatchObject({counters:2,strikes:2,answered:1,hearts:2,crossedClaws:true});
   await phase('tell');

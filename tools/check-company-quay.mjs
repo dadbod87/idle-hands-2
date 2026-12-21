@@ -328,7 +328,43 @@ async function play(){
   assert.deepEqual(errors,[]);
  }finally{await browser.close();}
 }
+async function rehearsal(scene){
+ const walks={
+  fork:{names:['Sorrel'],room:'mossbank',hint:'Enter Bellwether Quay at the striped sign. Find three marks in any order.'},
+  town:{names:['Laurel'],room:'square',hint:'Open Places and search for coast. Stop to explore at any point.'},
+  bench:{names:['Kestrel'],room:'workshop',hint:'Inspect the bench. Start another planter and choose a walk while you wait.'},
+  friends:{names:pair.map(([name])=>name),room:'quay',hint:'Two separate windows. Meet on Signal beach. Wave with one resident and answer with the other.'},
+  home:{names:house.map(([name])=>name),room:'home',hint:'A staged home and completed survey. As Petal, open the Bellwether Journal entry and display the print for Dune.'},
+ };
+ const check=scene==='check';
+ if(!check&&!Object.hasOwn(walks,scene))throw Error('Unknown outing');
+ // Keep launcher credentials out of browser subprocesses.
+ const env=Object.fromEntries(Object.entries(process.env).filter(([k])=>!k.startsWith('IH2_')&&!k.startsWith('PG')));
+ const browser=await chromium.launch({channel:'chrome',headless:check,env});
+ try{
+  for(const {names,room,hint} of check?Object.values(walks):[walks[scene]]){
+   const pages=[];
+   console.log(hint);
+   for(const name of names){
+    const page=await browser.newPage({viewport:null});
+    pages.push(page);
+    await signIn(page,name);
+    await page.waitForFunction(expected=>window.__pilot?.metrics().presentation?.presentedRoom===expected,room);
+    if(check)assert.equal(await page.locator('#location').getAttribute('data-room'),room);
+   }
+   await pages[0].bringToFront();
+   if(check){
+    await Promise.all(pages.map(p=>p.close()));
+    console.log('Ready · '+names.join(' and '));
+   }else{
+    console.log('Close all playtest windows to end this session. You can also press Control+C here.');
+    await Promise.all(pages.map(p=>p.isClosed()?null:new Promise(resolve=>p.once('close',resolve))));
+   }
+  }
+ }finally{await browser.close();}
+}
 try{
  if(process.argv.includes('--seed'))await seed();
+ else if(process.argv[2]==='--play')await rehearsal(process.argv[3]);
  else await play();
 }finally{await pool.end();}

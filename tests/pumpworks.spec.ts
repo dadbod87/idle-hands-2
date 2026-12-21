@@ -1774,11 +1774,13 @@ for(const touch of [true,false])test('Hopper flank interrupt without Step or Bra
   const side=await point(17.6,8.3);
   if(touch)await page.touchscreen.tap(side.x,side.y);else await page.mouse.click(side.x,side.y);
   await expect(page.locator('#pump-controls .pump-readout')).toContainText('Strike the fin',{timeout:1150});
-  await page.screenshot({path:info.outputPath('fin.png')});
-  const body=await point(16.2,7.5);
-  const strike=()=>touch?page.touchscreen.tap(body.x,body.y):page.keyboard.press('Space');
-  await strike();
-  await expect.poll(async()=>(await read(page))?.combat.enemyHealth,{intervals:[16],timeout:400}).toBe(5);
+  // Capture the exchange without charging PNG encoding to the player's reaction window.
+  const body=touch?await point(16.2,7.5):null;
+  const strike=()=>body?page.touchscreen.tap(body.x,body.y):page.keyboard.press('Space');
+  await Promise.all([
+   page.screenshot({path:info.outputPath('fin.png')}),
+   strike().then(()=>expect.poll(async()=>(await read(page))?.combat.enemyHealth,{intervals:[16],timeout:400}).toBe(5)),
+  ]);
   await strike();
   const hit=(await read(page))!;
   expect(hit.combat.hopper).toMatchObject({phase:'recover',counterUsed:true,aim:null});
@@ -2032,13 +2034,20 @@ for(const mode of ['touch','keyboard','cancel','stride','swift'])test('Spring re
   const back=await point(16.2,11.15);
   if(touch)await page.touchscreen.tap(back.x,back.y);else await page.mouse.click(back.x,back.y);
   await expect(page.locator('#pump-controls .pump-readout')).toContainText('Snap the reed',{timeout:1200});
-  await expect.poll(async()=>(await read(page))?.walking,{intervals:[12],timeout:400}).toBe(false);
-  const reed=await point(17.15,7.13);
-  if(touch)await page.touchscreen.tap(reed.x,reed.y);else await page.keyboard.press('Space');
-  await expect.poll(async()=>(await read(page))?.combat.draw?.practice,{intervals:[16],timeout:290}).toBe(false);
-  if(mode==='swift')expect((await read(page))?.combat.draw).toMatchObject({seconds:.25,radius:.18});
+  await page.waitForFunction(()=>(window as Window&{__pilot:Pilot}).__pilot.snapshot().walking===false,null,{polling:12,timeout:400});
+  const reed=touch?await point(17.15,7.13):null;
+  // Swift lasts only 250 ms. Inspect the same draw that satisfied the predicate.
+  const shoot=()=>reed?page.touchscreen.tap(reed.x,reed.y):page.keyboard.press('Space');
+  const [draw]=await Promise.all([
+   page.waitForFunction(()=>{
+    const active=(window as Window&{__pilot:Pilot}).__pilot.pumpworksMotion().draw;
+    return active?.practice===false?{seconds:active.seconds,radius:active.radius}:null;
+   },null,{polling:16,timeout:290}),
+   shoot(),
+  ]);
+  if(mode==='swift')expect(await draw.jsonValue()).toMatchObject({seconds:.25,radius:.18});
   if(mode==='stride'){
-   expect((await read(page))?.combat.draw).toMatchObject({seconds:.38,radius:2.2});
+   expect(await draw.jsonValue()).toMatchObject({seconds:.38,radius:2.2});
    const side=await point(15.6,11.15);
    await page.touchscreen.tap(side.x,side.y);
   }
@@ -2063,7 +2072,7 @@ for(const mode of ['touch','keyboard','cancel','stride','swift'])test('Spring re
   if(mode==='stride')expect(hit.position.x).toBeLessThan(15.8);
   expect(hit.walking).toBe(false);
   await page.screenshot({path:info.outputPath('split.png')});
-  if(touch)await page.touchscreen.tap(reed.x,reed.y);else await page.keyboard.press('Space');
+  await shoot();
   await page.waitForTimeout(250);
   expect((await read(page))!.combat.enemyHealth).toBe(6);
  }finally{await page.close();}
@@ -2148,13 +2157,17 @@ for(const touch of [true,false])test('Rod wind back needs a real closing step ·
   if(touch)await page.touchscreen.tap(side.x,side.y);else await page.mouse.click(side.x,side.y);
   const status=page.locator('#pump-controls .pump-control-status');
   await expect(status).toHaveText('Strike and close',{timeout:2400});
-  const back=await point(16.75,10.25);
+  const back=touch?await point(16.75,10.25):null;
   const strike=page.getByRole('button',{name:'Strike',exact:true});
-  if(touch)await strike.tap();else await page.keyboard.press('Space');
-  await page.waitForFunction(()=>document.querySelector('.pump-control-status')?.textContent==='Move in!',null,{timeout:300});
-  expect((await read(page))!.combat.enemyHealth).toBe(9);
-  if(touch)await page.touchscreen.tap(back.x,back.y);
-  else {await page.keyboard.down('a');await page.keyboard.down('w');}
+  // Observe health at the cue, before sending either direction.
+  const [cue]=await Promise.all([
+   page.waitForFunction(()=>document.querySelector('.pump-control-status')?.textContent==='Move in!'?
+    {health:(window as Window&{__pilot:Pilot}).__pilot.pumpworksMotion().enemyHealth}:null,null,{timeout:300}),
+   touch?strike.tap():page.keyboard.press('Space'),
+  ]);
+  if(back)await page.touchscreen.tap(back.x,back.y);
+  else await Promise.all([page.keyboard.down('a'),page.keyboard.down('w')]);
+  expect(await cue.jsonValue()).toEqual({health:9});
   await expect.poll(async()=>(await read(page))!.combat.enemyHealth,{intervals:[16],timeout:650}).toBe(5);
   if(!touch){await page.keyboard.up('a');await page.keyboard.up('w');}
   const hit=(await read(page))!;

@@ -671,3 +671,47 @@ test('The coast is an ordinary returnable public road. Only the resident at a ma
   assert.deepEqual(after.workshop.job,before.job);
  }finally{await app?.close();await pool.end();}
 });
+
+import {glassProgress} from '../src/game/salt-glass.ts';
+test('salt glass stays private and fits once at Iona’s counter after both finds',{skip:!target,timeout:22000},async()=>{
+ const pool=await disposablePool();
+ try{
+  await pool.query('drop schema if exists ih2 cascade;drop schema if exists ih2_meta cascade');
+  await migrate(pool);
+  const store=new TownStore(pool);
+  for(const id of ['aster','bea'])await store.ensurePlayer(id,id);
+  await pool.query("update ih2.bridge set contributed=3,phase='open',grandfathered=true where id=1");
+  const feet=(mark:typeof MARKS[number])=>({room:'quay',position:TIDE_MARKS[mark].point} as const);
+  const before=(await store.snapshot('aster')).workshop;
+  let expectedRevision=before.revision;
+  const dto=(step:string,turns?:number[])=>({id:randomUUID(),kind:'salt-glass',step,expectedRevision,expectedPlayerId:'aster',...(turns?{turns}:{})});
+  assert(!(await store.execute('aster',dto('amber'),feet('wall'))).ok);
+  for(const mark of MARKS){
+   const result=await store.execute('aster',{id:randomUUID(),kind:'quay-mark',expectedRevision,expectedPlayerId:'aster',mark},feet(mark));
+   assert(result.ok);expectedRevision++;
+  }
+  const fit=()=>dto('shade',[3,1,2,3]);
+  assert(!(await store.execute('aster',dto('sea'),feet('wall'))).ok);
+  assert(!(await store.execute('aster',{...dto('sea'),expectedPlayerId:'bea'},feet('rope'))).ok);
+  assert(!(await store.execute('aster',dto('sea',[1]),feet('rope'))).ok);
+  assert((await store.execute('aster',dto('sea'),feet('rope'))).ok);expectedRevision++;
+  assert(!(await store.execute('aster',fit(),feet('lamp'))).ok);
+  assert(!(await store.execute('aster',dto('sea'),feet('rope'))).ok);
+  assert((await store.execute('aster',dto('amber'),feet('wall'))).ok);expectedRevision++;
+  assert(!(await store.execute('aster',dto('shade',[3,1,2,2]),feet('lamp'))).ok);
+  assert(!(await store.execute('aster',fit(),feet('wall'))).ok);
+  const attempts=[fit(),fit()];
+  const receipts=await Promise.all(attempts.map(cmd=>store.execute('aster',cmd,feet('lamp'))));
+  assert.equal(receipts.filter(r=>r.ok).length,1);
+  const replay=await store.execute('aster',attempts[receipts.findIndex(r=>r.ok)],feet('lamp'));
+  assert(replay.ok&&replay.replayed);
+  expectedRevision++;
+  assert(!(await store.execute('aster',fit(),feet('lamp'))).ok);
+  const after=await new TownStore(pool).snapshot('aster');
+  assert(glassProgress(after.quest.awarded).made);
+  assert(!glassProgress((await store.snapshot('bea')).quest.awarded).made);
+  assert.equal(after.workshop.revision,expectedRevision);
+  for(const field of ['job','inventory','owned','skills'] as const)
+   assert.deepEqual(after.workshop[field],before[field]);
+ }finally{await pool.end();}
+});

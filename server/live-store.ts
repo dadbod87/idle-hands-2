@@ -1,3 +1,4 @@
+import {checkGlass,GLASS_ID,GLASS_READY,GLASS_STOP,glassProgress} from '../src/game/salt-glass.ts';
 import {MARKS,TIDE_AWARDS,TIDE_MARKS} from '../src/game/quay.ts';
 import type {BorderFinish} from '../src/game/garden-fence.ts';
 import {lowerRecoverySchema,type LowerRecovery} from '../src/game/lower-recovery.ts';
@@ -132,6 +133,11 @@ const marketRibbonCommandSchema=z.object({
  ...base,kind:z.literal('claim-makers-ribbon'),expectedPlayerId:z.string().min(1).max(32),
 }).strict();
 const valleyGraftCommandSchema=z.object({...base,kind:z.literal('valley-graft'),variety:z.enum(GRAFT_IDS)}).strict();
+const glassBase={...base,kind:z.literal('salt-glass'),expectedPlayerId:idSchema};
+const glassCommandSchema=z.union([
+ z.object({...glassBase,step:z.enum(['amber','sea'])}).strict(),
+ z.object({...glassBase,step:z.literal('shade'),turns:z.array(z.number().int().min(0).max(3)).length(4)}).strict()
+]);
 const quayCommandSchema=z.object({
  ...base,kind:z.literal('quay-mark'),mark:z.enum(MARKS),expectedPlayerId:idSchema,
 }).strict();
@@ -752,6 +758,35 @@ export class TownStore {
             const message=VALLEY_GRAFTS[order.data.variety].name+' graft saved. Mabel has optimistically filed the inspection.';
             state={...state,revision:state.revision+1,observedAt:now,lastMessage:message};
             result={ok:true,message,revision:state.revision};
+          }
+        }
+      }
+      else if(cmd.kind==='salt-glass'){
+        const submitted=glassCommandSchema.safeParse(raw);
+        if(!submitted.success||submitted.data.expectedPlayerId!==id)reject('Check the current resident and the glass pieces.');
+        else{
+          const data=submitted.data,step=data.step,stop=TIDE_MARKS[GLASS_STOP[step]];
+          if(!near(position,'quay',stop.id)||!clearSegment('quay',position.position,stop.point))
+            reject('Walk up to '+stop.name+' first.');
+          else{
+            const {rows}=await client.query<{quest_id:string}>(
+              'select quest_id from ih2.quest_awards where player_id=$1 and quest_id=any($2::text[])',
+              [id,[...Object.values(TIDE_AWARDS),...Object.values(GLASS_ID)]],
+            );
+            const reason=checkGlass(glassProgress(rows.map(r=>r.quest_id)),step,data.step==='shade'?data.turns:undefined);
+            if(reason)reject(reason);
+            else{
+              const saved=await client.query(
+                'insert into ih2.quest_awards(player_id,quest_id,content_version) values($1,$2,1) on conflict do nothing returning quest_id',
+                [id,GLASS_ID[step]],
+              );
+              if(!saved.rowCount)reject('That glass is already accounted for.');
+              else{
+                const message=step==='shade'?GLASS_READY:step==='amber'?'Amber glass saved.':'Sea glass saved.';
+                state={...state,revision:state.revision+1,observedAt:now,lastMessage:message};
+                result={ok:true,message,revision:state.revision,publicChanged:false};
+              }
+            }
           }
         }
       }

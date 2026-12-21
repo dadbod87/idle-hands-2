@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="124" height="107" viewBox="0 0 124 107">
+ <title>Coast road marker and striped signal pennant</title>
+ <ellipse cx="60" cy="98" rx="49" ry="7" fill="#413f2c" opacity=".35"/>
+ <g stroke="#423e35" stroke-width="3" stroke-linejoin="round">
+  <path fill="#bb7a45" d="M31 8h10v90H31Z"/>
+  <path fill="#cc5035" d="M40 9c26-17 39 19 80 0l-16 16 13 8C78 53 75 19 40 35Z"/>
+  <path fill="#fff1c0" stroke="none" d="M58 7q6 0 15 4v23q-6-3-15-4Zm28 8q6 2 13 1l-6 22-7-1Z"/>
+  <circle cx="36" cy="6" r="4" fill="#ffdc83"/>
+  <path fill="#70432f" d="M6 53h77l17 13-17 15H6Z"/>
+  <path fill="#e9bf7e" d="M6 48h77l17 13-17 15H6Z"/>
+  <path fill="none" stroke="#236564" stroke-width="5" d="M16 57q7 8 15 0 7 8 15 0 7 8 15 0m-45 9q7 8 15 0 7 8 15 0 7 8 15 0"/>
+  <path fill="#848570" d="M13 97l9-11h10l8 11Zm27 0 5-8h18l6 8Z"/>
+ </g>
+</svg>

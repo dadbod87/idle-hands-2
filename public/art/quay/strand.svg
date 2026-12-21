@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1024" height="704" viewBox="0 0 1024 704">
+<title>Bellwether Quay, the tide steps and the old lamp walk</title>
+<defs>
+ <linearGradient id="sand" x2="0" y2="1"><stop stop-color="#b7bf81"/><stop offset=".5" stop-color="#e1c48a"/><stop offset=".88" stop-color="#ffdf9e"/><stop offset="1" stop-color="#cfa56f"/></linearGradient>
+ <linearGradient id="sea" x2="0" y2="1"><stop stop-color="#a5d8ba"/><stop offset=".27" stop-color="#48adac"/><stop offset=".75" stop-color="#277f8c"/><stop offset="1" stop-color="#215975"/></linearGradient>
+ <pattern id="grain" width="103" height="77" patternUnits="userSpaceOnUse">
+  <path d="M9 4h6m64 13h7M53 48h3M29 62l4-1m24-27h7" stroke="#936b4e" stroke-width="2" opacity=".27" stroke-linecap="round"/>
+  <path d="M8 1h4m28 50h6m26 11h8M93 23h4M20 27h8" stroke="#fff7b9" stroke-width="3" opacity=".55" stroke-linecap="round"/>
+ </pattern>
+ <pattern id="stone" width="113" height="50" patternUnits="userSpaceOnUse">
+  <rect width="113" height="50" fill="#a99979"/>
+  <path fill="#d6c49e" d="M1 1h56l-4 20H0zm58 0h54v20H56zM-12 25h35l1 22h-41zm39 0h48l5 22H26zm51 0h53v22H83Z"/>
+  <path fill="none" stroke="#efdfb6" stroke-width="3" d="M4 3h50m8 0h47M30 27h42m11 0h27M0 27h19"/>
+  <path stroke="#c1ad87" stroke-width="3" d="M8 13h14m25 24h9m21-22h20"/>
+ </pattern>
+ <pattern id="waves" width="189" height="91" patternUnits="userSpaceOnUse">
+  <path d="M10 33q23 6 36-1m6-1h8m60 40q20 3 40-3m12-2h7M92 14l16-2" fill="none" stroke="#c0f0d5" stroke-linecap="round" stroke-width="3" opacity=".53"/>
+  <path d="M14 41h23m29 13h27M124 27h11m-6 52h22" stroke="#186678" stroke-width="4" opacity=".42" stroke-linecap="round"/>
+ </pattern>
+ <g id="rock" stroke="#4c5554" stroke-linejoin="round" stroke-width="3">
+  <ellipse cx="0" cy="6" rx="34" ry="10" fill="#335d59" opacity=".4" stroke="none"/>
+  <path fill="#716f63" d="M-25 4l4-18 25-8 14 7 8 19-13 5h-29Z"/>
+  <path fill="#aba582" stroke="none" d="M-20-12l23-8 13 7-14 8-19 2Z"/>
+  <path d="M23 5L6 6 3-4l14-7" fill="#575f58" stroke="none"/>
+  <path d="M-17-11L0-17" stroke="#dacc9f"/>
+ </g>
+ <g id="reed">
+  <ellipse rx="29" ry="6" fill="#42574a" opacity=".32"/>
+  <path d="M-17 0l-12-23 19 13-7-26L0-13l9-35 3 33 18-14L15 2Z" fill="#4f7550"/>
+  <path fill="#a9b947" d="M-13 0l-21-14 28 8-4-19L1-7l21-33L12-7l22-9L18 0Z"/>
+  <path d="M-9-4l-4-25M2-8l3-28m6 32 11-22" stroke="#756337" stroke-width="2"/>
+  <path d="M-13-25l-2-9M5-32l2-8m14 15 4-8" stroke="#ffe3a4" stroke-width="5" stroke-linecap="round"/>
+ </g>
+ <g id="dune">
+  <path fill="#668750" d="M-70 4q4-34 37-29 25-47 69-18 31-7 37 36L55 7Z"/>
+  <use xlink:href="#rock" x="-37"/><use xlink:href="#rock" x="14" y="-7"/><use xlink:href="#reed" x="-8" y="8"/><use xlink:href="#reed" x="50"/>
+ </g>
+ <g id="shell" stroke="#a27151" stroke-width="1.6">
+  <ellipse cx="2" cy="1" rx="10" ry="4" fill="#aa8656" opacity=".45" stroke="none"/>
+  <path fill="#ffeace" d="M-3 1q-12-6-4-10 1-5 6-3 6-4 8 2 7 1-4 12Z"/>
+  <path d="M-1-1l-4-7m6 7 2-8" stroke="#e99776"/>
+ </g>
+</defs>
+<rect width="1024" height="560" fill="url(#sand)"/>
+<path d="M0 0h1024v224q-50-14-79-61-97-68-186-53-109 23-203-15H438Q276 137 225 120T0 193Z" fill="#92ac68"/>
+<rect width="1024" height="551" fill="url(#grain)"/>
+<path d="M-40 43Q205 21 420 54L605 48Q850 18 1070 55" stroke="#607d50" stroke-width="83" fill="none"/>
+<g>
+ <use xlink:href="#dune" x="36" y="71"/><use xlink:href="#dune" x="151" y="60"/><use xlink:href="#dune" x="274" y="77"/><use xlink:href="#dune" x="394" y="80"/>
+ <use xlink:href="#dune" x="645" y="70"/><use xlink:href="#dune" x="771" y="74"/><use xlink:href="#dune" x="889" y="59"/><use xlink:href="#dune" x="993" y="83"/>
+ <use xlink:href="#reed" x="50" y="156"/><use xlink:href="#reed" x="128" y="118"/><use xlink:href="#reed" x="715" y="114"/><use xlink:href="#reed" x="957" y="165"/>
+</g>
+<g fill="none" stroke-linecap="round">
+ <path d="M157 327Q140 162 345 162H692Q875 162 856 422" stroke="#ad936a" stroke-width="94"/>
+ <path d="M157 327Q140 162 345 162H692Q875 162 856 422" stroke="url(#stone)" stroke-width="86"/>
+ <path d="M157 327Q133 468 339 456T603 446Q852 487 856 422" stroke="#e7c07c" stroke-width="76"/>
+ <path d="M157 327Q133 468 339 456T603 446Q852 487 856 422" stroke="#f6d796" stroke-width="60"/>
+ <path d="M157 327Q133 468 339 456T603 446Q852 487 856 422" stroke="url(#grain)" stroke-width="58"/>
+</g>
+<path d="M448 0h128l13 117H435Z" fill="#706954"/>
+<path d="M452 0h120l12 111H440Z" fill="#ccbb98"/>
+<path d="M448 24h128M446 44h132M444 65h136M442 87h140M440 108h144" stroke="#908571" stroke-width="8"/>
+<path d="M448 18h128M446 38h132M444 59h136M442 81h140M440 102h144" stroke="#f8ebbc" stroke-width="4"/>
+<path d="M410 0h40l-11 105h-36zm164 0h39l9 105h-36z" fill="url(#stone)" stroke="#6a684f" stroke-width="4"/>
+<path d="M370 301h282v84H370Z" fill="url(#stone)"/>
+<use xlink:href="#reed" x="336" y="302"/><use xlink:href="#reed" x="700" y="343"/>
+<use xlink:href="#shell" x="287" y="398"/><use xlink:href="#shell" x="702" y="484"/><use xlink:href="#shell" x="423" y="492"/><use xlink:href="#shell" x="921" y="375"/>
+<path d="M0 508Q78 490 185 511T397 515Q530 497 661 516T909 504L1024 510V570H0Z" fill="#d6ad78"/>
+<path d="M0 532Q64 516 189 534T408 532Q527 511 667 535T923 522L1024 526V563H0Z" fill="#b8b483"/>
+<path id="shore" d="M0 543Q94 532 191 548T417 544Q530 530 669 550T920 539L1024 541V704H0Z" fill="url(#sea)"/>
+<rect width="1024" height="146" y="558" fill="url(#waves)"/>
+<path d="M0 543Q94 532 191 548T417 544Q530 530 669 550T920 539L1024 541" stroke="#eeffe0" stroke-width="7" fill="none"/>
+<path d="M10 557q81-8 156 7m20 3q79 14 143 1m93-8q67-12 127-3m112 12q93 15 207-1m30-9q49-8 116-3" stroke="#c6f7dc" stroke-width="4" stroke-linecap="round" fill="none"/>
+<use xlink:href="#rock" x="33" y="560"/><use xlink:href="#rock" x="82" y="573"/><use xlink:href="#rock" x="961" y="585"/><use xlink:href="#rock" x="996" y="551"/>
+<use xlink:href="#rock" x="711" y="650"/><use xlink:href="#rock" x="117" y="675"/>
+<use xlink:href="#reed" x="53" y="521"/><use xlink:href="#reed" x="995" y="516"/>
+</svg>

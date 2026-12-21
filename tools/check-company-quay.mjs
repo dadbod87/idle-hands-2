@@ -231,6 +231,51 @@ async function crowdedShore(browser,errors){
   console.log('Eight live observers and two arrivals shared the dry sand.');
  }finally{controller.abort();await Promise.all(observers);}
 }
+async function tradeNotes(pages){
+ const requests=[];
+ const clues=[];
+ for(const p of pages){
+  p.on('request',r=>{if(r.method()==='POST'&&/command|chat/.test(new URL(r.url()).pathname))requests.push(r.url());});
+  await p.getByRole('button',{name:'Beach encore',exact:true}).tap();
+  const clue=(await p.locator('[data-tell]').innerText()).replace(/[^123]/g,'');
+  assert.equal(clue.length,3);clues.push(clue);
+  await p.locator('.encore img').evaluateAll(images=>Promise.all(images.map(i=>i.decode())));
+ }
+ assert.notEqual(clues[0],clues[1]);
+ for(const [i,p] of pages.entries()){
+  const [width,height]=[pair[i][1],pair[i][2]];
+  const capture=async suffix=>p.screenshot({path:folder+'/'+width+'-encore-'+suffix+'.png'});
+  await capture('clue');
+  const panel=p.locator('.encore');
+  const bell=n=>panel.locator('[data-bell="'+n+'"]');
+  const notes=clues[1-i];
+  await bell(Number(notes[0])%3+1).tap();
+  assert.match(await panel.innerText(),/sour note/);
+  if(i){
+   await p.getByRole('button',{name:'Ask Iona'}).tap();
+   assert((await panel.innerText()).includes(notes.split('').join(' · ')));
+   await capture('hint');
+   await bell(1).focus();
+  }
+  for(const n of notes)if(i)await p.keyboard.press(n);else await bell(n).tap();
+  await p.getByRole('button',{name:'Play both parts'}).waitFor();
+  await capture('done');
+  await p.getByRole('button',{name:'Play both parts'}).tap();
+  await p.locator('.encore .ring').waitFor();
+  if(!i){
+   await p.setViewportSize({width:1280,height:800});
+   await p.waitForTimeout(300);
+   await p.screenshot({path:folder+'/1280-encore-done.png'});
+  }
+  await p.getByRole('button',{name:'Back to beach'}).tap();
+  assert.deepEqual(tideMarks(await p.evaluate(()=>window.__pilot.town().quest.awarded)),[]);
+ }
+ assert.deepEqual(requests,[]);
+ await pages[0].reload();
+ await pages[0].waitForFunction(()=>window.__pilot?.metrics().presentation?.presentedRoom==='quay');
+ assert.equal(await pages[0].getByRole('button',{name:'Beach encore',exact:true}).count(),0);
+ console.log('Complementary clues, wrong note, hint, keyboard and touch, song interrupted, reload cleared, no command or chat.');
+}
 async function duet(browser,errors){
  const pages=[];
  try{
@@ -264,6 +309,7 @@ async function duet(browser,errors){
    await a.screenshot({path:folder+'/320-company.png'});
    await b.screenshot({path:folder+'/667-company.png'});
   }
+  for(const p of pages)assert.equal(await p.getByRole('button',{name:'Beach encore',exact:true}).count(),0);
   await a.getByRole('button',{name:'Wave for a seal',exact:true}).tap();
   await b.locator('#wave-back').waitFor();
   assert.equal(await a.evaluate(()=>window.__pilot.metrics().visual.sealVisitor),false);
@@ -276,6 +322,7 @@ async function duet(browser,errors){
    assert.deepEqual(tideMarks((data.snapshot??data).quest.awarded),[]);
   }
   await a.waitForFunction(()=>window.__pilot.metrics().visual.sealVisitor===false);
+  await tradeNotes(pages);
   console.log('Two residents, two waves, one visit, no borrowed credit',feet);
  }catch(e){
   for(const [i,p] of pages.entries()){

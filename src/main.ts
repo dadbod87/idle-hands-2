@@ -1,3 +1,5 @@
+import {splitSong,type Song} from './game/encore.ts';
+import {encore} from './ui/encore.ts';
 import {lunchBreak} from './ui/lunch-break.ts';
 import {BEACH,markAt,onSignalBeach,ownsQuayPrint,QUAY_ROAD,STEPS,TIDE_MARKS,tideMarks,type Mark} from './game/quay.ts';
 import {inspectTide,tideEntry,quayRoad} from './ui/tide-walk.ts';
@@ -425,6 +427,14 @@ const sky = document.createElement('small');
 sky.id = 'town-sky';
 sky.setAttribute('aria-label', 'Town time and weather');
 const scene = new WorldScene(session);
+let beachSong:Song|undefined;
+function currentSong(){
+ if(!beachSong)return;
+ if(session.room!=='quay'||town?.snapshot?.playerId!==beachSong.owner||needResync||nearbyChat?.isMuted(beachSong.peer)){
+  beachSong=undefined;return;
+ }
+ return beachSong;
+}
 const beachWave=document.querySelector<HTMLButtonElement>('#quay-wave')!;
 beachWave.onclick=async()=>{
  if(!town||panel.open||beachWave.disabled||session.room!=='quay'||!onSignalBeach(session.position)||needResync)return;
@@ -1319,7 +1329,8 @@ const town=townMode?new TownClient({
   if(session.room!=='quay'||needResync||nearbyChat?.isMuted(peer))return;
   scene.shoreVisitor(until);wakeRender();clearWaveReply();
   music.cue('river-dip');
-  feedback.textContent='Two waves! The Secretary of Seals accepts the sandwich.';
+  beachSong=splitSong(town?.snapshot?.playerId??'',peer,until);
+  feedback.textContent='Two waves! Try Beach encore to trade a tune.';
  },
  onPresence:presence=>{
   scene.residents=Array.isArray(presence)?presence:[];
@@ -3708,7 +3719,11 @@ function shoreWelcome(){
 }
 function activate(stop: Stop,hook?:NonNullable<RiverSurvey['cast']>) {
  if(session.room==='quay'&&stop.id===BEACH.id){
-  if(ownsQuayPrint(town?.snapshot?.quest.awarded))playLunch(true);
+  const song=currentSong();
+  const lit=ownsQuayPrint(town?.snapshot?.quest.awarded);
+  if(song)encore(song,{body,open:openPanel,back:closePanel,live:()=>panel.open&&currentSong()===song,
+   note:i=>scene.onShoreNote?.(i),lunch:lit?()=>playLunch(true):undefined});
+  else if(lit)playLunch(true);
   else shoreWelcome();
   return;
  }
@@ -4699,7 +4714,8 @@ scene.onFrame = () => {
   const errand=!stop&&firstErrand();
   const nearbyPrint=!stop&&canPreviewPost();
   const harvest=stop?.id==='allotment'?scene.harvestNotice:'';
-  const state = String(nearbyPrint)+':'+harvest+':'+(errand||'')+':'+stamp+':'+(meadowNote??'')+':'+compass+':'+String(mosswardReady)+':'+(lowerArea??district?.name??'')+':'+contextKey(session.room,homePlotId)+':'+(stop?.id??'')+':'+(scene.bridgePhase??String(scene.bridgeRestored))+':'+String(resting()||recoveringInBed)+':'+(stop?.transition??'')+':'+String(pullValleyPrint)+':'+String(!!chestClaimed)+':'+(bellAction??'')+':'+(trayAction??'')+':'+(briarPress??'');
+  const song=currentSong();
+  const state = String(!!song)+':'+String(nearbyPrint)+':'+harvest+':'+(errand||'')+':'+stamp+':'+(meadowNote??'')+':'+compass+':'+String(mosswardReady)+':'+(lowerArea??district?.name??'')+':'+contextKey(session.room,homePlotId)+':'+(stop?.id??'')+':'+(scene.bridgePhase??String(scene.bridgeRestored))+':'+String(resting()||recoveringInBed)+':'+(stop?.transition??'')+':'+String(pullValleyPrint)+':'+String(!!chestClaimed)+':'+(bellAction??'')+':'+(trayAction??'')+':'+(briarPress??'');
   if (state !== lastContext) {
     lastContext = state;
     const atMarket=stop?.id===MARKET_SHELTER.id&&session.room==='square';
@@ -4747,7 +4763,8 @@ scene.onFrame = () => {
     }
     const claimLabel=claim?lowerChestAction(claim,!!chestClaimed):undefined;
     const depthsAction=stop?lowerTransitionLabel(stop)??claimLabel??bellAction??trayAction??(stop.id===LANDING_BENCH.id?'Rest at lamplit bench':undefined):undefined;
-    const homeAction=stop?.id===BEACH.id&&ownsQuayPrint(town?.snapshot?.quest.awarded)?'Lunch break':
+    const homeAction=stop?.id===BEACH.id&&song?'Beach encore':
+     stop?.id===BEACH.id&&ownsQuayPrint(town?.snapshot?.quest.awarded)?'Lunch break':
      stop?.id===INKWOOD_BRIAR_PATH.id?(town?'Enter Briar Hollow':'Inspect Briar Hollow'):
      stop?.id===CAVE_EXIT.id||stop?.id===HOLLOW_EXIT.id?'Return to Inkwood':
      stop?.id===BRIAR_PRACTICE_POST.id?briarPostAction():

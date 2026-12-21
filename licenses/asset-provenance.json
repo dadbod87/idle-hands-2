@@ -3,6 +3,16 @@
   "selected_direction": "original illustrated company town",
   "original": [
     {
+      "id": "quay-answer",
+      "path": "public/art/quay/answer.svg",
+      "sha256": "8a5844a7e18c97c7de58a06fc7e4660a0af7d2966e2679ad9cdc8de6116e1649",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/quay/answer.svg",
+      "date": "2026-12-21",
+      "modifications": "Floating brass bell and amber lens."
+    },
+    {
       "id": "quay-bollard",
       "path": "public/art/quay/bollard.svg",
       "sha256": "a941736bd3a4b41e6970890f707e7cf165986482259e69c4f3ff36342315156b",
@@ -31,6 +41,16 @@
       "source": "public/art/quay/iona.svg",
       "date": "2026-12-21",
       "modifications": "Iona, keeper of the shore light."
+    },
+    {
+      "id": "quay-secretary",
+      "path": "public/art/quay/secretary.svg",
+      "sha256": "04cd55e30377cf939bfbd2720f431c95a8392a233014ed1d6478828da7facab1",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/quay/secretary.svg",
+      "date": "2026-12-21",
+      "modifications": "The Secretary of Seals with Iona\u2019s missing sandwich."
     },
     {
       "id": "quay-shed",

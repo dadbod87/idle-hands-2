@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="64" viewBox="0 0 48 64">
+<title>Floating brass bell and amber lens</title>
+<ellipse cx="24" cy="54" rx="23" ry="7" fill="#13505f" opacity=".56"/>
+<g stroke="#373a37" stroke-width="2.4" stroke-linejoin="round">
+ <path fill="#c85133" d="M5 44L16 32h16l11 12-6 11Q24 60 10 55Z"/>
+ <path d="M10 48q15 5 28 0" stroke="#ffe4a7" stroke-width="4" fill="none"/>
+ <path fill="#c98532" d="M19 36v-9h10v9zM9 29Q15 28 15 17T24 7q9 0 9 10t6 12l-1 3H10Z"/>
+ <path fill="#975a23" d="M12 25q11 3 24 0v4H12Z" stroke="none"/>
+ <path d="M18 22v-5q0-6 5-6" fill="none" stroke="#ffde7a" stroke-width="3"/>
+ <path d="M21 7V5q3-6 6 0v2" stroke-width="3" fill="none"/>
+ <circle cx="24" cy="20" r="6" fill="#306675"/>
+</g>
+<path d="M2 55q18 8 43 0" stroke="#dcffde" stroke-width="3" fill="none" stroke-linecap="round"/>
+</svg>

@@ -4257,6 +4257,9 @@ export class WorldScene extends Phaser.Scene {
       view.shade?.destroy();view.style?.destroy();view.light?.destroy();view.pack?.destroy();view.image.destroy();view.label.destroy();view.headwear?.destroy();view.armor?.destroy();view.kerchief?.ink.destroy();view.coat?.ink.destroy();view.cape?.back.destroy();view.cape?.shoulder.destroy();view.buckler?.destroy();view.maul?.destroy();view.pike?.destroy();view.repeater?.destroy();view.stormglass?.destroy();view.pin?.destroy();view.boots?.destroy();view.shirt?.destroy();view.trousers?.destroy();view.gloves?.destroy();this.residentViews.delete(id);
     }
     const names=[];
+    // During the ten-second visit keep the two greetings readable.
+    // Still reserve every bystander's silhouette for label placement.
+    const watchingSeal=this.coast?.visiting&&peers.length>2;
     if(waveRoom(this.room)&&activeWave(this.localWaveUntil,waveNow)){
       this.localWaveLabel??=this.add.text(0,0,'Wave hello!',{fontFamily:'Georgia',fontSize:12,fontStyle:'bold',color:'#253c34',backgroundColor:'#ffe6a3',padding:{left:26,right:6,top:5,bottom:5}}).setOrigin(.5,1);
       const label=this.localWaveLabel;
@@ -4298,7 +4301,7 @@ export class WorldScene extends Phaser.Scene {
       const sheltered=this.shelters.some(o=>o.stall&&
         o.image.alpha>.8&&insideStall(o.stall,position));
       if(sheltered)view.label.setVisible(false);
-      else names.push({label:view.label,id:peer.id,clearance:this.headClearance(peer.id),x:px,y:py,width:view.label.width,height:view.label.height,wave:waving,waveUntil:waving&&action==='wave'?peer.waveUntil:undefined});
+      else names.push({label:view.label,id:peer.id,hidden:watchingSeal&&!waving,clearance:this.headClearance(peer.id),x:px,y:py,width:view.label.width,height:view.label.height,wave:waving,waveUntil:waving&&action==='wave'?peer.waveUntil:undefined});
       const light=this.room==='square'&&visible?this.peerLights.get(peer.id):undefined;
       if(light)view.light??=new TravelerLight(this);
       view.light?.paint(light,px,py,time,reduced,facing);

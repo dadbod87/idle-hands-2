@@ -98,6 +98,13 @@ export class Bellwether{
   for(const {label} of this.signs){
    if(label.y<6*TILE)label.setAlpha(feet.y>10?0:1);
   }
+  // At full desktop width the return button can sit on the west
+  // reading. Put its label at the foot of the seawall when viewed
+  // from the water. Its tap target follows the same Phaser object.
+  const wall=this.marks.wall,camera=wall.scene.cameras.main;
+  const obstructed=feet.y>11.6&&(7*TILE-camera.worldView.top)*camera.zoom<74;
+  const wallY=obstructed?312:7*TILE;
+  if(wall.y!==wallY)wall.setY(wallY);
   const age=performance.now()-this.rang;
   const slot=Math.floor(age/580);
   if(this.lit&&slot>=0&&slot<3&&this.last!==slot){

@@ -3,11 +3,12 @@
 const companion={
  '1':['allotment-runtime','allotment-study','commons-life','map-landmark-walk',
       'places-search','town-variety','weather-readability','workbench-outing','workshop',
-      'loom','pilot','scenery-retention','workshop-rugs'],
+      'loom','pilot','scenery-retention','workshop-rugs','return-post'],
  '2':['design-commission','design-garden','design-woodland','gathering-family','gathering-study',
       'market-shelter','mossbank','neighborhood-study','riverwalk-crew','serving-family',
-      'survey-annex','woodland-outing','town-expansion','first-morning','orchard-practice'],
- '3':['home-builders','lower-pumpworks','shared-pumpworks','shared-trades'],
+      'survey-annex','woodland-outing','town-expansion','first-morning','orchard-practice',
+      'solo-hollow','field-controller'],
+ '3':['home-builders','lower-pumpworks','shared-pumpworks','shared-trades','unclaimed-parcel'],
 };
 
 export function browserPart(groups,shard,part){

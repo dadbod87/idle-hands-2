@@ -13,7 +13,7 @@ export class CollectionReceiptView {
  constructor(readonly resource:CollectionGrant['resource'],rig:string,private current:()=>boolean,onCollect:()=>void,onRetry:()=>void,reserveFollowup=false){
   this.root.className='collection-receipt';this.root.dataset.collectionArt='loading';this.root.dataset.collectionAnimating='false';this.root.dataset.collectionResource=resource;const row=document.createElement('div');row.className='collection-action';this.collect.type='button';this.collect.className='primary collection-control';this.collect.dataset.collect=resource;this.collect.textContent='Collect available '+resource;this.collect.onclick=()=>{if(this.collect.getAttribute('aria-disabled')!=='true')onCollect();};
   const art=document.createElement('div');art.className='collection-art';art.setAttribute('aria-hidden','true');this.empty.textContent='—';this.actor.className='collection-actor';this.actor.hidden=true;art.append(this.empty,this.actor);row.append(this.collect,art);
-  this.region.className='collection-status-wrap';this.region.tabIndex=0;this.region.setAttribute('role','region');this.region.setAttribute('aria-label','Collection receipt');this.status.className='workshop-status collection-status';this.status.setAttribute('aria-live','off');this.status.textContent='Choose Collect to gather the available material.';this.region.append(this.status);
+  this.region.className='collection-status-wrap';this.region.tabIndex=0;this.region.setAttribute('role','region');this.region.setAttribute('aria-label','Collection receipt');this.status.className='workshop-status collection-status';this.status.setAttribute('aria-live','off');this.region.append(this.status);
   this.retry.type='button';this.retry.className='remote-retry collection-control';this.retry.textContent='Retry the same request';this.retry.hidden=true;
   this.retry.setAttribute('aria-disabled','true');this.retry.onclick=()=>{if(this.retry.getAttribute('aria-disabled')!=='true')onRetry();};
   this.note.className='collection-art-note';this.note.textContent='The clerk has reserved a form.';
@@ -26,6 +26,16 @@ export class CollectionReceiptView {
   this.root.append(row,this.region,followup,this.note);
   document.addEventListener('keydown',this.key,true);document.addEventListener('pointerdown',this.pointer,true);this.root.addEventListener('focusin',this.focused);this.media.addEventListener('change',this.staticResult);document.addEventListener('visibilitychange',this.staticResult);
   const key=residentArt(rig)+'-'+resource;this.root.dataset.collectionRig=residentArt(rig);void sheet(key).then(asset=>{if(this.destroyed||!this.current())return;this.loaded=true;this.asset=asset;this.root.dataset.collectionArt=asset?'ready':'failed';if(asset)this.actor.style.backgroundImage='url("'+asset.url+'")';if(this.confirmed)this.still();});
+ }
+ // Only the initial instruction follows stock. Never replace a pending
+ // message, an error or the receipt earned by the latest collection.
+ private guiding=true;
+ guide(stock:number,full:boolean){
+  if(!this.guiding||this.started)return;
+  const text=full?'Your bag is full. Use materials at the bench first.':
+   stock===0?'This bin is empty. Check Journal for your next stop.':
+   'Choose Collect to gather the available material.';
+  if(this.status.textContent!==text)this.status.textContent=text;
  }
  private keyboard=false;
  private key=()=>{this.keyboard=true;};private pointer=()=>{this.keyboard=false;};private focused=(event:FocusEvent)=>{if(this.keyboard&&event.target instanceof HTMLElement)this.uncover(event.target);};
@@ -48,7 +58,7 @@ export class CollectionReceiptView {
   // space keeps the receipt stable, and pointer users can scroll when ready.
   if(transferFocus||reveal)this.uncover(this.next);
  }
- message(text:string){if(this.status.textContent!==text){this.status.textContent=text;this.region.scrollTop=0;}}
+ message(text:string){this.guiding=false;if(this.status.textContent!==text){this.status.textContent=text;this.region.scrollTop=0;}}
  confirm(grant:CollectionGrant,saved:boolean,message:string,promotion=''){
   if(!this.valid()||grant.commandId!==this.pendingId||grant.resource!==this.resource||this.seen.has(grant.commandId))return false;
   this.seen.add(grant.commandId);if(this.seen.size>64)this.seen.delete(this.seen.values().next().value!);this.confirmed=true;this.root.dataset.collectionQuantity=String(grant.quantity);this.root.dataset.collectionSaved=String(saved);this.message(message+(saved?' Saved.':''));

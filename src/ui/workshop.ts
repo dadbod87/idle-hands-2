@@ -1216,6 +1216,7 @@ export class WorkshopUI {
    const recoverable=!!this.remote&&(!!this.remoteError||this.remote.canRetry());
    const stock=this.state.nodes[view.resource].stock;
    const full=Object.values(this.state.inventory).reduce((amount,count)=>amount+count,0)>=60;
+   if(!busy&&!recoverable)view.guide(stock,full);
    view.blocked(busy||recoverable||!view.usable||stock===0||full,busy||!recoverable,
     recoverable||busy&&!view.retry.hidden);
   }

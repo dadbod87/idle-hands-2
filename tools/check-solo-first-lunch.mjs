@@ -47,11 +47,17 @@ try{
    expect((await work()).owned.planter).toBe(0);
    for(const id of ['scrap','timber','supplies']){
     await travel(id);
+    const receipt=page.locator('.collection-status');
+    await expect(receipt).toContainText('Choose Collect');
     await select('[data-collect]');
+    await expect(page.locator('.collection-receipt')).toHaveAttribute('data-collection-quantity','6');
+    await expect(receipt).not.toContainText('This bin is empty');
     expect((await work()).inventory[id]).toBe(6);
     await button('Close panel');
     await select('#interact');
     await expect(page.locator('#panel-title')).toHaveText(id[0].toUpperCase()+id.slice(1)+' depot');
+    await expect(page.locator('[data-collect]')).toBeDisabled();
+    await expect(receipt).toHaveText('This bin is empty. Check Journal for your next stop.');
     if(id==='supplies')await shot('reopen');
     expect((await work()).inventory[id]).toBe(6);
     await button('Close panel');

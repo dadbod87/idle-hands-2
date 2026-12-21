@@ -568,6 +568,7 @@ for(const [width,height] of [[320,640],[360,740],[667,375],[1280,800]])test('Lur
     return {x:box.left+spot.x,y:box.top+spot.y};
    },{x,y});
    await page.touchscreen.tap(pt.x,pt.y);
+   return pt;
   };
   await page.getByRole('button',{name:'Inspect Briar Hollow'}).tap();
   await page.getByRole('button',{name:'Enter the safe clearing'}).tap();
@@ -604,8 +605,17 @@ for(const [width,height] of [[320,640],[360,740],[667,375],[1280,800]])test('Lur
     expect((await field()).player.x).toBeGreaterThan(11);
     expect(await page.evaluate(()=>(window as any).__pilot.snapshot().walking)).toBe(false);
    }
-   await tap(8.48,15.12);
-   if(width===360)await tap(8.48,15.12);
+   if(width===360){
+    await tap(8.48,15.12);
+    await page.waitForTimeout(120);
+    await walk(11.7,15.4); // fresh ground interrupts, even inside the repeat window
+   }
+   const petals=await tap(8.48,15.12);
+   if(width===360){
+    // Fingers land on the same glass while the camera follows the walk.
+    await page.waitForTimeout(220);
+    await page.touchscreen.tap(petals.x,petals.y);
+   }
    await page.waitForFunction(()=>{
     const s=(window as any).__pilot.snapshot();
     return Math.hypot(s.position.x-7.22,s.position.y-10.8)<.08&&!s.walking;

@@ -3254,10 +3254,18 @@ export class WorldScene extends Phaser.Scene {
     document.addEventListener('keydown', onDown); document.addEventListener('keyup', onUp);
     window.addEventListener('blur', clear); document.addEventListener('visibilitychange', clear);
     document.addEventListener('freeze', clear);window.addEventListener('pagehide', clear);
-    const pointAt = (screenX: number, screenY: number) => {
+    // Remember just the launch touch in CSS pixels. Camera motion can put
+    // bare ground under the same finger before the second tap lands.
+    let scoutTap:PointerEvent|undefined;
+    const pointAt = (screenX: number, screenY: number, tap?:PointerEvent) => {
       // The origin may still be on screen while the destination loads.
       // Never treat its last tap as a walk or strike in the arriving room.
       if(!this.roomReady||this.roomFrame)return;
+      const previous=scoutTap;
+      scoutTap=undefined;
+      if(previous&&tap&&this.room===BRIAR_HOLLOW&&this.session.walkingTo(hiveLookout)
+        &&tap.timeStamp-previous.timeStamp<=350
+        &&Math.hypot(tap.clientX-previous.clientX,tap.clientY-previous.clientY)<=12)return;
       const pos = this.cameras.main.getWorldPoint(screenX, screenY);
       const to = { x: pos.x / TILE - .5, y: pos.y / TILE - .5 };
       if(!this.session.locked){
@@ -3315,7 +3323,7 @@ export class WorldScene extends Phaser.Scene {
           const verge=this.picnicArt.scout.path(pos,this.session.position);
           if(verge){
             if(verge.length){
-              if(this.session.walkPath(verge))this.onScoutFlight?.();
+              if(this.session.walkPath(verge)){scoutTap=tap;this.onScoutFlight?.();}
               else this.onWalkFailure?.();
             }
             return;
@@ -3450,7 +3458,7 @@ export class WorldScene extends Phaser.Scene {
       cancelTouch();
       if(isTap&&!this.session.locked&&this.session.room===this.room&&
         document.elementFromPoint(event.clientX,event.clientY)===canvas){
-        pointAt(this.scale.transformX(event.pageX),this.scale.transformY(event.pageY));
+        pointAt(this.scale.transformX(event.pageX),this.scale.transformY(event.pageY),event);
       }
     };
     window.addEventListener('pointerdown',startTouch,true);

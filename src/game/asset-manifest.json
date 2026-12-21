@@ -25,6 +25,11 @@
       "kind": "original-svg"
     },
     {
+      "id": "quay-lantern-print",
+      "path": "art/quay/lantern-print.svg",
+      "kind": "original-svg"
+    },
+    {
       "id": "quay-secretary",
       "path": "art/quay/secretary.svg",
       "kind": "original-svg"

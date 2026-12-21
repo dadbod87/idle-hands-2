@@ -7,7 +7,7 @@ import {freeRam,inYard,ramMark,ramReady,ramStart,ramStep,snag} from './game/hydr
 import {SPRING,springState,springKey} from './game/willow-spring.ts';
 import {openSpring,storyBookmark} from './ui/willow-spring.ts';
 import {advanceRally,inReach,serve,swing,winner} from './game/orchard-volley.ts';
-import {planterTenant} from './ui/mouse-hearing.ts';
+import {planterTenant,hasPetition} from './ui/mouse-hearing.ts';
 import {roomSample} from './ui/workshop-plan.ts';
 import {canPauseBank,sealPrompt,sealStride} from './game/bank-footwork.ts';
 import {worldPad} from './ui/world-pad.ts';
@@ -2878,6 +2878,19 @@ if(town){townUI=new TownUI({room:()=>session.room,
  }else residentButton.addEventListener('click',()=>void townUI!.showLogin(()=>closePanel()));}
 scene.letterboxMotif=()=>session.room.startsWith('home')?town?.snapshot?.plots.find(plot=>plot.id===homePlotId)?.letterboxMotif??null:workshop.state.commission.motif;
 scene.tenantRuling=()=>planterTenant(town?.snapshot?.playerId??'local',workshop.state);
+scene.hasPetition=()=>!!(!townMode||town?.snapshot)&&hasPetition(town?.snapshot?.playerId??'local',workshop.state);
+scene.visitMouse=()=>{
+ const pot=scene.petitionPot;
+ if(!pot||!scene.roomReady||session.room!=='workshop'||session.locked||!routeAvailable()||
+    workshop.state.placements[pot.id as keyof typeof workshop.state.placements]!=='planter'||!scene.hasPetition?.())return;
+ namedWalk=null;placeWalk=null;session.stop();
+ if(scene.nearMouse()){
+  music.cue('paper-wings');
+  workshop.showPetition();
+ }else if(session.walk({x:pot.x+1.45,y:pot.y+.75})){
+  feedback.textContent='A mouse has a letter for you. Talk to it by the planter.';
+ }
+};
 scene.tenantGreeting=()=>{
  const ruling=scene.tenantRuling?.();
  if(!ruling)return;
@@ -4250,6 +4263,7 @@ function interact() {
   if (session.locked) return;
   const stop = session.nearby();
   if (stop){namedWalk=null;placeWalk=null;session.stop();activate(stop);return;}
+  if(scene.nearMouse()){scene.visitMouse?.();return;}
   if(canPreviewPost()){workshop.showJournal('post-boat');return;}
   const next=firstErrand();
   if(next)goNamedDestination(next==='bench'?'workshop':'square',next);
@@ -4697,9 +4711,10 @@ scene.onFrame = () => {
   const stamp=updateRam(now)||updateRally(now)||dig||(scene.bankRun?(pauseBank?'Pause run':sealPrompt(scene.bankRun,session.position)):'');
   const readyToReturn=stamp==='Grab!'||stamp==='Swing!'||scene.moleRun?.phase==='listen'||stamp==='Return stamp'||stamp==='Parry';
   const errand=!stop&&firstErrand();
+  const nearMouse=!stop&&scene.nearMouse();
   const nearbyPrint=!stop&&canPreviewPost();
   const harvest=stop?.id==='allotment'?scene.harvestNotice:'';
-  const state = String(nearbyPrint)+':'+harvest+':'+(errand||'')+':'+stamp+':'+(meadowNote??'')+':'+compass+':'+String(mosswardReady)+':'+(lowerArea??district?.name??'')+':'+contextKey(session.room,homePlotId)+':'+(stop?.id??'')+':'+(scene.bridgePhase??String(scene.bridgeRestored))+':'+String(resting()||recoveringInBed)+':'+(stop?.transition??'')+':'+String(pullValleyPrint)+':'+String(!!chestClaimed)+':'+(bellAction??'')+':'+(trayAction??'')+':'+(briarPress??'');
+  const state = String(nearMouse)+':'+String(nearbyPrint)+':'+harvest+':'+(errand||'')+':'+stamp+':'+(meadowNote??'')+':'+compass+':'+String(mosswardReady)+':'+(lowerArea??district?.name??'')+':'+contextKey(session.room,homePlotId)+':'+(stop?.id??'')+':'+(scene.bridgePhase??String(scene.bridgeRestored))+':'+String(resting()||recoveringInBed)+':'+(stop?.transition??'')+':'+String(pullValleyPrint)+':'+String(!!chestClaimed)+':'+(bellAction??'')+':'+(trayAction??'')+':'+(briarPress??'');
   if (state !== lastContext) {
     lastContext = state;
     const atMarket=stop?.id===MARKET_SHELTER.id&&session.room==='square';
@@ -4770,15 +4785,15 @@ scene.onFrame = () => {
     if(harvest)interactButton.setAttribute('aria-description',harvest);
     else interactButton.removeAttribute('aria-description');
     interactButton.toggleAttribute('data-seal-ready',readyToReturn);
-    if(stamp||errand||nearbyPrint){
-      const action=stamp||(nearbyPrint?'See print':errand==='bench'?'Find bench':'Find '+errand);
+    if(stamp||errand||nearbyPrint||nearMouse){
+      const action=stamp||(nearMouse?'Talk to mouse':nearbyPrint?'See print':errand==='bench'?'Find bench':'Find '+errand);
       interactLabel.textContent=action;
       interactButton.setAttribute('aria-label',action);
     }
   }
   // A named stop can be visible while its restored shared position is still syncing.
   // Keep Inspect unavailable until the same input guard would accept its click.
-  const disabled = (stamp ? stamp!=='Swing'&&!readyToReturn&&!pauseBank : !stop&&!errand&&!nearbyPrint) || trayChecking || !!chestClaimed || session.locked&&!recoveringInBed || !scene.roomReady;
+  const disabled = (stamp ? stamp!=='Swing'&&!readyToReturn&&!pauseBank : !stop&&!errand&&!nearbyPrint&&!nearMouse) || trayChecking || !!chestClaimed || session.locked&&!recoveringInBed || !scene.roomReady;
   if (interactButton.disabled !== disabled) interactButton.disabled = disabled;
   const climate = scene.climateState();
   music.setOutdoorDrizzle(!!climate && !climate.interior && climate.weather === 'drizzle');

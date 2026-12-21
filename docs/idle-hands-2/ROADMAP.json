@@ -4,9 +4,25 @@
   "authority": "docs/idle-hands-2/README.md",
   "tasks": [
     {
+      "id": "IH2-262",
+      "title": "Meet the mouse when visiting a first planter",
+      "status": "in_progress",
+      "owner_branch": "design/dec21-first-tenant",
+      "depends_on": ["IH2-243"],
+      "goal": "Turn a first piece of furniture into a character and a choice on a separate playtest branch.",
+      "acceptance": [
+        "Find the mouse at a placed planter through the world and the action button. Keep the final tenant and its greeting.",
+        "Make a choice, find the garden and return to the same file without awarding items or bypassing real work.",
+        "Check keyboard, touch, reduced motion, narrow and short screens, moving a planter and an interrupted choice."
+      ],
+      "exclusions": ["No new saves, economy, paid work or shared titles."],
+      "evidence": ["docs/evidence/IH2-262/README.md"]
+    },
+    {
       "id": "IH2-260",
       "title": "Take a safe walk to Bellwether Quay while the workshop runs",
-      "status": "in_progress",
+      "status": "blocked",
+      "blocked_reason": "Primary review and gates stay separate on feat/dec21-outings.",
       "owner_branch": "feat/dec21-outings",
       "depends_on": ["IH2-243"],
       "goal": "Give the open bridge an optional shore walk, a reason to explore with a friend and something to take home.",

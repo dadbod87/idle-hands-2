@@ -604,6 +604,14 @@ export class WorkshopUI {
    this.bag?.arrange('.workshop-plan summary');
   }
  }
+ showPetition(){
+  const owner=()=>this.host.owner?.()??'local';
+  this.host.open('A letter for you');
+  const note=mouseHearing(owner,()=>this.state,()=>this.host.changed(),stage=>this.hearingTrip(stage));
+  note.classList.add('pot-letter');
+  note.open=true;
+  this.host.body.append(note);
+ }
  private hearingTrip(stage:number){
   const target=hearingDestination(this.state,stage,this.host.inside());
   switch(target){
@@ -1025,7 +1033,9 @@ export class WorkshopUI {
    if(!this.remote){this.preview=null;this.renderPlacement(true);}
   });
   remove.dataset.placementReturn='';
-  area.append(apply,this.button('Cancel preview',()=>{this.preview=null;this.renderPlacement();}),remove);
+  area.append(apply);
+  if(this.preview)area.append(this.button('Cancel preview',()=>{this.preview=null;this.renderPlacement();}));
+  area.append(remove);
   this.refreshPlacementControls(area);
   if(restoreFocus){
    const saved=!this.preview&&area.querySelector<HTMLButtonElement>('[data-visit-nook]:not([hidden])');

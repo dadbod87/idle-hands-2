@@ -11,7 +11,7 @@ export class PlanterTenant{
  private eyes:Phaser.GameObjects.Graphics;
  private exhibit:Phaser.GameObjects.Graphics;
  private until=-Infinity;
- constructor(scene:Phaser.Scene,x:number,y:number,readonly record:string){
+ constructor(scene:Phaser.Scene,x:number,y:number,readonly record:string,readonly petition=false){
   const draw=()=>scene.add.graphics();
   const body=draw(),head=draw(),eyes=this.eyes=draw(),exhibit=this.exhibit=draw();
   this.face=scene.add.container(0,-18,[head,eyes]);
@@ -38,6 +38,17 @@ export class PlanterTenant{
   if(record[2]==='1'){
    head.fillStyle(ink).fillRoundedRect(-6,-17,12,9,2).fillRect(-9,-10,18,3);
    head.fillStyle(0x317e75).fillRect(-5,-13,10,3).fillStyle(brass).fillRect(-1,-13,3,3);
+  }
+  if(petition){
+   // The visitor carries a letter. Only a settled tenant wears the ruling.
+   exhibit.fillStyle(ink).fillRoundedRect(-11,-7,22,16,2).fillStyle(cream).fillRect(-9,-5,18,12)
+    .lineStyle(1,ink).lineBetween(-9,-5,0,2).lineBetween(0,2,9,-5).fillStyle(0xb64127).fillCircle(0,2,3);
+   const call=draw();
+   call.fillStyle(ink).fillCircle(0,-50,13).fillTriangle(-5,-40,0,-34,5,-40)
+    .fillStyle(0xffda72).fillCircle(0,-50,11).fillTriangle(-4,-42,0,-37,4,-42)
+    .fillStyle(ink).fillRoundedRect(-2,-58,4,10,1).fillCircle(0,-44.5,2);
+   this.root.add(call);
+   return;
   }
   if(record[1]==='1'){
    exhibit.fillStyle(ink).fillRoundedRect(-8,-6,16,12,2).fillStyle(cream).fillRect(-7,-5,14,10)

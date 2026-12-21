@@ -88,6 +88,21 @@ async function start(){
   return !walking&&Math.hypot(position.x-13,position.y-8)<2;
  });
  await p.waitForTimeout(500);await shot('placed');
+ const saved=await state();
+ await tap('Talk to mouse');
+ for(const [width,height] of [[1280,800],[667,375],[320,640]]){
+  await p.setViewportSize({width,height});await p.waitForTimeout(250);
+  await p.screenshot({path:'.local/quay/'+width+'-mouse.png'});
+ }
+ await tap('Offer breakfast');
+ await button('Walk to the garden beds').waitFor();
+ await shot('breakfast');
+ for(const [width,height] of [[1280,800],[667,375],[320,640]]){
+  await p.setViewportSize({width,height});await p.waitForTimeout(250);
+  await p.screenshot({path:'.local/quay/'+width+'-garden-invite.png'});
+ }
+ await tap('Close panel');
+ assert.deepEqual((await state()).workshop,saved.workshop);
  await tap('Back to the work bench');
  await p.locator('[data-craft=bridge-kit]').tap();
  await p.locator('[data-lunch-break]').waitFor();
@@ -113,6 +128,44 @@ async function start(){
  assert.deepEqual(returned.workshop.inventory,queued.workshop.inventory);
  assert.equal(returned.workshop.placements['north-east'],'planter');
  assert.deepEqual(returned.bridge,first.bridge);
+ if(process.env.IH2_MOUSE_GARDEN==='1'){
+  await tap('Close panel');
+  const hearing=async()=>{
+   await p.locator('#journal').tap();
+   await p.locator('.mouse-hearing summary').tap();
+  };
+  await hearing();
+  await tap('Walk to the garden beds');
+  await p.locator('[data-garden-action=preview-plant]').tap();
+  await p.locator('[data-garden-action=plant]').tap();
+  await p.waitForFunction(()=>window.__pilot.town()?.workshop.garden.beds[0]?.crop==='radish');
+  const crop=(await state()).workshop.garden.beds[0];
+  assert.equal(crop.readyAt-crop.plantedAt,300000);
+  await shot('garden');
+  console.log('Radish planted. Waiting for real return',new Date(crop.readyAt));
+  await p.reload();
+  await p.waitForFunction(()=>window.__pilot?.snapshot().room==='garden');
+  assert.equal((await state()).workshop.garden.beds[0].readyAt,crop.readyAt);
+  await p.locator('#interact').tap();
+  const harvest=p.locator('[data-garden-action=harvest]');
+  await harvest.waitFor();
+  assert(await harvest.isDisabled());
+  await p.waitForFunction(()=>document.querySelector('[data-garden-action=harvest]')?.disabled===false,
+   undefined,{polling:1000,timeout:320000});
+  await harvest.tap();
+  await p.waitForFunction(()=>window.__pilot.town()?.workshop.garden.harvested.radish===1);
+  await tap('Close panel');
+  await hearing();
+  await tap('Call a jury');
+  await button('Walk to the café counter').waitFor();
+  await shot('jury');
+  assert.deepEqual((await state()).workshop.job,queued.workshop.job);
+  assert.equal((await state()).workshop.garden.produce.radish,1);
+  await tap('Walk to the café counter');
+  await p.waitForFunction(()=>window.__pilot.snapshot().nearby==='cafe');
+  await p.waitForTimeout(800);await shot('cafe');
+  console.log('Real five-minute radish, one harvest and a jury. Same bench order. Reached the café.');
+ }
  console.log('Three depots, real craft, placement, twelve-hour kit, puzzle and reload. Bridge stayed closed.');
 }
 try{await start();assert.deepEqual(errors,[]);}

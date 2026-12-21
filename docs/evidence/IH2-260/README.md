@@ -20,4 +20,46 @@ Use **Mossbank** on the playfield to go back. From the Quay, the Journal can als
 
 Run the normal build then `bash tools/check-company-local.sh --quay` with the native PostgreSQL prerequisites. Browser images go to ignored `.local/quay`. The launcher binds a disposable cluster on 56379 and the local host on 4298. The check uses fictional residents, an open bridge, a tutorial planter prepared with the reducer and a five-second time advance, and two returning walkers with Wren’s survey recorded. Test starts include the square, the fork, and the workshop. The second workshop planter starts through the actual UI and has an eight-hour deadline. The test checks the same deadline and supplies after the outing without waiting for or forcing completion.
 
-The coworkers start at the steps without marks. A separate owner and visitor start in a staged starter house. Only that owner has all three marks preloaded. Preview, display, reload and removal use the game UI. The Company coast check does not intercept responses. The solo suite has its own isolated fixtures, including staged local saves, simulated time, network errors and interrupted saves. Browser viewport checks are emulation. Human, controller and physical-device observations remain open.
+The coworkers start at the steps without marks. A separate owner and visitor start in a staged starter house. Only that owner has all three marks preloaded. Preview, display, reload and removal use the game UI. The ordinary --quay check does not intercept responses. The solo suite has its own isolated fixtures, including staged local saves, simulated time, network errors and interrupted saves. Browser viewport checks are emulation. Human, controller and physical-device observations remain open.
+
+## Try it without touching a saved town
+
+After a build, use `bash tools/check-company-local.sh --play-quay return`. Replace the last word to choose another starting point. The launcher uses local PostgreSQL 16, createdb and a Playwright browser. Wait for the game to open. Close all of its windows when finished. Each session uses a new town and clears its progress on normal exit. No personal login is needed.
+
+| Start | Something to try |
+| --- | --- |
+| first | New account in a closed town. Choose Mara’s planter at the bench. Place it, visit it and start a kit. |
+| bench | Start another planter, try Lunch break and take an outing. |
+| town | Find the coast using Places. Stop the walk and set off again. |
+| fork | Start at the striped waypost. Read the marks in your own order. |
+| return | Earn the print. Follow the route to your empty house and decide whether to hang it. |
+| friends | Walk two people onto Signal beach in separate windows. Wave and answer. |
+| home | Petal already has the print. Show it to Dune, then take it down. |
+| fair | Earn a print as Bayleaf. Choose whether to show your name. Visit as Fennel. |
+
+From a running bench order or the lit shore, start **Lunch break**. Use the arrows to swim in straight lines and collect every sandwich. Undo moves, ask for a hint or try again. The current pool is bookmarked in this tab where session storage works. Finish all five for a stamp on the puzzle screen. No item, currency or job time changes hands.
+
+## Playtest record
+
+These are in-game captures during development, using emulated viewports, fictional accounts and the fixtures below. Use the handoff to check which revisions have completed acceptance.
+
+| New character at 320 | After walking over | Two waves at 320 |
+| --- | --- | --- |
+| ![Saved planter action above the grid](320-first-confirmed.png) | ![Planter beside the player, with a route back](320-first-placed.png) | ![Two clients call the seal among eight observers](320-duet.png) |
+
+![Iona answers on a short landscape phone](667-answer.png)
+
+| Home, after consent | Fair, after consent |
+| --- | --- |
+| ![The earned print in Teasel’s starter home](320-hung.png) | ![Bayleaf’s exhibit with a route for the viewer](320-fair.png) |
+
+Additional arguments for `bash tools/check-company-local.sh` use the same isolated ports. Run them one at a time.
+
+- `--quay-first` signs up a fictional resident through the ordinary form. It supplies no progress and waits out the first real craft. The player visits the planter, walks back and queues a twelve-hour kit. Test that the puzzle resumes after reload while the bridge remains closed. The first automated craft is a functional check. It cannot measure how long a new player will take.
+- `--quay` includes the empty starter home granted to Teasel. The marks, trip home, display and guest signature happen in play. A separate two-window check uses the completed survey at Petal’s home as described above.
+- `--quay-crowd` puts eight simulated connected residents on the sand. Two browser players walk to the free spaces and wave. Neither receives the other’s readings.
+- `--quay-fair` stages the public project as completed with an earlier one-hour interval. Bayleaf earns the print and puts it up. Fennel sees the name and can follow the public route. The owner takes it down.
+- `--quay-recovery` deliberately intercepts one successful server response and drops it after commit. Retry the same command, check one revision, stop the host and restart the disposable PostgreSQL process. Sign back in, resume the remaining readings and compare the live job. This is the only lost-response simulation in these Company coast checks.
+- `--play-quay check` launches the seven staged starts headlessly and verifies the arrival rooms. The new-account route has its own first check.
+
+The scout, Journal and world study fixes keep the original historical records. The current-source fingerprints reflect the reviewed game files. Reproduce the moving touch with a second tap on the same glass after 220 ms, then try a distinct ground destination while the camera follows. For the planter, check the saved action **before** interacting again. Browser automation can scroll a hidden action into view and miss the problem.

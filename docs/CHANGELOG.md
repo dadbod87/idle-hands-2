@@ -1,3 +1,11 @@
+## December 21 · The Secretary of Seals
+
+On your first trip to the bench, try making Mara’s planter. After you place it, walk over for a look. Queue something longer and try to guide a hungry seal through five tide pools.
+
+When the town opens the bridge, search Places for **coast**. Read the three tide marks, see what answers Iona’s lamp and take home a sunset print. Display it at home or at the Makers’ Fair. Meet a friend on the sand to summon the most senior seal on duty.
+
+The Journal fits the next gathering action on short screens again. The Mossbank path avoids a corner that could stop your walk. A quick repeat tap on the meadow bee keeps you on course. Hydraulic remembers whether you invited him to follow when you reload.
+
 ## December 16 · Four notes after the ending
 
 After Ivo returns, play the tune you hung at home by walking the pavilion keys. Hydraulic can follow you around the square. In the Pumpworks, hear the bridge turn from stone to timber, stir the puddles and strike as you close on the Hopper. A corrected Atlas walk to South Meadow can recover once.

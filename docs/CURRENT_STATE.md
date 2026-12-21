@@ -1,3 +1,7 @@
+## December 21 · A coast beyond the bridge
+
+The shared Company town on feat/dec21-outings has a safe walk from Mossbank to Bellwether Quay. [Play the outing](evidence/IH2-260/README.md) in an isolated town. A new character can also take Mara’s short workshop route and play Lunch break with a closed bridge. The older offline spring story remains separate. See [the current handoff](idle-hands-2/CURRENT_SESSION.md) for validation and review status. No deployment.
+
 ## December 16 · Delivery checks
 
 Playable 5686697b. [Evidence](evidence/IH2-248/DEC16-PM.md) covers the ten-client host restart, 1,451 tests, 84 repeated crossings and the three browser failures from the noon baseline that passed focused reruns. Scout double taps remain timing-sensitive. No merge recommendation.

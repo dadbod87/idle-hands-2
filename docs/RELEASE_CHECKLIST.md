@@ -1,3 +1,9 @@
+## December 21 · Bellwether review
+
+- [x] Confirm the previous neighborhood queue merged. Start from 9724f9cc. Use the [disposable outing checks](evidence/IH2-260/README.md) for a new arrival, a working bench, a ten-person beach, a guest visit, a fair exhibit and a lost reply across process restarts.
+- [ ] Verify the proposed commit with the native database restart, three complete browser groups and required public checks. Keep the exact receipts in the [handoff](idle-hands-2/CURRENT_SESSION.md).
+- [ ] Review the accumulated work since main, physical controls, first-exit performance, uncoached wayfinding and save compatibility before release. Keep the post-merge main check if approved.
+
 ## December 16 · Keep the exact-tip gate open
 
 - [x] Exercise 5686697b in disposable PostgreSQL, including a ten-seat town, storm restart and controlled meadow correction. Compare extracted solo files and verify older saves in isolation.

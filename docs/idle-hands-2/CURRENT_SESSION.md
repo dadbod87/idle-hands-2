@@ -1,3 +1,7 @@
+## December 21 · Bellwether Quay
+
+Start with [the December 21 handoff](handoffs/2026-12-21-bellwether-quay.md). IH2-260 on feat/dec21-outings follows the December 16 spring and Company work. The December 11 review queue merged. Preserve the current gates and read the run record before opening or updating any PR.
+
 ## December 16 · December 16 verification
 
 Use the newest verified feat/stormhart-footwork tip. Playable 5686697b, later verification 86d64949. Read [the final checks](../evidence/IH2-248/DEC16-PM.md#verification-and-safe-resume--5686697b). Next reproduce a second tap at the western bee after 180–250 ms of camera movement, keep free ground steering, and check save acknowledgment before a reload. Watch an uncoached player before growing the route. No ongoing time authorization past 14:40 Pacific on December 16.

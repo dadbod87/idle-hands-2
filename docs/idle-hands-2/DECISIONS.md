@@ -1,5 +1,11 @@
 # Decision log
 
+## December 21 · Make a short trip worth remembering
+
+An open bridge gives everyone access. Three personal readings earn a print even if the player has no house or companion. The Journal previews it privately, a homeowner can hang it and a visitor at an active fair can exhibit it under their own name. Show the name disclosure at the decision. Removal changes the display alone.
+
+Keep the seal visit social and the sandwich puzzle available alone. Neither grants currency, settles a workshop order or requires an extra save migration. Store the puzzle moves for this resident in the current tab and replay legal moves on return. See [the walk](../evidence/IH2-260/README.md) for the fixture boundaries and follow-up checks.
+
 ## December 16 · A useful ending
 
 Pay off the door composition a second time by playing it with movement. The invitation is optional, works whichever messenger came first and can be reversed without losing friendship. For a larger restoration, require a real change to local life and services at every phase. Never let credits, a guide or the owner of a shared objective lock another resident out of exploring.

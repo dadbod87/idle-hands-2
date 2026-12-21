@@ -1519,9 +1519,33 @@ function previewFieldPrint(id:'pond-print'|'briar-print'|'mossward-plaque'|'rive
  art.className='workshop-print-preview';art.dataset.fieldPrintPreview='';art.src=print.art;art.alt=print.alt;
  art.width=180;art.height=120;
  const next=document.createElement('button');next.type='button';next.className='destination';
- next.textContent=plot?'Find my home':'Walk to Housing Registry';
- next.onclick=()=>plot?townUI?.showPlots(plot.id):goNamedDestination('square','plot');
+ if(id==='quay-print'&&plot&&snapshot.housing&&session.room==='quay'){
+  next.textContent='Walk home with the print';
+  next.onclick=()=>carryPrintHome(snapshot.playerId,plot.id);
+ }else{
+  next.textContent=plot?'Find my home':'Walk to Housing Registry';
+  next.onclick=()=>plot?townUI?.showPlots(plot.id):goNamedDestination('square','plot');
+ }
  body.append(art,paragraph(print.story),next);
+}
+// Keep the walk interruptible on both sides of the gate. Only show
+// the private preview after the ordinary door confirms the same owner.
+function carryPrintHome(owner:string,plotId:string){
+ const mine=()=>town?.snapshot?.playerId===owner&&town.snapshot.plot?.id===plotId&&
+  ownsQuayPrint(town.snapshot.quest.awarded)&&!needResync&&!panel.open&&!document.hidden;
+ const {block,slot}=addressForPlot(plotId);
+ goNamedDestination('square','residential-gate',async()=>{
+  if(!mine()||session.room!=='square')return;
+  await enterNeighborhood(block);
+  if(!mine()||town?.snapshot?.position.room!=='neighborhood'||districtId!==block)return;
+  goNamedDestination('neighborhood',HOME_SITE_PREFIX+slot,async()=>{
+   if(!mine()||districtId!==block||session.room!=='neighborhood')return;
+   await enterHome(plotId);
+   if(mine()&&homePlotId===plotId&&session.room.startsWith('home')){
+    previewFieldPrint('quay-print');
+   }
+  });
+ });
 }
 const briarView=()=>localHollow?.view??town?.activeBriar??null;
 const briarClock=()=>localHollow?.view?.serverAt??town?.serverNow()??Date.now();

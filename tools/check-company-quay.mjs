@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {existsSync} from 'node:fs';
 import {mkdir} from 'node:fs/promises';
 import {chromium} from 'playwright';
+import {revealPlace} from '../tests/helpers/places.ts';
 import {database,migrate} from '../server/db.ts';
 import {createCompany} from '../server/company.ts';
 import {TownStore} from '../server/live-store.ts';
@@ -56,10 +57,14 @@ async function seed(){
    present.push({...entry,id:actor.id});
   }
  }
- for(const [name,,,room,position] of crowd?pair:[...people,...pair]){
+ for(const [name,,,room,position] of crowd?pair:[...people,...pair,['Fennel',1280,800,'square',{x:27,y:62}]] ){
   const actor=await company.authenticate({name,password,invite:process.env.IH2_INVITE,look:'casey'});
   assert(actor);
   await new TownStore(pool).ensurePlayer(actor.id,name,undefined,{room,position});
+  if(name==='Teasel'){
+   // A bare house, no print. The owner has to earn it on foot.
+   await pool.query("insert into ih2.plots(owner_id,level,placements) select id,1,workshop->'placements' from ih2.players where id=$1",[actor.id]);
+  }
   // Open the ridge sign for two returning walkers. Keep new arrivals
   // available to prove the coastal path is independent of Wren's survey.
   if(name==='Teasel'||name==='Bayleaf'){
@@ -161,6 +166,45 @@ async function frameVisit(browser,errors){
   throw e;
  }finally{await Promise.all(pages.map(p=>p.close()));}
 
+}
+async function visitEarnedPrint(browser,errors,owner){
+ const guest=await browser.newPage({viewport:{width:1280,height:800}});
+ monitor(guest,errors);
+ guest.setDefaultTimeout(15000);
+ const at=async(p,id)=>{
+  await p.locator('#places').click();
+  await (await revealPlace(p,'[data-destination="'+id+'"]')).press('Enter');
+  await p.waitForFunction(key=>window.__pilot.snapshot().nearby===key&&!window.__pilot.snapshot().walking,id);
+  await p.locator('#interact').click();
+ };
+ try{
+  await signIn(guest,'Fennel');
+  await guest.waitForFunction(()=>window.__pilot?.metrics().presentation?.presentedRoom==='square');
+  await at(guest,'plot');
+  await guest.locator('[data-registry-records] summary').click();
+  await guest.getByRole('button',{name:'Visit Teasel',exact:true}).click();
+  await guest.waitForFunction(()=>window.__pilot.metrics().presentation?.presentedRoom==='neighborhood');
+  await guest.waitForFunction(()=>window.__pilot.metrics().visual.home?.keepsakeTexture==='home-quay-print');
+  await guest.waitForTimeout(550);
+  await guest.screenshot({path:folder+'/1280-walked-in.png'});
+  await at(guest,'home-guestbook');
+  await guest.getByText('The guestbook is closed.',{exact:true}).waitFor();
+  await guest.getByRole('button',{name:'Close panel'}).click();
+  await at(owner,'home-guestbook');
+  await owner.getByRole('button',{name:'Open guestbook to visitors'}).tap();
+  await guest.waitForFunction(()=>window.__pilot.town()?.homeGuestbook?.open);
+  await guest.locator('#interact').click();
+  await guest.getByRole('combobox',{name:'Choose a note'}).selectOption('decor');
+  await guest.getByRole('button',{name:'Sign guestbook',exact:true}).click();
+  await owner.locator('.home-guestbook').getByText('Five stars for the decorating.',{exact:false}).waitFor();
+  await owner.screenshot({path:folder+'/320-signed.png'});
+  assert.deepEqual(tideMarks(await guest.evaluate(()=>window.__pilot.town().quest.awarded)),[]);
+  console.log('Visitor walked in via the registry, saw the earned print and signed by invitation');
+ }catch(e){
+  console.log((await guest.locator('body').innerText()).slice(-580),errors);
+  await guest.screenshot({path:folder+'/1280-directory-error.png'});
+  throw e;
+ }finally{await guest.close();}
 }
 async function crowdedShore(browser,errors){
  const controller=new AbortController();
@@ -358,8 +402,12 @@ async function play(){
     if(width===320){
      await button('View print · Three bells at dusk');
      await p.locator('[data-field-print-preview]').waitFor();
+     await p.locator('[data-field-print-preview]').evaluate(image=>image.decode());
      await shot('print');
-     await button('Close panel');
+     await button('Walk home with the print');
+     await use(p.locator('#stop-assisted-walk'));
+     await p.waitForFunction(()=>!window.__pilot.snapshot().walking);
+     assert.equal((await state()).room,'quay');
      await use(p.locator('#journal'));await use(p.locator('[data-tide-entry] summary'));
      await button('Walk to Signal beach');
     }else await button('See the light');
@@ -381,11 +429,30 @@ async function play(){
      await p.waitForFunction(()=>window.__pilot.snapshot().nearby==='bench');
      await shot('back');
      assert.deepEqual((await snapshot()).workshop.job,job);
+    }else if(width===320){
+     await use(p.locator('#journal'));await use(p.locator('[data-tide-entry] summary'));
+     await button('View print · Three bells at dusk');
+     await button('Walk home with the print');
+     await p.waitForFunction(()=>window.__pilot.snapshot().room==='neighborhood',null,{timeout:45000});
+     await ready('neighborhood');
+     await p.waitForTimeout(450);await shot('street');
+     await ready('home');
+     await p.locator('[data-town-focus=preview-keepsake-details]:focus').waitFor();
+     const home=await snapshot();
+     assert.equal(home.position.homePlotId,before.plot.id);
+     assert.equal(await p.evaluate(()=>window.__pilot.metrics().visual.home.keepsakeTexture),null);
+     await shot('brought-home');
+     await button('Display for visitors');
+     await p.waitForFunction(()=>window.__pilot.metrics().visual.home.keepsakeTexture==='home-quay-print');
+     await p.reload();await ready('home');
+     await p.waitForFunction(()=>window.__pilot.metrics().visual.home.keepsakeTexture==='home-quay-print');
+     await shot('hung');
+     await visitEarnedPrint(browser,errors,p);
     }else{
      await use(p.locator('#quay-steps'));await ready('mossbank');
      assert.deepEqual((await snapshot()).position,{room:'mossbank',position:QUAY_FORK});
     }
-    console.log(width,(await state()).room,'three marks, supplies unchanged',job?.readyAt??'fork confirmed');
+    console.log(width,(await state()).room,'three marks, supplies unchanged',job?.readyAt??(width===320?'walked home and hung the earned print':'fork confirmed'));
    }catch(e){
     await shot('error');
     console.log(await state(),(await p.locator('body').innerText()).slice(0,550),errors);throw e;
@@ -397,6 +464,7 @@ async function play(){
 async function rehearsal(scene){
  const walks={
   fork:{names:['Sorrel'],room:'mossbank',hint:'Enter Bellwether Quay at the striped sign. Find three marks in any order.'},
+  return:{names:['Teasel'],room:'mossbank',hint:'You have an empty house. Earn the print and choose Walk home with the print.'},
   town:{names:['Laurel'],room:'square',hint:'Open Places and search for coast. Stop to explore at any point.'},
   bench:{names:['Kestrel'],room:'workshop',hint:'Inspect the bench. Start another planter and choose a walk while you wait.'},
   friends:{names:pair.map(([name])=>name),room:'quay',hint:'Two separate windows. Meet on Signal beach. Wave with one resident and answer with the other.'},

@@ -10,8 +10,8 @@ demo=''
 if [[ "${1:-}" == '--play-quay' ]]; then
  demo=${2:-fork}
  case "$demo" in
-  fork|bench|town|friends|home|check) ;;
-  *) echo "Choose fork, bench, town, friends, home or check."; exit 2 ;;
+  fork|return|bench|town|friends|home|check) ;;
+  *) echo "Choose fork, return, bench, town, friends, home or check."; exit 2 ;;
  esac
  if command -v lsof >/dev/null && lsof -n -iTCP:56379 -iTCP:4298 -sTCP:LISTEN >/dev/null; then
   echo "Close the current Quay playtest first. Ports 4298 and 56379 must both be free."

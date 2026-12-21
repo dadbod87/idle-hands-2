@@ -4,6 +4,22 @@
   "authority": "docs/idle-hands-2/README.md",
   "tasks": [
     {
+      "id": "IH2-263",
+      "title": "See a town credit while a long order runs",
+      "status": "blocked",
+      "blocked_reason": "The 24f785e9 experiment needs an uncoached playthrough and independent gates before promotion.",
+      "owner_branch": "design/dec21-minute",
+      "depends_on": ["IH2-243"],
+      "goal": "Let a new resident take the trip during real maintenance and see when to claim credit.",
+      "acceptance": [
+        "Start with only the public bridge open and earn the planter and both orders through the UI.",
+        "Find the maintenance action without scrolling after a trip on a narrow phone, short landscape and desktop.",
+        "Preserve the confirmed long job, materials and tide readings through collection."
+      ],
+      "exclusions": ["No new server command, save format or payout."],
+      "evidence": ["docs/evidence/IH2-263/README.md"]
+    },
+    {
       "id": "IH2-260",
       "title": "Take a safe walk to Bellwether Quay while the workshop runs",
       "status": "in_progress",

@@ -40,6 +40,11 @@
       "kind": "original-svg"
     },
     {
+      "id": "quay-pool",
+      "path": "art/quay/pool.svg",
+      "kind": "original-svg"
+    },
+    {
       "id": "quay-reef",
       "path": "art/quay/reef.svg",
       "kind": "original-svg"

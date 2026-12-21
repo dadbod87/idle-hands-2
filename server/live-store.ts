@@ -654,11 +654,13 @@ export class TownStore {
               if(item){
                 const {rows:[proof]}=await client.query(
                   `select exists(select 1 from ih2.quest_awards where player_id=$1 and quest_id=$2) as ribbon,
+                    exists(select 1 from ih2.quest_awards where player_id=$1 and quest_id=any($3::text[])
+                      having count(distinct quest_id)=cardinality($3::text[])) as quay,
                     p.progress->>'miteKeyClaim' is not null as key,
                     p.progress->>'archiveClaim' is not null as chart,
                     p.progress->>'collectorClaim' is not null as gauge
                   from ih2.players u left join ih2.lower_pumpworks_outings p on p.player_id=u.id where u.id=$1`,
-                  [id,MAKERS_RIBBON_AWARD],
+                  [id,MAKERS_RIBBON_AWARD,Object.values(TIDE_AWARDS)],
                 );
                 if(!availableMarketExhibits({...proof,sketches:state.sketches}).includes(item)){
                   reject('Earn this keepsake before displaying it.');

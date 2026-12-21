@@ -2,7 +2,7 @@ import {z} from 'zod';
 import {earnedNaturalist} from './home-keepsake.ts';
 import type {SurveyId} from './fieldwork.ts';
 
-export const MARKET_EXHIBIT_IDS=['makers-ribbon','naturalist','filter-mite-key','archive-chart','collector-gauge'] as const;
+export const MARKET_EXHIBIT_IDS=['makers-ribbon','naturalist','filter-mite-key','archive-chart','collector-gauge','quay-print'] as const;
 export const MARKET_EXHIBIT_LIMIT=5;
 export const marketExhibitId=z.enum(MARKET_EXHIBIT_IDS);
 export type MarketExhibitId=z.infer<typeof marketExhibitId>;
@@ -18,6 +18,7 @@ export function availableMarketExhibits(proofs:{
  key:boolean;
  chart:boolean;
  gauge:boolean;
+ quay:boolean;
 }):MarketExhibitId[]{
  return MARKET_EXHIBIT_IDS.filter(item=>{
   switch(item){
@@ -26,6 +27,7 @@ export function availableMarketExhibits(proofs:{
    case 'filter-mite-key':return proofs.key;
    case 'archive-chart':return proofs.chart;
    case 'collector-gauge':return proofs.gauge;
+   case 'quay-print':return proofs.quay;
   }
  });
 }

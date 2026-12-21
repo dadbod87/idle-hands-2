@@ -1,4 +1,5 @@
 import {HOME_KEEPSAKES} from '../game/home-keepsake.ts';
+import {ownsQuayPrint} from '../game/quay.ts';
 import {availableMarketExhibits,marketExhibitId,type MarketExhibitId} from '../game/market-exhibition.ts';
 import {ownsMakersRibbon} from '../game/market-shelter.ts';
 import type {TownClient} from './town-client.ts';
@@ -74,7 +75,7 @@ export function showMarketExhibition(host:Host,town:TownClient){
   const wall=snapshot?.marketExhibition;
   if(!present()||!snapshot||!wall)return;
   const items=availableMarketExhibits({ribbon:ownsMakersRibbon(snapshot.quest.awarded),
-   sketches:snapshot.workshop.sketches,key:!!snapshot.filterMiteKeyOwned,chart:!!snapshot.archiveChartOwned,gauge:!!snapshot.collectorGaugeOwned});
+   quay:ownsQuayPrint(snapshot.quest.awarded),sketches:snapshot.workshop.sketches,key:!!snapshot.filterMiteKeyOwned,chart:!!snapshot.archiveChartOwned,gauge:!!snapshot.collectorGaugeOwned});
   const options=items.join(',');
   if(lastOptions!==options){
    const selected=select.value;
@@ -83,7 +84,7 @@ export function showMarketExhibition(host:Host,town:TownClient){
    lastOptions=options;
   }
   yourExhibit.textContent=wall.own?'You’re showing '+HOME_KEEPSAKES[wall.own].name+'.':
-   items.length?'You haven’t put anything on display yet.':'Earn a ribbon, field certificate or dungeon keepsake to add your own exhibit.';
+   items.length?'You haven’t put anything on display yet.':'Bring a ribbon, field certificate, dungeon keepsake or Bellwether print.';
   select.hidden=!items.length;
   exhibit.hidden=!items.length;
   remove.hidden=wall.own===null;

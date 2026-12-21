@@ -6,8 +6,8 @@ The [outing guide](README.md) describes the shared coastal trip. The story at th
 
 ## Review boundary
 
-- [Play and review 9f9e7c08](https://github.com/dadbod87/idle-hands-2/commit/9f9e7c08e03ba73937ea433ba309436bef587451) on feat/dec21-outings. Only this commit is the December 21 primary candidate.
-- [December 21 changes](https://github.com/dadbod87/idle-hands-2/compare/9724f9cc489ac46b7c03072e15a9ef9b108bfda6...9f9e7c08e03ba73937ea433ba309436bef587451) cover 53 commits and 88 files. The full comparison from ffd41f50 includes 947 earlier commits. Review the inherited spring, trading, Company and field combat work as well. The existing workflow and checks are unchanged.
+- [Play and review f8a7274c](https://github.com/dadbod87/idle-hands-2/commit/f8a7274c63300d525d316a86bafc0d464aede040) on feat/dec21-outings. Only this commit is the December 21 primary candidate.
+- [December 21 changes](https://github.com/dadbod87/idle-hands-2/compare/9724f9cc489ac46b7c03072e15a9ef9b108bfda6...f8a7274c63300d525d316a86bafc0d464aede040) cover 54 commits and 90 files. The full comparison from ffd41f50 includes 947 earlier commits. Review the inherited spring, trading, Company and field combat work as well. The existing workflow and checks are unchanged.
 - Node 24.22.2 on macOS. Native disposable PostgreSQL 16 and isolated local browser fixtures. No stored player data. The solo suite includes staged saves, clock changes, interrupted writes and mocked networking. Viewports and gamepads are emulated.
 - Clean build, plan checks, 48 design catalog entries, pinned skill files and diff checks passed. The disposable server run passed 1,462 of 1,462 with zero skips and an actual PostgreSQL restart. The restart retained housing, paid deadlines, receipts, an active outing, signed session and journal.
 - Independent Playwright list checks on the exact source compared the full suite to all three groups and all six hosted assignments. The same 717 unique identities cover 115 files with no overlap. Collection checks the assignments. The results below cover execution.
@@ -23,11 +23,20 @@ The [outing guide](README.md) describes the shared coastal trip. The story at th
 1. The [initial diagnostic](README.md#why-the-browser-file-assignments-changed) on 80f0131c used the system runtime. Pin Node and verify every original case.
 2. On 1ffb6bca, a 667-pixel Overtime exchange lost two extra health. That trial ran alongside other browser work. Group two exposed a repeatable keyboard regression. The first broad fix for enlarged text had mistaken a hidden section for a ready job. The run was stopped after those failures. The first narrower selector still missed the packed snack because the parcel mounted later. A separate preview could not run a shared-server test without its fixture. The complete gate uses the repository fixture.
 3. 9f9e7c08 builds the parcel before deciding the story bookmark position and selects only a confirmed ready orchard parcel. Six local focused checks passed with both keyboard routes, a ready parcel, enlarged text, tool switching and the short first craft. The 667-pixel Overtime case passed in the full group.
-4. On the first 9f9e7c08 group one pass, commons-life.spec.ts at 4K counted 16 redraws against a limit of 13. The Playwright trace shows 421 ms from the first evaluation completing to the 1,100 ms wait starting. The second evaluation began 1,585 ms after the first began. The renderer uses 100 ms buckets. Keep the original trace and the unchanged test. Time both readings in the page in any follow-up timing study.
+4. On the first 9f9e7c08 group one pass, commons-life.spec.ts at 4K counted 16 redraws against a limit of 13. The Playwright trace shows 421 ms from the first evaluation completing to the 1,100 ms wait starting. The second evaluation began 1,585 ms after the first began. The renderer uses 100 ms buckets. The original trace remains local. On f8a7274c both readings and the real 1,100 ms wait share a single page evaluation. The 13-draw limit and all motion checks are unchanged.
+5. In group two of 9f9e7c08, Drew found two Journal summaries with the same layout class once the bridge opened. The test stopped before tapping either one. The open town adds a Bellwether entry. f8a7274c uses the exact **Skills & town progress** label. The previous results were 296/297 and 202/203. Group three was interrupted at the start of the bench checks so a fresh three-group run could start on the corrected source. The previous fixture was shut down, including its leftover browser processes. An occupied port blocked two launches before any new case ran.
 
-## Actual walks on 9f9e7c08
+## Local candidate f8a7274c
 
-The Company launcher passed all five automated journeys and seven prepared starts in a clean checkout. [Reproduction steps and staged progress](README.md#reproduction-and-fixtures) describe each mode. Staged fixtures are confined to temporary towns.
+Only tests/commons-life.spec.ts and tests/z-first-visit.spec.ts changed since 9f9e7c08. The built client passed the original file manifest. The build, plan, design, skill verification, diff, test collection, real database and all five Company checks above were repeated at the new revision. The complete browser run uses a separate native fixture.
+
+## Two-player lunch card
+
+The [standalone lunch card](https://github.com/dadbod87/idle-hands-2/tree/ed64713f/tools/lunch) packages the original five boards with five extra pools and two independent seats. It uses no service, account or game rewards. Pass to Rue or switch to High tide in Scorecard. The second tide's five shortest paths total 40 moves. All 154 reachable positions have a way to finish. Two-player handoff, tab reload, ties and both courses passed offline at five sizes. Separate tests denied storage and staged invalid histories. This experiment lives outside the review.
+
+## Actual walks on 9f9e7c08 and f8a7274c
+
+Captures in this section are from 9f9e7c08. The Company launcher passed all five automated journeys and seven prepared starts in a clean checkout. [Reproduction steps and staged progress](README.md#reproduction-and-fixtures) describe each mode. Staged fixtures are confined to temporary towns.
 
 | Action | Observation |
 | --- | --- |

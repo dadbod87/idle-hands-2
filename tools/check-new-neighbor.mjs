@@ -147,6 +147,8 @@ async function start(){
   await p.waitForFunction(()=>window.__pilot?.snapshot().room==='garden');
   assert.equal((await state()).workshop.garden.beds[0].readyAt,crop.readyAt);
   await p.locator('#interact').tap();
+  // During growth a fresh visit selects an empty bed. Reselect the planted bed.
+  await p.locator('[data-garden-bed="0"]').tap();
   const harvest=p.locator('[data-garden-action=harvest]');
   await harvest.waitFor();
   assert(await harvest.isDisabled());

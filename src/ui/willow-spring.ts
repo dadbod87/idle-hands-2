@@ -86,14 +86,15 @@ export function openSpring(h:Host){
    note.textContent='Miri’s serving tea. Ivo’s tuning bells. The water bill is still floating downriver.';
    if(status==='walk'||status==='pasture'){
     note.textContent+=status==='walk'?' Hydraulic follows your footsteps around town.':' Hydraulic is grazing at Willow spring.';
-    add(status==='walk'?'Let Hydraulic graze':'Invite Hydraulic on town walks',async()=>{
-     try{
-      const ok=await navigator.locks.request(springKey,()=>card.isConnected&&!document.hidden&&chooseCompany(s,status));
-      if(!card.isConnected)return;
-      if(!ok){note.textContent='Reopen the story to check his whereabouts.';return;}
-      h.changed(status==='walk'?'Hydraulic returns to pasture.':'Hydraulic will join your next walk.');
-      openSpring(h);
-     }catch{note.textContent='Could not save. Try again.';}
+    add(status==='walk'?'Let Hydraulic graze':'Invite Hydraulic on town walks',()=>{
+     // Trust is earned under the spring lock. This is a reversible preference
+     // on its own key. Read it back before leaving the tap handler, even if
+     // the player reloads immediately or another tab holds the repair lock.
+     if(document.hidden||!chooseCompany(s,status)){
+      note.textContent='Could not save. Reopen the story to check his whereabouts.';return;
+     }
+     h.changed(status==='walk'?'Hydraulic returns to pasture.':'Hydraulic will join your next walk.');
+     openSpring(h);
     });
    }else if(status==='ready'){
     note.textContent+=' Hydraulic pricked up both ears at your door chime. Play it at the picnic pavilion to win his trust.';

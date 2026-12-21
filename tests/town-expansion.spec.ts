@@ -378,8 +378,17 @@ for(const [width,height] of [[320,640],[667,375],[1280,800]])test('A personal en
   await expect.poll(async()=>(await visual()).hoof).toBeTruthy();
   await shot('outside');await p.reload();await ready(p);
   expect((await visual()).sheep).toBe(true);
-  await story();await tap('Let Hydraulic graze');
+  await story();
+  // Hold the repair lock across the preference change until navigation.
+  // A queued write would disappear with the old document.
+  await p.evaluate(key=>new Promise<void>(ready=>{
+   void navigator.locks.request(key,()=>{ready();return new Promise<void>(()=>{});});
+  }),k);
+  await tap('Let Hydraulic graze');
+  await p.reload();await ready(p);
+  expect(await p.evaluate(key=>localStorage.getItem(key+':shepherd'),k)).toBe('pasture');
   await expect.poll(async()=>(await visual()).sheep).toBe(false);
+  await story();
   await tap('Invite Hydraulic on town walks');await tap('Keep exploring');
   expect(await p.evaluate(key=>localStorage.getItem(key+':shepherd'),k)).toBe('walk');
   expect(errors).toEqual([]);

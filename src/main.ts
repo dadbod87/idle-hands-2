@@ -4263,7 +4263,10 @@ function interact() {
   if (session.locked) return;
   const stop = session.nearby();
   if (stop){namedWalk=null;placeWalk=null;session.stop();activate(stop);return;}
-  if(scene.nearMouse()){scene.visitMouse?.();return;}
+  if(scene.nearMouse()){
+   if(scene.petitionPot)scene.visitMouse?.();else scene.tenantGreeting?.();
+   return;
+  }
   if(canPreviewPost()){workshop.showJournal('post-boat');return;}
   const next=firstErrand();
   if(next)goNamedDestination(next==='bench'?'workshop':'square',next);

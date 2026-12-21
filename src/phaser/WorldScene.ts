@@ -1166,9 +1166,10 @@ export class WorldScene extends Phaser.Scene {
   private tenant?:PlanterTenant;
   hasPetition?:()=>boolean;
   visitMouse?:()=>void;
-  petitionPot?:{id:string;x:number;y:number};
+  private tenantPot?:{id:string;x:number;y:number};
+  get petitionPot(){return this.tenant?.petition?this.tenantPot:undefined;}
   nearMouse(){
-    const pot=this.petitionPot;
+    const pot=this.tenantPot;
     return this.room==='workshop'&&!!pot&&Math.hypot(this.session.position.x-pot.x,this.session.position.y-pot.y)<2;
   }
   private decorationsDirty=true;
@@ -1201,9 +1202,11 @@ export class WorldScene extends Phaser.Scene {
       if(key!==this.decorationKey){
         this.decorationKey=key;
         this.tenant?.destroy();
-        this.petitionPot=pot&&visitor?pot.slot:undefined;
-        this.tenant=pot&&visitor?new PlanterTenant(this,(pot.slot.x+.5)*TILE-30,(pot.slot.y+.5)*TILE,'',true):
-         pot&&ruling?new PlanterTenant(this,(pot.slot.x+.5)*TILE+31,(pot.slot.y+.5)*TILE,ruling.record):undefined;
+        this.tenantPot=pot&&(visitor||ruling)?pot.slot:undefined;
+        // Keep the letter and the settled tenant on the same side. From
+        // the entry on a 320px phone the far side is outside the room view.
+        this.tenant=this.tenantPot?new PlanterTenant(this,(this.tenantPot.x+.5)*TILE-30,
+         (this.tenantPot.y+.5)*TILE,ruling?ruling.record:'',!!visitor):undefined;
         for(const view of this.decorationViews)view.destroy();
         this.decorationViews=[];
         for(const {hands} of this.timekeepers)hands.destroy();
@@ -2526,7 +2529,7 @@ export class WorldScene extends Phaser.Scene {
     this.depthsArt=undefined;this.lantern=undefined;this.lanternGlow=undefined;this.requestedLanternArt.clear();
     this.hopperFall=undefined;this.hopper=undefined;this.pumpDrive=undefined;this.hopperGills=undefined;this.finSide=0;this.hopperShadow=undefined;this.hopperWarning=undefined;this.hopperName=undefined;this.lostPropertySign=undefined;this.practiceSign=undefined;this.practiceRack=undefined;this.practiceArm=undefined;this.bridgeStuds=undefined;
     this.fieldNumbers=undefined;this.combatInk=undefined;this.soundingRod=undefined;this.fieldBow=undefined;this.fieldStaff=undefined;this.fieldBlade=undefined;this.fieldVest=undefined;this.engraving=undefined;this.vestWear=undefined;this.vestWearKey='';this.forgeGlow=undefined;this.fieldKerchief=undefined;this.peerLocalKerchief=undefined;this.localWorkshopCoat=undefined;this.localRainCape=undefined;this.localBuckler=undefined;this.localMaul=undefined;this.localPike=undefined;this.localRepeater=undefined;this.localStormglass=undefined;this.localPin=undefined;this.practiceBand=undefined;this.practiceBandWeapon=null;this.practiceBandReach=0;this.bootLayer=undefined;this.shirtLayer=undefined;this.trousersLayer=undefined;this.gloveLayer=undefined;
-    this.tenant=undefined;this.petitionPot=undefined;
+    this.tenant=undefined;this.tenantPot=undefined;
     this.decorationKey='';
     this.decorationViews=[];
     this.timekeepers=[];

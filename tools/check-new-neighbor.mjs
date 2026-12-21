@@ -185,6 +185,16 @@ async function start(){
   await p.waitForFunction(()=>window.__pilot.metrics().visual.planterTenant?.record==='001');
   assert.equal(await p.evaluate(()=>window.__pilot.metrics().visual.petition),null);
   await p.waitForTimeout(800);await shot('moved-in');
+  const point=await p.evaluate(()=>{
+   const {x,y}=window.__pilot.metrics().visual.planterTenant;
+   return window.__pilot.screenPoint(x/32-.5,y/32-.5);
+  });
+  const canvas=p.locator('canvas').first();
+  const frame=await canvas.boundingBox();
+  assert(point.x>22&&point.x<frame.width-22&&point.y>27&&point.y<frame.height-22);
+  await canvas.tap({position:point});
+  await p.locator('#feedback').filter({hasText:'swimming pool'}).waitFor();
+  await shot('greeting');
   const settled=await state();
   assert.equal(settled.workshop.cafe.totalServes,1);
   assert.equal(settled.workshop.garden.produce.radish,0);

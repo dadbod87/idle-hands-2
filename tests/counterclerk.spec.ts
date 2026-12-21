@@ -235,23 +235,27 @@ for(const width of [390,1120])test('Moonpool bank run · dodge and return on foo
   const step=async(dx:number)=>{
    const at=await page.evaluate(x=>{
     const p=(window as any).__pilot,t=p.metrics().visual.bankRun.target;
-    return p.screenPoint(t.x+x,t.y);
+    const point=p.screenPoint(t.x+x,t.y);
+    const box=document.querySelector('canvas')!.getBoundingClientRect();
+    return {x:box.left+point.x,y:box.top+point.y};
    },dx);
-   const box=(await page.locator('canvas').boundingBox())!;
-   await page.touchscreen.tap(box.x+at.x,box.y+at.y);
+   await page.touchscreen.tap(at.x,at.y);
   };
   for(let i=0;i<3;i++){
    await phase('tell');
    const dir=i===1?-1:1;
    const out=dir===1?'ArrowRight':'ArrowLeft',back=dir===1?'ArrowLeft':'ArrowRight';
-   if(!i)await page.screenshot({path:info.outputPath('sidestep.png')});
-   // A slightly short tap on the near edge of the marker still finds dry ground.
-   if(width===390)await step(dir*1.91);else await page.keyboard.down(out);
-   await page.waitForFunction(d=>{
-    const p=(window as any).__pilot;
-    return d*(p.snapshot().position.x-p.metrics().visual.bankRun.target.x)>2;
-   },dir,{timeout:2200});
-   if(width!==390)await page.keyboard.up(out);
+   // Never hold a key for the duration of a screenshot. The near edge
+   // of the touch marker must still find dry ground.
+   const dodge=async()=>{
+    if(width===390)await step(dir*1.91);else await page.keyboard.down(out);
+    await page.waitForFunction(d=>{
+     const p=(window as any).__pilot;
+     return d*(p.snapshot().position.x-p.metrics().visual.bankRun.target.x)>2;
+    },dir,{timeout:2200});
+    if(width!==390)await page.keyboard.up(out);
+   };
+   await Promise.all([!i&&page.screenshot({path:info.outputPath('sidestep.png')}),dodge()]);
    await expect(page.locator('#feedback')).toContainText('Clear.',{timeout:1200});
    if(!i)await page.screenshot({path:info.outputPath('claw.png')});
    if(i===1){
@@ -264,14 +268,16 @@ for(const width of [390,1120])test('Moonpool bank run · dodge and return on foo
     });
     expect(early).toEqual(['impact',1,true,'Return stamp']);
    }else await phase('return');
-   if(!i)await page.screenshot({path:info.outputPath('seal.png')});
-   if(i===1){
-    const stamp=page.getByRole('button',{name:'Return stamp',exact:true});
-    await expect(stamp).toBeEnabled({timeout:750});
-    if(width===390)await stamp.tap();else await page.keyboard.press('e');
-   }else if(width===390)await step(0);else await page.keyboard.down(back);
-   await phase('counter');
-   if(width!==390)await page.keyboard.up(back);
+   const returnStamp=async()=>{
+    if(i===1){
+     const stamp=page.getByRole('button',{name:'Return stamp',exact:true});
+     await expect(stamp).toBeEnabled({timeout:750});
+     if(width===390)await stamp.tap();else await page.keyboard.press('e');
+    }else if(width===390)await step(0);else await page.keyboard.down(back);
+    await phase('counter');
+    if(width!==390&&i!==1)await page.keyboard.up(back);
+   };
+   await Promise.all([!i&&page.screenshot({path:info.outputPath('seal.png')}),returnStamp()]);
   }
   await tap('Wear the Tide pin');
   await tap('Close panel');

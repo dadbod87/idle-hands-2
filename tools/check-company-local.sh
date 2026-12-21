@@ -49,6 +49,15 @@ unset IH2_PUBLIC_ORIGIN
 IH2_INVITE=$(secret)
 IH2_TEST_PASSWORD=$(secret)
 export IH2_INVITE IH2_TEST_PASSWORD
+if [[ "${1:-}" == '--upgrade-dec21' ]]; then
+ if [[ $# != 4 ]]; then echo 'Supply the three clean checkout directories in old, quay and lamp order.'; exit 2; fi
+ node --experimental-strip-types tools/check-december-upgrade.mjs old "$work" "$2"
+ "$pg/pg_ctl" -D "$work/data" -l "$work/pg.log" -m fast -w restart
+ node --experimental-strip-types tools/check-december-upgrade.mjs quay "$work" "$3"
+ "$pg/pg_ctl" -D "$work/data" -l "$work/pg.log" -m fast -w restart
+ node --experimental-strip-types tools/check-december-upgrade.mjs lamp "$work" "$4"
+ exit 0
+fi
 if [[ "${1:-}" == '--bridge' ]]; then
  node --experimental-strip-types tools/check-company-bridge.mjs
  exit 0

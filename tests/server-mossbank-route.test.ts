@@ -614,3 +614,60 @@ test('Residents fund one court canopy with conserved kits, a fair final race and
   assert.equal((await pool.query("select relrowsecurity from pg_class where oid='ih2.valley_court'::regclass")).rows[0].relrowsecurity,true);
  }finally{await pool.end();}
 });
+
+import {MARKS,QUAY_ENTRY,QUAY_FORK,STEPS,TIDE_MARKS,tideMarks} from '../src/game/quay.ts';
+
+test('The coast is an ordinary returnable public road. Only the resident at a mark can record it.',{skip:!target,timeout:22000},async()=>{
+ const pool=await disposablePool();
+ let app:ReturnType<typeof createTownServer>|undefined;
+ try{
+  await pool.query('drop schema if exists ih2 cascade;drop schema if exists ih2_meta cascade');
+  await migrate(pool);
+  const store=new TownStore(pool);
+  await store.ensurePlayer('aster','Aster');
+  await store.ensurePlayer('bea','Bea');
+  const entry={room:'quay',position:QUAY_ENTRY} as const;
+  const fork={room:'mossbank',position:QUAY_FORK} as const;
+  await assert.rejects(store.savePosition('aster',entry),/restored Inkwood bridge/);
+  await pool.query("update ih2.bridge set contributed=3,phase='open',grandfathered=true where id=1");
+  await store.savePosition('aster',fork);
+  await store.savePosition('bea',{room:'quay',position:STEPS.point});
+  app=createTownServer({pool,secret:'isolated-quay-walk-synthetic-signing-key',port:0});
+  const origin='http://127.0.0.1:'+await app.listen();
+  const request=(path:string,body:unknown,cookie='')=>fetch(origin+'/api/town/'+path,{
+   method:'POST',headers:{Origin:origin,'X-IH2-Schema':TOWN_SCHEMA,'Content-Type':'application/json',Cookie:cookie},body:JSON.stringify(body),
+  });
+  const login=async(fixtureId:string)=>(await request('login',{fixtureId})).headers.get('set-cookie')!.split(';')[0];
+  const a=await login('aster'),b=await login('bea');
+  assert.equal((await request('movement',{...entry,position:TIDE_MARKS.lamp.point},a)).status,409);
+  assert.equal((await request('movement',entry,a)).status,200);
+  assert.deepEqual((await store.snapshot('aster')).position,entry);
+  assert.equal((await request('movement',fork,a)).status,409);
+  assert.equal((await request('movement',fork,b)).status,200);
+  assert.deepEqual((await store.snapshot('bea')).position,fork);
+  const before=(await store.snapshot('aster')).workshop;
+  let expectedRevision=before.revision;
+  const dto=(mark:string)=>({id:randomUUID(),kind:'quay-mark',mark,expectedRevision,expectedPlayerId:'aster'});
+  assert.equal((await store.execute('aster',dto('lamp'),entry)).ok,false);
+  assert.equal((await store.execute('aster',dto('wall'),fork)).ok,false);
+  assert.equal((await store.execute('aster',dto('chart'),entry)).ok,false);
+  for(const mark of ['rope','lamp','wall'] as const){
+   const feet={room:'quay',position:TIDE_MARKS[mark].point} as const;
+   assert.equal((await store.execute('aster',{...dto(mark),expectedPlayerId:'bea'},feet)).ok,false);
+   const one=dto(mark),two=dto(mark);
+   const attempts=await Promise.all([one,two].map(c=>store.execute('aster',c,feet)));
+   assert.equal(attempts.filter(x=>x.ok).length,1);
+   const replay=await store.execute('aster',attempts[0].ok?one:two,feet);
+   assert.equal(replay.replayed,true);
+   assert.equal(replay.ok,true);
+   expectedRevision++;
+   assert.equal((await store.execute('aster',dto(mark),feet)).ok,false);
+  }
+  const after=await new TownStore(pool).snapshot('aster');
+  assert.deepEqual(tideMarks(after.quest.awarded),MARKS);
+  assert.deepEqual(tideMarks((await store.snapshot('bea')).quest.awarded),[]);
+  assert.equal(after.workshop.revision,expectedRevision);
+  assert.deepEqual(after.workshop.inventory,before.inventory);
+  assert.deepEqual(after.workshop.job,before.job);
+ }finally{await app?.close();await pool.end();}
+});

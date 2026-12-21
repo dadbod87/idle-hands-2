@@ -7,6 +7,10 @@ export const meetings={
   {id:'cafe',place:'the café',line:'Meet me at the café? I’ve booked a table for two and a radish.'},
   {id:'bridge',place:'the bridge committee',line:'Meet me at the bridge committee? We can cross that meeting when we get to it.'},
  ],
+ quay:[
+  {id:'quay-lamp',place:'the lamp shop',line:'Meet me under Iona’s lamp? We can wave to the soup.'},
+  {id:'quay-rope',place:'the striped mooring',line:'Meet me by the green stripe? The crab has saved us a spot.'},
+ ],
  mossbank:[
   {id:'mossbank-mill',place:'the sawmill',line:'Meet me at the sawmill? I think Wren saw us coming.'},
   {id:'mossbank-flume',place:'the flume landing',line:'Meet me at the flume landing? Bring your second-best socks.'},
@@ -24,6 +28,7 @@ export function meetingFor(entry:NearbyMessage,room:string,now:number){
 
 const meetingPlaces={
  square:'Meet me in the town square?',
+ quay:'Meet me at Bellwether Quay?',
  mossbank:'Meet me at Mossbank?',
  'hidden-valley':'Meet me in Hidden Valley?',
 };

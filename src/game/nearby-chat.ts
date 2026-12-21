@@ -1,7 +1,7 @@
 import {z} from 'zod';
 import type {Point} from './world.ts';
 
-export const CHAT_ROOMS=['square','mossbank','hidden-valley'] as const;
+export const CHAT_ROOMS=['square','quay','mossbank','hidden-valley'] as const;
 export const CHAT_MAX_LENGTH=180;
 export const CHAT_HISTORY_LIMIT=40;
 export const CHAT_HISTORY_MS=30*60_000;
@@ -28,7 +28,7 @@ export const nearbyChatMessageSchema=z.object({
 }).strict();
 export type NearbyMessage=z.infer<typeof nearbyChatMessageSchema>;
 export function chatRoom(room:unknown):room is ChatRoom{
- return room==='square'||room==='mossbank'||room==='hidden-valley';
+ return room==='square'||room==='mossbank'||room==='quay'||room==='hidden-valley';
 }
 export function canHearChat(sender:{room:string;position:Point},listener:{room:string;position:Point}){
  return chatRoom(sender.room)&&sender.room===listener.room&&

@@ -1,3 +1,4 @@
+import {QUAY_ENTRY} from './quay.ts';
 import {hollowVerge} from './hollow-verge.ts';
 import {picnicStop,pavilion} from './pond-pavilion.ts';
 import {insideStall} from './walk-in.ts';
@@ -22,7 +23,7 @@ import { SHARED_FIRST_AID_STOPS,TILE,practiceRoom,worlds, canStand, clearSegment
 import { LODGING_BEDSIDE, LODGING_FRONT, squareWithLodging } from './lodging.ts';
 
 export type SavedPosition = { version: 1; room: Room; position: Point };
-const spawn: Record<Room, Point> = {[MOONPOOL]:CAVE_START,[BRIAR_HOLLOW]:HOLLOW_START,'pumpworks-depths':START,'pumpworks-sluice':LOWER_START, 'hidden-valley':VALLEY_ENTRY, mossbank:MOSSBANK_ENTRY, pumpworks:PUMPWORKS_ENTRY, glasshouse:GLASSHOUSE_ENTRY, lodging:LODGING_BEDSIDE, neighborhood:{x:31.5,y:2.5}, square: { x: 24, y: 25 }, workshop: { x: 9, y: 11 }, home: {x:9,y:11}, 'home-expanded': {x:9,y:11},trail:{x:9,y:22},garden:{x:9,y:14} };
+const spawn: Record<Room, Point> = {[MOONPOOL]:CAVE_START,[BRIAR_HOLLOW]:HOLLOW_START,'pumpworks-depths':START,'pumpworks-sluice':LOWER_START, 'hidden-valley':VALLEY_ENTRY, quay:QUAY_ENTRY, mossbank:MOSSBANK_ENTRY, pumpworks:PUMPWORKS_ENTRY, glasshouse:GLASSHOUSE_ENTRY, lodging:LODGING_BEDSIDE, neighborhood:{x:31.5,y:2.5}, square: { x: 24, y: 25 }, workshop: { x: 9, y: 11 }, home: {x:9,y:11}, 'home-expanded': {x:9,y:11},trail:{x:9,y:22},garden:{x:9,y:14} };
 const frame=NATURALIST_KEEPSAKE.frame;
 const keepsakeStop:Stop={
  id:'home-keepsake',name:NATURALIST_KEEPSAKE.name,text:NATURALIST_KEEPSAKE.story,
@@ -203,7 +204,7 @@ export class Session {
     // The conductor addresses the entire floor, including the far boards.
     if(stop.id===picnicStop.id)return this.room==='square'&&insideStall(pavilion,this.position);
     if (Math.hypot(this.position.x-stop.point.x,this.position.y-stop.point.y)>1.25) return false;
-    const needsClearSight=this.extraSquareStops?.includes(stop)||stop.id==='lodging-door';
+    const needsClearSight=this.room==='quay'||stop.id==='mossbank-quay'||this.extraSquareStops?.includes(stop)||stop.id==='lodging-door';
     return !needsClearSight||clearSegment(this.room,this.position,stop.point,this.roomGeometry());
   }
   shareMeadowApproach(id:string,peers:Parameters<typeof meadowArrival>[1]){

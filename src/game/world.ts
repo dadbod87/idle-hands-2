@@ -1,3 +1,4 @@
+import {QUAY_WORLD} from './quay.ts';
 import {picnicStop} from './pond-pavilion.ts';
 import {RUG_COUNTER} from './market-shelter.ts';
 import {CAVE,MOONPOOL} from './moonpool.ts';
@@ -15,7 +16,7 @@ import {SURVEY_IDS,SURVEYS} from './fieldwork.ts';
 import {TOWN_PEOPLE} from './town-people.ts';
 import {GLASSHOUSE_ENTRY,GLASSHOUSE_FRONT,GLASSHOUSE_ROOM} from './glasshouse-room.ts';
 import {LODGING_ROOM} from './lodging.ts';
-export type Room = typeof MOONPOOL | typeof BRIAR_HOLLOW | LowerRoom | 'square' | 'workshop' | 'home' | 'home-expanded' | 'trail' | 'garden' | 'neighborhood' | 'lodging' | 'glasshouse' | 'pumpworks' | 'mossbank' | 'hidden-valley';
+export type Room = typeof MOONPOOL | typeof BRIAR_HOLLOW | LowerRoom | 'square' | 'workshop' | 'home' | 'home-expanded' | 'trail' | 'garden' | 'neighborhood' | 'lodging' | 'glasshouse' | 'pumpworks' | 'mossbank' | 'hidden-valley' | 'quay';
 export const practiceRoom=(room:Room)=>room===MOONPOOL||room==='lodging'||room==='pumpworks'||room==='hidden-valley'||isLowerRoom(room);
 export type Point = { x: number; y: number };
 export type Stop = { id: string; name: string; point: Point; standAt?: Point; text: string; transition?: Room; arrival?: Point; doorArea?: [number, number, number, number] };
@@ -33,6 +34,7 @@ export const worlds: Record<Room, World> = {
   ...LOWER_WORLDS,
   [BRIAR_HOLLOW]:HOLLOW_WORLD,
   [MOONPOOL]:CAVE,
+  quay:QUAY_WORLD,
   mossbank:MOSSBANK_ROOM,
   'hidden-valley':HIDDEN_VALLEY_ROOM,
   pumpworks:PUMPWORKS_ROOM,

@@ -19,7 +19,7 @@ type ChatHost={
  wave:(gesture:Gesture)=>Promise<void>;
  walkToMeeting:(id:string)=>boolean;
 };
-const ROOM_NAMES={square:'Town square',mossbank:'Mossbank', 'hidden-valley':'Hidden Valley'};
+const ROOM_NAMES={square:'Town square',mossbank:'Mossbank',quay:'Bellwether Quay', 'hidden-valley':'Hidden Valley'};
 const MUTE_LIMIT=24;
 const muteKey=(resident:string)=>'ih2:practice-chat-mutes:v1:'+resident;
 function readMutedSpeakers(resident:string){

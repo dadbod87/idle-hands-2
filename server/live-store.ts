@@ -1,3 +1,4 @@
+import {MARKS,TIDE_AWARDS,TIDE_MARKS} from '../src/game/quay.ts';
 import type {BorderFinish} from '../src/game/garden-fence.ts';
 import {lowerRecoverySchema,type LowerRecovery} from '../src/game/lower-recovery.ts';
 import type {BriarVariant} from '../src/game/briar-hollow.ts';
@@ -131,6 +132,9 @@ const marketRibbonCommandSchema=z.object({
  ...base,kind:z.literal('claim-makers-ribbon'),expectedPlayerId:z.string().min(1).max(32),
 }).strict();
 const valleyGraftCommandSchema=z.object({...base,kind:z.literal('valley-graft'),variety:z.enum(GRAFT_IDS)}).strict();
+const quayCommandSchema=z.object({
+ ...base,kind:z.literal('quay-mark'),mark:z.enum(MARKS),expectedPlayerId:idSchema,
+}).strict();
 const mossbankCommandSchema=z.object({
  ...base,
  kind:z.literal('mossbank-survey'),action:z.enum(SURVEY_ACTIONS),
@@ -259,8 +263,8 @@ export class TownStore {
   async savePosition(id: string, position: TownPosition): Promise<void> {
     // The only durable first-aid arrival is the field transaction that settles defeat.
     if (position.room==='lodging'||!(positionContextValid(position)&&(position.room==='neighborhood'?canStand(position.room,position.position,housingWorld((await this.pool.query('select id::text,plan_id as "planId" from ih2.plots')).rows,position.districtId!)):validPosition(position)))) throw new Error('Invalid server-validated position.');
-    if((position.room==='trail'||position.room==='mossbank'||position.room===BRIAR_HOLLOW)&&(await this.snapshot(id)).bridge.phase!=='open'){
-      if(position.room==='mossbank')throw new MossbankClosed('The restored Inkwood bridge leads to Mossbank.');
+    if((position.room==='trail'||position.room==='mossbank'||position.room==='quay'||position.room===BRIAR_HOLLOW)&&(await this.snapshot(id)).bridge.phase!=='open'){
+      if(position.room==='mossbank'||position.room==='quay')throw new MossbankClosed('The restored Inkwood bridge leads to Mossbank.');
       throw new Error('The trail is not open.');
     }
     if(position.room==='hidden-valley'){
@@ -746,6 +750,29 @@ export class TownStore {
             const message=VALLEY_GRAFTS[order.data.variety].name+' graft saved. Mabel has optimistically filed the inspection.';
             state={...state,revision:state.revision+1,observedAt:now,lastMessage:message};
             result={ok:true,message,revision:state.revision};
+          }
+        }
+      }
+      else if(cmd.kind==='quay-mark'){
+        const submitted=quayCommandSchema.safeParse(raw);
+        if(!submitted.success||submitted.data.expectedPlayerId!==id)reject('Reopen this tide mark for the current resident.');
+        else{
+          const {mark}=submitted.data,stop=TIDE_MARKS[mark];
+          if(!near(position,'quay',stop.id)||!clearSegment('quay',position.position,stop.point))
+            reject('Walk up to the tide mark first.');
+          else{
+            // The resident row and revision are locked by the surrounding
+            // command. A repeat must never move the workshop clock or pay out.
+            const saved=await client.query(
+              'insert into ih2.quest_awards(player_id,quest_id,content_version) values($1,$2,1) on conflict do nothing returning quest_id',
+              [id,TIDE_AWARDS[mark]],
+            );
+            if(!saved.rowCount)reject('That tide mark is already in your Journal.');
+            else{
+              const message=stop.name+' recorded in your Journal.';
+              state={...state,revision:state.revision+1,observedAt:now,lastMessage:message};
+              result={ok:true,message,revision:state.revision,publicChanged:false};
+            }
           }
         }
       }

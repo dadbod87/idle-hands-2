@@ -1,3 +1,4 @@
+import type {Mark} from '../game/quay.ts';
 import type {BorderFinish} from '../game/garden-fence.ts';
 import {readOutfits,type Dress} from '../game/traveler-style.ts';
 import {readLights,type LanternLook} from '../game/lantern-look.ts';
@@ -517,6 +518,9 @@ export class TownClient {
   return result;
  }
 
+ recordTideMark(mark:Mark,expectedPlayerId:string,expectedRevision:number,present:()=>boolean){
+  return this.workshopOutcome(this.command({kind:'quay-mark',mark,expectedPlayerId,expectedRevision},present));
+ }
  saveMossbankSurvey(action:SurveyAction,expectedRevision:number,present:()=>boolean){
   return this.workshopOutcome(this.command({kind:'mossbank-survey',action,expectedRevision},present));
  }

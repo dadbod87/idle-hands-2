@@ -45,7 +45,7 @@ import {FIRST_AID_CHECKPOINT,sharedFieldInputSchema,type FieldRecoveryCheckpoint
 import {GlasshouseClosed,MossbankClosed,HiddenValleyClosed,TownStore,isHome,canonicalHomePosition,type TownPlot,type TownSnapshot,type TownPosition} from './live-store.ts';
 import {canStand,clearSegment,routeTo,SHARED_FIRST_AID_STOPS,worlds} from '../src/game/world.ts';
 const DEFAULT_FIXTURES=[{id:'aster',name:'Aster'},{id:'bea',name:'Bea'},{id:'casey',name:'Casey'}];
-const positionSchema=z.object({room:z.enum(['square','workshop','home','home-expanded','trail','garden','neighborhood','glasshouse','mossbank','hidden-valley','pumpworks','lodging',BRIAR_HOLLOW,...LOWER_ROOMS]),districtId:z.string().regex(/^[1-9][0-9]{0,17}$/).optional(),homePlotId:z.string().regex(/^[1-9][0-9]{0,17}$/).optional(),position:z.object({x:z.number().finite(),y:z.number().finite()}).strict()}).strict().refine(positionContextValid);
+const positionSchema=z.object({room:z.enum(['square','workshop','home','home-expanded','trail','garden','neighborhood','glasshouse','mossbank','quay','hidden-valley','pumpworks','lodging',BRIAR_HOLLOW,...LOWER_ROOMS]),districtId:z.string().regex(/^[1-9][0-9]{0,17}$/).optional(),homePlotId:z.string().regex(/^[1-9][0-9]{0,17}$/).optional(),position:z.object({x:z.number().finite(),y:z.number().finite()}).strict()}).strict().refine(positionContextValid);
 import {companyArrival,type Company} from './company.ts';
 const waveSchema=z.object({gesture:z.enum(otherGestures).optional()}).strict();
 function json(res:ServerResponse,status:number,data:unknown){res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(JSON.stringify(data));}
@@ -156,7 +156,7 @@ export function createTownServer(options:{pool:Pool;secret:string;company?:Compa
   for(const item of connections){
    const own=residents.get(item.id);if(!own)continue;
    const others=[...residents].filter(([id,entry])=>id!==item.id&&active.has(id)&&
-    ((['square','trail','neighborhood','glasshouse','mossbank','hidden-valley'].includes(entry.value.room)&&entry.value.room===own.value.room&&
+    ((['square','trail','neighborhood','glasshouse','mossbank','quay','hidden-valley'].includes(entry.value.room)&&entry.value.room===own.value.room&&
     (entry.value.room!=='neighborhood'||entry.value.districtId===own.value.districtId))||
      isHome(entry.value.room)&&entry.value.room===own.value.room&&entry.value.homePlotId===own.value.homePlotId))
     .map(([id,entry])=>{
@@ -553,7 +553,7 @@ export function createTownServer(options:{pool:Pool;secret:string;company?:Compa
      const room=residents.get(id)?.value.room;
      const active=waveRoom(room)?[...connections].filter(item=>item.stream.check()&&residents.get(item.id)?.value.room===room):[];
      if(!active.some(item=>item.id===id)||!active.some(item=>item.id!==id))
-      return json(res,409,{message:room==='mossbank'?'A wave needs another resident in Mossbank.':room==='hidden-valley'?'A wave needs another resident in Hidden Valley.':'A wave needs another resident in the square.'});
+      return json(res,409,{message:room==='quay'?'A wave needs another resident at Bellwether Quay.':room==='mossbank'?'A wave needs another resident in Mossbank.':room==='hidden-valley'?'A wave needs another resident in Hidden Valley.':'A wave needs another resident in the square.'});
      if(!rate(id,'wave',1,WAVE_COOLDOWN_MS))return json(res,429,{message:'Give your waving arm a moment.'});
      const waveUntil=at+WAVE_VISIBLE_MS;
      waves.set(id,gesture?{waveUntil,gesture}:{waveUntil});dirty=true;
@@ -596,7 +596,7 @@ export function createTownServer(options:{pool:Pool;secret:string;company?:Compa
     }
     return await withPresence(async()=>{
     if(session.expires<=now())return json(res,401,{message:'Your practice session expired.'});
-    const previous=current.value,elapsed=Math.max(0,(now()-current.at)/1000);const credit=Math.min(2,current.credit+elapsed*5);const geometry=next.room==='neighborhood'?housingWorld([...homes.values()],next.districtId!):(isFieldRoute(next.room)||next.room==='lodging'||next.room==='hidden-valley')?worlds[next.room]:undefined;let spent=0,valid=canStand(next.room,next.position,geometry)&&((next.room!=='trail'&&next.room!=='mossbank')||bridgeOpen)&&(!isHome(next.room)||next.homePlotId===previous.homePlotId&&!!homes.get(next.homePlotId!)&&next.room===(homes.get(next.homePlotId!)!.level===2?'home-expanded':'home'));
+    const previous=current.value,elapsed=Math.max(0,(now()-current.at)/1000);const credit=Math.min(2,current.credit+elapsed*5);const geometry=next.room==='neighborhood'?housingWorld([...homes.values()],next.districtId!):(isFieldRoute(next.room)||next.room==='lodging'||next.room==='hidden-valley')?worlds[next.room]:undefined;let spent=0,valid=canStand(next.room,next.position,geometry)&&((next.room!=='trail'&&next.room!=='mossbank'&&next.room!=='quay')||bridgeOpen)&&(!isHome(next.room)||next.homePlotId===previous.homePlotId&&!!homes.get(next.homePlotId!)&&next.room===(homes.get(next.homePlotId!)!.level===2?'home-expanded':'home'));
     const usesValley=next.room!==previous.room&&(next.room==='hidden-valley'||previous.room==='hidden-valley');
     const usesBriar=next.room!==previous.room&&(next.room===BRIAR_HOLLOW||previous.room===BRIAR_HOLLOW);
     let crossingPortal:typeof DEPTHS_HATCH|undefined;
@@ -607,7 +607,7 @@ export function createTownServer(options:{pool:Pool;secret:string;company?:Compa
        previous.room==='mossbank'&&next.room==='hidden-valley'?[MOSSBANK_VALLEY_ROAD]:worlds[previous.room].stops;
      const portal=portals.find(s=>(isHome(previous.room)?s.id==='home-door':s.transition===next.room)&&Math.hypot(previous.position.x-s.point.x,previous.position.y-s.point.y)<=1.9);
      crossingPortal=portal;
-     if(portal&&(isLowerRoom(previous.room)||isLowerRoom(next.room)||previous.room==='lodging'||usesValley||usesBriar)&&
+     if(portal&&(isLowerRoom(previous.room)||isLowerRoom(next.room)||previous.room==='lodging'||usesValley||usesBriar||previous.room==='quay'||next.room==='quay')&&
        !clearSegment(previous.room,previous.position,portal.point,worlds[previous.room]))valid=false;
      const expected=isHome(previous.room)?exitForHome(previous):portal?.arrival?{room:portal.transition,position:portal.arrival,districtId:undefined}:null;
      valid=valid&&!!portal&&!!expected&&expected.room===next.room&&expected.districtId===next.districtId&&Math.hypot(next.position.x-expected.position.x,next.position.y-expected.position.y)<.05;
@@ -618,7 +618,7 @@ export function createTownServer(options:{pool:Pool;secret:string;company?:Compa
     const crossing=next.room!==previous.room;
     const fieldExit=crossing&&previous.room==='pumpworks';
     const usesDepths=crossing&&(isLowerRoom(previous.room)||isLowerRoom(next.room));
-    const gatedEntry=crossing&&(next.room==='glasshouse'||next.room==='mossbank'||next.room==='pumpworks'||fieldExit||usesDepths||usesValley||usesBriar||previous.room==='lodging');
+    const gatedEntry=crossing&&(next.room==='quay'||next.room==='glasshouse'||next.room==='mossbank'||next.room==='pumpworks'||fieldExit||usesDepths||usesValley||usesBriar||previous.room==='lodging');
     if(fieldExit){
      try{await field.leave(id,now());}catch(error){fieldFailure(id);throw error;}
     }

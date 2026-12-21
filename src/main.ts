@@ -1,3 +1,4 @@
+import {lunchBreak} from './ui/lunch-break.ts';
 import {BEACH,markAt,onSignalBeach,ownsQuayPrint,QUAY_ROAD,STEPS,TIDE_MARKS,tideMarks,type Mark} from './game/quay.ts';
 import {inspectTide,tideEntry,quayRoad} from './ui/tide-walk.ts';
 import {shepherd,befriend} from './game/bell-companion.ts';
@@ -2043,11 +2044,16 @@ function showWorkshopDecor(journal:boolean){
   walk:()=>goNamedDestination('workshop','bench'),skills:()=>workshop.state.skills,
   changed:()=>{refreshMoonpool();wakeRender();music.cue('craft');}},journal);
 }
-const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,rugs:townMode?undefined:rugs,
+function playLunch(atBeach:boolean){
+ lunchBreak({body,open:openPanel,note:n=>scene.onShoreNote?.(n),
+  returnLabel:atBeach?'Back to the beach':'Back to the bench',
+  back:atBeach?closePanel:()=>workshop.showBench()});
+}
+const workshop=new WorkshopUI({lunch:()=>playLunch(false),seedRoute:gardenSeedRoute,rugs:townMode?undefined:rugs,
  alderBag:()=>town?.snapshot?.alderJoinery?{state:town.snapshot.alderJoinery,installed:town.snapshot.plot?.birdBox===true}:undefined,
  alderRack:walkToAlderRack,birdBox:arrangeAlderBirdBox,
  quayTrip:()=>town?.snapshot?.bridge.phase==='open'&&tideMarks(town.snapshot.quest.awarded).length<3?{
-  text:'A safe walk to the sea. Help Iona light the lamp while your job runs.',
+  text:'Light Iona’s lamp for a print · '+tideMarks(town.snapshot.quest.awarded).length+'/3 tide marks.',
   label:'Walk to Bellwether Quay',
   walk:()=>goNamedDestination('quay',null),
  }:undefined,
@@ -2695,7 +2701,7 @@ function placeArrival(stop:Stop){
  }
  if(stop.id===LOWER_RECOVERY_STOP){feedback.textContent='At your pickup. Choose Recover '+recoveryName(currentLowerRecovery()?.item??'oatcake')+'.';return;}
  stop=resolvedStop(stop);if(stop.id==='home-door'&&stop.transition==='neighborhood'){feedback.textContent='At the front door. Choose Enter street.';return;}
- if(stop.id===BEACH.id&&session.room==='quay'){activate(stop);return;}
+ if(stop.id===BEACH.id&&session.room==='quay'){shoreWelcome();return;}
  if(stop.id==='lodging-door'){feedback.textContent='At the boarding house. Choose Enter lodging.';return;}
  if(stop.id==='lodging-exit'){feedback.textContent='At the door. Choose Step outside.';return;}
  if(stop.id==='depths-spillway'&&town?.depthsView&&!town.depthsView.progress.collectorCleared){
@@ -3578,7 +3584,7 @@ scene.onFloat=(cast,ready)=>{
  };
  goNamedDestination('square',post.id,open);
 };
-function walkToBeach(){goNamedDestination('quay',BEACH.id);}
+function walkToBeach(){goNamedDestination('quay',BEACH.id,shoreWelcome);}
 function walkToTide(mark:Mark){goNamedDestination('quay',TIDE_MARKS[mark].id);}
 function openTide(mark:Mark){
  if(!town?.snapshot)return;
@@ -3608,11 +3614,15 @@ function openTide(mark:Mark){
   },
  });
 }
+function shoreWelcome(){
+ const lit=ownsQuayPrint(town?.snapshot?.quest.awarded);
+ if(lit)scene.ringShore();
+ feedback.textContent=lit?'Three bells! Play Lunch break or exchange waves here to call a seal.':'Light Iona’s lamp to hear the bells. Exchange waves here with a friend to call a seal.';
+}
 function activate(stop: Stop,hook?:NonNullable<RiverSurvey['cast']>) {
  if(session.room==='quay'&&stop.id===BEACH.id){
-  const lit=tideMarks(town?.snapshot?.quest.awarded).length===3;
-  if(lit)scene.ringShore();
-  feedback.textContent=(lit?'Three bells answer. ':'Light Iona’s lamp to hear the bells. ')+'Exchange waves here with a friend to call a seal.';
+  if(ownsQuayPrint(town?.snapshot?.quest.awarded))playLunch(true);
+  else shoreWelcome();
   return;
  }
  if(session.room==='quay'){const mark=markAt(stop.id);if(mark){openTide(mark);return;}}
@@ -4650,7 +4660,8 @@ scene.onFrame = () => {
     }
     const claimLabel=claim?lowerChestAction(claim,!!chestClaimed):undefined;
     const depthsAction=stop?lowerTransitionLabel(stop)??claimLabel??bellAction??trayAction??(stop.id===LANDING_BENCH.id?'Rest at lamplit bench':undefined):undefined;
-    const homeAction=stop?.id===INKWOOD_BRIAR_PATH.id?(town?'Enter Briar Hollow':'Inspect Briar Hollow'):
+    const homeAction=stop?.id===BEACH.id&&ownsQuayPrint(town?.snapshot?.quest.awarded)?'Lunch break':
+     stop?.id===INKWOOD_BRIAR_PATH.id?(town?'Enter Briar Hollow':'Inspect Briar Hollow'):
      stop?.id===CAVE_EXIT.id||stop?.id===HOLLOW_EXIT.id?'Return to Inkwood':
      stop?.id===BRIAR_PRACTICE_POST.id?briarPostAction():
      stop?.id===MOSSWARD_POST.id?(mosswardReady?'Start Mossward drill':'Inspect Mossward post'):

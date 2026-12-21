@@ -58,7 +58,7 @@ export type RemoteWorkshopAdapter={hasSnapshot?:()=>boolean;ownsFirstPressing?:(
 type StarterDestination=typeof RESOURCE_IDS[number]|'bench';
 type WorkshopTrip={text:string;label:string;walk:()=>void};
 type MaterialRoute={depot:(resource:typeof RESOURCE_IDS[number],arrive:VoidFunction)=>void;bench:VoidFunction;furnishing?:(target:FurnishingRoute,recipe:RecipeId)=>void};
-type PanelHost={parcelBench?:VoidFunction;parcelJournal?:VoidFunction;rugs?:RugControls;orchardFirst?:{read:()=>boolean;set:(value:boolean)=>boolean};alderBag?:()=>AlderBag|undefined;alderRack?:()=>void;birdBox?:()=>void;quayTrip?:()=>WorkshopTrip|undefined;marketTrip?:(recipe:RecipeId)=>WorkshopTrip|undefined;seedRoute?:(crop:CropId)=>{label:string;open:()=>void};benchAccess?:{at:()=>boolean;label:()=>string;walk:VoidFunction;directReturn?:()=>boolean};materialRoute?:MaterialRoute;supplyFavors?:()=>{open:VoidFunction;waiting:boolean}|undefined;nearbyChat?:()=>VoidFunction|undefined;fieldGear?:()=>HTMLElement[]|undefined;paperDoll?:()=>PaperDollView;fieldJournal?:(body:HTMLElement)=>void;inkmint?:()=>{state:Inkmint;tray:()=>void;pottery:()=>void;home?:()=>void}|undefined;nurseryPlant?:()=>{plant:GlasshousePlant;striped?:boolean;walk?:()=>void}|undefined;townHeadwear?:()=>TownHeadwear|undefined;readyWork?:(ready:boolean)=>void;recentFieldNotes?:()=>readonly FieldNote[];river?:{read:()=>RiverSurvey|null;walk:()=>void};savedMarigold?:(earned:boolean)=>void;prints?:{visit:VoidFunction;earned:()=>WorkshopPrint[];selected:()=>WorkshopPrint|null;choose:(print:WorkshopPrint|null)=>boolean};wardrobe?:()=>{label:string;open:()=>void};orchard?:()=>OrchardPantry|null|undefined;orchardWalk?:()=>void;walkToOrchardBranch?:(branch:BranchId)=>void;cafeParcels?:()=>void;cue?:(cue:WorldCue)=>void;outings?:()=>void;pondWatch?:()=>void;pondTrip?:()=>WorkshopTrip|undefined;woodlandTrip?:()=>WorkshopTrip|undefined;owner?:()=>string;rig?:()=>string;open:(heading:string)=>void;body:HTMLElement;feedback:(message:string)=>void;inside:()=>boolean;changed:()=>void;teaching?:()=>void;discoveries?:()=>void;returns?:()=>void;home?:()=>void;homeAvailable?:()=>boolean;yard?:()=>((id:PropId)=>void)|undefined;objective?:()=>{title:string;detail:string;complete?:boolean};commission?:()=>void;finishing?:()=>void;carpentry?:()=>void;garden?:()=>void;atStation?:(id:'bench'|'garden-beds')=>boolean;walkToPlanter?:(arrive:()=>void)=>void;walkToWorkshop?:()=>void;walkToStarter?:(destination:StarterDestination)=>void;walkToStudy?:(id:SurveyId)=>void;walkToCafe?:()=>void;walkToAllotment?:()=>void;kitUse?:()=>string};
+type PanelHost={lunch?:VoidFunction;parcelBench?:VoidFunction;parcelJournal?:VoidFunction;rugs?:RugControls;orchardFirst?:{read:()=>boolean;set:(value:boolean)=>boolean};alderBag?:()=>AlderBag|undefined;alderRack?:()=>void;birdBox?:()=>void;quayTrip?:()=>WorkshopTrip|undefined;marketTrip?:(recipe:RecipeId)=>WorkshopTrip|undefined;seedRoute?:(crop:CropId)=>{label:string;open:()=>void};benchAccess?:{at:()=>boolean;label:()=>string;walk:VoidFunction;directReturn?:()=>boolean};materialRoute?:MaterialRoute;supplyFavors?:()=>{open:VoidFunction;waiting:boolean}|undefined;nearbyChat?:()=>VoidFunction|undefined;fieldGear?:()=>HTMLElement[]|undefined;paperDoll?:()=>PaperDollView;fieldJournal?:(body:HTMLElement)=>void;inkmint?:()=>{state:Inkmint;tray:()=>void;pottery:()=>void;home?:()=>void}|undefined;nurseryPlant?:()=>{plant:GlasshousePlant;striped?:boolean;walk?:()=>void}|undefined;townHeadwear?:()=>TownHeadwear|undefined;readyWork?:(ready:boolean)=>void;recentFieldNotes?:()=>readonly FieldNote[];river?:{read:()=>RiverSurvey|null;walk:()=>void};savedMarigold?:(earned:boolean)=>void;prints?:{visit:VoidFunction;earned:()=>WorkshopPrint[];selected:()=>WorkshopPrint|null;choose:(print:WorkshopPrint|null)=>boolean};wardrobe?:()=>{label:string;open:()=>void};orchard?:()=>OrchardPantry|null|undefined;orchardWalk?:()=>void;walkToOrchardBranch?:(branch:BranchId)=>void;cafeParcels?:()=>void;cue?:(cue:WorldCue)=>void;outings?:()=>void;pondWatch?:()=>void;pondTrip?:()=>WorkshopTrip|undefined;woodlandTrip?:()=>WorkshopTrip|undefined;owner?:()=>string;rig?:()=>string;open:(heading:string)=>void;body:HTMLElement;feedback:(message:string)=>void;inside:()=>boolean;changed:()=>void;teaching?:()=>void;discoveries?:()=>void;returns?:()=>void;home?:()=>void;homeAvailable?:()=>boolean;yard?:()=>((id:PropId)=>void)|undefined;objective?:()=>{title:string;detail:string;complete?:boolean};commission?:()=>void;finishing?:()=>void;carpentry?:()=>void;garden?:()=>void;atStation?:(id:'bench'|'garden-beds')=>boolean;walkToPlanter?:(arrive:()=>void)=>void;walkToWorkshop?:()=>void;walkToStarter?:(destination:StarterDestination)=>void;walkToStudy?:(id:SurveyId)=>void;walkToCafe?:()=>void;walkToAllotment?:()=>void;kitUse?:()=>string};
 export type WorkshopCommandResult={ok:boolean;message:string;state:WorkshopState;retry:boolean};
 export class WorkshopUI {
  state:WorkshopState;
@@ -1248,7 +1248,8 @@ export class WorkshopUI {
   // Keep a focused outing stable during the last seconds of a job.
   if(outing&&!pending&&!outing.contains(document.activeElement)){
    const trips: WorkshopTrip[] = [];
-   if(savedJob&&(this.remote||this.saved)&&hasTime&&atBench){
+   const canLeave=!!savedJob&&!!(this.remote||this.saved)&&hasTime&&atBench;
+   if(canLeave&&savedJob){
     const study=SURVEY_IDS.find(id=>!this.state.sketches.includes(id));
     const garden=this.state.garden;
     const walkToStudy=this.host.walkToStudy,walkToAllotment=this.host.walkToAllotment;
@@ -1260,8 +1261,6 @@ export class WorkshopUI {
     if(walkToAllotment&&garden.observedAt<=now&&garden.beds.some((bed,index)=>bed&&gardenBedView(garden,index,bed.crop,now).phase==='ready')){
      trips.push({text:'A crop is ready in your allotment.',label:'Walk to your allotment',walk:walkToAllotment});
     }
-    const coast=this.host.quayTrip?.();
-    if(coast)trips.splice(Math.min(1,trips.length),0,coast);
     const pond=this.host.pondTrip?.();
     if(pond)trips.push(pond);
     if(this.host.river&&riverState&&riverState.recorded.length<RIVER_SPOT_IDS.length){
@@ -1279,17 +1278,25 @@ export class WorkshopUI {
      if(woodland)trips.push(woodland);
     }
    }
+   const coast=canLeave?this.host.quayTrip?.():undefined;
    const [trip,alternate]=trips;
-   const signature=JSON.stringify(trips.slice(0,2).map(({label,text})=>[label,text]));
+   const lunch=canLeave?this.host.lunch:undefined;
+   const signature=JSON.stringify([!!lunch,coast?.text,...trips.slice(0,2).map(({label,text})=>[label,text])]);
    if(outing.dataset.suggestions!==signature){
     outing.dataset.suggestions=signature;
     const expanded=outing.querySelector('details')?.open===true;
     outing.replaceChildren();
-    outing.hidden=!trip;
-    if(trip){
+    outing.hidden=!trip&&!lunch&&!coast;
+    if(trip||coast){
      const heading=document.createElement('h3');
      heading.textContent='A short trip outside';
-     outing.append(heading,this.p(trip.text),this.button(trip.label,trip.walk,'destination'));
+     outing.append(heading);
+     if(trip)outing.append(this.p(trip.text),this.button(trip.label,trip.walk,'destination'));
+     if(coast){
+      const reason=this.p(coast.text);
+      reason.className='bench-coast';
+      outing.append(reason,this.button(coast.label,coast.walk,'destination'));
+     }
      if(alternate){
       const other=document.createElement('details');
       other.open=expanded;
@@ -1298,6 +1305,11 @@ export class WorkshopUI {
       other.append(summary,this.p(alternate.text),this.button(alternate.label,alternate.walk,'destination'));
       outing.append(other);
      }
+    }
+    if(lunch){
+     const game=this.button('Lunch break · Play the seal puzzle',lunch,'destination');
+     game.dataset.lunchBreak='';
+     outing.append(game);
     }
    }
   }

@@ -250,7 +250,7 @@ async function play(){
     }else if(room==='workshop'){
      await use(p.locator('#interact'));
      await use(p.locator('[data-craft=planter]'));
-     await use(p.locator('[data-bench-outing] summary'));
+     await p.getByRole('button',{name:'Walk to Bellwether Quay',exact:true}).waitFor();
      await shot('offer');
      job=(await snapshot()).workshop.job;
      assert.equal(job.readyAt-job.startedAt,8*60*60*1000);
@@ -306,8 +306,16 @@ async function play(){
      await button('Walk to Signal beach');
     }else await button('See the light');
     await p.waitForFunction(()=>window.__pilot.snapshot().nearby==='quay-beach'&&!window.__pilot.snapshot().walking);
-    await p.waitForTimeout(1850);await shot('lit');
+    await p.waitForTimeout(1850);assert.equal(await p.locator('dialog[open]').count(),0);await shot('lit');
     if(job){
+     await use(p.locator('#interact'));
+     await p.locator('[data-swim=up]').tap();
+     await p.waitForTimeout(250);
+     await p.locator('[data-swim=left]').tap();
+     await p.locator('.lunch-break[data-done=true]').waitFor();
+     await shot('lunch');
+     await button('Back to the beach');
+     assert.deepEqual((await snapshot()).workshop.job,job);
      await use(p.locator('#journal'));
      await use(p.locator('[data-tide-entry] summary'));
      await use(p.locator('[data-tide-entry]').getByRole('button',{name:'Walk to the work bench'}));

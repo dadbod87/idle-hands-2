@@ -4,6 +4,22 @@
   "authority": "docs/idle-hands-2/README.md",
   "tasks": [
     {
+      "id": "IH2-264",
+      "title": "Trade a three-bell melody on Signal beach",
+      "status": "blocked",
+      "blocked_reason": "The separate 4568a750 duet needs two uncoached players and its own acceptance gates.",
+      "owner_branch": "design/dec21-encore",
+      "depends_on": ["IH2-243"],
+      "goal": "Let two people who answered a wave play a song together with or without sound.",
+      "acceptance": [
+        "Wait for the existing confirmed pairing. Give each player a different three-note clue.",
+        "Support a wrong note, a hint, play by number and a six-note replay.",
+        "Keep the puzzle local without shared rewards, chat or changes to the server."
+      ],
+      "exclusions": ["No payment, chart, ferry, protocol or profile change."],
+      "evidence": ["docs/evidence/IH2-264/README.md"]
+    },
+    {
       "id": "IH2-260",
       "title": "Take a safe walk to Bellwether Quay while the workshop runs",
       "status": "in_progress",

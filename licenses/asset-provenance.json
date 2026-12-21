@@ -73,6 +73,16 @@
       "modifications": "The Secretary of Seals on lunch duty."
     },
     {
+      "id": "quay-pool",
+      "path": "public/art/quay/pool.svg",
+      "sha256": "4105ee3d564a4271efbb9d400b701fa5af1ef6f04df8162ee31b92e86eda632b",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/quay/pool.svg",
+      "date": "2026-12-21",
+      "modifications": "Shallow pools edged with wrack and skipping foam."
+    },
+    {
       "id": "quay-reef",
       "path": "public/art/quay/reef.svg",
       "sha256": "a86118bc4f4180c57df152a784ed4bbeca2a08b929900c66e48cf4fd77c96844",

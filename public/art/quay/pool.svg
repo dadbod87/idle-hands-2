@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="300" height="300">
+<title>Shallow pools edged with wrack and skipping foam</title>
+<defs>
+ <linearGradient id="deep" x1="0" y1="0" x2=".32" y2="1"><stop stop-color="#5bb9a4"/><stop offset=".48" stop-color="#267c86"/><stop offset="1" stop-color="#1b536d"/></linearGradient>
+ <g id="ripples" fill="none" stroke-linecap="round">
+  <path d="M0 0q7 5 14 0 8 5 16 0m-22 6q6 4 13 0" stroke="#d8fff0" stroke-width="2" opacity=".36"/>
+  <path d="M15 11h8m-22-6h3" stroke="#104366" stroke-width="3" opacity=".3"/>
+ </g>
+ <g id="wrack" stroke-linecap="round">
+  <path d="M3 3Q1 22 13 37 6 20 10 7L6 4Q24 9 32 26 26 6 3 3M1 9Q4 26 1 44Q11 34 1 9" fill="#173f49"/>
+  <path d="M4 4q17 8 18 24Q10 16 4 4M3 2q22-3 36 12Q16 9 3 2" fill="#559569"/>
+  <path d="M4 7q13 10 16 18M7 3q12 0 24 8" fill="none" stroke="#b4cd75" stroke-width="1.7"/>
+  <circle cx="22" cy="9" r="3" fill="#da9652"/>
+  <circle cx="8" cy="19" r="2" fill="#e8b66a"/>
+ </g>
+</defs>
+<rect width="300" height="300" fill="url(#deep)"/>
+<g fill="#a0e4bd" opacity=".12">
+ <path d="M0 0h212Q103 80 78 68T0 168Z"/>
+ <path d="M300 0v108q-75 23-82 62T42 300H0q46-105 138-123T259 0Z"/>
+ <path d="M300 211q-48 1-79 89h79Z"/>
+</g>
+<g fill="none" stroke="#8bdbd0" stroke-width="2" opacity=".4">
+ <path d="M0 17Q86 0 166 10t134 2M6 242q17-44 6-99T11 0m239 296q-66-14-102-4t-78 0M297 103q-18 52-5 109t-2 88"/>
+ <circle cx="48" cy="103" r="4"/><circle cx="43" cy="95" r="2"/>
+ <circle cx="229" cy="193" r="3"/><circle cx="236" cy="186" r="4"/>
+ <circle cx="109" cy="268" r="3"/><circle cx="112" cy="261" r="2"/>
+</g>
+<use href="#ripples" x="76" y="40"/><use href="#ripples" x="192" y="23"/>
+<use href="#ripples" x="145" y="82"/><use href="#ripples" x="250" y="111"/>
+<use href="#ripples" x="18" y="149"/><use href="#ripples" x="90" y="167"/>
+<use href="#ripples" x="202" y="155"/><use href="#ripples" x="127" y="226"/>
+<use href="#ripples" x="21" y="232"/><use href="#ripples" x="200" y="260"/>
+<use href="#wrack" transform="rotate(90 150 150)"/><use href="#wrack" transform="rotate(180 150 150)"/><use href="#wrack" transform="rotate(270 150 150)"/>
+</svg>

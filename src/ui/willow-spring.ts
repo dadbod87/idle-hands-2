@@ -40,7 +40,12 @@ export function storyBookmark(h:Host){
  const entry=button('Story · The dry address',()=>openSpring(h));
  entry.setAttribute('aria-label',entry.textContent!);entry.className='spring-bookmark';
  entry.dataset.storyBookmark='';
- h.body.querySelector('.personal-tool-switch')?.after(entry);
+ const tools=h.body.querySelector('.personal-tool-switch');
+ if(!tools)return;
+ const bar=document.createElement('div');
+ bar.className='spring-tools';
+ tools.replaceWith(bar);
+ bar.append(tools,entry);
 }
 export function openSpring(h:Host){
  const {body,storage:s}=h;

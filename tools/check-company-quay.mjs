@@ -23,6 +23,7 @@ const pair=[
  ['Clove',667,375,'quay',{x:15.5,y:4.55}],
 ];
 const people=[
+ ['Laurel',360,740,'square',{x:27,y:62}],
  ['Sorrel',1280,800,'mossbank',QUAY_FORK],
  ['Teasel',320,640,'mossbank',QUAY_FORK],
  ['Bayleaf',667,375,'mossbank',QUAY_FORK],
@@ -141,7 +142,7 @@ async function play(){
     }
     await button('Close panel');
    };
-   const ready=async dest=>p.waitForFunction(id=>window.__pilot?.metrics().presentation?.presentedRoom===id&&!document.querySelector('[data-room-frame]'),dest,{timeout:20000});
+   const ready=async dest=>p.waitForFunction(id=>window.__pilot?.metrics().presentation?.presentedRoom===id&&!document.querySelector('[data-room-frame]'),dest,{timeout:room==='square'&&dest==='quay'?40000:20000});
    try{
     await p.goto(base);
     await p.locator('#begin').click();
@@ -153,7 +154,24 @@ async function play(){
     await p.waitForTimeout(450);
     await shot('start');
     let job;
-    if(room==='workshop'){
+    if(room==='square'){
+     for(const term of ['coast','Iona lamp']){
+      await use(p.locator('#places'));
+      const search=p.getByRole('searchbox');
+      await search.fill('chart');
+      assert.equal(await p.locator('[data-quay-road]:visible').count(),0);
+      await search.fill(term);
+      await shot('search');
+      await search.press('Enter');
+      await p.locator('[data-quay-road] button:focus').press('Enter');
+      if(term==='coast'){
+       await use(p.locator('#stop-assisted-walk'));
+       await p.waitForFunction(()=>!window.__pilot.snapshot().walking);
+       assert.equal((await state()).room,'square');
+      }
+     }
+     await ready('quay');
+    }else if(room==='workshop'){
      await use(p.locator('#interact'));
      await use(p.locator('[data-craft=planter]'));
      await use(p.locator('[data-bench-outing] summary'));

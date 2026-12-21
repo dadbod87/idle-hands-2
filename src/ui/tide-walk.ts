@@ -75,3 +75,12 @@ export function inspectTide(mark:Mark,h:Visit){
  });
  controls.append(record);
 }
+
+export function quayRoad(marks:readonly Mark[],walk:()=>void){
+ const road=document.createElement('section');
+ road.className='tide-entry';road.dataset.quayRoad='';
+ const progress=marks.length===MARKS.length?'Lamp lit · Wave together at Signal beach.':
+  marks.length?marks.length+' of 3 tide marks · Help Iona light the lamp.':'Find three tide marks to light Iona’s lamp.';
+ road.append(action('Walk to Bellwether Quay',walk),line('Via Inkwood and Mossbank. '+progress));
+ return road;
+}

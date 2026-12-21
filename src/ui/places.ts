@@ -140,7 +140,8 @@ export function renderPlaces(body: HTMLElement, options: {
   }
   const terms = query.split(/\s+/);
   const matches = searchable.filter(({name}) => terms.every(term => name.includes(term)));
-  const coast=trip&&terms.every(term=>'bellwether quay coast tide survey chart'.includes(term));
+  const keywords='bellwether quay coast tide survey '+(trip?.hasAttribute('data-quay-road')?'marks beach iona lamp signal':'chart');
+  const coast=trip&&terms.every(term=>keywords.includes(term));
   const count=matches.length+Number(!!coast);
   status.textContent = count === 0 ? 'No matching places here.' : count === 1 ? '1 place found' : count + ' places found';
   if(coast)results.append(trip);

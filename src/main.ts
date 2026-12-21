@@ -1,5 +1,5 @@
 import {BEACH,markAt,onSignalBeach,QUAY_ROAD,STEPS,TIDE_MARKS,tideMarks,type Mark} from './game/quay.ts';
-import {inspectTide,tideEntry} from './ui/tide-walk.ts';
+import {inspectTide,tideEntry,quayRoad} from './ui/tide-walk.ts';
 import {shepherd,befriend} from './game/bell-companion.ts';
 import {cupState} from './game/second-cup.ts';
 import {freeRam,inYard,ramMark,ramReady,ramStart,ramStep,snag} from './game/hydraulic-ram.ts';
@@ -3108,7 +3108,8 @@ function showPlaces(focusDestination?:string){
   openPanel(isLowerRoom(session.room)?'Route card':'Places to go');
   const lowerProgress=town?.depthsView?.room===session.room?town.depthsView.progress:undefined;
   refreshPlaces=renderPlaces(body,{
-    coastalTrip:!townMode&&session.room==='square'?coastalRoad(scene.residentId,scene.headwear):undefined,
+    coastalTrip:session.room!=='square'?undefined:!townMode?coastalRoad(scene.residentId,scene.headwear):
+      town?.snapshot?.bridge.phase==='open'?quayRoad(tideMarks(town.snapshot.quest.awarded),()=>goNamedDestination('quay',null)):undefined,
     room:session.room,position:session.position,lowerProgress,focusDestination,favoriteOwner:townMode?town?.snapshot?.playerId:'local',wave:town?.snapshot&&waveRoom(session.room)?waveHere:undefined,peers:town?.snapshot?(needResync?null:scene.residents):undefined,stops:currentStops(),state:workshop.state,goal:currentObjective(),now:remoteWorkshop?.now()??Date.now(),neighborhood:districtId?{districtId,ownerPlotId:town?.snapshot?.plot?.id}:undefined,walk:walkToPlace,inspectOutfit:town?.snapshot?showPeerOutfit:undefined,outfitScope:inspectionScope()});
 }
 document.querySelector('#places')!.addEventListener('click',()=>showPlaces());
@@ -4544,7 +4545,8 @@ scene.onFrame = () => {
     }
   }
   if(companyMode&&town?.snapshot&&scene.residents.length)session.shareMeadowApproach(town.snapshot.playerId,scene.residents);
-  quaySteps.hidden=session.room!=='quay'||!scene.roomReady||transitionBusy;
+  const hideSteps=session.room!=='quay'||!scene.roomReady||transitionBusy;
+  if(quaySteps.hidden!==hideSteps)quaySteps.hidden=hideSteps;
   if(session.room==='quay'&&town?.snapshot)session.shareBeach(town.snapshot.playerId,scene.residents);
   const canGreet=session.room==='quay'&&town?.snapshot&&!needResync&&scene.roomReady&&!transitionBusy&&
     onSignalBeach(session.position)&&!replyToWave&&scene.localWaveUntil+WAVE_COOLDOWN_MS-WAVE_VISIBLE_MS<=town.serverNow()&&

@@ -8,6 +8,9 @@ import {database} from '../server/db.ts';
 import {TOWN_SCHEMA} from '../src/game/protocol-version.ts';
 import {tideMarks} from '../src/game/quay.ts';
 
+import {glassProgress} from '../src/game/salt-glass.ts';
+
+const shade=process.env.IH2_QUAY_SHADE==='1';
 const [phase,dir]=process.argv.slice(2);
 assert(['interrupt','return'].includes(phase));
 assert.match(dir,/^\/tmp\/ih2-company\.[a-zA-Z0-9]+$/);
@@ -41,7 +44,7 @@ const snapshot=async()=>{
 };
 function retained(s){
  const {job,inventory,revision}=s.workshop;
- return {job,inventory,revision,position:s.position,marks:tideMarks(s.quest.awarded)};
+ return {job,inventory,revision,glass:glassProgress(s.quest.awarded),position:s.position,marks:tideMarks(s.quest.awarded)};
 }
 try{
  await mkdir('.local/quay',{recursive:true});
@@ -63,54 +66,78 @@ try{
   const before=retained(await snapshot());
   assert.deepEqual(before.marks,[]);
   assert.equal(before.job.readyAt-before.job.startedAt,8*3600000);
+  if(shade){
+   for(const label of [null,'East · mooring','Middle · Iona']){
+    if(label)await tap(label);
+    await tap('Record tide mark');
+    await page.locator('[data-tide-mark] [role=status]').filter({hasText:label==='Middle · Iona'?'Lamp lit':'saved'}).waitFor();
+   }
+   for(const label of ['Make a salt-glass shade','East · glass at the mooring','Pick up sea glass',
+    'West · glass at the wall','Pick up amber glass','Return to Iona'])await tap(label);
+   for(let i=0;i<4;i++)await tap('Line up one pane');
+   await page.getByRole('button',{name:'Fit above my bench'}).waitFor();
+  }
+  const checkpoint=retained(await snapshot());
+  assert.equal(checkpoint.glass.made,false);
   const commands=[];
   await page.route('**/api/town/command',async route=>{
    const body=route.request().postDataJSON();
    commands.push(body);
    if(commands.length!==1)return route.continue();
-   assert.equal(body.kind,'quay-mark');
+   assert.equal(body.kind,shade?'salt-glass':'quay-mark');
+   if(shade)assert.equal(body.step,'shade');
    const actual=await route.fetch();
    assert.equal((await actual.json()).ok,true);
    await route.abort('connectionreset');
   });
-  await tap('Record tide mark');
+  await tap(shade?'Fit above my bench':'Record tide mark');
   await page.getByRole('button',{name:'Retry the same request'}).waitFor();
   const saved=retained(await snapshot());
-  assert.equal(saved.revision,before.revision+1);
-  assert.deepEqual(saved.marks,['wall']);
+  assert.equal(saved.revision,checkpoint.revision+1);
+  assert.deepEqual(saved.marks,shade?['wall','rope','lamp']:['wall']);
+  assert.equal(saved.glass.made,shade);
   assert.deepEqual(saved.job,before.job);
   assert.deepEqual(saved.inventory,before.inventory);
-  await page.getByText('High-water line · No reply from the town.',{exact:true}).waitFor();
-  await shot('dropped');
+  if(!shade)await page.getByText('High-water line · No reply from the town.',{exact:true}).waitFor();
+  await shot(shade?'shade-dropped':'dropped');
   await tap('Retry the same request');
-  await page.locator('[data-tide-mark=wall] [role=status]').filter({hasText:'1/3 saved'}).waitFor();
+  if(shade)await page.getByRole('button',{name:'Retry the same request'}).waitFor({state:'hidden'});
+  else await page.locator('[data-tide-mark=wall] [role=status]').filter({hasText:'1/3 saved'}).waitFor();
   assert.equal(commands.length,2);
   assert.deepEqual(commands[0],commands[1]);
   assert.deepEqual(lost,['net::ERR_CONNECTION_RESET']);
   assert.deepEqual(retained(await snapshot()),saved);
   await writeFile(file,JSON.stringify(saved),{flag:'wx'});
-  console.log('One committed mark, one dropped reply, one identical retry, one revision.');
+  console.log('One committed action, one dropped reply, one identical retry, one revision.');
  }else{
   const saved=JSON.parse(await readFile(file,'utf8'));
   await ready('quay');
   assert.deepEqual(retained(await snapshot()),saved);
   await page.locator('#journal').tap();
-  await page.locator('[data-tide-entry][open] [data-job]').filter({hasText:'remaining'}).waitFor();
-  await page.getByText(/✓ High-water line/).waitFor();
-  await shot('resumed');
-  for(const label of ['East · mooring','Middle · Iona']){
-   await tap(label);await tap('Record tide mark');
+  if(shade){
+   await tap('View my salt-glass shade');
+   await tap('See my workshop light');await ready('workshop');
+   await page.waitForFunction(()=>window.__pilot.metrics().visual.saltGlass);
+   await shot('shade-restored');
+  }else{
+   await page.locator('[data-tide-entry][open] [data-job]').filter({hasText:'remaining'}).waitFor();
+   await page.getByText(/✓ High-water line/).waitFor();
+   await shot('resumed');
+   for(const label of ['East · mooring','Middle · Iona']){
+    await tap(label);await tap('Record tide mark');
+   }
+   await page.getByRole('status').filter({hasText:'Lamp lit!'}).waitFor();
+   await tap('Walk to the work bench');await ready('workshop');
   }
-  await page.getByRole('status').filter({hasText:'Lamp lit!'}).waitFor();
-  await tap('Walk to the work bench');await ready('workshop');
   await page.waitForFunction(()=>window.__pilot.snapshot().nearby==='bench');
   const end=retained(await snapshot());
   assert.deepEqual(end.marks,['wall','rope','lamp']);
-  assert.equal(end.revision,saved.revision+2);
+  assert.equal(end.revision,saved.revision+(shade?0:2));
+  assert.equal(end.glass.made,shade);
   assert.deepEqual(end.job,saved.job);
   assert.deepEqual(end.inventory,saved.inventory);
   assert.deepEqual(lost,[]);
-  console.log('Cold login at the first mark, two further readings, same real eight-hour job and inventory.');
+  console.log('Cold login and return with three marks, same real eight-hour job and inventory.',{shade});
  }
  assert.deepEqual(errors,[]);
 }catch(error){

@@ -61,3 +61,12 @@
  background-size:36px;
  background-repeat:no-repeat;
 }
+.lunch-medal:not([hidden]){
+ position:absolute;inset:6%;pointer-events:none;z-index:3;
+ background:url('/art/quay/citation.svg') center/contain no-repeat;
+ filter:drop-shadow(0 4px 3px #15314680);
+}
+#panel-body .lunch-medal img{
+ position:absolute;inset:24% auto auto 22%;width:56%;height:48%;
+ object-fit:contain;max-height:none;margin:0;
+}

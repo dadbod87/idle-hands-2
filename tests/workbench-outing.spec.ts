@@ -326,7 +326,9 @@ for(const [width,height] of [[320,640],[667,375],[1280,800]])test('Lunch break k
   }
   for(const resource of RESOURCE_IDS)apply({kind:'gather',resource});
   apply({kind:'craft',recipe:'planter'});now+=5000;apply({kind:'claim'});
-  await page.addInitScript(state=>localStorage.setItem('ih2:workshop:v2',JSON.stringify(state)),stock);
+  await page.addInitScript(state=>{
+   if(!localStorage.getItem('ih2:workshop:v2'))localStorage.setItem('ih2:workshop:v2',JSON.stringify(state));
+  },stock);
   await page.goto('/');
   await expect(page.locator('.pilot-tag span')).toContainText('saved here');
   const act=async(selector:string)=>{
@@ -374,6 +376,18 @@ for(const [width,height] of [[320,640],[667,375],[1280,800]])test('Lunch break k
   await page.screenshot({path:info.outputPath('saved.png')});
   await get('Next pool').click();
   await expect(pool).toHaveAttribute('data-round','2');
+  await steps('right');
+  await get('Back to the bench').click();
+  if(width===320){
+   await page.reload();
+   await expect(page.locator('.pilot-tag span')).toContainText('saved here');
+   await act('#journal');await act('[data-activity-open=bench]');
+  }
+  await act('[data-lunch-break]');
+  await expect(pool).toHaveAttribute('data-round','2');
+  await expect(pool.getByRole('status')).toContainText('1 move ·');
+  await get('Undo').click();
+  await expect(pool.getByRole('status')).toContainText('0 moves');
   if(width===320){
    for(const moves of ['ruld','urdlur','ulrdluru','lulurdruld']){
     for(const move of moves)await steps(({l:'left',r:'right',u:'up',d:'down'} as Record<string,string>)[move]);
@@ -382,7 +396,12 @@ for(const [width,height] of [[320,640],[667,375],[1280,800]])test('Lunch break k
     if(moves.length<10)await get('Next pool').tap();
    }
    await expect(pool).toContainText('Secretary of Meals');
+   await expect(pool.locator('.lunch-medal')).toBeInViewport({ratio:1});
+   await pool.locator('.lunch-medal img').evaluate((image:HTMLImageElement)=>image.decode());
    await page.screenshot({path:info.outputPath('finish.png')});
+   await get('Play again').tap();
+   await expect(pool.locator('.lunch-medal')).toBeHidden();
+   await expect(pool).toHaveAttribute('data-round','1');
   }
   await get('Back to the bench').click();
   await expect(play).toBeVisible();

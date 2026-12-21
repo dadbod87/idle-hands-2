@@ -1,0 +1,74 @@
+:root{font:16px/1.35 system-ui,sans-serif;color:#163b41;background:#133741}
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:16px;background:radial-gradient(ellipse at 50% 20%,#266764,#133741 76%)}
+main{width:min(100%,788px);min-width:0}
+header,footer{display:flex;align-items:center;color:#fff2cf}
+header{gap:12px;padding-bottom:18px}
+header img{width:74px}
+small{display:block;color:#ffe1a0;text-transform:uppercase;letter-spacing:.16em;font-size:12px;font-weight:750}
+h1,h2{font:bold 2.7rem/1.1 Georgia,serif;margin:0}
+h2{font-size:1.9rem}
+button{font:inherit;font-weight:700;cursor:pointer;touch-action:manipulation;margin:0;min-height:44px;padding:6px 14px;background:#fff3d1;color:#173942;border:2px solid #7b5c39;box-shadow:inset 0 -3px #dec492;border-radius:10px}
+button:disabled{color:#766852;opacity:.68;cursor:default}
+button:focus-visible{outline:3px solid #b53a16;outline-offset:1px}
+button:enabled:hover{filter:brightness(1.08)}
+button:enabled:active{box-shadow:none}
+#turn{margin-left:auto;background:#ffdb81;font-size:17px;min-width:76px}
+#panel-body,dialog{background:#f9ebcd;border:3px solid #d3a25e;border-radius:19px;padding:28px;box-shadow:0 9px #102831,0 21px 50px #0c293766,inset 0 0 0 4px #fff6dd}
+.lunch-break{gap:30px}
+#panel-body .pool-instructions h3{font:bold 1.65rem/1.1 Georgia,serif}
+#panel-body .pool-instructions [role=status]{font-size:1rem}
+#panel-body .pool-instructions p:not([role]){min-height:4em}
+#panel-body .pool-tools button:last-child,#pass{background:#175657;color:#fff3d1;box-shadow:inset 0 -3px #113841;border-color:#103e44}
+footer{font-size:14px;justify-content:center;padding-top:24px;gap:10px}
+footer span{color:#eec473}
+dialog{width:min(438px,calc(100% - 18px));color:#163b41;max-height:calc(100dvh - 18px);padding:20px}
+dialog::backdrop{background:#081f2bce}
+dialog p{margin:10px 0}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:6px 3px;border-bottom:1px solid #74432340;text-align:center}
+th:first-child{text-align:left}
+tfoot{background:#ead3a4;font-weight:800}
+.perfect{color:#056250;background:#a1dbc966;font-weight:800}
+#storage{font-size:14px}
+.actions{display:grid;grid-template-columns:1.4fr 1fr;gap:6px}
+.actions button{padding:4px;line-height:1.15}
+@media(max-width:730px),(max-height:540px){
+ #panel-body{padding:16px}
+ .lunch-break{gap:18px}
+ #panel-body .pool-instructions h3{font-size:1.3rem}
+ #panel-body .pool-instructions [role=status],#panel-body .pool-instructions p{font-size:15px}
+ header{padding-bottom:10px;gap:6px}
+ header img{width:48px}
+ h1{font-size:1.85rem}
+ small{font-size:10px;letter-spacing:.08em}
+ footer{font-size:13px}
+}
+@media(max-width:559px){
+ main{width:min(384px,100%)}
+ body{padding:8px}
+ header img{width:41px}
+ small{letter-spacing:0;font-size:9px}
+ #turn{min-width:62px;padding:4px 8px;font-size:15px}
+ #panel-body{padding:14px}
+ #panel-body .pool-instructions p:not([role]){min-height:0}
+ #panel-body .pool-instructions p{margin:5px 0}
+ .lunch-pool{width:min(100%,max(220px,calc(100dvh - 345px)))}
+ footer{display:none}
+ dialog{padding:12px;font-size:14px}
+}
+@media(min-width:560px) and (max-height:540px){
+ body{padding:4px 10px 10px}
+ main{width:min(648px,100%)}
+ header{padding-bottom:5px}
+ small,footer{display:none}
+ h1{font-size:1.65rem}
+ header img{width:42px}
+ .lunch-break{grid-template-columns:clamp(220px,calc(100dvh - 106px),47%) 1fr}
+ #panel-body .pool-instructions p:not([role]){min-height:0}
+ dialog{width:min(615px,calc(100% - 18px));font-size:14px;padding:10px 14px}
+ h2{font-size:1.2rem}
+ dialog p{margin:4px 0}
+ th,td{padding:1px 5px}
+}
+@media(max-width:359px){h1{font-size:1.48rem}}

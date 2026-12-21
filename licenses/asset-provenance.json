@@ -3,6 +3,66 @@
   "selected_direction": "original illustrated company town",
   "original": [
     {
+      "id": "quay-bollard",
+      "path": "public/art/quay/bollard.svg",
+      "sha256": "a941736bd3a4b41e6970890f707e7cf165986482259e69c4f3ff36342315156b",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/quay/bollard.svg",
+      "date": "2026-12-21",
+      "modifications": "Green band on the old mooring."
+    },
+    {
+      "id": "quay-flood",
+      "path": "public/art/quay/flood.svg",
+      "sha256": "b8cbf7df80cdd0eb0180eb9d28904856f22bde569f0462fd98015af0e967d1e7",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/quay/flood.svg",
+      "date": "2026-12-21",
+      "modifications": "High-water line on the seawall."
+    },
+    {
+      "id": "quay-iona",
+      "path": "public/art/quay/iona.svg",
+      "sha256": "02b6d3ab53e2bb0adddbdcb7dc77d683c2f0f80399fbb97451348c990cea0dc3",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/quay/iona.svg",
+      "date": "2026-12-21",
+      "modifications": "Iona, keeper of the shore light."
+    },
+    {
+      "id": "quay-shed",
+      "path": "public/art/quay/shed.svg",
+      "sha256": "7231507c84d2e43d96dd3b0765653c70af4968bcee591bfa0995726e33d9b1dc",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/quay/shed.svg",
+      "date": "2026-12-21",
+      "modifications": "Iona\u2019s lamp shop, with drying rope and a shuttered signal."
+    },
+    {
+      "id": "quay-strand",
+      "path": "public/art/quay/strand.svg",
+      "sha256": "8b868c0dd1bad8872a2d5feb793c817e0c2b0453d2b4c9a91972e57f47acf90e",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/quay/strand.svg",
+      "date": "2026-12-21",
+      "modifications": "Bellwether Quay, the tide steps and the old lamp walk."
+    },
+    {
+      "id": "quay-waypost",
+      "path": "public/art/quay/waypost.svg",
+      "sha256": "e5d3a1abc0c37ac0b574146730bb918f1ca2853e31ce34c7a77fedf5e49b7117",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/quay/waypost.svg",
+      "date": "2026-12-21",
+      "modifications": "Coast road marker and striped signal pennant."
+    },
+    {
       "id": "square-garden-stake-forked",
       "path": "public/art/square/garden-stake-forked.svg",
       "sha256": "0f88015473c57c27143d57960a07279d2eb4263d2e95c71444634a28f91efa0c",

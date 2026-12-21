@@ -2,6 +2,7 @@ import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {existsSync} from 'node:fs';
 import {mkdir} from 'node:fs/promises';
+import {revealPlace} from '../tests/helpers/places.ts';
 import {tideMarks} from '../src/game/quay.ts';
 const target=new URL(process.env.IH2_DATABASE_URL);
 assert.equal(target.host,'127.0.0.1:56379');
@@ -167,6 +168,28 @@ async function start(){
   await p.waitForFunction(()=>window.__pilot.snapshot().nearby==='cafe');
   await p.waitForTimeout(800);await shot('cafe');
   console.log('Real five-minute radish, one harvest and a jury. Same bench order. Reached the café.');
+  await p.locator('[data-cafe-review]').tap();
+  assert.equal((await state()).workshop.garden.produce.radish,1);
+  await p.locator('[data-cafe-confirm]').tap();
+  await p.waitForFunction(()=>window.__pilot.town()?.workshop.cafe.totalServes===1);
+  assert.equal((await state()).workshop.garden.produce.radish,0);
+  await tap('Close panel');
+  await hearing();await tap('Demand a ruling');
+  await p.locator('.mouse-hearing h3').filter({hasText:'Soup Landlord'}).waitFor();
+  await shot('ruling');
+  await p.reload();await p.waitForFunction(()=>window.__pilot?.snapshot().room==='square');
+  await p.locator('#places').tap();
+  await (await revealPlace(p,'[data-destination=workshop]')).tap();
+  await p.waitForFunction(()=>window.__pilot.snapshot().nearby==='workshop'&&!window.__pilot.snapshot().walking);
+  await tap('Enter workshop');
+  await p.waitForFunction(()=>window.__pilot.metrics().visual.planterTenant?.record==='001');
+  assert.equal(await p.evaluate(()=>window.__pilot.metrics().visual.petition),null);
+  await p.waitForTimeout(800);await shot('moved-in');
+  const settled=await state();
+  assert.equal(settled.workshop.cafe.totalServes,1);
+  assert.equal(settled.workshop.garden.produce.radish,0);
+  assert.deepEqual(settled.workshop.job,queued.workshop.job);
+  console.log('One tasting, one radish spent, Soup Landlord and a resident tenant after reload.');
  }
  console.log('Three depots, real craft, placement, twelve-hour kit, puzzle and reload. Bridge stayed closed.');
 }

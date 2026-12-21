@@ -37,7 +37,15 @@ export async function companyBook(body:HTMLElement,go:(room:Room,stop:string,pos
   const seen=new Set<string>(marks);
   const index=chapters.findIndex(([id])=>!seen.has(id));
   if(explore){
-   ferryLetter(page,index,go,explore);
+   // The story has just brought a new maker to an empty bench.
+   // Offer the same first trade and depot route as the Atlas.
+   const work=lesson?.work;
+   const missing=index===1&&lesson&&work&&location?.room==='workshop'&&
+    !work.stats.plantersCrafted&&!work.job&&questStep(work).id==='gather'?
+    RESOURCE_IDS.find(id=>work.inventory[id]<RECIPES.planter.cost[id]&&work.nodes[id].stock>0):undefined;
+   ferryLetter(page,index,go,explore,lesson&&missing?{
+    material:missing,start:()=>lesson.walk('square',missing),
+   }:undefined);
    return;
   }
   const bookmark=atlasIndex(page);

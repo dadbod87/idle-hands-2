@@ -7,7 +7,7 @@
 #panel .ferry-letter{text-align:center;color:#fff2cf}
 #panel .ferry-letter svg{height:72px;width:100%;display:block;margin:-12px auto 2px}
 #panel .ferry-letter small{display:block;color:#bcd9d1;font:13px/1.35 system-ui}
-#panel .ferry-letter small:first-of-type{font:600 12px system-ui;text-transform:uppercase;letter-spacing:.14em;color:#edc37a}
+#panel .ferry-letter .letter-story>small{font:600 12px system-ui;text-transform:uppercase;letter-spacing:.14em;color:#edc37a}
 #panel .ferry-letter h3{font:normal 29px Georgia;color:#fff1c9;margin:5px auto}
 #panel .ferry-letter p{font:16px/1.45 Georgia;color:#e3efe7;margin:10px 0}
 #panel .ferry-letter>button{display:block;width:100%;font:600 15px system-ui;padding:10px;min-height:44px;color:#1a332e;background:#f3cb84;border:0;border-radius:9px;cursor:pointer}
@@ -21,3 +21,26 @@
 
 .shell > footer #feedback:has([data-planter-walk]){height:auto;min-height:44px}
 #feedback .resume-thread[data-planter-walk]{min-height:44px}
+
+#panel .ferry-letter .letter-trade+button{
+ background:#214c50;border:1px solid #9bd2c2;margin-top:6px;color:#edf7dd;
+}
+@media(max-height:700px){
+ #panel .ferry-letter:has(.letter-trade) svg{display:none}
+ #panel .ferry-letter:has(.letter-trade) p{margin:6px 0;line-height:1.32}
+}
+
+@media(min-width:540px) and (max-height:440px){
+ #panel:has(.ferry-letter){width:min(680px,calc(100vw - 16px));max-height:calc(100dvh - 12px)}
+ #panel:has(.ferry-letter) #panel-body{padding:0 12px 9px}
+ #panel .ferry-letter{
+  display:grid;grid-template-columns:minmax(0,1.3fr) minmax(200px,1fr);
+  align-items:center;gap:4px 14px;
+ }
+ #panel .ferry-letter .letter-story{grid-area:1/1/6/2}
+ #panel .ferry-letter h3{font-size:22px}
+ #panel .ferry-letter .voice-controls{margin:2px 0}
+ #panel .ferry-letter .voice-controls button{min-height:44px}
+ #panel .ferry-letter .letter-trade+button{margin-top:0}
+ #panel .ferry-letter>button{padding:5px 7px}
+}

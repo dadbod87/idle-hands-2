@@ -6,7 +6,8 @@
     {
       "id": "IH2-262",
       "title": "Meet the mouse when visiting a first planter",
-      "status": "in_progress",
+      "status": "blocked",
+      "blocked_reason": "The a8fefd0a study still needs a first-time player and separate full gates before promotion.",
       "owner_branch": "design/dec21-first-tenant",
       "depends_on": ["IH2-243"],
       "goal": "Turn a first piece of furniture into a character and a choice on a separate playtest branch.",

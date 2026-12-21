@@ -1,3 +1,7 @@
+## December 21 · Independent first planter study
+
+See [the claimant and first garden trip](../evidence/IH2-262/README.md) on a8fefd0a. This study stays outside the Bellwether review. Use docs/dec21-handoff for the primary branch’s latest run record.
+
 ## December 21 · Bellwether Quay
 
 Start with [the December 21 handoff](handoffs/2026-12-21-bellwether-quay.md). IH2-260 on feat/dec21-outings follows the December 16 spring and Company work. The December 11 review queue merged. Preserve the current gates and read the run record before opening or updating any PR.

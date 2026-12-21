@@ -1,3 +1,18 @@
 # Knock at the pot
 
 When a new resident visited the planter, “Nothing nearby” was the only action. Let a tiny claimant bring the existing Journal hearing into the room. Keep the original three choices, harvest, café work and final tenant. This is a separate first-session study.
+
+## What changed · a8fefd0a0785f45b17204b0e8c20cd63da423f16
+
+A renter can now [spot the claimant](320-first-placed.png) and open the hearing from the floor. Press E or choose **Talk to mouse** nearby. A distant tap leads to the planter and still waits for a decision. The existing Journal entry remains available. The letter makes clear that replies change the story without spending supplies. The café still requires an explicit tasting. See [short landscape](667-mouse.png), [desktop](1280-mouse.png), [the ruling](320-first-ruling.png) and [the new tenant](320-first-greeting.png).
+
+The original hearing required someone to first find a closed section in the Journal. Visiting new furniture now points to an actual character. The former “Cancel preview” button disappears when there is no preview. Terra’s screen review prompted the tenant title and clearer cost and local-save wording. A returning resident on a5c53a77 saw only half the mouse at the right edge of a 320-pixel room. Keeping the visitor and the permanent tenant on the same side of the planter brought the whole greeting back.
+
+## Reproduction
+
+- Use Node 24.22.2, the normal build and native PostgreSQL setup. With no saved services, run `IH2_MOUSE_GARDEN=1 bash tools/check-company-local.sh --quay-first`. A fresh fictional account followed Mara’s invitation through three depots. It waited five real seconds, collected and placed the planter, offered breakfast and started a twelve-hour bridge kit. Lunch break reopened in pool two after reload. The hearing took the resident to the garden. During the first attempt the test waited at the next empty bed. The revised test reselects the growing radish after reload.
+- The first radish ripened after five real minutes. One harvest, **Call a jury**, a confirmed one-radish tasting and **Demand a ruling** earned Soup Landlord. The page reload retained the tenant and the original kit deadline. Tapping the tenant brought up the ruling. No starting stock, prepared progress, clock changes or replaced responses in this check. The ordinary fresh-start launcher passed separately.
+- Run `node tools/portable-solo.mjs`, then `node --experimental-strip-types tools/check-mouse-visit.mjs`. The file edition check used an extracted ZIP. Supply its Play.html as an optional argument. Six synthetic saves stage a prior planter using a five-second reducer advance. Two nooks each at 320, 667 with reduced motion, and 1280. Canvas taps, the action button, E and Enter opened the conversation or selected a reply. Both reply buttons fit without scrolling and were at least 44 pixels high. The first local vote write was deliberately rejected once, then retried. All six choices reloaded without changing supplies, layout or revision. Moving the planter moved the invitation. Returning it to Bag removed the prompt and retained ownership.
+- Nine focused production-preview browser cases passed. These cover the earlier Journal hearing, reconsideration and title at three widths, the first morning, Bag stacks, a full workshop, and three direct first-craft routes. Build, roadmap, design and skill checks passed.
+
+The personal choice record is local and cannot produce the harvest or tasting. It does not establish a server-issued title. This branch still needs full regression and hosted checks before promotion. Watch a new player decide whether to answer the letter, follow the radish and return without help. Check a physical narrow phone.

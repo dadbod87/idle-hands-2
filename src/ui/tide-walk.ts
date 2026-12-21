@@ -8,6 +8,7 @@ type Visit={
  walk:Walk;
  home:()=>void;
  beach:()=>void;
+ print:()=>void;
  record:(present:()=>boolean)=>Promise<{ok:boolean;message:string}>;
 };
 
@@ -26,7 +27,7 @@ function nextWalk(host:HTMLElement,saved:readonly Mark[],walk:Walk){
   if(!saved.includes(mark))host.append(action(direction[mark],()=>walk(mark)));
  }
 }
-export function tideEntry(body:HTMLElement,saved:readonly Mark[],walk:Walk,beach:()=>void,home?:()=>void){
+export function tideEntry(body:HTMLElement,saved:readonly Mark[],walk:Walk,beach:()=>void,print:()=>void,home?:()=>void){
  const entry=document.createElement('details');
  entry.className='journal-progress tide-entry';
  entry.dataset.tideEntry='';
@@ -35,7 +36,7 @@ export function tideEntry(body:HTMLElement,saved:readonly Mark[],walk:Walk,beach
  entry.append(title,line(saved.length===3?farLight:'Help Iona aim the shore light. Check the three marks in any order. The safe road branches off at Mossbank.'));
  for(const mark of saved)entry.append(line('✓ '+TIDE_MARKS[mark].name+' · '+TIDE_MARKS[mark].text));
  nextWalk(entry,saved,walk);
- if(saved.length===3)entry.append(action('Visit Iona',()=>walk('lamp')));
+ if(saved.length===3)entry.append(action('View print · Three bells at dusk',print),action('Visit Iona',()=>walk('lamp')));
  entry.append(line('Wave to a friend on Signal beach. A wave back might bring the Secretary of Seals.'),action('Walk to Signal beach',beach));
  if(home)entry.append(action('Walk to the work bench',home));
  body.append(entry);
@@ -55,12 +56,12 @@ export function inspectTide(mark:Mark,h:Visit){
   const marks=h.marks();
   controls.replaceChildren();
   status.textContent=marks.length===3?'Lamp lit! '+farLight:marks.length+'/3 saved · '+(marks.length===1?'Two marks left.':'One mark left.');
-  if(marks.length===3)controls.append(action('See the light',h.beach));
+  if(marks.length===3)controls.append(action('See the light',h.beach),action('View print · Three bells at dusk',h.print));
   nextWalk(controls,marks,h.walk);
   controls.append(action('Walk to the work bench',h.home));
  }
  if(h.marks().includes(mark)){saved();return;}
- status.textContent=h.marks().length+'/3 · Check all three marks to light Iona’s lamp.';
+ status.textContent=h.marks().length+'/3 · Light Iona’s lamp to earn a print for your home.';
  const record=action('Record tide mark',async()=>{
   if(record.disabled)return;
   record.disabled=true;

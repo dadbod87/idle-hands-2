@@ -1,4 +1,4 @@
-import {BEACH,markAt,onSignalBeach,QUAY_ROAD,STEPS,TIDE_MARKS,tideMarks,type Mark} from './game/quay.ts';
+import {BEACH,markAt,onSignalBeach,ownsQuayPrint,QUAY_ROAD,STEPS,TIDE_MARKS,tideMarks,type Mark} from './game/quay.ts';
 import {inspectTide,tideEntry,quayRoad} from './ui/tide-walk.ts';
 import {shepherd,befriend} from './game/bell-companion.ts';
 import {cupState} from './game/second-cup.ts';
@@ -1502,10 +1502,11 @@ function previewPondPrint(){
  if(!town){workshop.showJournal('pond');return;}
  previewFieldPrint('pond-print');
 }
-function previewFieldPrint(id:'pond-print'|'briar-print'|'mossward-plaque'|'river-crew-card'){
+function previewFieldPrint(id:'pond-print'|'briar-print'|'mossward-plaque'|'river-crew-card'|'quay-print'){
  const snapshot=town?.snapshot,plot=snapshot?.plot;
  const earned=id==='pond-print'?completePondWatch(snapshot?.pondWatch):
   id==='mossward-plaque'?wonMosswardDrill(snapshot?.quest.awarded):
+  id==='quay-print'?ownsQuayPrint(snapshot?.quest.awarded):
   id==='river-crew-card'?ownsRiverCrewCard(snapshot?.quest.awarded):ownsBriarPrint(snapshot?.quest.awarded);
  if(!snapshot||!earned)return;
  if(plot&&plot.ownerId===snapshot.playerId&&session.room.startsWith('home')&&homePlotId===plot.id){
@@ -2337,7 +2338,7 @@ const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,rugs:townMode?undefined
   ()=>isLowerRoom(session.room)?showPlaces():goNamedDestination('pumpworks',FORGE_STOP.id),
   isLowerRoom(session.room));
  if(town?.snapshot?.bridge.phase==='open'&&!isLowerRoom(session.room)){
-  tideEntry(body,tideMarks(town.snapshot.quest.awarded),walkToTide,walkToBeach,
+  tideEntry(body,tideMarks(town.snapshot.quest.awarded),walkToTide,walkToBeach,()=>previewFieldPrint('quay-print'),
     session.room==='quay'?()=>goNamedDestination('workshop','bench'):undefined);
  }
  mossbank.journal(body);
@@ -3585,7 +3586,7 @@ function openTide(mark:Mark){
  openPanel(TIDE_MARKS[mark].name);
  inspectTide(mark,{
   body,marks:()=>tideMarks(client.snapshot?.quest.awarded),walk:walkToTide,
-  home:()=>goNamedDestination('workshop','bench'),beach:walkToBeach,
+  home:()=>goNamedDestination('workshop','bench'),beach:walkToBeach,print:()=>previewFieldPrint('quay-print'),
   record:async visible=>{
    const present=()=>visible()&&client.snapshot?.playerId===owner&&!needResync&&
     session.room==='quay'&&session.nearby()?.id===TIDE_MARKS[mark].id;

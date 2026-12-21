@@ -47,6 +47,7 @@ export function tideMarks(awards:unknown){
  if(!Array.isArray(awards))return [];
  return MARKS.filter(mark=>awards.includes(TIDE_AWARDS[mark]));
 }
+export function ownsQuayPrint(awards:unknown){return tideMarks(awards).length===MARKS.length;}
 export function markAt(id:string){return MARKS.find(mark=>TIDE_MARKS[mark].id===id);}
 
 // A brief shared greeting. The server pairs two distinct, present residents.

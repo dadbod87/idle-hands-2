@@ -1,5 +1,6 @@
 import type {BorderFinish} from '../src/game/garden-fence.ts';
 import {CIDER_SERVINGS} from '../src/game/cider-court-batch.ts';
+import {TIDE_AWARDS} from '../src/game/quay.ts';
 import {RIVER_CREW_AWARD,RIVER_CREW_WINDOW} from '../src/game/river-crew.ts';
 import {PAPER_DUCK_COOLDOWN,PAPER_DUCK_MS} from '../src/game/paper-duck.ts';
 import {MARKET_EXHIBIT_LIMIT} from '../src/game/market-exhibition.ts';
@@ -111,6 +112,9 @@ const query = `select /* coherent-town-snapshot */
            select 1 from ih2.quest_awards q where q.player_id=p.owner_id and q.quest_id=$7)
          when 'briar-print' then exists(
            select 1 from ih2.quest_awards q where q.player_id=p.owner_id and q.quest_id=$6)
+         when 'quay-print' then (
+           select count(distinct q.quest_id)=cardinality($10::text[]) from ih2.quest_awards q
+           where q.player_id=p.owner_id and q.quest_id=any($10::text[]))
          when 'river-crew-card' then exists(
            select 1 from ih2.quest_awards q where q.player_id=p.owner_id and q.quest_id=$8)
          when 'mossward-plaque' then exists(
@@ -243,6 +247,6 @@ const query = `select /* coherent-town-snapshot */
  where resident.id=$1`;
 
 export async function readSnapshotRows(client:PoolClient,id:string,now:number,key:string):Promise<SnapshotRows|undefined>{
- const {rows}=await client.query<SnapshotRows>(query,[id,now,key,MOSSBANK_AWARDS.finish,VALLEY_PRESS_AWARD,BRIAR_PRINT_AWARD,MAKERS_RIBBON_AWARD,RIVER_CREW_AWARD,MOSSWARD_WIN_AWARD]);
+ const {rows}=await client.query<SnapshotRows>(query,[id,now,key,MOSSBANK_AWARDS.finish,VALLEY_PRESS_AWARD,BRIAR_PRINT_AWARD,MAKERS_RIBBON_AWARD,RIVER_CREW_AWARD,MOSSWARD_WIN_AWARD,Object.values(TIDE_AWARDS)]);
  return rows[0];
 }

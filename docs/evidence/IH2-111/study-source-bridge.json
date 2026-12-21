@@ -21,7 +21,7 @@
   },
   "reviewedCurrent": {
     "src/game/world.ts": "5e23fd1e1a5b3ffb270f6367d7f758408ca3b9453199b36c3655164b935bc261",
-    "src/main.ts": "0df9cf4529a3bbc882bd6538d426199a81f75c1073015400cb96b3e5d54b4c6f",
+    "src/main.ts": "858d52b2c5545668ebcfebeefaebbd9114d151ec6bc8b82805fcfef9c1600c7e",
     "src/phaser/WorldScene.ts": "da8d7393e3f22c43950051bac43f772273233b96354da54623b7b31934bda7b8",
     "tools/create-allotment-study.ts": "7bd9bb6e26e22ed4fb08653a174e9ba98e4fb64821521ecf6ac9cb443a161ab3"
   },

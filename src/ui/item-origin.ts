@@ -50,6 +50,7 @@ const ORIGINS:Readonly<Partial<Record<string,ItemOrigin>>>={
  'makers-ribbon':{quality:'uncommon',source:'Finished two kinds of work for the Market Shelter'},
  'pond-print':{quality:'uncommon',source:'Founders’ Pond observations'},
  'briar-print':{quality:'uncommon',source:'Won the Briar Hollow practice bout'},
+ 'quay-print':{quality:'uncommon',source:'Recorded three tide marks at Bellwether Quay'},
  'river-crew-card':{quality:'uncommon',source:'Completed a paired Riverwalk reading and stamped the card'},
  'mossward-plaque':{quality:'uncommon',source:'Passed the wide-sweep drill in Briar Hollow'},
  'filter-mite-key':{quality:'uncommon',source:'Filter mite cache in the Valve gallery'},

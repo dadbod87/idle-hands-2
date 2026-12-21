@@ -741,7 +741,6 @@ export class WorkshopUI {
    rack:{label:'Open pine rack · finishing jobs & collection',open:()=>this.host.finishing?.()},
    garden:{label:'Your allotment · crops, markers & quests',open:()=>this.host.garden?.()},
   },notes,returnToWork);b.append(this.notebook.root);
-  this.host.parcelJournal?.();
   if(this.host.river){
    const river=document.createElement('section');
    river.dataset.riverEntry='';
@@ -781,6 +780,8 @@ export class WorkshopUI {
     b.insertBefore(parcel,guidance);
    }else b.append(parcel);
   }
+  // Let the story bookmark see whether an orchard collection is ready.
+  this.host.parcelJournal?.();
   // Keep confirmed collections first, then pick up the current walk
   // before suggesting unrelated orientation work.
   const shore=b.querySelector('[data-on-shore]');

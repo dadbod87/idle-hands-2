@@ -2,7 +2,8 @@
 // an isolated companion job. New specs default to the primary job.
 const companion={
  '1':['allotment-runtime','allotment-study','commons-life','map-landmark-walk',
-      'places-search','town-variety','weather-readability','workbench-outing','workshop'],
+      'places-search','town-variety','weather-readability','workbench-outing','workshop',
+      'loom','pilot','scenery-retention','workshop-rugs'],
  '2':['design-commission','design-garden','design-woodland','gathering-family','gathering-study',
       'market-shelter','mossbank','neighborhood-study','riverwalk-crew','serving-family',
       'survey-annex','woodland-outing','town-expansion','first-morning','orchard-practice'],

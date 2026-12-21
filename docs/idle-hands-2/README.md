@@ -1,10 +1,18 @@
 Public source verified November13 at https://github.com/dadbod87/idle-hands-2 after explicit owner request. Standard public Linux CI is free; prior private-allowance hold is historical. No public game hosting or cloud backend is enabled. See ACTIONS_USAGE_POLICY.md and CURRENT_SESSION.md for current checks and actual continuation source.
 
+Follow the [permanent world direction](CONTINUOUS_WORLD.md) for crafting, exploration, combat, walk-in buildings, streaming and performance. Start with the Market Shelter and an isolated wilderness boundary. Keep existing maps and saves intact.
+
 # Idle Hands 2.0 — planning and build home
 
-## December 11 · neighborhood consolidation
+[Production checklist](PRODUCTION.md) · [Ten-player browser test and screenshots](../evidence/company/README.md)
 
-PRs #108 and #109 passed on main in order through b3a35780. The integrated December source, fresh-start fixes, traveler, Gear, combat feedback and local solo launcher are together on review/december-neighborhood. Check [IH2-243](handoffs/2026-12-11-neighborhood.md) and the [December plan](DECEMBER_PLAYABILITY.md) before resuming. Use GitHub for final acceptance of this candidate. Earlier queue and checkout instructions below are historical.
+## December 12 · Verified local playtest
+
+Read the [local handoff](handoffs/2026-12-12-local-rehearsal.md) for game a73fe0f4, the offline package, save checks and remaining player observations. Main is still ffd41f50.
+
+## December 11 · consolidated neighborhood accepted
+
+[PR #110](https://github.com/dadbod87/idle-hands-2/pull/110) merged at ffd41f50. The candidate and main both passed 789 game/database checks, real restart and 385 distinct browser cases. See the [acceptance record](handoffs/2026-12-11-accepted.md) before resuming IH2-244. This record supersedes earlier queue instructions. Solo play is local. Shared invitations still need access, recovery and physical-device review.
 
 ## Earlier milestones
 
@@ -26,6 +34,7 @@ The [machine-readable roadmap](ROADMAP.json) is authoritative for task status/de
 - [Expanded-world design package: systems, world map, content/art catalog, phone storyboards and pacing experiments](design/README.md)
 - [Approved development teaser and provenance](../marketing/teaser-provenance.json)
 - [Deep resource, growing, equipment, home and animation plan](DEEP_SYSTEMS_PLAN.md)
+- [Required story, free exploration, continuing play and town restoration](STORY_AND_RESTORATION.md)
 - [Living-town quests, skills and restoration design](LIVING_TOWN_SYSTEMS.md)
 
 - [Mandatory Actions usage and release rules](ACTIONS_USAGE_POLICY.md): read before PR updates, hosted tests or merges; standard public Ubuntu checks are authorized, with exact-head gates and paid-resource limits intact. The earlier private billing hold is historical.

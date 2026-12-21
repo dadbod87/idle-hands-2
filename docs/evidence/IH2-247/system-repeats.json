@@ -1,0 +1,410 @@
+{
+  "candidate": "a73fe0f41c55bf1d421535164b1e862131ca503d",
+  "indexHashes": [
+    "5170a7722b7cace6e9217eecaa89fe3b0ade52c88bfa2bcc09c5b592aa5e3473",
+    "c32f918d11c3ea038716ca16bd62c15b2196088252ada18c052fd545f37e5eac"
+  ],
+  "mode": "timing",
+  "chrome": "158.0.8127.108",
+  "cpu": "Apple M5",
+  "platform": "darwin",
+  "release": "25.5.0",
+  "samples": [
+    {
+      "label": "prior-desktop-walk",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "text": 100,
+      "round": 0,
+      "light": false,
+      "firstView": {
+        "bytes": 3082077,
+        "estimatedGzip": 779387,
+        "unique": 57
+      },
+      "layout": {
+        "pageWidth": 1440,
+        "worldHeight": 697,
+        "worldShare": 0.7744444444444445,
+        "rootSize": "16px"
+      },
+      "idleFrames": 10,
+      "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "renderCount": 508,
+      "intervals": 506,
+      "p50ms": 16.7,
+      "p95ms": 16.8,
+      "over50ms": 0,
+      "end": {
+        "x": 87.0005,
+        "y": 30.498500000000018
+      },
+      "decodedBytes": 3082077
+    },
+    {
+      "label": "current-desktop-walk",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "text": 100,
+      "round": 0,
+      "light": false,
+      "firstView": {
+        "bytes": 3458511,
+        "estimatedGzip": 793764,
+        "unique": 57
+      },
+      "layout": {
+        "pageWidth": 1440,
+        "worldHeight": 697,
+        "worldShare": 0.7744444444444445,
+        "rootSize": "16px"
+      },
+      "idleFrames": 10,
+      "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "renderCount": 506,
+      "intervals": 504,
+      "p50ms": 16.7,
+      "p95ms": 16.7,
+      "over50ms": 0,
+      "end": {
+        "x": 87,
+        "y": 30.334000000000042
+      },
+      "decodedBytes": 3458511
+    },
+    {
+      "label": "current-desktop-walk",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "text": 100,
+      "round": 1,
+      "light": true,
+      "firstView": {
+        "bytes": 3458511,
+        "estimatedGzip": 793764,
+        "unique": 57
+      },
+      "layout": {
+        "pageWidth": 1440,
+        "worldHeight": 697,
+        "worldShare": 0.7744444444444445,
+        "rootSize": "16px"
+      },
+      "idleFrames": 10,
+      "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "renderCount": 506,
+      "intervals": 504,
+      "p50ms": 16.7,
+      "p95ms": 16.7,
+      "over50ms": 0,
+      "end": {
+        "x": 86.9165,
+        "y": 30.50150000000004
+      },
+      "decodedBytes": 3458511
+    },
+    {
+      "label": "prior-desktop-walk",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "text": 100,
+      "round": 1,
+      "light": true,
+      "firstView": {
+        "bytes": 3082077,
+        "estimatedGzip": 779387,
+        "unique": 57
+      },
+      "layout": {
+        "pageWidth": 1440,
+        "worldHeight": 697,
+        "worldShare": 0.7744444444444445,
+        "rootSize": "16px"
+      },
+      "idleFrames": 10,
+      "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "renderCount": 505,
+      "intervals": 503,
+      "p50ms": 16.7,
+      "p95ms": 16.7,
+      "over50ms": 0,
+      "end": {
+        "x": 86.99849999999999,
+        "y": 30.500000000000036
+      },
+      "decodedBytes": 3082077
+    },
+    {
+      "label": "current-desktop-walk",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "text": 100,
+      "round": 2,
+      "light": false,
+      "firstView": {
+        "bytes": 3458511,
+        "estimatedGzip": 793764,
+        "unique": 57
+      },
+      "layout": {
+        "pageWidth": 1440,
+        "worldHeight": 697,
+        "worldShare": 0.7744444444444445,
+        "rootSize": "16px"
+      },
+      "idleFrames": 10,
+      "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "renderCount": 505,
+      "intervals": 503,
+      "p50ms": 16.7,
+      "p95ms": 16.8,
+      "over50ms": 0,
+      "end": {
+        "x": 86.9995,
+        "y": 30.583500000000036
+      },
+      "decodedBytes": 3458511
+    },
+    {
+      "label": "prior-desktop-walk",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "text": 100,
+      "round": 2,
+      "light": false,
+      "firstView": {
+        "bytes": 3082077,
+        "estimatedGzip": 779387,
+        "unique": 57
+      },
+      "layout": {
+        "pageWidth": 1440,
+        "worldHeight": 697,
+        "worldShare": 0.7744444444444445,
+        "rootSize": "16px"
+      },
+      "idleFrames": 10,
+      "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "renderCount": 504,
+      "intervals": 502,
+      "p50ms": 16.7,
+      "p95ms": 16.7,
+      "over50ms": 0,
+      "end": {
+        "x": 87.001,
+        "y": 30.49950000000005
+      },
+      "decodedBytes": 3082077
+    },
+    {
+      "label": "prior-desktop-walk",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "text": 100,
+      "round": 3,
+      "light": true,
+      "firstView": {
+        "bytes": 3082077,
+        "estimatedGzip": 779387,
+        "unique": 57
+      },
+      "layout": {
+        "pageWidth": 1440,
+        "worldHeight": 697,
+        "worldShare": 0.7744444444444445,
+        "rootSize": "16px"
+      },
+      "idleFrames": 10,
+      "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "renderCount": 507,
+      "intervals": 506,
+      "p50ms": 16.7,
+      "p95ms": 16.8,
+      "over50ms": 0,
+      "end": {
+        "x": 86.9995,
+        "y": 30.416000000000043
+      },
+      "decodedBytes": 3082077
+    },
+    {
+      "label": "current-desktop-walk",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "text": 100,
+      "round": 3,
+      "light": true,
+      "firstView": {
+        "bytes": 3458511,
+        "estimatedGzip": 793764,
+        "unique": 57
+      },
+      "layout": {
+        "pageWidth": 1440,
+        "worldHeight": 697,
+        "worldShare": 0.7744444444444445,
+        "rootSize": "16px"
+      },
+      "idleFrames": 10,
+      "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "renderCount": 505,
+      "intervals": 503,
+      "p50ms": 16.7,
+      "p95ms": 16.7,
+      "over50ms": 0,
+      "end": {
+        "x": 87,
+        "y": 30.50000000000002
+      },
+      "decodedBytes": 3458511
+    },
+    {
+      "label": "prior-desktop-walk",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "text": 100,
+      "round": 4,
+      "light": false,
+      "firstView": {
+        "bytes": 3082077,
+        "estimatedGzip": 779387,
+        "unique": 57
+      },
+      "layout": {
+        "pageWidth": 1440,
+        "worldHeight": 697,
+        "worldShare": 0.7744444444444445,
+        "rootSize": "16px"
+      },
+      "idleFrames": 10,
+      "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "renderCount": 504,
+      "intervals": 503,
+      "p50ms": 16.7,
+      "p95ms": 16.7,
+      "over50ms": 0,
+      "end": {
+        "x": 86.9995,
+        "y": 30.49950000000003
+      },
+      "decodedBytes": 3082077
+    },
+    {
+      "label": "current-desktop-walk",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "text": 100,
+      "round": 4,
+      "light": false,
+      "firstView": {
+        "bytes": 3458511,
+        "estimatedGzip": 793764,
+        "unique": 57
+      },
+      "layout": {
+        "pageWidth": 1440,
+        "worldHeight": 697,
+        "worldShare": 0.7744444444444445,
+        "rootSize": "16px"
+      },
+      "idleFrames": 10,
+      "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "renderCount": 505,
+      "intervals": 503,
+      "p50ms": 16.7,
+      "p95ms": 16.7,
+      "over50ms": 0,
+      "end": {
+        "x": 86.9995,
+        "y": 30.499000000000024
+      },
+      "decodedBytes": 3458511
+    },
+    {
+      "label": "current-desktop-walk",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "text": 100,
+      "round": 5,
+      "light": true,
+      "firstView": {
+        "bytes": 3458511,
+        "estimatedGzip": 793764,
+        "unique": 57
+      },
+      "layout": {
+        "pageWidth": 1440,
+        "worldHeight": 697,
+        "worldShare": 0.7744444444444445,
+        "rootSize": "16px"
+      },
+      "idleFrames": 10,
+      "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "renderCount": 505,
+      "intervals": 503,
+      "p50ms": 16.7,
+      "p95ms": 16.8,
+      "over50ms": 0,
+      "end": {
+        "x": 86.999,
+        "y": 30.499500000000012
+      },
+      "decodedBytes": 3458511
+    },
+    {
+      "label": "prior-desktop-walk",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "text": 100,
+      "round": 5,
+      "light": true,
+      "firstView": {
+        "bytes": 3082077,
+        "estimatedGzip": 779387,
+        "unique": 57
+      },
+      "layout": {
+        "pageWidth": 1440,
+        "worldHeight": 697,
+        "worldShare": 0.7744444444444445,
+        "rootSize": "16px"
+      },
+      "idleFrames": 10,
+      "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+      "renderCount": 505,
+      "intervals": 503,
+      "p50ms": 16.7,
+      "p95ms": 16.7,
+      "over50ms": 0,
+      "end": {
+        "x": 86.9995,
+        "y": 30.584000000000053
+      },
+      "decodedBytes": 3082077
+    }
+  ]
+}

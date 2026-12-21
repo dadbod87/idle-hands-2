@@ -1,0 +1,135 @@
+{
+  "environment": {
+    "node": "v24.22.2",
+    "platform": "darwin",
+    "arch": "arm64",
+    "poolMaximum": 5
+  },
+  "method": "Same Node process runs server and load generators: CPU/RSS include both, exclude PostgreSQL/browser/OS; CPU average includes10sidle, RSS sampled every100ms. Event-loop delay resolution20ms. Full-response-body HTTP latency; independent small-body loopback RTT. Body/SSE bytes omit HTTP/TLS/TCP framing. SQL instrumentation wraps each real client.query once including callback pool.query; setup/verification separated from load/idle.",
+  "cleanup": {
+    "completed": true,
+    "activeStreamsAfter": 0,
+    "activeRequestsAfter": 0
+  },
+  "latencyMs": {
+    "smallBodyLoopbackRtt": {
+      "count": 20,
+      "p50": 0.329166999999984,
+      "p95": 1.0118340000000217,
+      "p99": 7.676292000000018,
+      "max": 7.676292000000018
+    },
+    "login": {
+      "count": 20,
+      "p50": 59.271124999999984,
+      "p95": 63.25133300000002,
+      "p99": 63.56562499999998,
+      "max": 63.56562499999998
+    },
+    "eventsHeaders": {
+      "count": 40,
+      "p50": 2.718040999999971,
+      "p95": 3.462666999999783,
+      "p99": 3.6279169999997976,
+      "max": 3.6279169999997976
+    },
+    "movement": {
+      "count": 760,
+      "p50": 4.8510000000005675,
+      "p95": 7.659750000000031,
+      "p99": 9.81787499999973,
+      "max": 10.347333000000162
+    },
+    "command": {
+      "count": 140,
+      "p50": 22.312333999998373,
+      "p95": 36.44766600000003,
+      "p99": 41.98908299999994,
+      "max": 42.15470899999991
+    },
+    "replay": {
+      "count": 20,
+      "p50": 20.212416999998823,
+      "p95": 28.346541999999317,
+      "p99": 28.403333000000202,
+      "max": 28.403333000000202
+    },
+    "snapshot": {
+      "count": 20,
+      "p50": 9.237458000001425,
+      "p95": 12.581874999999854,
+      "p99": 13.280625000001237,
+      "max": 13.280625000001237
+    }
+  },
+  "sse": {
+    "receivedBytes": 1088430,
+    "events": 750,
+    "presence": 710,
+    "heartbeats": 20,
+    "errors": []
+  },
+  "conservation": {
+    "residents": 20,
+    "uniqueCommands": 140,
+    "replayedCommands": 20,
+    "receiptRows": 140,
+    "inventoryEach": {
+      "scrap": 1,
+      "timber": 2,
+      "supplies": 4
+    },
+    "outputKits": 0,
+    "realJobHours": 12,
+    "firstPlanterSeconds": 5
+  },
+  "idle": {
+    "seconds": 10,
+    "sqlQueries": 0,
+    "presenceEvents": 0
+  },
+  "privacy": {
+    "initialPublicPeers": [
+      19,
+      19,
+      19,
+      19,
+      19,
+      19,
+      19,
+      19,
+      19,
+      19,
+      19,
+      19,
+      19,
+      19,
+      19,
+      19,
+      19,
+      19,
+      19,
+      19
+    ],
+    "privateTenHidden": true,
+    "reconnectedPrivatePeers": 0
+  },
+  "resources": {
+    "cpuUserMs": 1303.768,
+    "cpuSystemMs": 127.551,
+    "cpuPercentOfOneCore": 5.376057543372164,
+    "rssPeakBytes": 249233408,
+    "eventLoopP95Ms": 22.364159
+  },
+  "budgets": {
+    "commandP95TargetMs": 500,
+    "commandP95Pass": true,
+    "physicalPhoneAndHostedProof": "PENDING"
+  },
+  "elapsedMs": 26623.952375,
+  "checkout": {
+    "commit": "a73fe0f41c55bf1d421535164b1e862131ca503d",
+    "trackedClean": true
+  },
+  "queries": 1700
+}

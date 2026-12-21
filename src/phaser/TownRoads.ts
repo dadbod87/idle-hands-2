@@ -1,3 +1,4 @@
+import {orchardOrigin,orchardLane,paving,picnicGreens} from '../art/orchard-walk.ts';
 import type Phaser from 'phaser';
 import {LODGING_FRONT} from '../game/lodging.ts';
 import {COMMONS_PATHS} from '../game/town-expansion.ts';
@@ -16,13 +17,15 @@ function track(width:number,steps:readonly (readonly [number,number])[]):Track {
 }
 
 const [west,south,main,spine,orchard,orchardLink,,east,riverwalk]=COMMONS_PATHS;
-const plaza=[448,704,736,224] as const;
-const bridge=[736,384,96,704] as const;
+export const plaza=[448,704,736,224] as const;
+// The street follows the square's grid, but the bridge is 48 px east.
+const bridge=[736,544,96,544] as const;
 const street=box(main);
 const paved=[plaza,street];
 const broad=[...paved,bridge,...[south,spine,orchardLink,east,riverwalk].map(box)];
 const clerk=TOWN_PEOPLE[0].point;
 const tracks=[
+ track(96,[[24.5,18.5],[24.6,17.2],[25.05,16.05],[25.65,15],[25.95,14.2],[26,13.5]]),
  track(53,[[LODGING_FRONT.x+.5,LODGING_FRONT.y+.5],[11.8,23.65],[14.7,24.5],[clerk.x+.5,clerk.y+.5]]),
  track(30,[[25.4,31.4],[26.4,32.4],[26.4,35.4],[27.4,36.5],[30.5,36.5],[30.5,35.8]]),
  track(55,[[24.5,32.5],[22.6,35.05],[22.4,39],[west[0]+1.5,west[1]+2.8],[25.9,61],[25.3,70],[25.5,80.5]]),
@@ -56,17 +59,32 @@ function trackDistanceSquared(px:number,py:number,{points}:Track){
  return distance;
 }
 
-export function drawTownRoads(ground:Phaser.GameObjects.Graphics){
- // Paint the entire verge before any surface. Opaque interiors cover the verge
- // of adjoining lanes so the visible outline belongs only to the road network.
- for(const [inset,color] of [[0,0xb0a17e],[4,0xd5c29a]]){
-  ground.fillStyle(color);
-  for(const [x,y,w,h] of broad)ground.fillRoundedRect(x+inset,y+inset,w-inset*2,h-inset*2,24-inset);
-  for(const path of tracks)drawTrack(ground,path,inset,color);
+type Ink=Phaser.GameObjects.Graphics;
+type Section=(left:number,top:number,right:number,bottom:number,paint:(ink:Ink)=>void)=>void;
+
+const lanes=tracks.map(path=>{
+ const xs=path.points.map(p=>p.x),ys=path.points.map(p=>p.y);
+ const pad=path.width/2+3;
+ return {path,left:Math.min(...xs)-pad,right:Math.max(...xs)+pad,
+  top:Math.min(...ys)-pad,bottom:Math.max(...ys)+pad};
+});
+
+export function drawTownRoads(ground:Ink,hasSeal=false,
+ detail:(x:number,y:number)=>Ink=()=>ground,section:Section=(_l,_t,_r,_b,paint)=>paint(ground)){
+ // Keep each track whole, including all round joins. The three passes
+ // stay in paint order even when a distant road first comes into view.
+ for(const [inset,color] of [[0,0x918662],[2,0xb3a07b],[4,0xd2bf9a]]){
+  for(const [x,y,w,h] of broad){
+   section(x-2,y-2,x+w+2,y+h+2,g=>g.fillStyle(color).fillRoundedRect(x+inset,y+inset,w-inset*2,h-inset*2,24-inset));
+  }
+  for(const {path,left,top,right,bottom} of lanes){
+   section(left,top,right,bottom,g=>drawTrack(g.fillStyle(color),path,inset,color));
+  }
  }
  // Stone is individual worn setts over the same approach surface. Gaps between
  // them get wider toward the market turnoffs so there is no hard material edge.
  for(const [line,[left,top,width,height]] of paved.entries()){
+  if(line===0&&hasSeal)continue;
   for(let y=top+21,row=0;y<top+height-14;y+=16,row++){
    for(let x=left+20+(row%2)*12,col=0;x<left+width-12;x+=25,col++){
     if(line===1&&x<plaza[0]+plaza[2]+8)continue;
@@ -74,11 +92,37 @@ export function drawTownRoads(ground:Phaser.GameObjects.Graphics){
     if(!inRoundedBox(x,y,paved[line],13))continue;
     const towardEnd=line===1?Math.min(1,(left+width-x)/320):1;
     if(seed>92*towardEnd)continue;
-    ground.fillStyle(seed%3===0?0xc0ac86:0xe6d4ad,.86)
-      .fillRoundedRect(x-9+seed%5,y-6+(seed*3)%5,15+seed%7,7+seed%3,2);
+    const sx=x-9+seed%5,sy=y-6+(seed*3)%5,w=15+seed%7,h=7+seed%3;
+    const tone=[0xb6a281,0xd3c19e,0xe9d6ae,0xc3b08e,0xe1cfaa][seed%5]!;
+    // A narrow lip on worn edges gives the sun a direction without
+    // turning every paving stone into an outlined obstacle.
+    const ink=detail(x,y);
+    ink.fillStyle(tone,.79).fillRoundedRect(sx,sy,w,h,2);
+    if(seed%3!==0){
+     ink.fillStyle(0xffecc0,.56).fillRect(sx+2,sy,w-5,1.3);
+     ink.fillStyle(0x84694c,.32).fillRect(sx+3,sy+h-1,w-4,1.6);
+    }
    }
   }
  }
+ // Only the numeric pattern persists across room changes. Every scene draws
+ // into its own graphics, including when the market seal is unavailable.
+ for(const {x,y,seed,onTrack} of gravel??=roadGrain()){
+  const ink=detail(x,y);
+  if(y<orchard[1]*TILE&&!onTrack){
+   ink.fillStyle(seed%2?0xa39474:0xe8d5b0,.65).fillEllipse(x,y,3+seed%5,2+seed%3);
+  }else if(seed%3===0){
+   ink.fillStyle(onTrack?0xba9c73:0xc0a77f,.45).fillEllipse(x,y,5+seed%9,2+seed%4);
+  }else{
+   ink.lineStyle(1,0xad936c,.55).lineBetween(x-1,y,x+2+seed%5,y+(seed%3-1));
+  }
+ }
+}
+
+type Grain = Point & {seed:number;onTrack:boolean};
+let gravel:Grain[]|undefined;
+function roadGrain(){
+ const marks:Grain[]=[];
  // Sparse, irregular marks distinguish gravel, field lanes and footpaths. Mark
  // each world position once, even at crossings, so the grain density stays even.
  const width=(main[0]+main[2])*TILE,height=(south[1]+south[3])*TILE;
@@ -89,15 +133,10 @@ export function drawTownRoads(ground:Phaser.GameObjects.Graphics){
    if(paved.some(surface=>inRoundedBox(x,y,surface,12)))continue;
    const onTrack=tracks.some(path=>trackDistanceSquared(x,y,path)<(path.width/2-8)**2);
    if(!onTrack&&!broad.some(surface=>inRoundedBox(x,y,surface,10)))continue;
-   if(y<orchard[1]*TILE&&!onTrack){
-    ground.fillStyle(seed%2?0xa39474:0xe8d5b0,.65).fillEllipse(x,y,3+seed%5,2+seed%3);
-   }else if(seed%3===0){
-    ground.fillStyle(onTrack?0xba9c73:0xc0a77f,.45).fillEllipse(x,y,5+seed%9,2+seed%4);
-   }else{
-    ground.lineStyle(1,0xad936c,.55).lineBetween(x-1,y,x+2+seed%5,y+(seed%3-1));
-   }
+   marks.push({x,y,seed,onTrack});
   }
  }
+ return marks;
 }
 
 // Sample the same geometry used by drawTownRoads, only at a footfall.
@@ -105,5 +144,11 @@ export function roadSurface(x:number,y:number){
  if(paved.some(surface=>inRoundedBox(x,y,surface,4)))return 'stone';
  if(broad.some(surface=>inRoundedBox(x,y,surface,4))||
    tracks.some(path=>trackDistanceSquared(x,y,path)<(path.width/2-4)**2))return 'earth';
+ const u=x-orchardOrigin.x,v=y-orchardOrigin.y;
+ if(u>0&&u<512&&v>52&&v<554){
+  if(paving.some(([px,py])=>(px-u)**2+(py-v)**2<=9**2))return 'stone';
+  if(trackDistanceSquared(u,v,orchardLane)<(orchardLane.width/2)**2)return 'earth';
+ }
+ if(picnicGreens.some(([cx,cy])=>Math.abs(x-cx*TILE)<77&&Math.abs(y-cy*TILE-25)<12))return 'stone';
  return 'grass';
 }

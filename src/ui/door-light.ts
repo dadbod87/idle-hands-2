@@ -1,6 +1,7 @@
+import {gameMotion} from '../ui/motion-preference.ts';
 /** A brief compositor fade for an already accepted doorway. */
 export function mountDoorLight(layer: HTMLElement) {
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const reduced = gameMotion();
   let current: Animation | undefined;
   const stop = () => {
     current?.cancel();
@@ -12,10 +13,10 @@ export function mountDoorLight(layer: HTMLElement) {
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) stop();
   });
-  return () => {
+  return (outdoors=false) => {
     if (reduced.matches || document.hidden || typeof layer.animate !== 'function') return;
     stop();
-    current = layer.animate([{ opacity: .56 }, { opacity: 0 }], {
+    current = layer.animate([{ opacity: outdoors ? .17 : .56 }, { opacity: 0 }], {
       duration: 220,
       easing: 'ease-out',
     });

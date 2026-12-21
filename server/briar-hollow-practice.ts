@@ -2,10 +2,10 @@ import {randomUUID} from 'node:crypto';
 import {BRIAR_HOLLOW,BRIAR_PRACTICE_POST,BRIAR_PRINT_STOP,HOLLOW_WORLD,MOSSWARD_POST} from '../src/game/briar-hollow-room.ts';
 import {briarIntentSchema,type BriarIntent,type BriarPracticeReply,type BriarPracticeView} from '../src/game/briar-practice-protocol.ts';
 import {canStand,clearSegment,type Point} from '../src/game/world.ts';
-import {briarBoutFinished,snackHollow,startHollow,stepHollowAt,strikeHollow,type BriarState,type BriarVariant} from '../src/game/briar-hollow.ts';
+import {appealHint,briarBoutFinished,snackHollow,startHollow,stepHollowAt,strikeHollow,type BriarState,type BriarVariant} from '../src/game/briar-hollow.ts';
 
 type Receipt={action:BriarIntent['action'];ok:boolean;message:string};
-type Attempt={id:string;state:BriarState;receipts:Map<string,Receipt>;sentAt:number;sentPhase:BriarState['foe']['phase'];restartedFrom?:{id:string;encounter:string;action:BriarIntent['action'];message:string}};
+type Attempt={resumeAt?:number|null;id:string;state:BriarState;receipts:Map<string,Receipt>;sentAt:number;sentPhase:BriarState['foe']['phase'];restartedFrom?:{id:string;encounter:string;action:BriarIntent['action'];message:string}};
 type ConfirmedFeet={room:string;position:Point};
 
 const anotherRound='Another round is ready. Cross the posts when you’re ready.';
@@ -21,8 +21,10 @@ export class BriarHollowPractice {
  leave(resident:string){this.attempts.delete(resident);}
  pause(resident:string){
   const attempt=this.attempts.get(resident);
-  if(!attempt||attempt.state.foe.phase==='cleared')return;
-  attempt.state={...attempt.state,foe:{
+  if(!attempt||attempt.state.foe.phase==='cleared'||attempt.state.foe.phase==='patrol')return;
+  attempt.resumeAt=null;
+  if(attempt.state.pairStep)attempt.state.pairStep=1;
+  attempt.state={...attempt.state,effectUntil:0,foe:{
    ...startHollow(0,attempt.state.foe.variant).foe,health:attempt.state.foe.health,
   },message:'The practice creature backed away during the interruption.'};
  }
@@ -36,6 +38,13 @@ export class BriarHollowPractice {
    return attempt;
   }
   if(now<attempt.state.at)return null;
+  // Measure grace from the first confirmed feet after reconnect, not from disconnect.
+  if(attempt.resumeAt===null)attempt.resumeAt=now+900;
+  if(attempt.resumeAt!==undefined&&now<attempt.resumeAt){
+   attempt.state={...attempt.state,at:now,player:feet.position,message:'Back in the clearing. Find your footing before the next attack.'};
+   return attempt;
+  }
+  attempt.resumeAt=undefined;
   attempt.state=stepHollowAt(attempt.state,now,feet.position);
   return attempt;
  }
@@ -46,7 +55,9 @@ export class BriarHollowPractice {
   attempt.sentAt=at;
   attempt.sentPhase=phase;
   return {encounter:attempt.id,sequence:++this.sequence,serverAt:at,
-   field:{player,health,snack,foe:{position,health:foeHealth,phase,until,warning,...(variant?{variant}:{})},effectUntil,message}};
+   field:{player,health,snack,...(attempt.state.pairStep?{pairStep:attempt.state.pairStep}:{}),...(attempt.state.rematch?{rematch:true as const}:{}),
+    ...(attempt.state.attackAt>at?{readyAt:attempt.state.attackAt}:{}),
+    foe:{position,health:foeHealth,phase,until,warning,...(variant?{variant}:{})},effectUntil,message}};
  }
 
  snapshot(resident:string,feet:ConfirmedFeet,now:number){
@@ -97,7 +108,11 @@ export class BriarHollowPractice {
     return {ok:false,message,view:this.details(attempt)};
    }
    const next=newAttempt(now,feet.position,mossward?'mossward':undefined);
-   const message=mossward?'Mossward ready. Back out of the wide sweep, then counter.':anotherRound;
+   const advanced=!mossward&&attempt.state.foe.phase==='cleared'&&!attempt.state.foe.variant;
+   if(advanced)next.state.rematch='sweep';
+   if(advanced&&attempt.state.rematch){next.state.rematch='lunge';next.state.pairStep=1;}
+   const message=next.state.pairStep?'Final appeal. Dodge the rush and sweep before each counter. The second pair reverses.':advanced?appealHint:
+    mossward?'Mossward ready. Dodge the amber fan to open the shell. Aim for the chalk footprints.':anotherRound;
    next.state.message=message;
    next.restartedFrom={id:intent.id,encounter:attempt.id,action:intent.action,message};
    this.attempts.set(resident,next);

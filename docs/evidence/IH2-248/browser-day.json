@@ -1,0 +1,69 @@
+{
+  "checkout": {
+    "commit": "e912cf98fbe741b1130bc6158d17575dbb66f53b",
+    "trackedClean": true
+  },
+  "complete": true,
+  "uniqueCases": 402,
+  "shards": [
+    {
+      "id": "1",
+      "durationMs": 1284251,
+      "expected": 152,
+      "unexpected": 0,
+      "flaky": 0,
+      "skipped": 0
+    },
+    {
+      "id": "2",
+      "durationMs": 1074268,
+      "expected": 119,
+      "unexpected": 0,
+      "flaky": 0,
+      "skipped": 0
+    },
+    {
+      "id": "3",
+      "durationMs": 1252515,
+      "expected": 131,
+      "unexpected": 0,
+      "flaky": 0,
+      "skipped": 0
+    }
+  ],
+  "errors": [],
+  "slowestFiles": [
+    {
+      "file": "lower-pumpworks.spec.ts",
+      "durationMs": 278765
+    },
+    {
+      "file": "map-landmark-walk.spec.ts",
+      "durationMs": 218449
+    },
+    {
+      "file": "pumpworks.spec.ts",
+      "durationMs": 214406
+    },
+    {
+      "file": "home-builders.spec.ts",
+      "durationMs": 183433
+    },
+    {
+      "file": "mossbank.spec.ts",
+      "durationMs": 145606
+    },
+    {
+      "file": "home-neighborhood.spec.ts",
+      "durationMs": 143099
+    },
+    {
+      "file": "shared-trades.spec.ts",
+      "durationMs": 131376
+    },
+    {
+      "file": "crafting-clarity.spec.ts",
+      "durationMs": 103750
+    }
+  ]
+}

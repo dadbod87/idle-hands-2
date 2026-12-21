@@ -26,6 +26,7 @@ test('a confirmed long bench job offers a free walk to the next unfinished sketc
 
  for (const size of [
   { tag: 'desktop', width: 1440, height: 900, touch: false, fontSize: '100%' },
+  { tag: 'enlarged', width:320,height:660,touch:true,fontSize:'200%' },
   { tag: 'phone', width: 320, height: 640, touch: true, fontSize: '100%' },
   { tag: 'short', width: 844, height: 390, touch: true, fontSize: '200%' },
  ]) {
@@ -48,6 +49,9 @@ test('a confirmed long bench job offers a free walk to the next unfinished sketc
    await page.locator('[data-craft=planter]').click();
    const action = outing.getByRole('button', { name: 'Walk to the pale-barked tree' });
    await expect(action).toBeVisible();
+   if(size.tag==='enlarged'){
+    expect((await page.locator('.dialog-head').boundingBox())!.height).toBeLessThan(100);
+   }
    const read = () => page.evaluate(() => JSON.parse(localStorage.getItem('ih2:workshop:v2')!));
    const queued = await read();
    expect(queued.job.readyAt - queued.job.startedAt).toBe(8 * hour);
@@ -245,3 +249,165 @@ for(const label of ['harvest','pond-watch','still-growing','surveyed','depleted'
   }
  });
 }
+
+test('the brass owl shows saved work from the street and rings only at completion',async({page},info)=>{
+ const started=Date.now()-3000;
+ let state=createWorkshop(started);
+ for(const command of [...RESOURCE_IDS.map(resource=>({kind:'gather',resource})),{kind:'craft',recipe:'planter'}]){
+  const result=applyWorkshop(state,{...command,id:'owl-'+state.revision,expectedRevision:state.revision},started);
+  expect(result.ok,result.message).toBe(true);
+  state=result.state;
+ }
+ const errors:string[]=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ await page.clock.setFixedTime(started+2500);
+ await page.addInitScript(save=>{
+  if(!localStorage.getItem('ih2:workshop:v2'))localStorage.setItem('ih2:workshop:v2',JSON.stringify(save));
+  localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'square',position:{x:19.5,y:23}}));
+  const sounds:number[]=[];
+  Object.defineProperty(window,'owlSounds',{get:()=>sounds});
+  const start=AudioBufferSourceNode.prototype.start;
+  AudioBufferSourceNode.prototype.start=function(...args:Parameters<typeof start>){
+   if(!this.loop&&this.buffer)sounds.push(this.buffer.length);
+   start.apply(this,args);
+  };
+ },state);
+ const step=()=>page.evaluate(()=>(window as any).__pilot?.metrics().visual?.workDial);
+ const played=()=>page.evaluate(()=>(window as any).owlSounds);
+ await page.setViewportSize({width:540,height:840});
+ await page.goto('/?sky-study=1&phase=dusk&weather=clear');
+ await expect.poll(step).toBe(30);
+ await page.locator('#journal').click();
+ await page.getByRole('button',{name:'Close panel'}).click();
+ await page.screenshot({path:info.outputPath('making.png')});
+ const prior=await played();
+ await page.clock.setFixedTime(state.job!.readyAt+1);
+ await expect.poll(step).toBe(60);
+ await expect(page.locator('#feedback')).toContainText('Collect at the bench');
+ const {gearSound}=await import('../src/audio/clock-gears.ts');
+ const {AUDIO_RATE}=await import('../src/design/audio-sketch.ts');
+ const expected=[...prior,gearSound('gear-mesh',AUDIO_RATE).length];
+ await expect.poll(played).toEqual(expected);
+ for(const [width,height] of [[540,840],[320,640],[844,390],[1440,900]]){
+  await page.setViewportSize({width,height});
+  await expect.poll(()=>page.evaluate(()=>{
+   const canvas=document.querySelector('canvas')!.getBoundingClientRect();
+   const camera=(window as any).__pilot.metrics().visual.camera;
+   return Math.abs(canvas.width-camera.worldView.width*camera.zoom)<1&&
+    Math.abs(canvas.height-camera.worldView.height*camera.zoom)<1&&
+    document.querySelector('#interact')!.getBoundingClientRect().bottom<=innerHeight;
+  })).toBe(true);
+  await page.evaluate(()=>new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+  await page.screenshot({path:info.outputPath('ready-'+width+'.png')});
+ }
+ expect(await played()).toEqual(expected);
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.reload();
+ await expect.poll(step).toBe(60);
+ await page.locator('#journal').click();
+ await page.getByRole('button',{name:'Close panel'}).click();
+ expect(await played()).toEqual([]);
+ const after=await page.evaluate(()=>JSON.parse(localStorage.getItem('ih2:workshop:v2')!));
+ expect(after.job).toEqual(state.job);
+ expect(after.inventory).toEqual(state.inventory);
+ expect(errors).toEqual([]);
+});
+
+for(const [width,height] of [[320,640],[667,375],[1280,800]])test('Lunch break keeps a real solo timer and all supplies at '+width,async({browser},info)=>{
+ const page=await browser.newPage({viewport:{width,height},hasTouch:width<1000,reducedMotion:width===667?'reduce':'no-preference'});
+ const errors:string[]=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ try{
+  // Stage only a prior tutorial craft. Start the long order with a real click.
+  let now=Date.now()-10000,stock=createWorkshop(now);
+  function apply(command:Record<string,unknown>){
+   const result=applyWorkshop(stock,{...command,id:'lunch-'+stock.revision,expectedRevision:stock.revision},now);
+   expect(result.ok,result.message).toBe(true);stock=result.state;
+  }
+  for(const resource of RESOURCE_IDS)apply({kind:'gather',resource});
+  apply({kind:'craft',recipe:'planter'});now+=5000;apply({kind:'claim'});
+  await page.addInitScript(state=>{
+   if(!localStorage.getItem('ih2:workshop:v2'))localStorage.setItem('ih2:workshop:v2',JSON.stringify(state));
+  },stock);
+  await page.goto('/');
+  await expect(page.locator('.pilot-tag span')).toContainText('saved here');
+  const act=async(selector:string)=>{
+   const target=page.locator(selector);
+   if(width<1000)await target.tap();else await target.press('Enter');
+  };
+  await act('#journal');await act('[data-activity-open=bench]');
+  await act('[data-craft=planter]');
+  const play=page.locator('[data-lunch-break]');
+  await expect(play).toBeVisible();
+  const read=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('ih2:workshop:v2')!));
+  const before=await read();
+  expect(before.job.readyAt-before.job.startedAt).toBe(8*hour);
+  await act('[data-lunch-break]');
+  const pool=page.locator('.lunch-break');
+  await expect(pool).toHaveAttribute('data-round','1');
+  const get=(name:string)=>pool.getByRole('button',{name,exact:true});
+  await page.screenshot({path:info.outputPath('start.png')});
+  await expect(get('Back to the bench')).toBeInViewport({ratio:1});
+  await expect(page.locator('.lunch-pool')).toBeInViewport({ratio:1});
+  expect(await pool.evaluate(el=>[...el.querySelectorAll('button:not([hidden])')].every(node=>{
+   const r=node.getBoundingClientRect();return r.width>=44&&r.height>=44;
+  }))).toBe(true);
+  if(width<1000){
+   await page.setViewportSize(width===320?{width:320,height:568}:{width:568,height:320});
+   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true)))));
+   await page.screenshot({path:info.outputPath('shorter.png')});
+   await expect(page.locator('.lunch-pool')).toBeInViewport({ratio:1});
+   await expect(get('Back to the bench')).toBeInViewport({ratio:1});
+  }
+  const steps=async(dir:string)=>{
+   if(width===1280)await page.keyboard.press('Arrow'+dir[0].toUpperCase()+dir.slice(1));
+   else await act('[data-swim='+dir+']');
+   await page.waitForTimeout(210);
+  };
+  await get('Hint').click();
+  await expect(page.locator('[data-swim=up]')).toHaveAttribute('data-hint','');
+  await steps('right');
+  await get('Undo').click();
+  await expect(get('Undo')).toBeDisabled();
+  await steps('up');await steps('left');
+  await expect(pool).toHaveAttribute('data-done','true');
+  await expect(pool.getByRole('status')).toContainText('Perfect!');
+  await expect(pool.locator('.swim:visible')).toHaveCount(0);
+  await page.screenshot({path:info.outputPath('saved.png')});
+  await get('Next pool').click();
+  await expect(pool).toHaveAttribute('data-round','2');
+  await steps('right');
+  await get('Back to the bench').click();
+  if(width===320){
+   await page.reload();
+   await expect(page.locator('.pilot-tag span')).toContainText('saved here');
+   await act('#journal');await act('[data-activity-open=bench]');
+  }
+  await act('[data-lunch-break]');
+  await expect(pool).toHaveAttribute('data-round','2');
+  await expect(pool.getByRole('status')).toContainText('1 move ·');
+  await get('Undo').click();
+  await expect(pool.getByRole('status')).toContainText('0 moves');
+  if(width===320){
+   for(const moves of ['ruld','urdlur','ulrdluru','lulurdruld']){
+    for(const move of moves)await steps(({l:'left',r:'right',u:'up',d:'down'} as Record<string,string>)[move]);
+    await expect(pool).toHaveAttribute('data-done','true');
+    await expect(pool.getByRole('status')).toContainText('Perfect!');
+    if(moves.length<10)await get('Next pool').tap();
+   }
+   await expect(pool).toContainText('Secretary of Meals');
+   await expect(pool.locator('.lunch-medal')).toBeInViewport({ratio:1});
+   await pool.locator('.lunch-medal img').evaluate((image:HTMLImageElement)=>image.decode());
+   await page.screenshot({path:info.outputPath('finish.png')});
+   await get('Play again').tap();
+   await expect(pool.locator('.lunch-medal')).toBeHidden();
+   await expect(pool).toHaveAttribute('data-round','1');
+  }
+  await get('Back to the bench').click();
+  await expect(play).toBeVisible();
+  const after=await read();
+  expect(after.job).toEqual(before.job);
+  expect(after.inventory).toEqual(before.inventory);
+  expect(errors).toEqual([]);
+ }finally{await page.close();}
+});

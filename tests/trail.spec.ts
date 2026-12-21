@@ -13,10 +13,13 @@ const town=(page:Page)=>page.evaluate(()=>(window as any).__pilot.town());
 const actor=(page:Page)=>page.evaluate(()=>(window as any).__pilot.snapshot());
 const economy=(snapshot:any)=>({inventory:snapshot.workshop.inventory,kits:snapshot.workshop.bridgeKits,owned:snapshot.workshop.owned,job:snapshot.workshop.job,skills:snapshot.workshop.skills,scores:snapshot.scores});
 async function close(page:Page){await page.getByRole('button',{name:'Close panel',exact:true}).click();}
-async function confirmScore(page: Page, title: string, start = false) {
+async function confirmScore(page: Page, title: string, firstGesture = false) {
  await page.getByRole('button', {name:'Sound settings', exact:true}).click();
  const sound = page.locator('.place-music-controls');
- if (start) await sound.getByRole('button', {name:'Play music', exact:true}).click();
+ // Opening Sound immediately after reload does not unlock playback. After
+ // walking home the first movement already unlocked the saved preference.
+ if(firstGesture)await sound.getByRole('button',{name:'Play music',exact:true}).click();
+ await expect(sound.getByRole('button', {name:'Pause music', exact:true})).toBeVisible();
  await expect(sound.getByRole('status')).toHaveText('Playing · ' + title);
  await close(page);
 }
@@ -133,7 +136,7 @@ test('real isolated town: timed opening, personal trail journal and permanent ho
   await owner.locator('#places').click();await (await revealPlace(owner,'[data-destination=residential-gate]')).click();await expect.poll(async()=>(await actor(owner)).room,{timeout:arrivalTimeout}).toBe('neighborhood');await owner.locator('#places').click();await (await revealPlace(owner,'[data-destination="'+HOME_SITE_PREFIX+addressForPlot(plotId).slot+'"]')).click();
   await expect.poll(async()=>(await actor(owner)).room,{timeout:arrivalTimeout}).toBe('home-expanded');
   await expect.poll(()=>owner.evaluate(()=>(window as any).__pilot.metrics().visual.home.plotId)).toBe(plotId);
-  await confirmScore(owner, 'Furniture, finally', true);
+  await confirmScore(owner, 'Furniture, finally');
   const homeVisual=await owner.evaluate(()=>(window as any).__pilot.metrics().visual.home);
   // Renderer diagnostic assertion is paired with the actual in-game PNG review.
   expect(homeVisual.pennantVisible).toBe(true);await owner.screenshot({path:evidence+'/trail-desktop-home-wall-pennant.png'});

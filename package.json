@@ -8,10 +8,11 @@
   },
   "scripts": {
     "dev": "vite --host 127.0.0.1",
-    "build": "tsc --noEmit && tsc -p tsconfig.server.json && tsc -p tsconfig.design.json && vite build",
+    "build": "tsc --noEmit && tsc -p tsconfig.server.json && tsc -p tsconfig.design.json && tsc -p tsconfig.briar.json && vite build",
     "play:solo": "npm run build && node tools/solo-preview.mjs",
     "preview": "vite preview --host 127.0.0.1",
-    "test": "node --experimental-strip-types --test --test-concurrency=1 tests/*.test.ts",
+    "test": "node --experimental-strip-types --test --test-concurrency=1 tests/*.test.ts tests/*.test.mjs",
+    "build:briar": "tsc -p tsconfig.briar.json && node tools/briar/build.mjs",
     "test:browser": "playwright test",
     "check:plan": "python3 tools/idle-hands-2.py check && python3 tests/idle-hands-2-tracker.test.py",
     "town:db": "node --experimental-strip-types tools/town-db.ts start",
@@ -21,7 +22,9 @@
     "check:design": "tsc -p tsconfig.design.json && node --experimental-strip-types tools/check-design-plan.ts",
     "test:browser:shard": "node tools/run-browser-shard.mjs",
     "profile:shared": "node --experimental-strip-types tools/profile-shared-loop.ts",
-    "profile:sessions": "node --experimental-strip-types tools/session-profile.ts"
+    "profile:sessions": "node --experimental-strip-types tools/session-profile.ts",
+    "town:company": "node --experimental-strip-types server/company-host.ts",
+    "check:offline": "node tools/check-offline.mjs"
   },
   "dependencies": {
     "pg": "8.16.3",

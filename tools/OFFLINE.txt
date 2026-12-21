@@ -1,0 +1,450 @@
+IDLE HANDS 2    /    December 16 solo playtest
+
+Extract this whole folder to a permanent location. Open The-Last-Ferry.html
+in a regular Chrome window for the narrated opening, then choose Enter
+Ledgerwick. Open Play.html directly whenever you want to skip the prologue.
+Ledgerwick music and effects start with your first gameplay input.
+Use Sound to mute either channel. Rain is optional.
+In the town field guide, switch Controller walking on to use a standard
+controller. Release the stick first. Walk with the D-pad or left stick.
+Use A or the right bumper to inspect, or to counter in Briar Hollow.
+At Moonpool, run clear of red. Run back onto gold, tap Return stamp,
+or press E, A on the pad or the right bumper to run there. Use
+a mouse, keys or touch for menus. The separate Practice game has its
+own controller setting.
+Use Bag → Equipment → Wardrobe to change your clothes and colors.
+No install or connection is needed. Leave the art
+and licenses folders, Briar-Hollow.html and low-water.svg alongside Play.html.
+
+Your save stays with this browser profile and file location. Moving the
+folder, changing browsers, private browsing or clearing site data can
+leave you with a fresh game. Keep one tab open. For longer playtests,
+the separate Node kit provides a stable local address. Saves do not
+automatically follow you between editions. This edition is solo only.
+
+Keep your old game folder and browser profile intact. A water-pressed vest
+or engraved plate can make a new save unreadable by an older build. Use
+another Chrome profile for this playtest if you plan to switch back.
+
+THE BAILIFF HAS RETAINED COUNSEL
+
+  Take Pip’s parcel at the bridge, then find Briar Hollow on the trail.
+  Cross the posts. As the Bailiff crouches, step toward him and hit the
+  green clasps. Chase him and strike again. Prefer a sidestep? Tap the
+  bear twice during recovery. Leave a beat between the two blows.
+
+  Try a different opening on the west side. Stay outside the ring
+  and look for the straw hive below the fox. Tap the hive to walk
+  beside it. Wait for the bear to lower his head, then step south.
+  If he hits the wall, take the extra time to strike twice. The bees
+  will send their invoice to the court.
+
+  Take wild comb home. Use Journal to find the bench, roll the wax
+  and light the candle. Tap the wick to put it out or relight it.
+  Back in the Hollow, follow the moths to fruit you haven't picked.
+
+  Win, walk to the practice post and start another bout. Circle behind
+  the raised paw. When the brass clasps open, tug a red coat tail.
+  The judge has lost his balance and will rush you as soon as he finds it.
+  Step clear and hit. The final appeal still demands two clean dodges.
+
+  To read the bear without painted lanes, open the town field guide,
+  expand Dodging and countering and turn off Briar Hollow · Chalk guides.
+  Your boots still show danger. Turn the guides back on there at any time.
+
+  Follow the fruit signs on the safe side. Pick both verges and open
+  Journal to walk home and cook. Look for jars over the bench and check
+  your ration in the next bout. Nothing needs harvesting twice.
+  In an ordinary solo bout, use the ration to heal or tap a lit basket
+  as the bear crouches. Keys 1 and 2 or LB and B select left and right.
+  The judge will charge the cake. Stay off his new line, then close
+  in while he picks the jam out of his fur.
+
+  Bind your woodland leaf at the press. Tap animals on the Inkwood
+  trail to sketch them. At the restored forge, match the water pressure
+  to finish the vest early. Use a sketch to stamp the next brass plate.
+
+A LETTER FOR A TREE
+
+  For a first adventure, open Journal and choose Inkwood · a parcel for
+  a tree. Walk to Pip, take the parcel and follow either lead. Inspect
+  both the stump and the bird sign before delivering the parcel. Keep
+  the signed receipt when you return to Pip. The wren pays in clues.
+
+  Open the map on your receipt or in Journal. A marker previews a trip.
+  Choose Walk to set out. Check the Inkwood bestiary for hints and the
+  creatures you have met. Start at the birdwatching sign, follow
+  the tracks and sketch a visitor to earn a workshop clock carving.
+
+  For a quieter puzzle, follow the bells to Echo Cleft. The plate
+  makes a print for your workshop. Explore the pool through the cleft
+  to meet Stamp and find moon mica. Either discovery can come first.
+  Take Stamp to the café for a tea delivery or visit the north bank
+  for a hearing with the Counterclerk.
+
+  In the hearing, tap a stone or use 1, 2 and 3 from left to right.
+  There is no timer. Avoid claws, even on a moon. Read the next tide
+  before spending your leap. If you win, take your pearl to the mill
+  and fit it to the lamp. Night court is an optional one-heart rematch.
+
+  After signing the delivery receipt, follow the rumbling in Journal.
+  At the stump, dodge out of the marked row or column. The Toll Mole
+  digs where your boot was. Step off three crystals in seven moves
+  to earn Rootglass. Find moon mica to fit the green lamp at the bench.
+
+WEAVING AT THE MARKET
+
+  In Journal, expand Workshop rugs and choose Visit Nell. Or walk
+  through the striped opening at the Market Shelter. Weave Flying
+  shuttle first. Slide each band until the gold seams line up. Match
+  the move target for fine quality and gold corners. Fit the rug for
+  free or change it later. Repeating a pattern keeps your best result.
+  Craft a planter to learn Windfall. Earn Rootglass at the stump for
+  Buried light. Fine work on all three earns Master of Loose Ends.
+
+FIRST DAY IN TOWN
+
+  Open Journal to see your first planter. Find Scrap takes you to the
+  first bin. Gather the listed materials and follow the Journal to the
+  bench. Collect the planter, then open Bag to place it. You can now
+  make bridge kits. The planter has already been promoted.
+
+  Shared streets such as Clover Court, garden walks and live neighbors
+  belong to the separate shared town. They require a town server.
+
+Try these in any order from the square.
+
+* For a bout that earns a workshop print, take Pip's parcel at the bridge.
+  Inspect the Briar Hollow sign on the Inkwood trail. Enter when ready.
+  Walk past the posts, step sideways out of the charge, then counter twice.
+  Take the leaf to the woodland print press. Your Journal remembers a win
+  even if you go home first. Reloading leaves you safely outside the gate.
+
+* Open the field guide, then Dodging and countering. Spar in Briar Hollow
+  opens a separate tab. You can also open Briar-Hollow.html directly.
+  Move with WASD or arrows, tap or click to walk, or drag to steer.
+  In Briar Hollow, press Q or tap Step while moving to quickstep.
+  From rest you sidestep right relative to the way you face. The button
+  counts down until your next step. Tap before Step to dash toward
+  that spot, then finish the walk. An X on a destination means the
+  attack covers it. You can still get hit mid-step.
+  For a standard controller, open Practice and turn Controller on.
+  Press a button and release. Move with the left stick or D-pad.
+  Left bumper steps and right bumper hits. Bottom hits and right
+  steps unless you swap them. Top eats. Start opens Practice.
+  In menus, use the D-pad and bottom to select. Right resumes.
+  Optional Step preview in Practice shows where a held direction
+  would take you. Ring means clear, X means danger and two bars mean
+  retreat. It hides near obstacles, in Paw court and in Bare paws.
+  After a hit, open Last hit to find your last safe spot.
+  Cross the fence. Step sideways out of the lane, wait for the rush
+  to pass, then press Space or tap Hit twice. R eats your oatcake.
+
+  Choose Practice to pause. Start with the Bailiff at 70% speed.
+  Open Footwork school to try one rush or sweep before your first
+  real fight. Your instructor has tenure. Sadly, so does his paw.
+  Under Volume & attack sounds, turn on Sound to hear both tells.
+  Sound starts muted. Listen for a rising pair of notes when the enemy
+  opens up. Open Practice after a hit and drag the Last hit slider.
+  The white dot shows your feet. Gold tracks your retry. Mint diamonds show possible escapes.
+  Practice last dodge replays the exact attack with Step ready. Try a
+  different route without spending health or losing your original bout.
+  Press Step just before it is ready and the game holds that one input
+  for up to 140 ms. A new destination cancels it.
+
+  In Practice choose Controller for a standard gamepad. Press a button
+  and let go. Steer with the left stick or D-pad. Bottom hits, right
+  steps and top eats. Start opens Practice. Use D-pad up/down and the
+  bottom button for menus. Release controls between players. Disconnecting
+  pauses a live bout. Use touch or keyboard to switch Controller off.
+
+  With a friend, choose Paw court in Practice. Play one after the
+  other on the same device. Pass it when the first bout ends.
+  The court compares victories, counters, fewer hits taken and finally
+  who kept their oatcake. Return to solo resumes your original bout.
+
+  Next bout opens your result, Pip’s incident report and the Woodland
+  press. Answer Pip and try the extra challenge in the postscript.
+  Open the press to save your last win as a PNG. Between fights you
+  can also tap the press left of the path from the safe side of the
+  posts. The next win replaces your picture.
+
+  Practice > Center footprint taps aims taps inside a chalk circle at its
+  center. It does not move you automatically or change attack timing.
+  In Acorn audit, land on gold acorns as attacks resolve. Collect all
+  four and win for a ribbon. Leaving the clearing forfeits your haul.
+  In Paw shuffle, read two rushes and two sweeps in a changing order.
+  Dodge twice before each hit. Replay this deal to practice the same
+  order, or choose New deal. Win untouched for the Well dealt ribbon.
+
+  One oatcake carries your health and snack through four rounds.
+  Choose Next bout and Continue circuit between rounds. Bare paws
+  takes away the chalk and snack. One hit ends it. Starting a single
+  bout ends the current circuit. The eight ribbons and Pip’s case last
+  until you close or reload this tab. Practice leaves town saves alone.
+
+* For a fight in the town itself, follow the same guide to the Pumpworks
+  survey locker. Fit your gear and test it at the bell on the safe bank.
+  Cross the bridge to meet the Silt Hopper. Aim for the chalk footprints
+  when it lunges. Use Q or tap Step to slip sideways. Hold a direction
+  to steer the step yourself. Run all the way out of the splash circle.
+  Strike during recovery. After reporting, check the dry bench for a
+  rematch. Win with counters alone and take no hits for a Dry Socks
+  Society stamp. Collect all four in the Pumpworks Journal entry.
+  Look there before reloading for your last rematch breakdown. The
+  report lasts this visit. Earned stamps stay with the town save.
+  Your first stamp unlocks The last dry pair. Preview it in Journal
+  and choose Display print to put it in your workshop.
+
+* In Bag, choose Find in all pockets. Search for planter, worn or
+  packed. Picking a result inspects it. Empty stacks show zero.
+  In Gear, enlarge the portrait to inspect worn items. Character stats
+  shows field skills as you train. In Journal, check what you need for
+  your first planter and track your Gathering and Making levels.
+* Open Bag, then Gear. Fit a seed pocket. Open Journal and follow the
+  pocket to your beds. Preview a planting, then confirm it. Your first
+  radish takes five real minutes. It waits safely until harvested.
+* Visit the three material depots in Places. Try a planter at the bench.
+  Pin a recipe to Journal to find the next ingredient for this visit.
+  It spends nothing. Fit a joiner's pocket to follow a job instead.
+  Changing pockets is free.
+* Inside the workshop, preview furniture in a nook before placing it.
+  When you have more than one copy, pick the bag or a specific nook.
+* Find Quay in Places. Survey three gold markers for a Journal chart.
+  Choose a home and fill Iona's orders. Two ledgers unlock glassmaking.
+  The coast runs at playtest speed and keeps its own goods.
+
+To send feedback, describe the first thing that surprised you, what you
+expected to happen, and your screen size. Don't send browser storage.
+
+From the third ledger onward, look for Lantern procession at Iona's
+bench. Each ledger sponsors a voyage. Pack crates or use Help me load.
+Choose a supply and launch your boat. Collect twelve sails and change
+which boat stays at the pier. Draft cargo resets if you leave the coast.
+
+Visit Logbook on the coast to meet companions and claim guild seals.
+Choose a supply before claiming an order. All three guild paths unlock
+the same banner designs. Use House colors at your estate to fly one.
+The banner moves with you. Weather never changes your earnings.
+
+A friend you invite follows you in the town square, workshop and garden.
+The chart in Journal lets you leave them at the quay or bring them along.
+They wait outside combat and never change the odds of a drop.
+
+After your first Tide vault escape, open Dive gear. Extra air, cheaper
+currents and larger first caches each have a cost. Equipment is free to
+swap between dives. Guild seals can unlock every kit through crafting.
+
+MOSSBANK    /    Woodland expedition preview
+
+Bind your first ledger at Iona’s bench, then open Logbook → Mossbank.
+Start at the mill. Visit both stars in either order and finish at the
+nursery. The number on each reachable stop shows how much light the
+next step costs. The fog moves after every step. Undo and Hint are free.
+Your first delivery plants a Copper maple at your coastal home. Open
+Nursery to switch trees. This build writes new expedition progress, so
+extract it separately and keep using this version for that save.
+
+The pencil symbol marks wildlife you can still sketch. A delivery saves
+your sketches. Look in Field notes to see what you found. The wooden
+owl appears at your coastal home when all ten entries are complete.
+
+MOSSBANK MARKET    /    Local solo economy
+
+In the Logbook, choose Farm & market. Plant a free crop before walking.
+Finish a delivery to bank the wild produce you passed and earn 2 crowns.
+Your beds grow with elapsed time or completed trips, whichever comes
+first. Harvest at the market. Keep ingredients for higher-paying orders
+or sell them individually. Crowns stay in this solo game. Never use
+this preview save as a source of shared town balances.
+
+In Journal, open Workshop rugs. Finish a planter for Marigold field
+or earn a Dry Socks stamp for Under the bridge. Preview any design.
+Earn all four stamps for Royal laundry. Choose Lay this rug to change
+the floor. Hearth star is always available.
+
+WORKSHOP TIPS
+
+* Use the bench planner to total materials and check bag space before
+  ordering anything. Check which collection earns your next Making
+  title. Choose a planned item to inspect it. Back to plan returns
+  you to your list and keeps the search filters you set.
+* Pin a recipe and try it in an empty nook first.
+* In Journal, save up to three errands. Look under Workshop prints
+  after your first print to see your museum sets and clues for missing
+  pictures. Try a print in your room before hanging it.
+* Star favorite items in Bag. On the enlarged character portrait,
+  choose Keep outfit to compare. Change gear, then reopen the portrait
+  to see the changes. The mirror forgets when you end your visit.
+
+* Try Furniture plans in Journal while in your workshop. Name and save
+  three layouts on this browser. Choose a plan and confirm each move.
+  Your print and rug stay in place. Title office in Journal shows which
+  deeds will earn a new title for your Bag portrait.
+
+SECOND SHIFT
+
+At the dry bench after reporting, take Overtime to earn a Night bell.
+With a rod or blade, slip beside the last rush. Hit the gold cheek
+as the Hopper takes a breath to stop the splash. Strike again on
+the opening for damage. A water-pressed vest gives an earlier tell.
+
+Prefer to keep your distance?
+Step across the rush, then follow the chalk out of the splash. Once
+the water falls, move back in for a counter. For a Skim, Step out of
+danger when the gold edge appears and dodge the entire attack without
+bracing. Step immediately becomes available again. During a warning,
+press Step up to 140 ms before it recovers and look for Queued.
+You can still steer before it fires. The request expires with the
+warning. Avoid all hits and
+blocks for the Silent bell. Ring it from the Journal. The local mice
+will be in touch. Clock out at the bench to pursue laundry stamps again.
+
+DOUBLE TIME
+
+Earn either bell and take Double Time at the dry bench. The hopper
+has learned to count to three. Two croaks warn of the second rush. Dodge the first rush, change direction
+when the second locks, then run out of the splash. If Step is cooling
+down, walk across the lane. Wait for the water to fall before you
+counter. Check your punched card in the Journal. Avoid every hit and
+block to wear Foreman of Puddles in Bag.
+
+TRAINING AT THE WORKSHOP
+
+Filing the survey, earning your first Dry Socks stamp and earning
+either bell are each worth one point. Open Bag, then Training. Try
+Compare builds before moving any points. Show next move takes you
+to a button. You choose whether to use it. Each tier of Strength
+adds one max Health. Rest to fill it. Dexterity takes 5% off attack
+recovery per tier. In solo, Intelligence makes Step ready 100 ms
+sooner per tier. Return a point at the workshop bench to try another
+build. Returning Strength may lower current Health.
+
+A SMALL CLAIM
+
+Open The mouse v. your workshop in Journal. Craft and place a planter,
+harvest a radish and serve a café tasting. Choose your responses at
+each hearing. Follow the Journal directions to walk to the next stop. Eight different titles are possible. Reconsidering the
+ruling replaces the title, but keeps the work you did to earn it.
+
+
+PACK FOR COURT
+
+Wear your favorite gear, open Saved gear sets in Bag and name the set.
+Save up to three on this browser. Check the list to find packed or
+missing pieces. Select a piece to inspect it, then equip it yourself.
+New sets also remember your training. Choose Preview saved training
+to compare a different build. Nothing is equipped or spent for you.
+The court accepts formalwear, work boots and most plausible excuses.
+
+The Title office also honors combat training. Reach rank 4 in one
+skill for Professor of Ducking or rank 2 in three different skills
+for Visiting Instructor. Prior practice counts. Tuition does not.
+
+In Journal, choose an unearned title and Track this title. The closed
+Title office shows your next requirement. Ready to wear means you can
+select it for your portrait. Tracking leaves your current title alone.
+
+THE BAILIFF'S CASEBOOK
+
+Open Practice in Briar Hollow and pick any of six cases. Each deals the
+same four attacks on a retry. Dodge twice, then counter. Win to stamp
+the paw, win untouched for the star, or win with all four acorns for
+the acorn seal. Win these separately if you like. Hold your ground on
+the gold mark through impact to collect it. Leaving the ring drops the
+acorns. The squirrels insist this is standard accounting practice.
+
+Choose Keep seals on this browser to save only the casebook progress
+in this file location. Otherwise it lasts this visit. These seals do
+not affect your character, your inventory or the practice town.
+
+Choose Race my trail to chase your best winning time on the same
+case and speed. Look for violet footprints after the first warning.
+Your trail lasts this visit and stays hidden with reduced motion.
+
+COURT DAY
+
+From Practice, open the Bailiff’s casebook and choose Start Court Day.
+You get six cases and one appeal. You can appeal the case you just
+played, even after the sixth verdict. Only your better score counts.
+Play a different solo challenge to leave the run. If you step out of
+the clearing, choose Practice then Back into the ring to walk back.
+A last-case win lets you print the six scores at the Woodland Press.
+
+OPEN HOUSE
+
+Open Furniture plans under Journal. Below the three personal slots
+are six furnished designs. Plan a visit suggests a guest based on
+what you own. Your starter pieces suit Pip. Check the preview, then
+confirm one move at a time. During a swap, look in Bag for the
+packed piece.
+
+Open Materials to see the combined bill for missing furniture. The
+list skips what you already own and the job you already paid for.
+
+Match all six nooks inside your workshop to invite a guest. Collect
+all six signatures to unlock Keeper of Spare Keys in Title office.
+The designs remember your last page on this browser. Later rooms
+need a crafted planter, furniture orders and three café tastings.
+
+THE MISSING BISCUIT TIN
+
+Open The missing biscuit tin in Furniture plans after your first guest.
+Interview six witnesses in pairs. Each missing name leads to the room
+they want to visit. Wrong answers give hints. Open Filed findings to
+review solved clues. Find the tin, then check Title office. The job
+involves a great deal of quality control.
+
+LEARN A TRADE
+  Open Journal, then Skills & town progress. Harvest crops to train
+  Gardening. Rested harvests count twice. A hamper earns 1 Carpentry
+  XP and a collected easel earns 3. Serve three café tastings to master
+  Cooking. Choose a mastery title in Journal and see it in Bag.
+  Gathering and Making each earn a title at level 5. Gather 120 materials
+  or collect 120 jobs. Review the title under Skills & town progress.
+  Previous work counts. Nobody has to make the soup again.
+
+* After one signature, open Table talk in Furniture plans. Choose a
+  second guest to plan their visit. Once both have signed, Listen in.
+  Six guests make fifteen conversations. No furniture is spent.
+
+MOONPOOL BANK RUN
+  After collecting mica and freeing Stamp, inspect Moon mica again.
+  Choose Bank run. Walk sideways out of the red circle. Wait for the
+  strike, then step back onto gold. Return three stamps in five tries.
+  Wear the Tide pin to extend the gold window on your next run.
+  Try stepping toward the raised claw and tapping its clasp as it
+  opens to volley a stamp. This works once per run.
+  Leave the north bank to quit. The clerk will file a small complaint.
+
+DOUBLE ENTRY
+  Earn a Tide pin, then try Double entry at Moon mica. Stay near the
+  middle until the rings turn red. The clerk remembers your last dodge.
+  Follow the open arrows, wait for gold and run back to the stamp.
+  Step onto the loose cord between the claws, then pull back to cross
+  them. You can catch the cord once per run.
+  Return three stamps including one double to earn star enamel. Wear
+  the pin for more time on the last seal. Nell has a matching rug in
+  Journal → Workshop rugs. She took the complaint quite literally.
+
+INKWOOD VISITOR
+  Get Pip’s signed receipt and return to the allotment. Inspect soil
+  with the wren and look for her beside a ripe crop. Each Gardening
+  level after the first adds flowers. Compare a Tide pin in Bag → Gear.
+
+PICNIC ORCHESTRA
+  Walk inside the picnic pavilion just north of Water lookout.
+  Stand on each board outlined in gold. Take your time. The conductor
+  accepts mistakes, but draws the line at migrating halfway through.
+  Complete Pond Watch and display The pond is in session in your
+  workshop. Inspect the print and ask the moorhen for an encore.
+
+ADA AT THE ALLOTMENT
+  Find the attendant in the straw hat. Stop by before planting and
+  after harvesting. Ada knows your Gardening title. If a bed is ready,
+  she can send you to it. If you have a radish, she can point you to
+  the café. Walking there leaves the radish in your bag.
+  Harvest a marigold and visit Ada. She can open its portrait if
+  you have no ripe bed, pending marker assembly or radish asking for
+  attention. You can also preview the print directly from your beds.
+  Display it in the workshop. The flower stays in your bag.

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="168" viewBox="0 0 240 168">
+<title>Three bells at dusk, a linocut of Iona’s lamp overlooking the bay</title>
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#282c53"/><stop offset=".55" stop-color="#a05b68"/><stop offset="1" stop-color="#ffbe76"/></linearGradient>
+ <linearGradient id="sea" x2="0" y2="1"><stop stop-color="#498b8a"/><stop offset="1" stop-color="#173548"/></linearGradient>
+ <clipPath id="window"><rect x="14" y="14" width="212" height="140" rx="3"/></clipPath>
+</defs>
+<rect x="3" y="3" width="234" height="162" rx="9" fill="#bc6f36" stroke="#482d2a" stroke-width="6"/>
+<rect x="11" y="11" width="218" height="146" rx="6" fill="#fecc74" stroke="#ffe39b" stroke-width="4"/>
+<g clip-path="url(#window)">
+ <path fill="url(#sky)" d="M14 14h212v91H14Z"/>
+ <circle cx="179" cy="88" r="23" fill="#ffdc90"/>
+ <path fill="#303353" d="m14 77 42 6 29 9 25 1 27 10 48-3 31-19 20 1v31H14Z"/>
+ <path fill="url(#sea)" d="M14 99h212v55H14Z"/>
+ <path fill="#fff1a4" d="M72 64 226 29v59Z" opacity=".74"/>
+ <path fill="#ffcb78" d="m148 104 46-1-17 5 13 1-29 3 10-5zm14 13h23l-17 3zm-4 9h29l-8 3h-15z"/>
+ <g fill="none" stroke="#8dcaba" stroke-width="3" stroke-linecap="round">
+  <path d="M110 106h24m-37 8h18m94-8h20m-27 13h13m-74 5h9m-27 12h24m45 2h41m-87 8h19"/>
+ </g>
+ <path fill="#253043" d="M9 101 46 85l39 12 16 29 24 3 17 27H9Z"/>
+ <path fill="#ac4d37" stroke="#342e3c" stroke-width="5" d="m42 141 9-59h34l10 59Z"/>
+ <path fill="#ffda97" d="m50 102 34-10 2 17-39 12z"/>
+ <path fill="#212f40" d="M36 77h63v11H36zm5-26 24-20v-9h5v9l25 20zm20 89v-12a6 6 0 0 1 12 0v12Z"/>
+ <path fill="#ffba42" stroke="#272e43" stroke-width="5" d="M48 52h40v27H48Z"/>
+ <path stroke="#fffacc" stroke-width="6" fill="#fff" d="m68 56 3 7 7 2-7 3-3 7-3-7-7-3 7-2Z"/>
+ <path fill="#1f2b39" d="m7 143 33-10 38 6 26-3 29 22H7Z"/>
+ <path fill="none" stroke="#2b2e46" stroke-width="4" stroke-linecap="round" d="M116 75q6-3 12 3 3-6 10-6m6 11q5-2 9 2 3-5 7-5"/>
+ <path fill="#fff6bc" d="m108 24 2 6 6 2-6 2-2 6-2-6-6-2 6-2zM33 40l2 5 4 1-4 2-2 5-1-5-5-2 5-1z"/>
+</g>
+</svg>

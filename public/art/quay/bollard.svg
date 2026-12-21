@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="110" height="133" viewBox="0 0 110 133">
+ <title>Green band on the old mooring</title>
+ <ellipse cx="55" cy="119" rx="54" ry="11" fill="#614930" opacity=".32"/>
+ <g stroke="#453b35" stroke-width="3" stroke-linejoin="round">
+  <path d="M5 96l20-12h58l22 12v22H5Z" fill="#807464"/>
+  <path d="M5 96l20-12h58l22 12v8H5Z" fill="#c4ad89"/>
+  <path d="M32 19h46v72q-21 8-46 0Z" fill="#965b3f"/>
+  <path d="M39 24v59m12-49v53m18-64v58" stroke="#cd8b59"/>
+  <path d="M31 37q23 6 48 0v28q-25 5-48 0Z" fill="#ffdb8c"/>
+  <path d="M31 44q23 6 48 0v14q-25 5-48 0Z" stroke="none" fill="#147766"/>
+  <path d="M22 13h66v12q-27 11-66 0Z" fill="#625247"/>
+  <ellipse cx="55" cy="13" rx="33" ry="9" fill="#af7951"/>
+  <ellipse cx="54" cy="12" rx="20" ry="4" fill="none" stroke="#785436"/>
+  <path d="M29 72q24 8 52 0M29 80q24 8 52 0M29 88q24 8 52 0M78 80q45-1 23 28-13 17-30 5" fill="none" stroke-linecap="round" stroke-width="9"/>
+  <path d="M29 72q24 8 52 0M29 80q24 8 52 0M29 88q24 8 52 0M78 80q45-1 23 28-13 17-30 5" fill="none" stroke="#e8c17a" stroke-linecap="round" stroke-width="5"/>
+ </g>
+</svg>

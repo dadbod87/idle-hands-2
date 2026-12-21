@@ -1,3 +1,4 @@
+import {onSignalBeach,ShoreGreetings,VISIT_MS} from '../src/game/quay.ts';
 import {crewArea} from '../src/game/river-crew.ts';
 import {isBreezePreparation} from '../src/game/breeze-spells.ts';
 import {isFieldDressingAction} from '../src/game/field-dressing.ts';
@@ -29,7 +30,7 @@ import{positionContextValid,exitForHome}from'../src/game/neighborhood.ts';
 import {TOWN_SCHEMA} from '../src/game/protocol-version.ts';
 import {NearbyChat} from './nearby-chat.ts';
 import {canHearChat,chatInputSchema} from '../src/game/nearby-chat.ts';
-import {WAVE_VISIBLE_MS,WAVE_COOLDOWN_MS,waveRoom} from '../src/game/town-wave.ts';
+import {WAVE_VISIBLE_MS,WAVE_COOLDOWN_MS,waveRoom,otherGestures} from '../src/game/town-wave.ts';
 import {createServer,type IncomingMessage,type ServerResponse} from 'node:http';
 import {createHmac,timingSafeEqual,randomUUID} from 'node:crypto';
 import type {Pool} from 'pg';
@@ -45,17 +46,20 @@ import {FIRST_AID_CHECKPOINT,sharedFieldInputSchema,type FieldRecoveryCheckpoint
 import {GlasshouseClosed,MossbankClosed,HiddenValleyClosed,TownStore,isHome,canonicalHomePosition,type TownPlot,type TownSnapshot,type TownPosition} from './live-store.ts';
 import {canStand,clearSegment,routeTo,SHARED_FIRST_AID_STOPS,worlds} from '../src/game/world.ts';
 const DEFAULT_FIXTURES=[{id:'aster',name:'Aster'},{id:'bea',name:'Bea'},{id:'casey',name:'Casey'}];
-const positionSchema=z.object({room:z.enum(['square','workshop','home','home-expanded','trail','garden','neighborhood','glasshouse','mossbank','hidden-valley','pumpworks','lodging',BRIAR_HOLLOW,...LOWER_ROOMS]),districtId:z.string().regex(/^[1-9][0-9]{0,17}$/).optional(),homePlotId:z.string().regex(/^[1-9][0-9]{0,17}$/).optional(),position:z.object({x:z.number().finite(),y:z.number().finite()}).strict()}).strict().refine(positionContextValid);
-const COOKIE='ih2_fixture';
-const waveSchema=z.object({}).strict();
+const positionSchema=z.object({room:z.enum(['square','workshop','home','home-expanded','trail','garden','neighborhood','glasshouse','mossbank','quay','hidden-valley','pumpworks','lodging',BRIAR_HOLLOW,...LOWER_ROOMS]),districtId:z.string().regex(/^[1-9][0-9]{0,17}$/).optional(),homePlotId:z.string().regex(/^[1-9][0-9]{0,17}$/).optional(),position:z.object({x:z.number().finite(),y:z.number().finite()}).strict()}).strict().refine(positionContextValid);
+import {companyArrival,type Company} from './company.ts';
+const waveSchema=z.object({gesture:z.enum(otherGestures).optional()}).strict();
 function json(res:ServerResponse,status:number,data:unknown){res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(JSON.stringify(data));}
 async function body(req:IncomingMessage){let text='';for await(const chunk of req){text+=chunk;if(Buffer.byteLength(text)>16384)throw new Error('Body too large');}return JSON.parse(text||'{}') as unknown;}
 export const MAX_FIXTURE_RESIDENTS=48;
 
-export function createTownServer(options:{pool:Pool;secret:string;now?:()=>number;transportNow?:()=>number;port?:number;allowedOrigins?:string[];fixtureResidents?:ReadonlyArray<{id:string;name:string}>}){
+export function createTownServer(options:{pool:Pool;secret:string;company?:Company;web?:(path:string,res:ServerResponse)=>Promise<void>;origin?:string;now?:()=>number;transportNow?:()=>number;port?:number;allowedOrigins?:string[];fixtureResidents?:ReadonlyArray<{id:string;name:string}>}){
  if(options.secret.length<32)throw new Error('Use an isolated synthetic signing key of at least32 characters.');
+ const company=options.company;
+ const COOKIE=company?'ih2_company':'ih2_fixture';
+ const secure=options.origin?.startsWith('https://')?'; Secure':'';
  const rosterSchema=z.array(z.object({id:z.string().regex(/^[a-z][a-z0-9-]{0,31}$/),name:z.string().trim().min(1).max(40)}).strict()).min(1).max(MAX_FIXTURE_RESIDENTS).refine(rows=>new Set(rows.map(row=>row.id)).size===rows.length,'Fixture resident IDs must be unique.');
- const fixtures=Object.freeze(rosterSchema.parse(options.fixtureResidents??DEFAULT_FIXTURES).map(row=>Object.freeze({...row})));
+ const fixtures=Object.freeze(rosterSchema.parse(company?.roster??options.fixtureResidents??DEFAULT_FIXTURES).map(row=>Object.freeze({...row})));
  const admission=new TransportAdmission(fixtures.map(f=>f.id),options.transportNow);
  const serverInstance=randomUUID();
  const now=options.now??Date.now;
@@ -90,7 +94,8 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
  type Connection={id:string;res:ServerResponse;stream:BoundedStream};
  const connections=new Set<Connection>();
  const interruptedFields=new Set<string>();
- const limits=new Map<string,number[]>(),waves=new Map<string,number>();let dirty=false;
+ const beachCalls=new ShoreGreetings();
+ const limits=new Map<string,number[]>(),waves=new Map<string,{waveUntil:number;gesture?:typeof otherGestures[number]}>();let dirty=false;
  let presenceGate=Promise.resolve();
  const pendingBodies=new Map<string,number>();
  const operations=new Map<string,Promise<void>>(),queued=new Map<string,number>();
@@ -111,8 +116,8 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
  }
  const metrics={commands:0,snapshots:0,movementAccepted:0,movementRejected:0,presenceEvents:0,positionCheckpoints:0,transport:admission.metrics,sseSubmittedBytes:0,sseSubmittedFrames:0,sseSuppressedPresence:0,sseExpired:0,sseBackpressure:0,sseOversize:0,fieldFrames:0,fieldBytes:0,fieldUpdates:0,fieldErrors:0,depthsFrames:0,depthsUpdates:0,depthsErrors:0};
  const sign=(value:string)=>createHmac('sha256',options.secret).update(value).digest('base64url');
- function cookie(id:string){const payload=Buffer.from(JSON.stringify({id,expires:now()+24*3600_000})).toString('base64url');return payload+'.'+sign(payload);}
- function identity(req:IncomingMessage){try{const token=req.headers.cookie?.split(';').map(s=>s.trim()).find(s=>s.startsWith(COOKIE+'='))?.slice(COOKIE.length+1);if(!token)return null;const[payload,mac]=token.split('.');if(!payload||!mac)return null;const expected=Buffer.from(sign(payload)),actual=Buffer.from(mac);if(expected.length!==actual.length||!timingSafeEqual(expected,actual))return null;const data=JSON.parse(Buffer.from(payload,'base64url').toString());return fixtures.some(f=>f.id===data.id)&&Number.isSafeInteger(data.expires)&&data.expires>now()?{id:data.id as string,expires:data.expires as number}:null;}catch{return null;}}
+ function cookie(id:string){const payload=Buffer.from(JSON.stringify({id,key:company?.issue(id),expires:now()+24*3600_000})).toString('base64url');return payload+'.'+sign(payload);}
+ function identity(req:IncomingMessage){try{const token=req.headers.cookie?.split(';').map(s=>s.trim()).find(s=>s.startsWith(COOKIE+'='))?.slice(COOKIE.length+1);if(!token)return null;const[payload,mac]=token.split('.');if(!payload||!mac)return null;const expected=Buffer.from(sign(payload)),actual=Buffer.from(mac);if(expected.length!==actual.length||!timingSafeEqual(expected,actual))return null;const data=JSON.parse(Buffer.from(payload,'base64url').toString());return (!company||company.valid(data.id,data.key))&&fixtures.some(f=>f.id===data.id)&&Number.isSafeInteger(data.expires)&&data.expires>now()?{id:data.id as string,expires:data.expires as number}:null;}catch{return null;}}
  function rate(id:string,kind:string,max:number,window:number){const key=id+':'+kind,t=now(),recent=(limits.get(key)??[]).filter(v=>t-v<window);if(recent.length>=max)return false;recent.push(t);limits.set(key,recent);return true;}
  async function resident(id:string){
   const existing=residents.get(id);
@@ -153,16 +158,16 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
   for(const item of connections){
    const own=residents.get(item.id);if(!own)continue;
    const others=[...residents].filter(([id,entry])=>id!==item.id&&active.has(id)&&
-    ((['square','trail','neighborhood','glasshouse','mossbank','hidden-valley'].includes(entry.value.room)&&entry.value.room===own.value.room&&
+    ((['square','trail','neighborhood','glasshouse','mossbank','quay','hidden-valley'].includes(entry.value.room)&&entry.value.room===own.value.room&&
     (entry.value.room!=='neighborhood'||entry.value.districtId===own.value.districtId))||
      isHome(entry.value.room)&&entry.value.room===own.value.room&&entry.value.homePlotId===own.value.homePlotId))
     .map(([id,entry])=>{
-     const waveUntil=waveRoom(entry.value.room)?waves.get(id):undefined;
+     const wave=waveRoom(entry.value.room)?waves.get(id):undefined;
      const near=Math.hypot(entry.value.position.x-own.value.position.x,entry.value.position.y-own.value.position.y)<=OUTFIT_INSPECTION_RADIUS;
-     return {id,name:fixtures.find(f=>f.id===id)!.name,...entry.value,
+     return {id,name:company?.member(id)?.name??fixtures.find(f=>f.id===id)!.name,...entry.value,
       ...(near&&entry.wornWeapon?{wornWeapon:entry.wornWeapon}:{}),
       ...(entry.headwear?{headwear:entry.headwear}:{}),...(entry.wornArmor?{wornArmor:entry.wornArmor}:{}),
-      ...(entry.wornBuckler?{wornBuckler:true}:{}),...(entry.wornMosswalkBoots?{wornMosswalkBoots:true}:{}),...(entry.wornWaterlinePin?{wornWaterlinePin:true}:{}),...(entry.workshopCoat?{workshopCoat:entry.workshopCoat}:{}),...(entry.rainCape?{rainCape:entry.rainCape}:{}),...(entry.marketShirt?{marketShirt:entry.marketShirt}:{}),...(entry.workTrousers?{workTrousers:entry.workTrousers}:{}),...(entry.copperworkGloves?{copperworkGloves:entry.copperworkGloves}:{}),...(entry.kerchief!=='none'?{kerchief:entry.kerchief,...(entry.kerchiefTie==='wrap'?{kerchiefTie:'wrap'}:{}),...(entry.kerchiefGoldEdge?{kerchiefGoldEdge:true}:{})}:{}),...(waveUntil&&waveUntil>at?{waveUntil}:{})};
+      ...(entry.wornBuckler?{wornBuckler:true}:{}),...(entry.wornMosswalkBoots?{wornMosswalkBoots:true}:{}),...(entry.wornWaterlinePin?{wornWaterlinePin:true}:{}),...(entry.workshopCoat?{workshopCoat:entry.workshopCoat}:{}),...(entry.rainCape?{rainCape:entry.rainCape}:{}),...(entry.marketShirt?{marketShirt:entry.marketShirt}:{}),...(entry.workTrousers?{workTrousers:entry.workTrousers}:{}),...(entry.copperworkGloves?{copperworkGloves:entry.copperworkGloves}:{}),...(entry.kerchief!=='none'?{kerchief:entry.kerchief,...(entry.kerchiefTie==='wrap'?{kerchiefTie:'wrap'}:{}),...(entry.kerchiefGoldEdge?{kerchiefGoldEdge:true}:{})}:{}),...(wave&&wave.waveUntil>at?wave:{})};
     });
    if(send(item,'presence',others))metrics.presenceEvents++;
   }
@@ -267,23 +272,95 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
   try{
    const host=req.headers.host??'';if(!/^(127\.0\.0\.1|localhost)(:\d+)?$/.test(host))return json(res,403,{message:'Loopback host required.'});
    const path=new URL(req.url??'/',`http://${host}`).pathname;
+   if(options.web&&req.method==='GET'&&!path.startsWith('/api/'))return await options.web(path,res);
    if(!path.startsWith('/api/town/'))return json(res,404,{message:'Unknown local route.'});
    if(req.method==='POST'){
-    const allowed=new Set([`http://${host}`,'http://127.0.0.1:4175','http://127.0.0.1:4198','http://127.0.0.1:5173',...(options.allowedOrigins??[])]);
+    const allowed=company?new Set([options.origin??('http://'+host)]):new Set([`http://${host}`,'http://127.0.0.1:4175','http://127.0.0.1:4198','http://127.0.0.1:5173',...(options.allowedOrigins??[])]);
     if(!req.headers.origin||!allowed.has(req.headers.origin))return json(res,403,{message:'This fixture request must come from the local game.'});
     if(!req.headers['content-type']?.startsWith('application/json'))return json(res,415,{message:'JSON required.'});
    }
-   if(path==='/api/town/fixtures'&&req.method==='GET'){if(!admission.rate('fixtures'))return throttled(res);return json(res,200,{fixtures,disclosure:'Local synthetic players. No real accounts.'});}
+   if(!company&&path==='/api/town/fixtures'&&req.method==='GET'){if(!admission.rate('fixtures'))return throttled(res);return json(res,200,{fixtures,disclosure:'Local synthetic players. No real accounts.'});}
    const schema=req.headers['x-ih2-schema']??(path==='/api/town/events'?new URL(req.url??'/',`http://${host}`).searchParams.get('schema'):null);
    if(schema!==TOWN_SCHEMA)return json(res,426,{message:'This town service requires the updated game. Reload the game before continuing. Your saved progress has not been changed.',requiredSchema:TOWN_SCHEMA});
    const payload=req.method==='POST'?body(req):null;void payload?.catch(()=>{}); // Attach the bounded body reader before any other async work.
    if(path==='/api/town/login'&&req.method==='POST'){
     if(!admission.rate('login'))return throttled(res);const release=admission.acquire('login');if(!release)return throttled(res);try{
-    const data=z.object({fixtureId:z.string().refine(id=>fixtures.some(f=>f.id===id))}).strict().parse(await payload);const fixture=fixtures.find(f=>f.id===data.fixtureId)!;if(!admission.memberRate('login',fixture.id))return throttled(res);const snapshot=await store.ensurePlayer(fixture.id,fixture.name,()=>residents.get(fixture.id)?.value);cacheHomes(snapshot);const current=await resident(fixture.id);alignSnapshotPosition(snapshot,current.value);res.setHeader('Set-Cookie',`${COOKIE}=${cookie(fixture.id)}; HttpOnly; SameSite=Strict; Path=/api/town; Max-Age=86400`);return json(res,200,{snapshot:clientSnapshot(snapshot)});
+    const zFixture=company?null:z.object({fixtureId:z.string().refine(id=>fixtures.some(f=>f.id===id))}).strict().parse(await payload).fixtureId;
+    const fixture=company?await company.authenticate(await payload):fixtures.find(f=>f.id===zFixture)!;
+    if(!fixture)return json(res,403,{message:'Could not enter. Check your details or try again in a minute. Registration also requires a free seat and an unused name.'});
+    if(!admission.memberRate('login',fixture.id))return throttled(res);const snapshot=await store.ensurePlayer(fixture.id,fixture.name,()=>residents.get(fixture.id)?.value,company?companyArrival(fixture.id):undefined);cacheHomes(snapshot);const current=await resident(fixture.id);alignSnapshotPosition(snapshot,current.value);
+    // Enrollment may have committed before a failed first snapshot. Only a
+    // password-authenticated resident with no visits resumes the guided landing.
+    const firstArrival=company?.member(fixture.id)?.marks.length===0;
+    if(company){
+     if(await company.visit(fixture.id,current.value)){
+      const charms=company.pondCharms();
+      for(const peer of connections)send(peer,'pond-charms',charms);
+     }
+     for(const c of connections)if(c.id===fixture.id)c.stream.close();
+    }
+    res.setHeader('Set-Cookie',`${COOKIE}=${cookie(fixture.id)}; HttpOnly; SameSite=Strict; Path=/api/town; Max-Age=86400${secure}`);return json(res,200,{snapshot:clientSnapshot(snapshot),...(firstArrival?{firstArrival:true}:{})});
     }finally{release();}
    }
    const session=identity(req);if(!session)return json(res,401,{message:'Choose a synthetic practice resident to continue.'});
    const {id}=session;
+   if(company&&path==='/api/town/wardrobe'){
+    if(!rate(id,'wardrobe',12,5000))return throttled(res);
+    if(req.method==='GET')return json(res,200,{...company.wearing(id),...await company.pigments(id,now())});
+    if(req.method==='POST'){
+     const input=await payload;
+     return await serial(id,res,async()=>{
+      if(!identity(req))return json(res,401,{message:'Sign in again.'});
+      const result=await company.changeOutfit(id,input,now());
+      if(result==='locked')return json(res,403,{message:'Earn that dye before applying it.'});
+      if(!result)return json(res,409,company.wearing(id));
+      const looks=company.outfits();
+      for(const peer of connections)send(peer,'outfits',looks);
+      return json(res,200,result);
+     },false);
+    }
+   }
+   if(company&&path==='/api/town/atlas'&&req.method==='GET'){
+    if(!rate(id,'atlas',30,10000))return throttled(res);
+    const current=await resident(id);
+    return json(res,200,{...company.member(id),garden:await company.garden(id),storm:company.stormView(id,now()),mill:company.millView(id,now()),location:current.value,now:now()});
+   }
+   if(company&&path==='/api/town/mill'&&req.method==='POST'){
+    if(!rate(id,'mill',6,10000))return throttled(res);
+    const input=await payload;
+    const current=await resident(id);
+    return await serial(id,res,async()=>{
+     if(!identity(req))return json(res,401,{message:'Sign in again.'});
+     if(!await company.millWork(id,current.value,now(),input))return json(res,409,{message:'Check the latest mill order and your position.'});
+     for(const peer of connections)send(peer,'river-mill',company.millSignal(now()));
+     return json(res,200,{ok:true});
+    });
+   }
+   if(company&&path==='/api/town/storm'&&req.method==='POST'){
+    if(!rate(id,'storm',12,10000))return throttled(res);
+    const input=await payload;
+    const current=await resident(id);
+    return await serial(id,res,async()=>{
+     if(identity(req)?.id!==id)return json(res,401,{message:'Sign in again.'});
+     const accepted=await company.stormMove(id,current.value,now(),input);
+     if(accepted)for(const peer of connections)send(peer,'stormhart',company.stormView(peer.id,now()));
+     return json(res,accepted?200:409,company.stormView(id,now()));
+    });
+   }
+   if(company&&path==='/api/town/wick'&&req.method==='POST'){
+    if(!rate(id,'wick',12,1000))return throttled(res);
+    const input=await payload;
+    const current=await resident(id);
+    return await serial(id,res,async()=>{
+     if(!identity(req))return json(res,401,{message:'Sign in again.'});
+     const before=JSON.stringify(company.lights());
+     const garden=await company.tend(id,current.value,now(),input);
+     if(!garden)return json(res,409,{message:'Check your location and reopen the Atlas for the latest garden state.'});
+     const lights=company.lights();
+     if(before!==JSON.stringify(lights))for(const peer of connections)send(peer,'lantern-looks',lights);
+     return json(res,200,{garden});
+    },false);
+   }
    if(path==='/api/town/snapshot'&&req.method==='GET'){if(!admission.rate('snapshot',id))return throttled(res);const release=admission.acquire('snapshot',id);if(!release)return throttled(res);try{const current=await resident(id);if(session.expires<=now())return json(res,401,{message:'Your practice session expired.'});metrics.snapshots++;const snapshot=await store.snapshot(id,()=>current.value);cacheHomes(snapshot);alignSnapshotPosition(snapshot,current.value);return json(res,200,{snapshot:clientSnapshot(snapshot)});}finally{release();}}
    if(path==='/api/town/briar-practice'&&req.method==='POST'){
     if(!admission.rate('depths',id))return throttled(res);
@@ -415,11 +492,19 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
     const connection={id,res,stream:null as unknown as BoundedStream};connection.stream=new BoundedStream(res,session.expires,now,reason=>{release();connections.delete(connection);dirty=true;
     const room=residents.get(id)?.value.room;
     if(room&&!fieldConnected(id)){
+     if(room==='quay')beachCalls.leave(id);
      if(room==='pumpworks')interruptedFields.add(id);
      if(isLowerRoom(room))depths.leave(id);
      if(room===BRIAR_HOLLOW)briar.pause(id);
     }
     if(reason==='expired')metrics.sseExpired++;if(reason==='backpressure')metrics.sseBackpressure++;if(reason==='oversize')metrics.sseOversize++;});connections.add(connection);dirty=true;req.on('close',()=>connection.stream.close());res.on('error',()=>connection.stream.close());send(connection,'ready',{synthetic:true});
+    if(company){
+     send(connection,'river-mill',company.millSignal(now()));
+     send(connection,'outfits',company.outfits());
+     send(connection,'lantern-looks',company.lights());
+     send(connection,'pond-charms',company.pondCharms());
+    }
+    if(company)send(connection,'stormhart',company.stormView(id,now()));
     if(current.value.room===BRIAR_HOLLOW){
      const view=briar.snapshot(id,current.value,now());
      if(view)send(connection,'briar-practice',briarView(id,view));
@@ -441,7 +526,7 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
      if(!parsed.success)return json(res,400,{message:'Write one line of up to 180 characters.'});
      const input=parsed.data;
      if(input.serverInstance!==serverInstance)return json(res,409,{message:'The town restarted. This draft was left unsent.'});
-     const sender=fixtures.find(item=>item.id===id)!;
+     const sender={id,name:company?.member(id)?.name??fixtures.find(item=>item.id===id)!.name};
      return await serial(id,res,async()=>{
       const at=now();
       if(session.expires<=at)return json(res,401,{message:'Your practice session expired.'});
@@ -465,21 +550,28 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
     if(!admission.rate('wave',id))return throttled(res);
     const release=admission.acquire('wave',id);if(!release)return throttled(res);
     try{
-     waveSchema.parse(await payload);
+     const {gesture}=waveSchema.parse(await payload);
      const at=now();
      if(session.expires<=at)return json(res,401,{message:'Your practice session expired.'});
      const room=residents.get(id)?.value.room;
      const active=waveRoom(room)?[...connections].filter(item=>item.stream.check()&&residents.get(item.id)?.value.room===room):[];
      if(!active.some(item=>item.id===id)||!active.some(item=>item.id!==id))
-      return json(res,409,{message:room==='mossbank'?'A wave needs another resident in Mossbank.':room==='hidden-valley'?'A wave needs another resident in Hidden Valley.':'A wave needs another resident in the square.'});
+      return json(res,409,{message:room==='quay'?'A wave needs another resident at Bellwether Quay.':room==='mossbank'?'A wave needs another resident in Mossbank.':room==='hidden-valley'?'A wave needs another resident in Hidden Valley.':'A wave needs another resident in the square.'});
      if(!rate(id,'wave',1,WAVE_COOLDOWN_MS))return json(res,429,{message:'Give your waving arm a moment.'});
      const waveUntil=at+WAVE_VISIBLE_MS;
-     waves.set(id,waveUntil);dirty=true;
+     waves.set(id,gesture?{waveUntil,gesture}:{waveUntil});dirty=true;
+     if(room==='quay'&&!gesture){
+      const here=new Set(active.filter(item=>onSignalBeach(residents.get(item.id)!.value.position)).map(item=>item.id));
+      const peer=beachCalls.wave(id,at,here);
+      if(peer)for(const item of active){
+       if(item.id===id||item.id===peer)send(item,'quay-visit',{peer:item.id===id?peer:id,until:at+VISIT_MS});
+      }
+     }
      return json(res,200,{waveUntil});
     }finally{release();}
    }
    const current=await resident(id);
-   if(path==='/api/town/logout'&&req.method==='POST'){waves.delete(id);res.setHeader('Set-Cookie',`${COOKIE}=; HttpOnly; SameSite=Strict; Path=/api/town; Max-Age=0`);for(const c of connections)if(c.id===id)c.stream.close();return json(res,200,{ok:true});}
+   if(path==='/api/town/logout'&&req.method==='POST'){company?.revoke(id);waves.delete(id);beachCalls.leave(id);res.setHeader('Set-Cookie',`${COOKIE}=; HttpOnly; SameSite=Strict; Path=/api/town; Max-Age=0${secure}`);for(const c of connections)if(c.id===id)c.stream.close();return json(res,200,{ok:true});}
    if(path==='/api/town/movement'&&req.method==='POST'){
     if(!rate(id,'movement',10,1000))return json(res,429,{message:'Movement is arriving too quickly.'});
     return await serial(id,res,async()=>{
@@ -514,7 +606,7 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
     }
     return await withPresence(async()=>{
     if(session.expires<=now())return json(res,401,{message:'Your practice session expired.'});
-    const previous=current.value,elapsed=Math.max(0,(now()-current.at)/1000);const credit=Math.min(2,current.credit+elapsed*5);const geometry=next.room==='neighborhood'?housingWorld([...homes.values()],next.districtId!):(isFieldRoute(next.room)||next.room==='lodging'||next.room==='hidden-valley')?worlds[next.room]:undefined;let spent=0,valid=canStand(next.room,next.position,geometry)&&((next.room!=='trail'&&next.room!=='mossbank')||bridgeOpen)&&(!isHome(next.room)||next.homePlotId===previous.homePlotId&&!!homes.get(next.homePlotId!)&&next.room===(homes.get(next.homePlotId!)!.level===2?'home-expanded':'home'));
+    const previous=current.value,elapsed=Math.max(0,(now()-current.at)/1000);const credit=Math.min(2,current.credit+elapsed*5);const geometry=next.room==='neighborhood'?housingWorld([...homes.values()],next.districtId!):(isFieldRoute(next.room)||next.room==='lodging'||next.room==='hidden-valley')?worlds[next.room]:undefined;let spent=0,valid=canStand(next.room,next.position,geometry)&&((next.room!=='trail'&&next.room!=='mossbank'&&next.room!=='quay')||bridgeOpen)&&(!isHome(next.room)||next.homePlotId===previous.homePlotId&&!!homes.get(next.homePlotId!)&&next.room===(homes.get(next.homePlotId!)!.level===2?'home-expanded':'home'));
     const usesValley=next.room!==previous.room&&(next.room==='hidden-valley'||previous.room==='hidden-valley');
     const usesBriar=next.room!==previous.room&&(next.room===BRIAR_HOLLOW||previous.room===BRIAR_HOLLOW);
     let crossingPortal:typeof DEPTHS_HATCH|undefined;
@@ -525,7 +617,7 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
        previous.room==='mossbank'&&next.room==='hidden-valley'?[MOSSBANK_VALLEY_ROAD]:worlds[previous.room].stops;
      const portal=portals.find(s=>(isHome(previous.room)?s.id==='home-door':s.transition===next.room)&&Math.hypot(previous.position.x-s.point.x,previous.position.y-s.point.y)<=1.9);
      crossingPortal=portal;
-     if(portal&&(isLowerRoom(previous.room)||isLowerRoom(next.room)||previous.room==='lodging'||usesValley||usesBriar)&&
+     if(portal&&(isLowerRoom(previous.room)||isLowerRoom(next.room)||previous.room==='lodging'||usesValley||usesBriar||previous.room==='quay'||next.room==='quay')&&
        !clearSegment(previous.room,previous.position,portal.point,worlds[previous.room]))valid=false;
      const expected=isHome(previous.room)?exitForHome(previous):portal?.arrival?{room:portal.transition,position:portal.arrival,districtId:undefined}:null;
      valid=valid&&!!portal&&!!expected&&expected.room===next.room&&expected.districtId===next.districtId&&Math.hypot(next.position.x-expected.position.x,next.position.y-expected.position.y)<.05;
@@ -536,7 +628,7 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
     const crossing=next.room!==previous.room;
     const fieldExit=crossing&&previous.room==='pumpworks';
     const usesDepths=crossing&&(isLowerRoom(previous.room)||isLowerRoom(next.room));
-    const gatedEntry=crossing&&(next.room==='glasshouse'||next.room==='mossbank'||next.room==='pumpworks'||fieldExit||usesDepths||usesValley||usesBriar||previous.room==='lodging');
+    const gatedEntry=crossing&&(next.room==='quay'||next.room==='glasshouse'||next.room==='mossbank'||next.room==='pumpworks'||fieldExit||usesDepths||usesValley||usesBriar||previous.room==='lodging');
     if(fieldExit){
      try{await field.leave(id,now());}catch(error){fieldFailure(id);throw error;}
     }
@@ -553,7 +645,12 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
      metrics.positionCheckpoints++;
     }
     current.value=next;current.at=now();current.credit=next.room===previous.room?Math.max(0,credit-spent):1;dirty=true;metrics.movementAccepted++;
+    if(company&&await company.visit(id,next)){
+     const charms=company.pondCharms();
+     for(const peer of connections)send(peer,'pond-charms',charms);
+    }
     if(crossing)waves.delete(id);
+    if(previous.room==='quay'&&(crossing||!onSignalBeach(next.position)))beachCalls.leave(id);
     if(usesBriar){
      briar.leave(id);
      sendBriar(id,next.room===BRIAR_HOLLOW?briar.snapshot(id,next,now()):null);
@@ -623,7 +720,7 @@ export function createTownServer(options:{pool:Pool;secret:string;now?:()=>numbe
      else if(['display-home-keepsake','home-guestbook','glasshouse-display-plant','glasshouse-inkmint'].includes(String(roomWrite.kind)))
       invalidate(id,current.value.homePlotId);
     }
-    if(result.ok&&!result.replayed&&command&&typeof command==='object'&&(['contribute','claim-plot','upgrade-plot','edit-plot','housing-confirm','housing-finish','housing-arrange','redeem-lesson'].includes(String((command as {kind?:unknown}).kind))||((command as {kind?:unknown}).kind==='stamp-trail'&&result.snapshot.trail.pennantOwned)||(['garden','carpentry','commission','cafe-serve','glasshouse-confirm','claim-makers-ribbon','display-market-exhibit','mount-alder-bird-box'].includes(String((command as {kind?:unknown}).kind))&&result.publicChanged)))invalidate(id);
+    if(result.ok&&!result.replayed&&command&&typeof command==='object'&&(['contribute','claim-plot','upgrade-plot','edit-plot','housing-confirm','housing-finish','housing-arrange','housing-fence','redeem-lesson'].includes(String((command as {kind?:unknown}).kind))||((command as {kind?:unknown}).kind==='stamp-trail'&&result.snapshot.trail.pennantOwned)||(['garden','carpentry','commission','cafe-serve','glasshouse-confirm','claim-makers-ribbon','display-market-exhibit','mount-alder-bird-box'].includes(String((command as {kind?:unknown}).kind))&&result.publicChanged)))invalidate(id);
     if(result.ok&&!result.replayed&&(roomWrite?.kind==='home-guestbook'||
        roomWrite?.kind==='display-home-keepsake'&&roomWrite.slot!==undefined))invalidateResident(id);
     const {favorPeerId,favorStockChanged,...reply}=result;

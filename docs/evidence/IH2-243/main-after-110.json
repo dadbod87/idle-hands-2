@@ -1,0 +1,77 @@
+{
+  "commit": "ffd41f50b4cd321973916ebcc7e959fac2477d58",
+  "url": "https://github.com/dadbod87/idle-hands-2/actions/runs/48936349891",
+  "attempt": 2,
+  "jobs": [
+    {
+      "name": "browser-shard (2/3) primary",
+      "seconds": 925.0
+    },
+    {
+      "name": "browser-shard (3/3) companion",
+      "seconds": 948.0
+    },
+    {
+      "name": "browser-shard (1/3) companion",
+      "seconds": 706.0
+    },
+    {
+      "name": "browser-shard (3/3) primary",
+      "seconds": 941.0
+    },
+    {
+      "name": "domain-build-plan",
+      "seconds": 238.0
+    },
+    {
+      "name": "browser-shard (2/3) companion",
+      "seconds": 718.0
+    },
+    {
+      "name": "browser-shard (1/3) primary",
+      "seconds": 966.0
+    },
+    {
+      "name": "browser-playtest",
+      "seconds": 3.0
+    }
+  ],
+  "roundedMinutes": 114,
+  "firstAttemptMinutes": 97,
+  "secondAttemptJobs": [
+    "browser-shard (2/3) primary",
+    "browser-playtest"
+  ],
+  "failedArtifact": 16601032359,
+  "replacementArtifact": 16601831773,
+  "browserCases": 385,
+  "artifacts": {
+    "sequel-browser-evidence-2-primary": 79,
+    "sequel-browser-evidence-3-primary": 85,
+    "sequel-browser-evidence-1-companion": 51,
+    "sequel-browser-evidence-3-companion": 43,
+    "sequel-client-build": 5858303,
+    "sequel-server-evidence": 20,
+    "sequel-browser-evidence-1-primary": 88,
+    "sequel-browser-evidence-2-companion": 39
+  },
+  "verifiedRecovery": [
+    "fixtureOnly",
+    "actualContainerRestart",
+    "actualDatabaseProcessRestart",
+    "currentHousingActiveBuildQueuedJobQuotesAndReceiptsPreserved",
+    "originalCollectionGrantPreserved",
+    "persistedWorkshopExactlyPreserved",
+    "serviceSurvived",
+    "checkedOutConnectionInterruptionHandled",
+    "sameSignedSession",
+    "expandedWorkroomUniqueLetterboxAndEaselPreserved",
+    "decoratedUpgradeAndQueuedJobPreserved",
+    "openedProjectJournalAndTrailCosmeticPreserved",
+    "gardenCropMarkerAndSharedWelcomePreserved",
+    "commissionPrivateRouteCardPaidLedgersUniquePlacedBoxAndPublicStylePreserved",
+    "carpentryToolWoodHamperQueuedEaselAndKeptPlacedRecordedEaselPreserved",
+    "idleConnectionInterruptionObserved"
+  ],
+  "domainPasses": 789
+}

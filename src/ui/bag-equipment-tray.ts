@@ -1,7 +1,8 @@
+import {searchableGear} from './bag-finder.ts';
 import {itemOrigin,originLabel} from './item-origin.ts';
 import {BagPaperDoll,type PaperDollView} from './bag-paper-doll.ts';
 import {bindBagDrag} from './bag-drag.ts';
-import type {BagItemPreview} from './bag-item-preview.ts';
+import type {BagItemPreview,Fact} from './bag-item-preview.ts';
 
 const GEAR_SLOTS={
  weapon:'Weapon',
@@ -33,9 +34,15 @@ const FILTER_MINIMUM_ITEMS=8;
 
 const gearOrigin=(card:HTMLElement,id:string)=>itemOrigin(card.hasAttribute('data-night-lantern')?'field:night-lantern':id);
 
-function weaponFacts(card:HTMLElement){
+function readCue(term:HTMLElement|null):Fact['cue']{
+ const text=term?.dataset.change,tone=term?.dataset.tone;
+ if(text&&(tone==='gain'||tone==='cost'||tone==='mixed'))return {text,tone};
+}
+
+function weaponFacts(card:HTMLElement):Fact[]{
  return Array.from(card.querySelectorAll('.weapon-facts > div'),row=>({
-  label:row.querySelector('dt')?.textContent??'',
+  label:row.querySelector('dt')?.firstChild?.textContent??'',
+  cue:readCue(row.querySelector('[data-change]')),
   value:row.querySelector('dd strong')?.textContent??'',
  })).filter(({label,value})=>label&&value);
 }
@@ -68,7 +75,7 @@ export class BagEquipmentTray {
  private readonly items:GearItem[]=[];
  private readonly unbind:(()=>void)[]=[];
  private readonly observer:MutationObserver;
- private readonly filterControl=document.createElement('label');
+ readonly filterControl=document.createElement('label');
  private readonly filterSelect=document.createElement('select');
  private filter:GearFilter='all';
  private readonly reorderButton=document.createElement('button');
@@ -79,6 +86,8 @@ export class BagEquipmentTray {
  private held:GearItem|null=null;
  private inspected:GearItem|null=null;
  private active=false;
+ private readonly returnButton=document.createElement('button');
+ private source?:{tile:HTMLButtonElement;offset:number};
 
  constructor(bag:HTMLElement,cards:HTMLElement[],owner:string,private readonly previews:BagItemPreview,readDoll?:()=>PaperDollView,appearance?:HTMLElement){
   this.layoutKey='ih2:gear-layout:v1:'+owner;
@@ -119,16 +128,22 @@ export class BagEquipmentTray {
   };
   this.packedGrid.className='bag-gear-grid';
   this.packed.append(packedTop,this.reorderStatus,this.packedGrid);
-  this.root.append(this.filterControl);
   if(readDoll){
    this.doll=new BagPaperDoll(readDoll);
+   this.returnButton.type='button';
+   this.returnButton.className='bag-return';
+   this.returnButton.append(this.doll.portrait,'↩');
+   this.returnButton.onclick=()=>this.returnToGear();
    const worn=document.createElement('div');
    worn.className='bag-worn-layout';
-   worn.append(this.doll.figure,this.rack);
+   worn.append(this.doll.figure,this.rack,this.doll.tide.root,this.doll.sash.root,this.doll.cuff.root);
    this.root.append(worn,this.doll.tools);
   }else this.root.append(this.rack);
-  if(appearance)this.root.append(appearance);
+  // Keep the tool socket and its packed item within the same thumb drag.
   this.root.append(this.packed);
+  if(appearance)this.root.append(appearance);
+  // Keep drag sources close to their slots on narrow screens, even with the picker open.
+  if(this.doll)this.root.append(this.doll.picker);
 
   this.observer=new MutationObserver(()=>{if(this.active)this.paint();});
   for(const card of cards){
@@ -238,23 +253,39 @@ export class BagEquipmentTray {
  open(active:boolean){
   this.active=active;
   this.root.hidden=!active;
-  if(!active){this.setReorder(false);return;}
+  if(!active)this.filterControl.hidden=true;
+  if(!active){this.doll?.enlarge(false);this.returnButton.remove();this.source=undefined;this.setReorder(false);return;}
   this.paint();
   const visible=this.items.filter(item=>!item.card.hidden);
   if(!this.inspected&&visible.length===1)this.inspect(visible[0]!,false);
  }
 
- inspectCard(card:HTMLElement){
+ findableGear(){
+  return this.items.filter(({card})=>searchableGear(Boolean(card.hidden),card.dataset.bagInventoryOwned,
+   card.hasAttribute('data-earned-headwear'))).map(item=>({
+   key:'gear:'+item.id,
+   keywords:[item.slot&&GEAR_SLOTS[item.slot],item.card.dataset.bagEquipped==='true'?'worn equipped':'packed'].join(' '),
+   name:item.title.textContent??'',
+   amount:item.card.dataset.bagEquipped==='true'?'Worn':'Packed',
+   open:()=>{
+    this.setReorder(false);
+    this.inspectCard(item.card,true);
+   },
+  }));
+ }
+
+ inspectCard(card:HTMLElement,reveal=false){
   const item=this.items.find(entry=>entry.card===card);
   if(!item)return;
   if(!this.allows(item)){
    this.filter='all';
    this.paint();
   }
-  this.inspect(item,false);
+  this.inspect(item,reveal,reveal);
  }
 
  destroy(){
+  this.returnButton.remove();
   this.observer.disconnect();
   for(const cancel of this.unbind)cancel();
  }
@@ -343,9 +374,43 @@ export class BagEquipmentTray {
   }
  }
 
+ private syncReturn(){
+  const item=this.inspected;
+  const actions=this.root.closest('dialog')?.querySelector('.dialog-actions');
+  if(!this.active||!this.doll||!item||!actions||item.tile.hidden){
+   this.returnButton.remove();
+   return;
+  }
+  const label='Back to '+item.title.textContent;
+  if(this.returnButton.title!==label){
+   this.returnButton.title=label;
+   this.returnButton.setAttribute('aria-label',label);
+  }
+  if(!this.returnButton.isConnected)actions.before(this.returnButton);
+ }
+
+ private returnToGear(){
+  const item=this.inspected,dialog=this.root.closest('dialog');
+  const header=dialog?.querySelector('.dialog-head');
+  if(!item||!dialog||!header||item.tile.hidden)return;
+  const {tile}=item;
+  const source=this.source;
+  this.inspect(null,false);
+  tile.focus({preventScroll:true});
+  this.previews.hide();
+  const top=header.getBoundingClientRect().bottom;
+  const box=tile.getBoundingClientRect();
+  const maxOffset=dialog.getBoundingClientRect().bottom-top-box.height-8;
+  const preferred=source?.tile===tile?source.offset:12;
+  dialog.scrollTop+=box.top-top-Math.max(8,Math.min(maxOffset,preferred));
+ }
+
  private inspect(item:GearItem|null,reveal=true,fromKeyboard=false){
   this.previews.hide();
+  const heading=this.root.closest('dialog')?.querySelector('.dialog-head');
+  this.source=item&&heading?{tile:item.tile,offset:item.tile.getBoundingClientRect().top-heading.getBoundingClientRect().bottom}:undefined;
   this.inspected=item;
+  this.syncReturn();
   for(const entry of this.items){
    const open=entry===item;
    entry.card.toggleAttribute('data-bag-gear-inspected',open);
@@ -377,7 +442,7 @@ export class BagEquipmentTray {
   const confirmed=this.items.filter(item=>!item.card.hidden&&this.owned(item));
   const types=new Set(confirmed.filter(item=>this.isPacked(item)).map(item=>this.category(item)));
   const show=confirmed.length>=FILTER_MINIMUM_ITEMS&&types.size>1;
-  this.filterControl.hidden=!show;
+  this.filterControl.hidden=!this.active||!show;
   for(const option of this.filterSelect.options){
    option.disabled=option.value!=='all'&&!types.has(option.value as Exclude<GearFilter,'all'>);
   }
@@ -388,6 +453,14 @@ export class BagEquipmentTray {
  private paint(){
   this.refreshPaperDoll();
   this.paintFilter();
+  this.doll?.worn(this.items.flatMap(item=>{
+   if(item.card.hidden||!item.slot||item.card.dataset.bagEquipped!=='true')return [];
+   return [{slot:GEAR_SLOTS[item.slot],name:item.title.textContent??'',open:()=>{
+    if(!this.active||item.card.hidden||item.card.dataset.bagEquipped!=='true')return;
+    this.setReorder(false);
+    this.inspectCard(item.card,true);
+   }}];
+  }));
   for(const item of this.items){
    this.updateArmorComparison(item);
    const {card,picture,title,tile,thumbnail,tileName,slot}=item;
@@ -439,6 +512,7 @@ export class BagEquipmentTray {
   }
   this.rack.hidden=![...this.slots.values()].some(socket=>!socket.hidden);
   if(this.inspected?.tile.hidden)this.inspect(null,false);
+  else this.syncReturn();
   this.previews.refresh();
  }
 }

@@ -1,3 +1,4 @@
+@import './field-touch-ring.css';
 .pump-health {
  position:absolute;
  right:12px;
@@ -65,17 +66,12 @@
 .weapon-facts dd { font-weight:bold;font-variant-numeric:tabular-nums;color:#24372d;font-size:.9rem; }
 
 
-@media(max-width:650px), (max-height:480px) {
- #location[data-room=pumpworks] { padding:5px 8px; }
- #location[data-room=pumpworks] > :is(span,small) { display:none; }
-}
 @media(max-width:650px) {
  .pump-health { top:66px;bottom:auto;right:10px;width:100px; }
  .game-controls .pump-controls { flex:1 0 100%; }
 }
 @media(max-height:480px) and (min-width:651px) {
  .pump-health { top:6px;bottom:auto;right:9px;width:135px;font-size:.62rem; }
- #location[data-room=pumpworks] { top:6px;left:8px;max-width:38%;font-size:.74rem; }
  #panel:has(.pumpworks-panel) { width:min(680px,calc(100vw - 24px)); }
  #panel:has(.pumpworks-panel) .dialog-head { padding:6px 12px; }
  #panel:has(.pumpworks-panel) .dialog-head h2 { font-size:1.12rem; }
@@ -107,7 +103,7 @@
  .pump-action-row button { min-height:44px; }
 }
 
-.world-wrap:has(#location[data-room=pumpworks]) #stop-assisted-walk {
+.shell:has(#location[data-room=pumpworks]) #stop-assisted-walk {
  min-height:44px;padding:6px 9px;font-size:.8rem;
 }
 @media(max-height:480px) and (min-width:651px) {
@@ -127,15 +123,6 @@
  .shell:has(.pump-controls:not([hidden])) .pump-controls { grid-column:1/-1; }
 }
 
-.field-touch-ring {
- position:absolute;width:58px;height:58px;transform:translate(-50%,-50%);border-radius:50%;
- border:2px solid #d5d8bd;background:#2d40323c;box-shadow:0 0 0 1px #304137aa;pointer-events:none;
-}
-.field-touch-ring::after {
- content:'';position:absolute;left:50%;top:50%;width:22px;height:22px;
- transform:translate(calc(-50% + var(--thumb-x)),calc(-50% + var(--thumb-y)));
- border-radius:50%;border:2px solid #52684d;background:#f2e8b5;
-}
 
 #panel-body .field-kerchief label { grid-column:1/-1; display:grid; gap:4px; font-size:.84rem; }
 #panel-body .field-kerchief .sewing-wear { display:flex; }
@@ -171,7 +158,7 @@
 
 
 @media(max-width:650px) {
- .world-wrap:has(#location[data-room=pumpworks]) #stop-assisted-walk {
+ .shell:has(#location[data-room=pumpworks]) #stop-assisted-walk {
   top:56px;left:12px;right:auto;bottom:auto;
  }
 }
@@ -258,9 +245,9 @@
 }
 @media(max-width:400px) {
  .shell:has(#depths-controls:not([hidden])) > footer #feedback {
-  height:min(2em,42px);min-height:0;margin:0;overflow:auto;
+  line-height:1.15;height:2.3em;min-height:0;margin:0;overflow:auto;
  }
- .shell:has(:is(#depths-controls,#pump-controls[data-repeater-equipped]):not([hidden])) .game-controls > button :is(svg,[aria-hidden=true]) {
+ .shell:has(:is(#depths-controls,#pump-controls:is([data-repeater-equipped],[data-step])):not([hidden])) .game-controls > button :is(svg,[aria-hidden=true]) {
   display:none;
  }
  .shell:has(#depths-controls:not([hidden])) .game-controls > button {
@@ -297,25 +284,25 @@
 
 .bag-slots .bag-slot[data-pump-bag=lantern][hidden] { display:none; }
 
-#pump-controls[data-repeater-equipped] .pump-action-row { grid-template-columns:repeat(4,minmax(0,1fr)); }
+#pump-controls:is([data-repeater-equipped],[data-step]) .pump-action-row { grid-template-columns:repeat(4,minmax(0,1fr)); }
 #pump-controls button[hidden] { display:none; }
 @media(max-width:430px) {
- .shell:has(#pump-controls[data-repeater-equipped]:not([hidden])) > footer #feedback {
+ .shell:has(#pump-controls:is([data-repeater-equipped],[data-step]):not([hidden])) > footer #feedback {
   min-height:0;height:2.45em;font-size:.75rem;overflow:auto;
  }
- .game-controls #pump-controls[data-repeater-equipped]:not([hidden]) {
+ .game-controls #pump-controls:is([data-repeater-equipped],[data-step]):not([hidden]) {
   display:grid;grid-template-columns:minmax(0,1fr);gap:5px;
  }
- #pump-controls[data-repeater-equipped] .pump-readout {
+ #pump-controls:is([data-repeater-equipped],[data-step]) .pump-readout {
   display:flex;flex-wrap:wrap;align-items:center;gap:3px 8px;
  }
- #pump-controls[data-repeater-equipped] .pump-health:not([hidden]) {
+ #pump-controls:is([data-repeater-equipped],[data-step]) .pump-health:not([hidden]) {
   display:flex;flex:1 0 100%;flex-wrap:wrap;align-items:center;gap:2px 8px;
  }
- #pump-controls[data-repeater-equipped] .pump-health label { flex:1 1 6em; }
- #pump-controls[data-repeater-equipped] .pump-mana { margin:0;white-space:nowrap; }
- #pump-controls[data-repeater-equipped] .pump-action-row { container-type:inline-size; }
- #pump-controls[data-repeater-equipped] .pump-action-row button { padding-inline:2px;font-size:min(.9rem,6.2cqi); }
+ #pump-controls:is([data-repeater-equipped],[data-step]) .pump-health label { flex:1 1 6em; }
+ #pump-controls:is([data-repeater-equipped],[data-step]) .pump-mana { margin:0;white-space:nowrap; }
+ #pump-controls:is([data-repeater-equipped],[data-step]) .pump-action-row { container-type:inline-size; }
+ #pump-controls:is([data-repeater-equipped],[data-step]) .pump-action-row button { padding-inline:2px;font-size:min(.9rem,6.2cqi); }
 }
 
 .weapon-compare {
@@ -325,3 +312,135 @@
 }
 .weapon-facts .weapon-prior { color:#645540;font-weight:normal; }
 .weapon-facts dd strong { color:#234639; }
+
+:is(.weapon-facts,.bag-item-preview) dt [data-change] {
+ display:inline-block;
+ padding:0 .34em;
+ border-radius:.25em;
+ font-size:.84em;
+ font-weight:bold;
+ color:#403c33;
+ background:#ded6bf;
+}
+:is(.weapon-facts,.bag-item-preview) dt [data-tone=gain] { color:#1b4834;background:#cee4c7; }
+:is(.weapon-facts,.bag-item-preview) dt [data-tone=cost] { color:#712e1d;background:#f6d7bc; }
+
+/* Fixed footprint keeps the action targets still as the warning changes. */
+#pump-controls .pump-control-status { display:block;position:relative;padding-bottom:7px; }
+#pump-controls .pump-control-status::after {
+ content:"";position:absolute;left:0;right:0;bottom:2px;height:3px;border-radius:2px;
+ background:linear-gradient(to right,var(--window-ink) var(--window-left),#45372626 var(--window-left));
+}
+#pump-controls[data-window=danger] { --window-ink:#a6331b; }
+#pump-controls[data-window=guard] { --window-ink:#175989; }
+#pump-controls[data-window=counter] { --window-ink:#276340; }
+#pump-controls[data-window=danger] .pump-action-row button:nth-child(2):enabled,
+#pump-controls[data-counter-ready] .pump-action-row button:first-child:enabled {
+ box-shadow:inset 0 0 0 2px var(--window-ink);
+ background:#fff5d4;color:#262d27;
+}
+
+#pump-controls .pump-health label { font-weight:bold;font-variant-numeric:tabular-nums; }
+#pump-controls .pump-health progress { height:.6rem;accent-color:#246345; }
+#pump-controls .pump-health[data-critical] label { color:#8a2019; }
+#pump-controls .pump-health[data-critical] progress { accent-color:#a22b21; }
+#pump-controls[data-window=clear] { --window-ink:#136859; }
+#depths-controls button[data-brace-now]:enabled {
+  box-shadow:inset 0 -4px #bf7412,inset 0 -6px #ffe6a6;
+  border-color:#70481a;
+}
+
+#panel-body .practice-guide {margin:4px 0 8px;padding:0 8px;border-left:3px solid #7c8658;background:#f5ecd3;color:#283f36;overflow-wrap:anywhere;}
+#panel-body .practice-guide summary {min-height:44px;padding:10px 0;cursor:pointer;font-weight:600;}
+#panel-body .practice-guide p,#panel-body .practice-guide ul {margin:0;padding-bottom:8px;font-size:.9rem;}
+#panel-body .practice-guide ul {padding-left:1.3em;}
+#panel-body .practice-guide time {font-weight:600;font-variant-numeric:tabular-nums;}
+
+#pump-controls[data-step] [aria-keyshortcuts="Q"] { position:relative; }
+#pump-controls[data-step] [aria-keyshortcuts="Q"]:disabled::after {
+ content:"";position:absolute;left:0;bottom:0;height:4px;
+ width:var(--step-left,0%);background:#185e62;
+}
+#pump-controls[data-window=danger][data-pattern=lunge] [aria-keyshortcuts="Q"]:enabled {
+ box-shadow:inset 0 0 0 2px #205757;background:#d9efe6;color:#1e4545;
+}
+
+.dry-socks {
+ margin-block:8px 2px;padding-inline:9px;border:1px solid #907654;
+ background:#fcf1d6;color:#36362a;overflow-wrap:anywhere;
+}
+.dry-socks summary { cursor:pointer;min-height:44px;box-sizing:border-box;padding-block:12px;font-weight:bold; }
+.dry-socks ul { list-style:none;padding:0;margin:8px 0;display:grid;gap:5px; }
+.dry-socks li {
+ display:grid;grid-template-columns:40px minmax(0,1fr);align-items:center;
+ border:1px dashed #987e58;padding:5px;column-gap:8px;
+}
+.dry-socks img { grid-row:1/3;object-fit:contain; }
+.dry-socks strong { font-size:.86em; }
+.dry-socks [data-stamped=true] {
+ background:#e1ead6;border:3px double #346452;padding:3px;
+}
+.dry-socks [data-stamped=true] strong { color:#225542;letter-spacing:.05em;text-transform:uppercase; }
+.dry-socks .sock-review {
+ border-inline-start:4px solid #38644d;padding:.55rem .7rem;
+ background:#f9edc9;color:#302b21;overflow-wrap:anywhere;
+}
+.dry-socks .sock-review p { margin:.3rem 0 0; }
+
+.pump-shift {
+  background: #182f37;
+  color: #fff2ca;
+  border: 2px solid #966a3b;
+  border-radius: .55rem;
+  padding: .35rem .65rem;
+  margin-block: .55rem;
+  overflow-wrap: anywhere;
+}
+.pump-shift > summary {
+  color: #ffdc94;
+  cursor: pointer;
+  font-weight: bold;
+  padding-block: .65rem;
+}
+.pump-shift > p { color: #fff2ca; }
+.pump-shift > canvas { display:block; width:6rem; max-width:80%; height:auto; margin:.2rem auto; }
+.pump-shift > button { color:#142f31; background:#ffe7b4; }
+#pump-controls[data-step] [aria-keyshortcuts="Q"][data-skim="now"]:enabled {
+  box-shadow: inset 0 0 0 3px #ffc655, inset 0 0 0 5px #5b3b22;
+  background:#56351a;color:#fff7db;
+}
+#pump-controls[data-step] [aria-keyshortcuts="Q"][data-skim="ready"]:enabled {
+  box-shadow:inset 0 0 0 2px #49d4ba;
+  background:#144d44;color:#f2fff6;
+}
+
+.pump-shift .shift-slip {
+ display:grid; justify-items:center; text-align:center; padding:.7rem; gap:.45rem;
+ max-width:18rem; margin:.7rem auto; color:#47301e; background:#f6e4b8;
+ border:4px double #946133; box-shadow:0 .2rem 0 #1a2523; overflow-wrap:anywhere;
+}
+.shift-slip small { text-transform:uppercase; letter-spacing:.1em; font-weight:700; }
+.shift-slip span { width:100%; display:flex; justify-content:space-around; padding:.32rem 0; border-block:1px dashed #9a6842; }
+.shift-slip i { width:.72rem; height:.72rem; border-radius:50%; background:#213531; box-shadow:inset 1px 2px 2px #121815, 0 2px #fff4dc; }
+.shift-slip strong { font:bold 1.13rem Georgia,serif; color:#853622; border:2px solid currentColor; padding:.18rem .38rem; }
+.shift-slip[data-grade=spotless] strong { color:#155247; }
+.shift-slip em { font:italic .94rem/1.4 Georgia,serif; }
+
+/* Keep a reconnect action inside the short field notes row on narrow screens. */
+.shell:has(:is(#depths-controls,#pump-controls):not([hidden])) > footer #feedback:has([data-resume-place]),
+.shell > footer #feedback:has([data-resume-place]) {
+  height:auto;
+  min-height:44px;
+}
+#feedback [data-resume-place].resume-thread {
+  min-height:44px;
+}
+
+/* A second title line takes a whole stride out of the short combat view
+   with enlarged text. Put the room name beside the title instead. */
+@media(max-height:480px) and (min-width:651px) and (max-width:850px){
+ .shell > header .brand:has(> #location[data-room=pumpworks]){
+  display:flex;align-items:baseline;gap:12px;min-width:0;
+ }
+ .brand > #location[data-room=pumpworks]{min-width:0;flex:1 1 auto}
+}

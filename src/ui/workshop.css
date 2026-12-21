@@ -32,7 +32,8 @@
 }
 #panel-body .collection-art-note{font-size:.8rem;line-height:1.4;height:2.8em;overflow:auto;margin:8px 0 12px}
 .collection-control[aria-disabled=true]{cursor:default;box-shadow:none}
-.collection-control.primary[aria-disabled=true]{background:#e1dbc8;color:#626955}
+.collection-action .collection-control.primary[aria-disabled=true]{background:#e1dbc8;color:#515946}
+.collection-promotion{display:block;border-inline-start:3px solid #987128;padding-inline-start:.45em;color:#27563b;font-size:.9em;line-height:1.25;text-wrap:balance}
 .collection-status-wrap:focus-visible{outline:3px solid #b8653e;outline-offset:2px}
 @media (max-width:400px) {
  .collection-action { gap:8px; }
@@ -153,7 +154,11 @@
 
 @media(max-width:380px) {
  #panel:has(.bench-outing) { width:calc(100vw - 16px); max-width:calc(100vw - 16px); }
- #panel:has(.bench-outing) .dialog-head { padding:8px 10px; }
+ /* Preserve two lines for the bench title at 200% text alongside both actions. */
+ #panel:has(.bench-outing) .dialog-head { padding:8px 6px; gap:4px; }
+ #panel:has(.bench-outing) .dialog-actions button {
+   width:44px; height:44px; padding:0; line-height:1;
+ }
  #panel:has(.bench-outing) .dialog-head h2 { font-size:1rem; overflow-wrap:normal; }
  #panel:has(.bench-outing) #panel-body { padding:12px; }
  .bench-outing { padding:12px; }
@@ -493,6 +498,8 @@
 .market-exhibition>button,.market-exhibition select,.market-exhibition section button{
  width:100%;min-height:44px;overflow-wrap:anywhere;
 }
+#panel-body .market-exhibition section{display:grid;min-width:0;gap:8px}
+#panel-body .market-exhibition :is(h3,p,button,select){margin:0}
 .market-exhibition select{padding:8px;font:inherit;margin-bottom:6px}
 .market-exhibition [role=status]:empty{display:none}
 .market-exhibition-gallery ul{display:grid;gap:6px;list-style:none;margin:0;padding:0}
@@ -538,3 +545,366 @@
 .bench-find-recipe{display:grid;gap:4px;margin:0 0 8px}
 .bench-find-recipe input{box-sizing:border-box;width:100%;min-height:44px;font:inherit}
 .bench-search-status:empty,.recipe-card[hidden]{display:none}
+
+#panel-body .bag-finder {min-width:0;overflow-wrap:anywhere;}
+#panel-body .bag-finder summary {cursor:pointer;min-height:44px;padding:11px 4px;font-weight:bold;}
+#panel-body .bag-finder select {margin-bottom:4px;}
+#panel-body .bag-finder select,#panel-body .bag-finder input {box-sizing:border-box;font:inherit;min-height:44px;width:100%;min-width:0;padding:6px;}
+#panel-body .bag-finder p {font-size:.86rem;margin:5px 0;}
+#panel-body .bag-finder div {max-height:min(36dvh,16rem);overflow:auto;overscroll-behavior:contain;}
+#panel-body .bag-finder button {display:block;width:100%;margin:0 0 4px;text-align:left;min-height:44px;white-space:normal;}
+
+[data-lesson-materials]:not(:empty){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-bottom:1rem;overflow-wrap:anywhere;container-type:inline-size}
+[data-lesson-materials] strong{display:block}
+.lesson-reward{grid-column:1/-1;display:flex;gap:.6rem;align-items:center;padding:6px 9px;background:#21463e;color:#fff1d2;border:1px solid #15342f;box-shadow:inset 0 -3px #bd9051;border-radius:7px;font-size:.92rem}
+.lesson-reward strong{font-size:1.05rem;color:#ffdc91}
+.lesson-reward img{flex-shrink:0;background:radial-gradient(#faf1c2,#d9b272);border:2px solid #b38b4e;box-sizing:border-box;border-radius:50%}
+.lesson-stock{border-radius:6px;border:1px solid #bca679;text-align:center;background:#f3e5c4;color:#30433b;font-variant-numeric:tabular-nums;padding:4px 1px;font-size:.9rem}
+.lesson-stock img{display:block;margin:auto}
+.lesson-stock[data-stocked=true]{background:#d3e2be;border-color:#577357}
+#panel-body [data-lesson-materials] button{grid-column:1/-1;margin:0;background:#24554a;color:#fff6d6;text-align:center}
+#panel-body [data-lesson-materials] button:hover{background:#153e37}
+[data-journal-guidance]{container-type:inline-size}
+#panel-body [data-journal-guidance]:has(.lesson-reward) .quest-card{margin:0 0 .4rem;padding:6px 10px;font-size:.95rem}
+@container (width < 16rem){
+ .lesson-stock{grid-column:1/-1;display:flex;align-items:center;gap:.4em;text-align:left;padding:4px 6px;flex-wrap:wrap}
+ .lesson-stock img{margin:0}
+ .lesson-stock strong{flex:1}
+}
+[data-skills] span {display:block;font-weight:600;margin:6px 0;}
+[data-skills] progress {display:block;width:100%;accent-color:#386554;margin:4px 0;}
+#panel-body .bench-stock {width:100%;min-width:0;min-height:44px;font:inherit;box-sizing:border-box;padding:4px;margin-bottom:5px;}
+
+[data-skills] small {display:block;font-weight:400;overflow-wrap:anywhere;}
+
+#placement{container-type:inline-size}
+.placement-grid button img{width:32px;height:32px;float:left;margin:0 6px 2px 0;object-fit:contain}
+@container (max-width:22rem){.placement-grid button img{display:block;float:none;margin:0 auto 4px}}
+.workshop-plan select{width:100%;min-height:44px;margin-bottom:6px;font:inherit}
+.placement-grid button img.proposal{opacity:.6}
+.placement-grid button[data-moving-from]{outline:2px dashed #854225;outline-offset:-4px}
+.placement-grid button[data-moving-from]:focus-visible{outline:3px solid #19605d;outline-offset:2px}
+.placement-origin{display:block;font-size:.9rem;overflow-wrap:anywhere;margin-bottom:6px}
+.placement-origin select{display:block;width:100%;min-height:44px;font-size:1rem}
+@container (min-width: 25rem){.placement-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+.placement-origin[hidden]{display:none}
+.bench-pin{min-width:0;margin:.4rem 0}
+.bench-pin summary{min-height:44px;padding:.65rem .3rem;cursor:pointer;overflow-wrap:anywhere;font-weight:bold}
+.bench-pin select{display:block;box-sizing:border-box;width:100%;min-width:0;min-height:44px;font:inherit}
+
+#panel-body [data-tracked-recipe]{
+ scroll-margin-block-start:4rem;
+ overflow-wrap:anywhere;
+}
+#panel-body [data-tracked-recipe] button+button{
+ display:block;
+ min-height:44px;
+ margin-top:8px;
+}
+@media(max-width:420px){
+ #panel-body [data-tracked-recipe] h3{font-size:1.05rem}
+ #panel-body [data-tracked-recipe] button{width:100%;font-size:.9rem}
+}
+
+.workshop-rugs img { display:block;margin:6px auto 10px;max-width:100%;height:auto; }
+.workshop-rugs button { min-height:44px;overflow-wrap:anywhere;max-width:100%;margin:2px; }
+.workshop-rugs button[aria-pressed=true] { color:#fff8e0;background:#275651;box-shadow:inset 0 0 0 2px #e6bd78; }
+.workshop-rugs .rug-options { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(8em,100%),1fr)); }
+.workshop-rugs [hidden] { display:none; }
+@media(max-width:480px){
+ .workshop-rugs .rug-options { grid-template-columns:minmax(0,1fr); }
+ .workshop-rugs button { width:100%;margin:2px 0; }
+}
+
+.workshop-plan {max-width:380px;margin:6px auto;background:#f7edcf;border:1px solid #927853;border-radius:6px;padding:0 8px;overflow-wrap:anywhere;}
+.workshop-plan summary {min-height:44px;display:list-item;cursor:pointer;font-weight:bold;padding-block:10px;box-sizing:border-box;}
+.workshop-plan p {margin-block:6px;font-size:.9rem;}
+#panel-body .workshop-plan button {width:100%;min-height:44px;white-space:normal;margin:4px 0 8px;}
+.workshop-plan [hidden],.workshop-plan[hidden]{display:none}
+.room-plan-art {aspect-ratio:358/302;position:relative;overflow:hidden;isolation:isolate;background:#cfa679;border-radius:4px;}
+#panel-body .room-plan-art img {position:absolute;display:block;max-width:none;max-height:none;margin:0;object-fit:fill;pointer-events:none;}
+.room-plan-art [data-focus] {position:absolute;width:22%;height:12%;border-radius:50%;transform:translate(-50%,-50%);border:3px solid #215249;box-shadow:0 0 0 2px #fff1ac;z-index:2;background:#e9ffe24d;}
+.room-plan-art [data-focus=origin] {border-style:dashed;border-color:#7a3621;}
+.recipe-room {min-width:0;grid-column:1/-1;overflow-wrap:anywhere;}
+.recipe-room > summary {cursor:pointer;min-height:44px;box-sizing:border-box;padding-block:10px;font-weight:bold;}
+.recipe-room select {width:100%;min-width:0;max-width:100%;min-height:44px;display:block;font:inherit;margin-block:5px;}
+#panel-body .bag-finder section {display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:5px;min-width:0;}
+#panel-body .bag-finder .bag-star {text-align:center;padding:0;font-size:1.45rem;}
+#panel-body .bag-finder .bag-star[aria-pressed=true] {background:#4b301a;color:#ffda7b;border-color:#c49444;}
+#panel-body .bench-plan {min-width:0;overflow-wrap:anywhere;padding:0 9px;border:1px solid #876446;border-radius:6px;background:#fbefd4;color:#322b21;}
+#panel-body .bench-plan summary {padding:11px 0;min-height:44px;box-sizing:border-box;cursor:pointer;font-weight:bold;}
+#panel-body .bench-plan select,#panel-body .bench-plan button {box-sizing:border-box;display:block;width:100%;font:inherit;min-width:0;min-height:44px;margin:4px 0;}
+#panel-body .bench-plan-row:not([hidden]) {display:grid;grid-template-columns:minmax(0,1fr) 3.4rem;gap:.35rem;align-items:center;}
+#panel-body .bench-plan p {margin:.45rem 0;}
+#panel-body .bench-plan [role=status] p:first-child {color:#244d40;font-weight:bold;}
+#panel-body .bench-plan button[hidden],#panel-body .bench-plan-row[hidden] {display:none;}
+#panel-body .bench-plan .bench-plan-row button {padding-inline:2px;white-space:nowrap;overflow-wrap:normal;}
+#panel-body .journal-round {background:#f4e8c8;border-inline-start:4px solid #94703d;padding:0 10px;margin:6px 0;color:#302819;min-width:0;overflow-wrap:anywhere;}
+#panel-body .journal-round summary {min-height:44px;font-weight:bold;padding-block:10px;cursor:pointer;}
+#panel-body .journal-round ol {list-style:none;padding:0;margin:5px 0;}
+#panel-body .journal-round li {display:grid;grid-template-columns:minmax(0,1fr) 3rem;gap:6px;}
+#panel-body .journal-round button,#panel-body .journal-round select {min-height:44px;min-width:0;width:100%;font:inherit;box-sizing:border-box;margin:3px 0;}
+#panel-body .journal-round [hidden] {display:none;}
+#panel-body .field-album {min-width:0;overflow-wrap:anywhere;border-top:1px solid #886943;margin-top:.6rem;}
+#panel-body .field-album > button {width:100%;white-space:normal;font-weight:bold;min-height:44px;cursor:pointer;padding-block:10px;}
+#panel-body .field-album h5 {font-size:1rem;margin:1rem 0 .35rem;}
+#panel-body .album-shelf {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(68px,100%),1fr));gap:5px;padding:6px;border-radius:6px;background:#503721;border-bottom:4px solid #996538;}
+#panel-body .album-shelf button {display:grid;place-items:center;box-sizing:border-box;font:bold 1.35rem Georgia,serif;min-width:0;min-height:68px;width:100%;background:#eed9ac;color:#634321;border:2px dashed #916a3d;padding:3px;}
+#panel-body .album-shelf button[aria-pressed=true] {background:#fff7d8;border:3px solid #13625c;}
+#panel-body .album-shelf img {display:block;width:100%;height:56px;object-fit:contain;}
+#panel-body .field-album blockquote {margin:6px 0;padding:.7rem;border-left:4px solid #c29754;background:#23483c;color:#fff5d9;font-style:italic;}
+#panel-body .field-album [hidden] {display:none;}
+#panel-body .room-plan-art .plan-easel {position:absolute;width:24.30%;height:23.51%;box-sizing:border-box;background:#f5e5bd;border:3px solid #7b543e;outline:1px solid #303930;}
+#panel-body .plan-easel::before,#panel-body .plan-easel::after {content:"";position:absolute;top:100%;height:25%;width:6%;background:#4a3b31;left:12%;transform:skew(-20deg);}
+#panel-body .plan-easel::after {left:84%;transform:skew(20deg);}
+#panel-body .room-plan-art .plan-easel img {left:10%;top:9%;width:80%;height:82%;}
+#panel-body .gear-sets { min-width:0; overflow-wrap:anywhere; }
+#panel-body .gear-sets summary { min-height:44px; padding:11px 4px; cursor:pointer; font-weight:bold; }
+#panel-body .gear-sets :is(input,select,button) { box-sizing:border-box; width:100%; min-height:44px; min-width:0; margin-bottom:.32em; white-space:normal; font:inherit; }
+#panel-body .gear-sets :is(input,select) { background:#fffaec; color:#28362e; border:1px solid #705d42; padding:.45em; }
+#panel-body .gear-sets ul { margin:.35em 0; padding:0; list-style:none; max-height:36dvh; overflow:auto; overscroll-behavior:contain; }
+#panel-body .gear-sets p { margin:.5em 0; }
+#panel-body .gear-sets [role=status] { border-inline-start:4px solid #317267; padding-inline-start:.5em; }
+
+.training-planner{margin-block:.5rem;border:1px solid var(--line);padding:0 .6rem;background:#fff9e84d}
+.training-planner summary{padding:.75rem 0;cursor:pointer;font-weight:700;min-height:44px}
+.training-planner select{display:block;width:100%;max-width:100%;min-width:0;min-height:44px;font:inherit;color:inherit;background:#fff9e8;border:1px solid var(--line)}
+.training-planner ul{padding-inline-start:1.2rem;font-variant-numeric:tabular-nums}
+.training-planner[open]{padding-bottom:.65rem}
+
+[data-skills] {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:8px;margin-block:10px}
+[data-discipline] {padding:10px 12px;border:1px solid var(--line);border-inline-start:4px solid #94642f;border-radius:8px;background:#fff8e44d;overflow-wrap:anywhere}
+[data-discipline="gardening"],[data-discipline="gathering"] {border-inline-start-color:#386554}
+[data-discipline="cooking"] {border-inline-start-color:#a24c38}
+[data-discipline] small {line-height:1.4}
+[data-discipline] {display:flex;flex-direction:column;gap:4px}
+[data-discipline] button {width:100%;min-height:44px;white-space:normal}
+[data-discipline] button:first-of-type {margin-top:auto}
+[data-discipline] progress {min-height:8px}
+[data-cooking-pattern]{padding-block:6px;border-top:1px solid var(--line)}
+[data-cooking-pattern] img{float:left;margin:1px 8px 2px 0}
+[data-cooking-pattern="earned"]{color:#2e563b}
+.recipe-card:has(h4:focus){border-color:#8a5325;box-shadow:inset 4px 0 #ae6f31;background:#fff6d9}
+#panel-body .bench-plan .bench-plan-row .planned-recipe {
+ padding:.4rem .5rem;white-space:normal;overflow-wrap:anywhere;text-align:left;
+ color:#254635;text-decoration:underline;text-underline-offset:.16em;
+}
+#panel-body .recipe-card .plan-return {grid-column:1/-1;min-height:44px}
+#panel-body .bench-promotion {
+ margin:.3rem 0 .5rem;padding:.45rem .6rem;border-inline-start:4px solid #946423;
+ background:#fff1c7;color:#264635;font-weight:bold;line-height:1.3;overflow-wrap:anywhere;
+}
+/* Collapse reserved countdown space only after an explicit collection.
+   The Collect button must not shift as the job becomes ready. */
+@media(max-height:480px){
+ #panel-body .bench-work[data-collected="1"]:has(.bench-promotion:not([hidden])) :is(h3,.bench-clock,.bench-output){
+  height:auto;min-height:0;margin:2px 0;
+ }
+}
+
+/* Leave the bedside instruction and action row visible at double text in landscape. */
+@media (max-height:480px) and (min-width:651px) {
+ .shell.large-text:has(#location[data-room="lodging"]) {
+  height:100dvh;
+  grid-template-rows:auto minmax(140px,1fr) auto;
+ }
+ .shell.large-text:has(#location[data-room="lodging"]) > header {
+  padding-block:3px;
+ }
+ .shell.large-text:has(#location[data-room="lodging"]) > header .brand-mark {
+  height:44px;
+ }
+}
+
+#panel-body [data-journal-guidance]:has(.lesson-reward) h3{margin:.4rem 0}
+@media (min-width:560px) and (max-height:500px){
+ #panel.notebook-dialog:has(.lesson-reward){width:min(620px,calc(100vw - 16px))}
+ .notebook-dialog #panel-body:has(.lesson-reward){padding-top:6px}
+ .notebook-dialog #panel-body:has(.lesson-reward) .personal-tool-switch{margin-bottom:5px}
+ [data-journal-guidance]:has(.lesson-reward):not([hidden]){display:grid;grid-template-columns:1fr 1.18fr;gap:0 .6rem;grid-template-rows:auto 1fr}
+ [data-journal-guidance] [data-lesson-materials]:not(:empty){grid-area:1/2/3/3}
+ #panel-body [data-journal-guidance] .lesson-reward img{width:40px;height:40px}
+ #panel-body [data-journal-guidance] .lesson-stock img{height:24px;width:24px}
+ #panel-body [data-journal-guidance] .quest-card{align-self:start}
+}
+
+/* Leave a complete first nook below the full-room hint at large text sizes. */
+@media (max-height: 500px) {
+ @container (max-width: 16rem) {
+  .placement-grid { grid-template-columns: 1fr; }
+ }
+}
+
+.print-frames { margin-block:.7rem; }
+.print-frames summary { cursor:pointer; padding:.85rem .35rem; font-weight:bold; }
+.print-frames button[data-frame] { width:100%; display:flex; gap:.6rem; align-items:center; margin:.3rem 0; text-align:left; min-height:48px; }
+.print-frames button[data-frame]::before { content:""; flex:0 0 1.55rem; height:1.2rem; background:#f6e8c8; border:5px solid #844c34; outline:2px solid #c18c48; }
+.print-frames button[data-frame=briar]::before { border-color:#235642; background:#e8ca78; }
+.print-frames button[data-frame=midnight]::before { border-color:#31345c; background:#bad3de; }
+.print-frames button[data-frame=guild]::before { border-color:#a45724; background:#ffda75; }
+.print-frames button[aria-pressed=true] { box-shadow:inset 0 0 0 3px #c49448; }
+.print-frames button[aria-pressed=true]::after { content:""; margin-left:auto; width:.4em; height:.8em; transform:rotate(45deg); border:solid currentColor; border-width:0 3px 3px 0; }
+.print-frames button:disabled { opacity:1; color:#534e44; background:#e8e1cc; }
+
+#panel-body button.moonpool-action[hidden] { display:none; }
+#panel-body button.moonpool-action[aria-pressed=true] { box-shadow:inset 0 0 0 3px #b78137; }
+#panel-body button.moonpool-action:disabled { opacity:1; color:#554e3e; background:#e7dfca; }
+
+.clock-bench {display:grid;gap:10px;min-width:0;}
+.clock-case {display:block;margin:auto;width:min(45%,145px);height:auto;}
+#panel-body .clock-bench p {margin:0;}
+.clock-choices {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;}
+#panel-body .clock-choices button.moonpool-action {
+ display:flex;align-items:center;justify-content:center;gap:6px;
+ margin:0;min-width:0;min-height:46px;padding:6px;line-height:1.15;
+ text-align:center;overflow-wrap:anywhere;
+}
+#panel-body .clock-choices button[aria-pressed=true] {background:#19483e;color:#fff3c7;}
+.clock-wheel {
+ flex:none;width:30px;height:30px;border-radius:50%;
+ background:radial-gradient(circle,#352930 0 12%,#ffde86 14% 22%,#a45828 25% 40%,#ffcd68 42% 53%,#53322a 55% 59%,transparent 61%),
+ repeating-conic-gradient(#754224 0deg 6deg,#ce823b 6deg 19deg,#5a3429 19deg 23deg,transparent 23deg 36deg);
+}
+@media (prefers-reduced-motion:no-preference) {
+ .clock-wheel {animation:mesh-turn 200ms ease-out;}
+ @keyframes mesh-turn {from{rotate:-36deg;}to{rotate:0deg;}}
+}
+
+#panel-body .counterclerk {display:grid;gap:10px;min-width:0;color:#233d35}
+#panel-body .counterclerk canvas {display:block;width:100%;max-width:540px;margin:auto;border-radius:12px;box-shadow:0 3px 0 #af874a}
+#panel-body .counterclerk p {margin:4px 0;line-height:1.36}
+#panel-body .clerk-choices {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#panel-body .clerk-choices button {display:block;white-space:pre-line;margin:0;padding:6px 2px;line-height:1.23;text-align:center;min-width:0;min-height:64px;font-size:15px;background:#20534b;color:#fff7d4}
+#panel-body .clerk-choices [data-intent=claw] {background:#813931;color:white}
+#panel-body .clerk-choices [data-intent=moon] {background:#ffdc86;color:#412e21}
+#panel-body .clerk-forecast {font:600 14px/1.35 system-ui;color:#364d4e;padding:6px 8px;background:#e3e5ce;border-inline-start:3px solid #47716b}
+#panel-body .counterclerk [role=status] p {min-height:2.7em}
+
+#panel-body .inkwood-chart {position:relative;isolation:isolate;width:min(100%,460px);margin:auto}
+#panel-body .inkwood-chart canvas {display:block;width:100%;height:auto;border-radius:12px;box-shadow:0 3px 0 #987442}
+#panel-body .inkwood-chart button {position:absolute;transform:translate(-50%,-50%);width:45%;padding:3px;min-height:44px;min-width:0;margin:0;line-height:1.12;text-align:center;font-size:clamp(13px,3.5vw,16px);background:#183c34;color:#fff3d1;border-color:#aa834a}
+#panel-body .inkwood-chart button[aria-pressed=true] {background:#ffda89;color:#382914}
+#panel-body .inkwood-page {display:grid;gap:14px}
+#panel-body .inkwood-page p {margin:0 0 10px;line-height:1.35}
+@media (min-width:640px) and (max-height:490px) {
+ #panel-body .inkwood-page {grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:center;gap:10px;font-size:15px}
+ #panel-body .inkwood-page button {font-size:13px;margin:0}
+ #panel-body .inkwood-page p {line-height:1.22}
+}
+
+/* Keep the next tide and the stones in view together on a sideways phone.
+   The feedback may wrap without moving a target under the player's finger. */
+@media (min-width:540px) and (max-height:500px) {
+ #panel:has(.counterclerk) {width:min(860px,calc(100vw - 16px));max-height:calc(100dvh - 12px)}
+ #panel:has(.clerk-choices) {height: min(342px,calc(100dvh - 12px))}
+ #panel:has(.counterclerk) .dialog-head {padding:4px 10px;align-items:center}
+ #panel:has(.counterclerk) #panel-body {padding:8px 10px}
+ #panel-body .counterclerk {grid-template-columns:minmax(0,1fr) minmax(245px,1fr);gap:7px 12px;font-size:15px;align-items:start}
+ #panel-body .counterclerk canvas {grid-column:1;grid-row:1 / 4;margin:0 auto}
+ #panel-body .counterclerk [role=status] {grid-column:2;grid-row:3}
+ #panel-body .counterclerk [role=status] p {margin:2px 0;min-height:0;line-height:1.2}
+ #panel-body .clerk-choices {grid-column:2;grid-row:1}
+ #panel-body .clerk-choices button {min-height:68px;font-size:14px;padding:4px 1px}
+ #panel-body .clerk-forecast {grid-column:2;grid-row:2;line-height:1.2}
+ #panel-body .counterclerk>p {grid-column:1 / -1;font-size:14px;margin:0}
+ #panel-body .counterclerk:not(:has(.clerk-choices)) canvas {grid-row:1 / 3}
+ #panel-body .counterclerk:not(:has(.clerk-choices)) [role=status] {grid-row:1}
+ #panel-body .counterclerk:not(:has(.clerk-choices))>p {grid-column:2;grid-row:2}
+ #panel-body .counterclerk>button {margin:0}
+}
+
+#panel-body .bench-practice:not([hidden]) {
+ display:grid;gap:5px;padding:9px 12px;margin:6px 0;
+ color:#fff5d1;background:linear-gradient(110deg,#305948,#173931);
+ border-radius:6px;font-size:.925rem;overflow-wrap:anywhere;
+}
+.bench-practice progress {width:100%;height:10px;accent-color:#edb557}
+#panel-body .clerk-help summary {cursor:pointer;min-height:44px;line-height:1.35;padding:10px 4px;color:#234e48;font-weight:bold}
+#panel-body .clerk-help {grid-column:1 / -1}
+
+#panel-body .tide-presentation{
+ display:grid;grid-template-columns:minmax(64px,34%) minmax(0,1fr);
+ align-items:center;gap:12px;overflow-wrap:anywhere;margin:.35rem 0 .65rem;
+ padding:8px 14px;color:#e4f9e9;
+ border:2px solid #865626;border-radius:12px;
+ box-shadow:inset 0 0 0 2px #ffda8b,inset 0 0 0 5px #422f30,inset 0 0 20px 3px #0b1626;
+ background:radial-gradient(ellipse at 19% 45%,#4b9987,#245861 34%,#182d45 76%);
+}
+#panel-body .tide-presentation svg{
+ width:100%;height:clamp(58px,11dvh,96px);
+ filter:drop-shadow(0 5px 2px #0e1923a6);
+}
+#panel-body .tide-presentation strong{display:block;color:#ffe194;font-size:1.22rem}
+#panel-body .tide-presentation span{font-size:.9rem}
+@media(max-height:460px){
+ #panel-body .tide-presentation{margin:0;grid-template-columns:60px minmax(0,1fr)}
+ #panel-body .tide-presentation svg{height:50px}
+}
+
+#panel-body .lens-bench {text-align:center}
+#panel-body .lens-bench canvas {
+ display:block;width:min(100%,210px,34dvh);height:auto;margin:0 auto;
+ border:2px solid #9e6f3b;border-radius:16px;
+}
+#panel-body .lens-bench p {margin:.55em 0;line-height:1.3}
+#panel-body .lens-bench > div {display:flex;flex-wrap:wrap;gap:.3rem}
+#panel-body .lens-bench > div button {flex:1 1 68px;padding:.35rem;min-height:46px;text-align:center}
+
+#panel-body .lens-bench canvas {cursor:pointer}
+#panel-body .lens-bench > div button span {display:block;font-weight:bold}
+@media (max-height:480px) and (min-width:540px) {
+ #panel-body .lens-bench {display:grid;grid-template-columns:32% minmax(0,1fr);align-items:center;gap:.4rem}
+ #panel-body .lens-bench canvas {grid-row:1 / 3;width:100%}
+ #panel-body .lens-bench p {margin:0}
+ #panel-body .lens-bench p[role=status] {grid-column:1 / -1}
+ #panel-body .lens-bench > button {margin:0}
+}
+.print-frames button[data-frame=post]::before { border-color:#20636c; background:repeating-linear-gradient(45deg,#bc4a31 0 4px,#fff2ce 4px 8px); }
+
+#interact[data-seal-ready]{
+ background:linear-gradient(#ffe9a1,#ffc552);
+ border-color:#693916;
+ box-shadow:inset 0 0 0 2px #fff5c5,0 2px 0 #663a28;
+ color:#36241b
+}
+
+/* Clear the grinding controls once a lens is actually saved. */
+#panel-body .lens-bench.lens-fitted > div,
+#panel-body .lens-bench.lens-fitted > p:not([role=status]) {display:none}
+#panel-body .lens-bench .lens-bank {text-align:center;background:#1d574e;color:#fff1c3}
+@media (max-height:480px) and (min-width:540px) {
+ #panel-body .lens-bench.lens-fitted canvas {grid-row:1 / 4}
+ #panel-body .lens-bench.lens-fitted > p[role=status],
+ #panel-body .lens-bench.lens-fitted > button {grid-column:2}
+}
+
+.personal-tool-switch:has(.finding){display:grid;grid-template-columns:1fr auto;align-items:start}
+.personal-tool-switch .finding{display:contents}
+.personal-tool-switch .journal-finder{grid-column:1/-1;grid-row:2;min-width:0;padding:.55rem;border:1px solid #998366;background:#eee3c9;border-radius:6px}
+.journal-finder input{width:100%;min-height:44px;font:inherit;font-size:max(16px,1rem);padding:.4rem;color:#203d34;background:#fff9e6;border:2px solid #5a7462;border-radius:4px}
+.personal-tool-switch .journal-finder p{padding:.45rem 0}
+.journal-finder>div{display:grid;max-height:min(38dvh,20rem);overflow-y:auto;overscroll-behavior:contain;gap:.35rem}
+.personal-tool-switch .journal-finder button{text-align:left;overflow-wrap:anywhere;box-shadow:none}
+.notebook-dialog #panel-body .journal-found:focus{outline:3px solid #986714;outline-offset:1px}
+
+
+@media (min-width:560px) and (max-height:359px){
+ #panel.notebook-dialog:has(.lesson-reward) .dialog-head{padding-block:4px}
+ #panel-body [data-journal-guidance]:has(.lesson-reward){grid-template-columns:1fr 1.32fr}
+ #panel-body [data-journal-guidance] .lesson-stock img{display:none}
+ #panel-body [data-journal-guidance] .lesson-reward{padding:3px 5px}
+}
+
+/* Reserve the same collecting target through the handoff to Bag. Allow
+   more lines when text is enlarged instead of pushing every outing down. */
+.bench-work{container:order / inline-size}
+@container order (min-width:14rem){
+ #panel-body .bench-work h3{min-height:1.4em}
+ #panel-body .bench-clock{height:1.4em}
+ #panel-body .bench-output{height:2.8em}
+ #panel-body .bench-work button{height:3.6em;min-height:44px}
+}
+@container order (min-width:32rem){
+ #panel-body .bench-output{height:1.4em}
+}

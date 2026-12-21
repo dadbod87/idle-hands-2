@@ -1,3 +1,4 @@
+import {canChooseFence,fenceNames} from '../src/game/garden-fence.ts';
 import{liveHousingAccount}from'../src/game/live-housing.ts';
 /** Live transaction adapter: current player/plot are the only writable inventory. */
 import type{PoolClient}from'pg';
@@ -12,6 +13,7 @@ export const housingCommandSchema=z.discriminatedUnion('kind',[
  z.object({...base,kind:z.literal('housing-quote'),target:z.string().max(80),plotId:z.string().regex(/^[1-9][0-9]{0,17}$/)}).strict(),
  z.object({...base,kind:z.literal('housing-confirm'),quoteId:z.uuid()}).strict(),
  z.object({...base,kind:z.literal('housing-finish')}).strict(),
+ z.object({...base,kind:z.literal('housing-fence'),plotId:z.string().regex(/^[1-9][0-9]{0,17}$/),finish:z.enum(Object.keys(fenceNames) as (keyof typeof fenceNames)[]).nullable()}).strict(),
  z.object({...base,kind:z.literal('housing-arrange'),arrangement:arrangeHousingSchema}).strict()
 ]);
 export async function housingAccount(c:PoolClient,id:string,state:WorkshopState,plot:LivePlot|null):Promise<HousingAccount>{
@@ -29,6 +31,15 @@ export async function housingAction(c:PoolClient,id:string,state:WorkshopState,p
  if(cmd.kind==='housing-quote'){
   const q=makeHousingQuote(a,{version:1,catalogVersion:HOUSING_CATALOG_VERSION,target:cmd.target,plotId:cmd.plotId,expectedRevision:cmd.expectedRevision},now,randomUUID());
   await c.query('insert into ih2.housing_quotes(id,owner_id,quote) values($1,$2,$3)',[q.id,id,q]);return{ok:true,state,message:'Review the complete price. Nothing has been spent.',publicChanged:false};
+ }
+ if(cmd.kind==='housing-fence'){
+  if(!plot||plot.id!==cmd.plotId||cmd.expectedRevision!==state.revision)return fail('Review your own yard again.');
+  if(a.build)return fail('Finish building before choosing the fence.');
+  if(cmd.finish&&!canChooseFence(cmd.finish,state.owned))return fail('Earn the matching furnishing first.');
+  const changed=await c.query('update ih2.plots set fence_finish=$2,housing_revision=housing_revision+1 where owner_id=$1 and fence_finish is distinct from $2',[id,cmd.finish]);
+  if(!changed.rowCount)return fail('That fence setting is already in place.');
+  const message=cmd.finish?fenceNames[cmd.finish]+' will stay when you rearrange the yard.':'Your fence follows the front displays again.';
+  return {ok:true,state:{...state,revision:state.revision+1,observedAt:now,lastMessage:message},message,publicChanged:true};
  }
  let outcome;
  if(cmd.kind==='housing-confirm'){

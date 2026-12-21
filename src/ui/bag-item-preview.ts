@@ -1,6 +1,7 @@
+import {labelChange,type ComparisonCue} from './field-comparison.ts';
 import {originLabel,type ItemOrigin} from './item-origin.ts';
 
-type Fact = {label:string; value:string; equipped?:string};
+export type Fact = {cue?:ComparisonCue; label:string; value:string; equipped?:string};
 type Preview = {
  name:string;
  detail:string;
@@ -92,6 +93,7 @@ export class BagItemPreview {
    const term=document.createElement('dt');
    const value=document.createElement('dd');
    term.textContent=fact.label;
+   if(fact.equipped!==undefined&&fact.cue)labelChange(term,fact.cue);
    value.textContent=fact.equipped===undefined?fact.value:fact.equipped+' → '+fact.value;
    row.append(term,value);
    return row;

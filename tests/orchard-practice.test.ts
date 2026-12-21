@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {cartDisplay} from '../src/phaser/OrchardCart.ts';
 import assert from 'node:assert/strict';
 import {
  APPLE_REGROW_MS, PACK_SNACK_MS, BROWSER_ORCHARD_KEY, ORCHARD_BRANCHES, ORCHARD_STOPS,
@@ -80,4 +81,59 @@ test('strict orchard storage preserves unrelated bytes and refuses stale, failed
  assert.equal(readOrchard(storage).status,'unreadable');
  assert.equal(writeOrchard(storage,bad,action,at).status,'unreadable');
  assert.equal(data.get(BROWSER_ORCHARD_KEY),bad);
+});
+
+test('the cart displays only this pantry and never auto-collects at the deadline',()=>{
+ const atRest={apples:0,step:'idle',text:'Packing table'};
+ assert.deepEqual(cartDisplay(null,at),atRest);
+ const other=newOrchard();
+ let state=newOrchard();
+ for(const branch of ORCHARD_BRANCHES.slice(0,2))state=apply(state,{kind:'pick',branch:branch.id},at);
+ assert.deepEqual(cartDisplay(state,at),{apples:2,step:'idle',text:'Pack snack'});
+ const waiting=apply(state,{kind:'pack'},at),due=at+PACK_SNACK_MS;
+ const preserved=JSON.stringify(waiting);
+ assert.deepEqual(cartDisplay(waiting,due-1),{apples:0,step:'packing',text:'Wrapping…'});
+ assert.deepEqual(cartDisplay(waiting,due),{apples:0,step:'ready',text:'Parcel ready'});
+ assert.equal(cartDisplay({...waiting,snacks:3},due).text,'Pouch full');
+ assert.deepEqual(cartDisplay(other,due),atRest);
+ assert.equal(JSON.stringify(waiting),preserved);
+ const collected=apply(waiting,{kind:'collect'},due);
+ assert.deepEqual(cartDisplay(collected,due),atRest);
+ assert.equal(collected.snacks,1);
+ assert.equal(orchardAction(collected,{kind:'collect'},due+1).ok,false);
+});
+
+import {advanceRally,finishVolley,serve,swing,fall,type Rally} from '../src/game/orchard-volley.ts';
+
+test('Bramley reads feet, commits before the throw, punishes early swings and caps resume time',()=>{
+ const feet={x:104,y:45},r=serve(feet);
+ const late:Rally={...r,phase:'fall',ms:fall-620};
+ assert.equal(advanceRally(r,r.target,60000)?.ms,80);
+ assert.deepEqual(advanceRally(r,r.target,10)?.target,r.target);
+ const early=swing(late,r.target);
+ assert.ok(early.cooldown);
+ assert.equal(swing({...early,ms:fall-300},r.target).hits,0);
+ assert.equal(swing({...late,ms:fall-200},feet).hits,0);
+ const hit=swing({...late,ms:fall-200},r.target);
+ assert.equal(hit.hits,1);
+ assert.equal(swing(hit,r.target),hit);
+ assert.ok(advanceRally({...hit,ms:739},r.target,70)!.target.x>104);
+});
+test('Bramley only finishes the original solo parcel once without advancing ripening or overwriting changes',()=>{
+ let data:string|null=null;
+ const storage={getItem:()=>data,setItem:(_:string,s:string)=>{data=s;}};
+ for(const a of [{kind:'pick',branch:'low-branch'},{kind:'pick',branch:'two-forks'},{kind:'pack'}] as const){
+  assert.equal(writeOrchard(storage,data,a,1500).status,'saved');
+ }
+ const raw=storage.getItem()!,start=JSON.parse(raw);
+ const r:Rally={...serve({x:104,y:45},3),phase:'return'};
+ assert.ok(!finishVolley(storage,raw,r,1499));
+ assert.ok(!finishVolley(storage,raw,{...r,hits:2},1600));
+ assert.ok(!finishVolley(storage,raw+' ',r,1600));
+ assert.ok(!finishVolley({...storage,setItem(){throw Error('quota');}},raw,r,1600));
+ assert.equal(storage.getItem(),raw);
+ assert.ok(finishVolley(storage,raw,r,1600));
+ assert.ok(!finishVolley(storage,raw,r,1700));
+ assert.ok(!finishVolley(storage,storage.getItem()!,r,1700));
+ assert.deepEqual(JSON.parse(storage.getItem()!),{...start,observedAt:1600,packed:1,snacks:1,parcel:null});
 });

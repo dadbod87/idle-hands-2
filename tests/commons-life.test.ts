@@ -33,8 +33,9 @@ test('scenery and the Market Shelter retain distinct groups and all existing des
  const s=createWorkshop(1000),before=structuredClone(s),v=placesView('square',worlds.square.stops,s,{id:'gather'},1000);
  assert.deepEqual(v.primary.map(p=>p.id),['scrap','timber','supplies']);const scenic=v.groups.find(g=>g.id==='walks')!;assert.equal(scenic.stops.length,6);assert.ok(scenic.stops.every(s=>s.id.startsWith('commons-')));assert.ok(v.groups.filter(g=>g.id!=='walks').every(g=>!g.stops.some(s=>s.id.startsWith('commons-')&&s.id!=='commons-market')));
  assert.ok(v.groups.find(g=>g.id==='town')?.stops.some(s=>s.id==='commons-market'));
+ assert.ok(v.groups.find(g=>g.id==='town')?.stops.some(s=>s.id==='rug-counter'));
  const legacy=['commons-riverwalk','commons-green','commons-orchard','commons-pond','commons-west','commons-meadow','residential-gate','scrap','timber','supplies','workshop','cafe','home-front','plot','survey-oak','survey-birch','survey-fruit','clerk','caretaker','courier','trail-gate','bridge','allotment','garden-registry','garden-field','stake-forked','stake-striped','carpentry-desk','pine-crooked','pine-forked','pine-sheltered','stake-notched'];
- const added=['commons-market','river-crew-upstream','river-crew-downstream','outing-desk','outing-crossing','outing-detour','outing-post'],listed=[...v.primary,...v.groups.flatMap(g=>g.stops)].map(s=>s.id);
+ const added=['picnic-pavilion','rug-counter','commons-market','river-crew-upstream','river-crew-downstream','outing-desk','outing-crossing','outing-detour','outing-post'],listed=[...v.primary,...v.groups.flatMap(g=>g.stops)].map(s=>s.id);
  assert.deepEqual(worlds.square.stops.filter(p=>!added.includes(p.id)).map(p=>p.id),legacy,'All32prior destination identities/order stay intact.');
  assert.equal(new Set(listed).size,legacy.length+added.length);assert.deepEqual([...new Set(listed)].sort(),[...legacy,...added].sort(),'Every old and new destination is visible exactly once.');assert.equal(listed.length,legacy.length+added.length);assert.deepEqual(s,before);
 });
@@ -71,4 +72,14 @@ test('pond insects stay by their shore clues and settle under reduced motion',()
 
 test('the Commons workers stay on open scenery paths clear of the shelter and orchard props',()=>{
  for(const worker of COMMONS_WORKERS)assert.ok(clearSegment('square',worker.from,worker.to),worker.id);
+});
+
+test('basket carrier clears both the picnic bench and the personal packing sign',()=>{
+ const keeper=COMMONS_WORKERS.find(w=>w.id==='orchard-keeper')!;
+ // Feet include a half tile. The keeper has a 54px silhouette and
+ // the tag extends 18px below its centre at the cart.
+ for(const p of [keeper.from,keeper.to]){
+  assert.ok((p.y+.5)*32-54>(45+1.62)*32+18);
+  assert.ok((p.x+.5)*32-24>99*32+46);
+ }
 });

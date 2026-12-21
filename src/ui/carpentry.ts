@@ -1,3 +1,5 @@
+import {carpentryDirectory} from '../art/joinery.ts';
+import {workshopRank} from '../game/workshop-trades.ts';
 import {CLERK_CAP} from '../game/earned-headwear.ts';
 import type {GardenState} from '../game/live-garden.ts';
 import type {GardenState as LegacyGardenState} from '../game/garden.ts';
@@ -17,7 +19,7 @@ export class CarpentryUI{
  closed(){this.epoch++;this.active=null;this.status=null;this.selected=null;this.retryAction=null;}
  refresh(){if(this.active)this.active();}
  private el<K extends keyof HTMLElementTagNameMap>(tag:K,text='',className=''){const e=document.createElement(tag);e.textContent=text;if(className)e.className=className;return e;}
- private image(key:string){const e=this.el('img');e.src='/art/carpentry/'+key+'.svg';e.alt='';e.width=72;e.height=88;return e;}
+ private image(key:string){const e=this.el('img');e.src='/art/'+carpentryDirectory(key)+'/'+key+'.svg';e.alt='';e.width=72;e.height=88;return e;}
  private button(label:string,fn:()=>void,id?:string){const b=this.el('button',label,'destination');b.type='button';b.onclick=fn;if(id)b.dataset.carpentryAction=id;return b;}
  private view():View{const raw=this.workshop.state.carpentry,now=this.workshop.gardenClock();return{state:settleCarpentry(raw,Math.max(now,raw.observedAt)),now:Math.max(now,raw.observedAt),clockOk:now>=raw.observedAt&&now>=this.workshop.state.garden.observedAt};}
  private blocked(a:CarpentryAction){const save=this.workshop.gardenSaveStatus();return this.owner!==this.host.owner()||this.busy||save.busy||save.canRetry||save.readOnly||!this.view().clockOk||!this.host.canUse(a);}
@@ -94,7 +96,7 @@ export class CarpentryUI{
    if(current!==primary){nodes.forEach((node,i)=>{if(node!==current&&node.parentElement!==homes[i])homes[i].append(node);});slot.replaceChildren(current);primary=current;}
    if(step.kind==='action'&&away){this.text(route,'Visit Nella · '+(step.action.action==='learn-saw'?'first lesson':step.action.action==='record-easel'?'record your craft':'equipment'));route.onclick=()=>{if(!this.isSaving)this.host.go('square','carpentry-desk');};}else if(step.kind==='go'){this.text(route,step.label);route.onclick=()=>{if(!this.isSaving)this.host.go(step.room,step.stop);};}else if(step.kind==='more'){this.text(route,step.label);route.onclick=()=>{more.open=true;more.querySelector('summary')!.focus();};}
    cloth.hidden=!this.workshop.clerkCapOwned;
-   this.text(stock,`Saw: ${s.saw.equipped?'equipped':s.saw.owned?'owned · put away':'not owned'} · Pine ${s.pine.carried}/24 · Radishes ${g.produce.radish}/12 · Marigolds ${g.produce.marigold}/12. Easels ${s.produced}/99 · ${s.recorded} crafts recorded · Carpentry practice ${s.practice}.`);
+   this.text(stock,`Saw: ${s.saw.equipped?'equipped':s.saw.owned?'owned · put away':'not owned'} · Pine ${s.pine.carried}/24 · Radishes ${g.produce.radish}/12 · Marigolds ${g.produce.marigold}/12. Easels ${s.produced}/99 · ${s.recorded} crafts recorded · Carpentry practice ${s.practice}. Level ${workshopRank('carpentry',s.practice).level} · ${workshopRank('carpentry',s.practice).title}.`);
    this.text(reaction,s.hampers?'Nella has opened a lunch ledger. Your contribution is under delicious review.':s.produced?'“Evidence that you went outside.” Nella has approved your easel’s entire argument.':'The saw is certified to divide one problem into two smaller problems. Your ordinary workshop materials stay in their own bag.');
    lesson.disabled=this.busy||s.lessonAt!==null;equip.disabled=this.busy||!s.saw.owned;this.text(equip,s.saw.equipped?'Preview putting the saw away':'Preview equipping your saw');recover.disabled=this.busy||s.lessonAt===null||s.saw.owned;hamper.disabled=this.busy;this.text(hamper,s.nextHamperAt!==null&&s.nextHamperAt>now?'Hamper cooldown · '+duration(s.nextHamperAt-now):'Preview hamper · 1 pine + 2 radishes + 1 marigold');record.disabled=this.busy||s.recorded>=s.produced;goal.disabled=this.busy;this.text(goal,s.keepEaselGoal?'Easel goal on · preview hiding it':'Easel goal off · preview showing it');
    const n=this.host.publicState();this.text(board,!n?'Town noticeboard status has not been confirmed. Your private craft and item stay kept.':n.phase==='collecting'?`Noticeboard: ${n.credits}/6 kept-craft records. One resident may supply all six. No unique-helper threshold.`:n.phase==='installing'?`Noticeboard funded · installation in ${duration(n.readyAt!-now)}. This deadline does not restart when someone visits.`:'Noticeboard open. Your later personal craft records still keep their easels; no additional public credit is needed.');this.updateConfirm(confirm,s,now);this.refreshFooter(retry);};this.refresh();

@@ -1,0 +1,99 @@
+{
+  "commit": "1b9fe183",
+  "script": "node --experimental-strip-types tools/briar/timing.mjs 3600",
+  "elapsed": 3600,
+  "ticks": 71181,
+  "maxGap": 97,
+  "clients": [
+    {
+      "lag": 0,
+      "wins": 1183,
+      "fired": 1183,
+      "expired": 0,
+      "canceled": 147,
+      "queued": 1184,
+      "receipts": 1183
+    },
+    {
+      "lag": 20,
+      "wins": 1161,
+      "fired": 1162,
+      "expired": 0,
+      "canceled": 145,
+      "queued": 1162,
+      "receipts": 1161
+    },
+    {
+      "lag": 40,
+      "wins": 1161,
+      "fired": 1162,
+      "expired": 0,
+      "canceled": 145,
+      "queued": 1162,
+      "receipts": 1161
+    },
+    {
+      "lag": 60,
+      "wins": 1141,
+      "fired": 1141,
+      "expired": 0,
+      "canceled": 142,
+      "queued": 1141,
+      "receipts": 1141
+    },
+    {
+      "lag": 80,
+      "wins": 1141,
+      "fired": 1141,
+      "expired": 0,
+      "canceled": 142,
+      "queued": 1141,
+      "receipts": 1141
+    },
+    {
+      "lag": 100,
+      "wins": 1140,
+      "fired": 1140,
+      "expired": 0,
+      "canceled": 142,
+      "queued": 1140,
+      "receipts": 1140
+    },
+    {
+      "lag": 120,
+      "wins": 1120,
+      "fired": 1120,
+      "expired": 0,
+      "canceled": 140,
+      "queued": 1120,
+      "receipts": 1120
+    },
+    {
+      "lag": 140,
+      "wins": 1120,
+      "fired": 1120,
+      "expired": 0,
+      "canceled": 140,
+      "queued": 1120,
+      "receipts": 1120
+    },
+    {
+      "lag": 160,
+      "wins": 1101,
+      "fired": 1101,
+      "expired": 0,
+      "canceled": 137,
+      "queued": 1101,
+      "receipts": 1101
+    },
+    {
+      "lag": 180,
+      "wins": 1101,
+      "fired": 1101,
+      "expired": 0,
+      "canceled": 137,
+      "queued": 1101,
+      "receipts": 1101
+    }
+  ]
+}

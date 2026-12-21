@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+<title>The Secretary of Seals on lunch duty</title>
+<ellipse cx="32" cy="50" rx="29" ry="11" fill="#16445a"/>
+<path d="M4 49q12-17 18-15h20q10 5 18 16l-15-1-26 1Z" fill="#636c83" stroke="#202d46" stroke-width="3"/>
+<ellipse cx="32" cy="34" rx="23" ry="22" fill="#a3afbc" stroke="#252939" stroke-width="3"/>
+<path d="M10 27Q7 8 33 5l14 4 6 12-42 5Z" fill="#fff3d2" stroke="#2f3546" stroke-width="3"/>
+<path d="M10 24q12-10 42-8l2 7-43 5Z" fill="#294565"/>
+<circle cx="33" cy="15" r="4" fill="#fabe55"/>
+<g fill="#202132"><circle cx="21" cy="34" r="4"/><circle cx="43" cy="34" r="4"/></g>
+<path d="M20 32h2m20 0h2" stroke="white" stroke-width="2"/>
+<path d="M32 39q-17-5-15 8 1 7 15 6 19 1 15-8-1-9-15-6Z" fill="#f9e7c5"/>
+<path d="M26 39q6-4 12 0l-6 6Z" fill="#312b39"/>
+<path d="M32 43q-2 6-6 3m6-3q2 6 6 3M21 44 4 41m16 7L3 51m41-7 17-4m-17 7 17 3" fill="none" stroke="#312b39" stroke-width="2" stroke-linecap="round"/>
+<path d="M6 54q12 7 29 4m8-1 14-4" stroke="#f8fff2" fill="none" stroke-linecap="round" stroke-width="3"/>
+</svg>

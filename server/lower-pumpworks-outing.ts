@@ -1,3 +1,4 @@
+import {rushLanding} from '../src/game/pursuit.ts';
 import {lowerRecoverySite,recoveryItem,recoveryName} from '../src/game/lower-recovery.ts';
 import {BIND_MANA,BIND_OPENING_MS} from '../src/game/breeze-spells.ts';
 import {FIELD_DRESSING_HEAL} from '../src/game/field-dressing.ts';
@@ -13,10 +14,10 @@ import {equippedArmor, fieldArmor, OATCAKE_HEAL} from '../src/game/pumpworks.ts'
 import {BOW_DRAW_SECONDS, equippedFieldWeapon, FIELD_WEAPONS, type FieldWeapon} from '../src/game/field-weapons.ts';
 import {COLLECTOR_BELL, COLLECTOR_SALVAGE_TRAY, DEPTHS_HATCH, LANDING_BENCH, START, LOWER_ROOMS, LOWER_WORLDS, LIFT_BOTTOM_ID, LIFT_TOP_ID, isLowerRoom, type LowerRoom} from '../src/game/lower-pumpworks-room.ts';
 import {advanceLowerEnemy, collectorSalvageRemaining, clearedField, distance, enemiesIn, insideTerritory, LOWER_ENEMIES, LOWER_LOOT,
-  lowerStrikeContact, resolveLowerStrike, orchardSnackRemaining, ORCHARD_SNACK_HEAL, validDraw, warningHits, type LowerClaim, type LowerEnemy, type LowerEnemyId,
+  lowerStrikeContact, resolveLowerStrike, orchardSnackRemaining, ORCHARD_SNACK_HEAL, validDraw, lowerThreat, type LowerClaim, type LowerEnemy, type LowerEnemyId,
   type LowerInput, type LowerProgress, type LowerReply, type LowerView} from '../src/game/lower-pumpworks.ts';
 import {clearSegment, type Point, type Stop} from '../src/game/world.ts';
-import {lowerContactPractice, WEAPON_SKILL_NAMES, weaponRank} from '../src/game/weapon-practice.ts';
+import {practiceReport,lowerContactPractice, WEAPON_SKILL_NAMES, weaponRank} from '../src/game/weapon-practice.ts';
 import type {TownPosition} from './live-store.ts';
 import type {FieldStore} from './field-store.ts';
 import {LowerSalvageBlocked,type LowerWorksStore} from './lower-pumpworks-store.ts';
@@ -25,7 +26,7 @@ const QUIET_VIEW_INTERVAL_MS=900;
 
 type Attempt={id:string; request:string; ok:boolean; message:string};
 type Outing = {
-  progress:LowerProgress; room:LowerRoom|null; at:number; sentAt:number; idleFeet?:Point;
+  progress:LowerProgress; room:LowerRoom|null; at:number; sentAt:number; idleFeet?:Point; chaseFeet?:Point;
   weapon:FieldWeapon|null; buckler:boolean; armor:number; marks:number; fightPractice:number; oatcake:boolean; dressing:boolean; orchardSnacks:number; armorCondition?:ArmorCondition; training?:TrainingAllocation; preparedSpell?:'bind';
   enemy:LowerEnemy|null; encounter:string|null; turn:number; beat:number; counterUsed:boolean; strikeAt:number; braceUntil:number; braceAt:number; wardUntil:number;
   magazine:RepeaterMagazine; reloadReceipt?:string;
@@ -79,6 +80,15 @@ export class LowerWorksOuting {
   }
   view(playerId:string,outing:Outing,feet:Point,now:number):LowerView{
     const strikeCue=this.strikeCue(outing,feet,now);
+    const {enemy,room}=outing;
+    const clear=room&&enemy?.phase==='windup'&&enemy.warning&&now<enemy.until&&
+      !lowerThreat(room,feet,enemy.warning,enemy.id);
+    const braceCue=enemy?.phase==='windup'&&enemy.warning&&now<enemy.until
+      ?enemy.warning.kind==='pressure'?'pressure'
+       :braceCoversCharge(outing.braceAt-BRACE_RECOVERY_MS,outing.braceUntil,enemy.until,false)?'covered'
+       :now<outing.braceAt?'recovering'
+       :braceCoversCharge(now,now+braceWindowMs(outing.buckler),enemy.until,false)?'ready':'early'
+      :enemy&&now<outing.braceAt?'recovering':undefined;
     const {collectorDial,...progress}=outing.progress;
     return {
       playerId,serverInstance:this.instance,sequence:++this.sequence,serverAt:now,
@@ -93,6 +103,8 @@ export class LowerWorksOuting {
       ...(this.bindTarget(outing,feet,now)?{bindReady:true as const}:{}),
       ...(outing.wardUntil>now?{wardUntil:outing.wardUntil}:{}),
       ...(outing.armorCondition?{armorCondition:outing.armorCondition}:{}),
+      ...(braceCue?{braceCue}:{}),
+      ...(clear?{clearOfWarning:true as const}:{}),
       ...(strikeCue?{strikeCue}:{}),
       ...(outing.room===LOWER_ROOMS[1]&&outing.progress.collectorClaim?{collectorChallenge:{...outing.challenge,...(outing.salvagePending?{salvagePending:true as const}:{})}}:{}),
       encounter:outing.encounter,turn:outing.turn,collectorCounterUsed:outing.enemy?.id==='collector'&&outing.counterUsed,drawUntil:outing.draw?.until??null,
@@ -151,6 +163,7 @@ export class LowerWorksOuting {
     if(id==='collector'&&outing.challenge.status==='armed')outing.challenge.status='fighting';
   }
   private end(outing:Outing){
+    outing.chaseFeet=undefined;
     outing.enemy=null;outing.encounter=null;outing.draw=null;outing.fightPractice=0;outing.braceUntil=0;outing.wardUntil=0;
     if(outing.challenge.status==='fighting')outing.challenge.status='ended';
   }
@@ -216,7 +229,7 @@ export class LowerWorksOuting {
       outing.impact={kind:'clear',point:enemy.position,from:feet,weapon,until:now+570};
       const cleared=enemy.id==='collector'?'The Collector is quiet. Its chest is unlocked.':
         enemy.id==='crawler'?'Valve crawler down. The Archive chest is unlocked.':'Filter mite down.';
-      return {ok:true,message:cleared+advance};
+      return {ok:true,message:practiceReport(cleared+advance,skill?.rewards??[])};
     }
     if(enemy.id==='collector')outing.counterUsed=true;
     if(outing.challenge.status!=='fighting')outing.fightPractice=earned;
@@ -226,7 +239,8 @@ export class LowerWorksOuting {
   }
   async tick(playerId:string,position:TownPosition,now:number){
     const outing=await this.get(playerId,position,now),room=outing.room;
-    const dt=Math.min(.15,Math.max(0,(now-outing.at)/1000));
+    const elapsed=(now-outing.at)/1000;
+    const dt=Math.min(.15,Math.max(0,elapsed));
     outing.at=Math.max(outing.at,now);
     if(!room)return outing;
     const feet=position.position;
@@ -249,7 +263,7 @@ export class LowerWorksOuting {
     const config=LOWER_ENEMIES[enemy.id];
     if(enemy.phase==='windup'&&now>=enemy.until){
       const warning=enemy.warning!;
-      const hit=warningHits(feet,warning,config.radius)&&clearSegment(room,warning.from,feet,LOWER_WORLDS[room]);
+      const hit=lowerThreat(room,feet,warning,enemy.id);
       // A brace absorbs a charge. The pressure ring rewards actually leaving its radius.
       const guarded=braceCoversCharge(outing.braceAt-BRACE_RECOVERY_MS,outing.braceUntil,enemy.until,warning.kind==='pressure');
       if(hit&&!guarded){
@@ -277,11 +291,25 @@ export class LowerWorksOuting {
       }else if(hit){
         outing.impact={kind:'blocked',point:feet,until:now+430};
       }
-      const rest=warning.kind==='lunge'?warning.target:enemy.position;
+      // The brace has already absorbed the locked hit. Deflect the
+      // charge to a clear shoulder so the defender can actually see the
+      // opening. A long haft holds it further out than a short blade.
+      let rest=enemy.position;
+      if(warning.kind==='lunge'){
+        rest=warning.target;
+        if(hit&&guarded){
+          const spacing=outing.weapon==='pike'?1.74:outing.weapon==='blade'?1.31:1.54;
+          rest=rushLanding(warning.from,warning.target,feet,p=>
+            insideTerritory(enemy.id,p)&&clearSegment(room,warning.from,p,LOWER_WORLDS[room])&&
+            clearSegment(room,feet,p,LOWER_WORLDS[room]),spacing);
+        }
+      }
       outing.enemy={...enemy,position:rest,phase:'opening',until:now+config.opening,warning:null};
       outing.beat++;outing.counterUsed=false;outing.braceUntil=0;
     }else{
-      outing.enemy=advanceLowerEnemy(enemy,feet,now,dt,outing.beat);
+      const previous=elapsed>0&&elapsed<=.15?outing.chaseFeet:undefined;
+      outing.enemy=advanceLowerEnemy(enemy,feet,now,dt,outing.beat,previous);
+      outing.chaseFeet=enemy.id==='collector'&&outing.enemy.phase==='chase'?{...feet}:undefined;
     }
     if(outing.draw){
       const draw=outing.draw;

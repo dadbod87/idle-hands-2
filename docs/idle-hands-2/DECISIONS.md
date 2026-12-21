@@ -1,5 +1,63 @@
 # Decision log
 
+## December 21 · Make a short trip worth remembering
+
+An open bridge gives everyone access. Three personal readings earn a print even if the player has no house or companion. The Journal previews it privately, a homeowner can hang it and a visitor at an active fair can exhibit it under their own name. Show the name disclosure at the decision. Removal changes the display alone.
+
+Keep the seal visit social and the sandwich puzzle available alone. Neither grants currency, settles a workshop order or requires an extra save migration. Store the puzzle moves for this resident in the current tab and replay legal moves on return. See [the walk](../evidence/IH2-260/README.md) for the fixture boundaries and follow-up checks.
+
+## December 16 · A useful ending
+
+Pay off the door composition a second time by playing it with movement. The invitation is optional, works whichever messenger came first and can be reversed without losing friendship. For a larger restoration, require a real change to local life and services at every phase. Never let credits, a guide or the owner of a shared objective lock another resident out of exploring.
+
+## December 16 · Two routes to one arrival
+
+Allow a returning player to use a prior achievement on either route. Save the chosen messenger once, independently of a pet’s later location. Keep the door tune editable and preserve the original if an editor is stale.
+
+## December 16 · Restoration without a second quest save
+
+Derive the Journal lead from outcomes. Let prior victories count. Store only the new repairs, permanent choice and taught technique. Keep the pump running during optional rematches. Shared restoration still needs server authority and a policy for different personal story progress.
+
+## December 16 · Permanent story direction
+
+Adopt [Story and restoration](STORY_AND_RESTORATION.md) for all regions. Preserve free roaming, a coherent optional story, a playable world after the ending, savings and lasting town recovery. Treat the proposed plot and settlement as design candidates.
+
+## December 16 · Preserve the whole road
+
+Use conservative bounds around indivisible curves, shadows, slates and sign tips. Keep native visibility checks in the draw camera. Compare matched positions and moving frames before changing renderer settings. A paused-client diagnostic must never become a rule for a resident who is playing.
+
+## December 16 · Respect the first tap and the locked target
+
+A trusted gesture may both enable audio and complete an interaction. During activation retain at most the newest activity for 240 ms. Cancel on disable or mute and leave timing cues and footsteps out. In a private Lower Pumpworks outing resolve a charge against the original line, then check the defender’s shoulder for a valid landing. Keep counters on the same authoritative turn. Never start the rake release from elapsed client time alone.
+
+## December 16 · Index the current character and preserve intent
+
+The Journal index points to existing notes and controls. A result cannot submit an order, begin a fight or start walking. Keep an explicit second action. Use existing simulation time for hive impact and recovery. A reload discards fight timing.
+
+## December 16 · Separate the approach from the point of contact
+
+The optional standing point is for directed movement. Keep strike coordinates and interaction range on the object. Reuse the existing survey action for a direct reel. The captured spot and ready time must match at the bank, with ordinary storage locks or shared command checks.
+
+## December 16 · Pay for the feint with lunch
+
+Use a single encounter ration. Retarget the real enemy, leave a readable warning and pay no direct damage or extra loot for a throw. The player must still move into reach. A private visual cue must never redirect a shared enemy.
+
+## December 16 · Separate advice from hit resolution
+
+A local switch may hide the painted attack and chalk footprints. A threat at the character’s boots, the enemy’s stance, recovery, sound and the simulation remain available. An interrupted sweep must use real feet, facing, ownership and the same command as the accessible action. Keep the final appeal and lamp drill distinct.
+
+## December 16 · Guard the route and the ration
+
+Use an additional obstacle only while planning a solo gathering trip between the verge and another stop. Check actual travel against the ordinary map and preserve manual movement. Fruit and recipes each use independent one-way marks. Derive shelf art and rank from valid prerequisites, and snapshot the food bonus when the next bout starts. A local marker cannot authorize a trade. A shared equivalent needs server-owned discovery and recipe records before giving gameplay credit.
+
+## December 16 · One order, one rank
+
+Put the design and the real collection time on the original brass order. Validate ownership of the sketch and binding under the same local lock used to save the plate. Keep the normal due time and all older plain orders. Reject manual engraving in connected play. Stamp changes do not create a second plate, replace armor or change combat values.
+
+## December 16 · Keep the mill personal
+
+Drive the wheel and water from the existing cleared flag. Show a claimable seal only before reporting. Rebuild the scene from outing state on entry. A player returning for a fight must never stop the pump for another player.
+
 Keep direct user requirements distinct from agent-selected defaults. Supersede an ID with a dated reason; never silently rewrite history. Evidence and feasibility checks may reopen technical choices.
 
 | ID | Date | Status / authority | Decision and reason |
@@ -17,6 +75,7 @@ Keep direct user requirements distinct from agent-selected defaults. Supersede a
 | D-011 | 2026-11-09 | User-requested direction | Personal and town/group quests, gathering/crafting and skills should provide depth and focus; restoring discovered areas should make the town feel alive over time. Item/town upgrades, rare decorative drops and unlockable/hired NPC services are candidate systems to integrate coherently, not all immediate scope. |
 | D-012 | 2026-11-09 | User-directed; movement accepted after preview | Movement should feel natural and free, rather than completing visible tile steps. Continuous keyboard/diagonal motion and precise pointer movement, immediate turning/stopping, retained collision. |
 | D-013 | 2026-11-09 | User-directed | Clicking the workshop door should walk into range and enter automatically, without a second Enter click. Keep manual/keyboard alternatives and cancel queued entry when the player changes intent. Character animation/graphics will later make accepted movement feel more alive. |
+| D-014 | 2026-12-15 | Owner-directed | [Continuous world](CONTINUOUS_WORLD.md) governs the three pillars, travel, transitions, ten-player goal and performance gates. Measure an isolated wilderness proof before migration. |
 | A-001 | 2026-11-09 | Agent-selected; pilot required | Phaser 4.2.1 / TypeScript / Vite / DOM UI, browser-first top-down 2D. See ENGINE_DECISION for tradeoffs and source-level evidence. |
 | A-002 | 2026-11-09 | Agent-selected | Local separate sequel repository at engine pilot; copy planning authority and leave pointer here. Separate cloud resources/identities when later approved, never piggyback on 1.0. |
 | A-003 | 2026-11-09 | Agent-selected | PostgreSQL authoritative domain transactions, with separate Supabase a preferred candidate for database/auth/storage, Vercel for web delivery and GitHub for source/CI. Select the command runtime at shared-loop milestone. Colyseus remains a conditional room/presence transport only if needed; no dedicated room host until measured. This supersedes the earlier unconditional Node/Colyseus default under D-008. |

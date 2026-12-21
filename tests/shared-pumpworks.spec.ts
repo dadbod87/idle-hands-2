@@ -4,7 +4,7 @@ import type {Point} from '../src/game/world.ts';
 
 type Pilot={
  sharedField():SharedFieldView|null;
- metrics():{visual:{camera:{zoom:number};lostPropertySign:{sign:{y:number;height:number};resident:{y:number}}|null}};
+ metrics():{visual:{camera:{zoom:number;worldView:{height:number}};lostPropertySign:{sign:{y:number;height:number};resident:{y:number}}|null}};
  snapshot():{room:string;nearby:string|null;position:Point;walking:boolean};
 };
 const view=(page:Page)=>page.evaluate(()=>(window as Window&{__pilot?:Pilot}).__pilot?.sharedField());
@@ -74,7 +74,15 @@ for(const shape of [
    await shot('lunge');
    if(shape.touch){
     await page.setViewportSize({width:844,height:390});
-    await expect.poll(()=>zoom(page)).toBe(1);
+    // A short playfield zooms out to keep the hopper and its windup in
+    // view. Check the actual visible arena after rotation, including chat.
+    await expect.poll(()=>page.evaluate(()=>{
+     const camera=(window as Window&{__pilot?:Pilot}).__pilot?.metrics().visual.camera;
+     if(!camera)return false;
+     const h=document.querySelector('#world canvas')!.getBoundingClientRect().height;
+     return h<260&&camera.zoom>=.76&&camera.zoom<1&&
+      Math.abs(camera.worldView.height-260)<2;
+    })).toBe(true);
     for(const name of ['Strike','Brace','Places','Bag','Journal'])await expect(button(name)).toBeInViewport({ratio:1});
     await shot('short');
     await page.evaluate(()=>document.documentElement.style.fontSize='200%');

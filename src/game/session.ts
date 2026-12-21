@@ -1,4 +1,13 @@
+import {BEACH,beachApproach,onSignalBeach,QUAY_ENTRY} from './quay.ts';
+import {hollowVerge} from './hollow-verge.ts';
+import {picnicStop,pavilion} from './pond-pavilion.ts';
+import {insideStall} from './walk-in.ts';
+import {MOONPOOL,CAVE_START} from './moonpool.ts';
+import {ECHO_CLEFT} from './unclaimed-parcel.ts';
+import {meadowArrival} from './meadow-arrival.ts';
+import {MEADOW} from './stormhart.ts';
 import {LOWER_RECOVERY_STOP} from './lower-recovery.ts';
+import {patches} from './hollow-preserves.ts';
 import {BRIAR_HOLLOW,HOLLOW_START} from './briar-hollow-room.ts';
 import {DEPTHS_HATCH, START, LOWER_START, isLowerRoom} from './lower-pumpworks-room.ts';
 import {MOSSBANK_VALLEY_ROAD,VALLEY_ENTRY} from './hidden-valley-room.ts';
@@ -14,7 +23,7 @@ import { SHARED_FIRST_AID_STOPS,TILE,practiceRoom,worlds, canStand, clearSegment
 import { LODGING_BEDSIDE, LODGING_FRONT, squareWithLodging } from './lodging.ts';
 
 export type SavedPosition = { version: 1; room: Room; position: Point };
-const spawn: Record<Room, Point> = {[BRIAR_HOLLOW]:HOLLOW_START,'pumpworks-depths':START,'pumpworks-sluice':LOWER_START, 'hidden-valley':VALLEY_ENTRY, mossbank:MOSSBANK_ENTRY, pumpworks:PUMPWORKS_ENTRY, glasshouse:GLASSHOUSE_ENTRY, lodging:LODGING_BEDSIDE, neighborhood:{x:31.5,y:2.5}, square: { x: 24, y: 25 }, workshop: { x: 9, y: 11 }, home: {x:9,y:11}, 'home-expanded': {x:9,y:11},trail:{x:9,y:22},garden:{x:9,y:14} };
+const spawn: Record<Room, Point> = {[MOONPOOL]:CAVE_START,[BRIAR_HOLLOW]:HOLLOW_START,'pumpworks-depths':START,'pumpworks-sluice':LOWER_START, 'hidden-valley':VALLEY_ENTRY, quay:QUAY_ENTRY, mossbank:MOSSBANK_ENTRY, pumpworks:PUMPWORKS_ENTRY, glasshouse:GLASSHOUSE_ENTRY, lodging:LODGING_BEDSIDE, neighborhood:{x:31.5,y:2.5}, square: { x: 24, y: 25 }, workshop: { x: 9, y: 11 }, home: {x:9,y:11}, 'home-expanded': {x:9,y:11},trail:{x:9,y:22},garden:{x:9,y:14} };
 const frame=NATURALIST_KEEPSAKE.frame;
 const keepsakeStop:Stop={
  id:'home-keepsake',name:NATURALIST_KEEPSAKE.name,text:NATURALIST_KEEPSAKE.story,
@@ -49,6 +58,10 @@ export class Session {
   private permitsPracticeRoom(room:Room){
     if(room==='hidden-valley')return this.hasLodging||!!this.mossbankValleyStops;
     return isLowerRoom(room) ? this.sharedPumpworks : this.hasLodging || (room==='pumpworks'||room==='lodging')&&this.sharedPumpworks;
+  }
+  walkingTo(point:Point){
+    const goal=this.path.at(-1);
+    return !!goal&&goal.x===point.x&&goal.y===point.y;
   }
   get hasLodging(): boolean { return !!this.squareLayout; }
   private roomGeometry(room: Room = this.room): World | undefined {
@@ -89,7 +102,17 @@ export class Session {
     if(this.pendingStop===LOWER_RECOVERY_STOP)this.stop();
     return true;
   }
+  private readonly fruitStops=[...worlds[BRIAR_HOLLOW].stops,...patches];
+  private readonly mailTrail=[...worlds.trail.stops,ECHO_CLEFT];
+  private teaTrail?:readonly Stop[];
+  setTeaTin(stop:Stop|null){
+    if(!this.hasLodging)return;
+    this.teaTrail=stop?[...this.mailTrail,stop]:undefined;
+    if(this.room==='trail'&&this.pendingStop&&!this.stops.some(s=>s.id===this.pendingStop))this.stop();
+  }
   get stops(): readonly Stop[] {
+    if(this.room===BRIAR_HOLLOW&&this.hasLodging)return this.fruitStops;
+    if(this.room==='trail'&&this.hasLodging)return this.teaTrail??this.mailTrail;
     if(this.room==='square')return this.squareStops;
     if(this.room==='workshop')return this.workshopStops;
     if(this.room==='mossbank')return this.mossbankValleyStops??(this.hasLodging?MOSSBANK_STOPS:worlds.mossbank.stops);
@@ -128,7 +151,7 @@ export class Session {
     if (!saved || typeof saved !== 'object') return;
     const s = saved as Partial<SavedPosition>;
     if (s.version !== 1 || !s.position) return;
-    if (s.room === 'square' || s.room === 'workshop' || s.room === 'garden' || (localLodging && s.room && (practiceRoom(s.room)||s.room==='mossbank'))) {
+    if (s.room === 'square' || s.room === 'workshop' || s.room === 'garden' || (localLodging && s.room && (practiceRoom(s.room)||s.room==='mossbank'||s.room==='trail'))) {
       if (canStand(s.room, s.position, this.roomGeometry(s.room))) {
         this.room = s.room; this.position = { ...s.position };
       } else if (localLodging && s.room === 'square' && canStand(s.room, s.position)) {
@@ -141,7 +164,18 @@ export class Session {
   lock(value: boolean): void { this.locked = value; this.stop(); }
   walk(to: Point): boolean {
     if (this.locked) return false;
-    this.stop(); this.path = routeTo(this.room, this.position, to,this.roomGeometry());
+    this.stop();
+    let geometry=this.roomGeometry();
+    // Keep both legs of an assisted fruit trip clear of the dueling ring.
+    // Test coordinates because Places may pass a copy of a stop.
+    if(this.room===BRIAR_HOLLOW&&this.hasLodging){
+      const goal=(s:Stop)=>s.point.x===to.x&&s.point.y===to.y;
+      const inReach=patches.some(p=>Math.hypot(p.point.x-this.position.x,p.point.y-this.position.y)<1.5);
+      if(patches.some(goal)||inReach&&this.fruitStops.some(goal)){
+        if(canStand(this.room,this.position,hollowVerge)&&canStand(this.room,to,hollowVerge))geometry=hollowVerge;
+      }
+    }
+    this.path = routeTo(this.room, this.position, to,geometry);
     return this.path.length > 0;
   }
   walkPath(path: readonly Point[]): boolean {
@@ -164,17 +198,37 @@ export class Session {
   approach(stopId:string):boolean{
     const target=this.stops.find(stop=>stop.id===stopId);
     if(!target||this.locked)return false;
-    const accepted=this.walk(target.point);if(accepted)this.pendingStop=target.id;return accepted;
+    const accepted=this.walk(target.standAt??target.point);if(accepted)this.pendingStop=target.id;return accepted;
   }
   canInspect(stop:Stop):boolean {
+    // The conductor addresses the entire floor, including the far boards.
+    if(stop.id===picnicStop.id)return this.room==='square'&&insideStall(pavilion,this.position);
+    if(stop.id===BEACH.id&&this.room==='quay')return onSignalBeach(this.position)&&clearSegment('quay',this.position,BEACH.point);
     if (Math.hypot(this.position.x-stop.point.x,this.position.y-stop.point.y)>1.25) return false;
-    const needsClearSight=this.extraSquareStops?.includes(stop)||stop.id==='lodging-door';
+    const needsClearSight=this.room==='quay'||stop.id==='mossbank-quay'||this.extraSquareStops?.includes(stop)||stop.id==='lodging-door';
     return !needsClearSight||clearSegment(this.room,this.position,stop.point,this.roomGeometry());
+  }
+  shareBeach(id:string,peers:Parameters<typeof beachApproach>[1]){
+    if(this.locked||this.room!=='quay'||this.pendingStop!==BEACH.id||this.path.length!==1)return;
+    if(!this.walkingTo(BEACH.point)||Math.hypot(this.position.x-BEACH.point.x,this.position.y-BEACH.point.y)>4)return;
+    const spot=beachApproach(id,peers);
+    if(spot&&clearSegment('quay',this.position,spot))this.path[0]=spot;
+  }
+  shareMeadowApproach(id:string,peers:Parameters<typeof meadowArrival>[1]){
+    if(this.locked||this.room!=='square'||this.pendingStop!==MEADOW.id||this.path.length!==1)return;
+    const end=this.path[0],center=MEADOW.point;
+    if(end.x!==center.x||end.y!==center.y||Math.hypot(this.position.x-center.x,this.position.y-center.y)>4)return;
+    const spot=meadowArrival(id,peers);
+    if(spot&&clearSegment(this.room,this.position,spot,this.roomGeometry()))this.path[0]=spot;
   }
   takeArrival(): Stop | undefined {
     if (this.locked || !this.pendingStop) return;
     const target = this.stops.find(stop => stop.id === this.pendingStop);
     if (!target || !this.canInspect(target)) return;
+    // Finish a shared approach even if the path crosses the inspection radius.
+    const end=this.path.at(-1);
+    if(target.standAt&&end)return;
+    if(target.id===MEADOW.id&&end&&(end.x!==target.point.x||end.y!==target.point.y))return;
     this.stop();
     return target;
   }

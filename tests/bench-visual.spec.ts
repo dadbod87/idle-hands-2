@@ -49,24 +49,27 @@ test('bench shows confirmed work and the finished piece before explicit collecti
   try{
    await installLocalBench(p);
    await p.evaluate(text=>document.documentElement.style.fontSize=text+'%',view.text);
-   await expect.poll(()=>scan(p)).toEqual({phase:'idle',recipe:null,piece:null});
+   await expect.poll(()=>scan(p)).toEqual({caption:'Work bench',phase:'idle',recipe:null,piece:null});
    await press(p.locator('#interact'));
    await press(p.locator('[data-craft=planter]'));
    const queued=(await state(p)).job;
    expect(queued.readyAt-queued.startedAt).toBe(5000);
    expect((await state(p)).owned.planter).toBe(0);
    await closeCurrent();
-   await expect.poll(()=>scan(p)).toEqual({phase:'working',recipe:'planter',piece:'home-timber-icon'});
+   await expect.poll(()=>scan(p)).toEqual({caption:'In progress',phase:'working',recipe:'planter',piece:'home-timber-icon'});
    await p.screenshot({path:destination+'/'+view.name+'-working.png'});
-   await expect.poll(()=>scan(p),{timeout:9000}).toEqual({phase:'finished',recipe:'planter',piece:'home-planter-world'});
+   await expect.poll(()=>scan(p),{timeout:9000}).toEqual({caption:'Finished',phase:'finished',recipe:'planter',piece:'home-planter-world'});
    await p.screenshot({path:destination+'/'+view.name+'-finished.png'});
    expect((await state(p)).job).toEqual(queued);
    expect((await state(p)).owned.planter).toBe(0);
    await press(p.locator('#interact'));
    await press(p.locator('[data-claim]'));
    await closeCurrent();
-   await expect.poll(()=>scan(p)).toEqual({phase:'idle',recipe:null,piece:null});
+   await expect.poll(()=>scan(p)).toEqual({caption:'Work bench',phase:'idle',recipe:null,piece:null});
    expect((await state(p)).owned.planter).toBe(1);
+   await expect(p.locator('#feedback')).toContainText('Brass mark earned!');
+   await expect.poll(()=>p.evaluate(()=>(window as any).__pilot.metrics().visual.benchMark)).toBe(1);
+   await p.screenshot({path:destination+'/'+view.name+'-mark.png'});
    expect(api).toEqual([]);expect(errors).toEqual([]);
   }finally{await c.close();}
  }
@@ -80,6 +83,34 @@ test('an unconfirmed local craft never puts a piece on the bench',async({page})=
  await page.locator('[data-craft=planter]').click();
  await expect(page.getByRole('dialog').getByText('Local save failed. Keep this tab open; reloading will lose this work.',{exact:true})).toBeVisible();
  await close(page);
- await expect.poll(()=>scan(page)).toEqual({phase:'idle',recipe:null,piece:null});
+ await expect.poll(()=>scan(page)).toEqual({caption:'Work bench',phase:'idle',recipe:null,piece:null});
  expect(await page.evaluate(()=>localStorage.getItem('ih2:workshop:v2'))).toBe(raw);
+});
+
+
+test('a new arrival can walk back to the first stocked planter depot without taking anything',async({page},info)=>{
+ const errors:string[]=[];
+ page.on('pageerror',error=>errors.push(error.message));
+ await page.setViewportSize({width:320,height:640});
+ await page.addInitScript(()=>localStorage.setItem('ih2:pilot-position:v1',
+  JSON.stringify({version:1,room:'square',position:{x:19.5,y:22.3}})));
+ await page.goto('/');
+ const enter=page.getByRole('button',{name:'Enter workshop',exact:true});
+ await enter.waitFor();
+ const height=()=>page.locator('.world-wrap').evaluate(el=>el.clientHeight);
+ const beforeHeight=await height();
+ await enter.click();
+ const guide=page.locator('[data-planter-walk=scrap]');
+ await expect(guide).toBeInViewport({ratio:1});
+ await expect(guide).toContainText('need 2');
+ await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.landingOffset)).toBe(0);
+ expect(await height()).toBe(beforeHeight);
+ await page.screenshot({path:info.outputPath('first-visit.png')});
+ const before=(await state(page)).inventory;
+ await guide.click();
+ await expect(page.locator('#location')).toHaveAttribute('data-room','square');
+ await expect(page.getByRole('dialog')).toBeVisible({timeout:12000});
+ await expect(page.locator('#panel-title')).toContainText(/scrap/i);
+ expect((await state(page)).inventory).toEqual(before);
+ expect(errors).toEqual([]);
 });

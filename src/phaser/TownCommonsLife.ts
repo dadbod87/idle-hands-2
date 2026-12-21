@@ -1,3 +1,11 @@
+import {approachBluff} from './FerryBluff.ts';
+import {moorSkiff} from './FerrySkiff.ts';
+import {PondSchool} from '../art/pond-shoal.ts';
+import {drawFish} from './PondFish.ts';
+import {StormExchange} from './StormExchange.ts';
+import {drawHart} from './StormhartActor.ts';
+import {center,hartAnchor,counterMark,currentCast,meadowLoot,meadowCue} from '../art/storm-weather.ts';
+import {paintStorm,paintWater} from './StormScenery.ts';
 import type {Point} from '../game/world.ts';
 import {CommonsWorkers} from './CommonsWorkers.ts';
 import type Phaser from 'phaser';
@@ -13,7 +21,7 @@ const floatPoints:Record<RiverSpot,{x:number;y:number}>={
 type ViewBounds={left:number;top:number;right:number;bottom:number};
 const pondLifeAreas=[MOORHEN_LANE,STRIDER_LANE,DRAGONFLY_LANE];
 const pondRingAreas=COMMONS_PONDS.map(([x,y,w,h])=>({left:x*32,top:y*32,right:(x+w)*32,bottom:(y+h)*32}));
-const wingAreas=COMMONS_WINGS.map(({x,y})=>({left:x*32-28,top:y*32-16,right:x*32+28,bottom:y*32+16}));
+const wingAreas=COMMONS_WINGS.map(({x,y})=>({left:x*32-52,top:y*32-54,right:x*32+52,bottom:y*32+16}));
 
 function visibleMask(camera:ViewBounds,areas:readonly ViewBounds[]){
  let visible=0;
@@ -37,11 +45,26 @@ export class TownCommonsLife{
  private dragonfly:ReturnType<typeof dragonflyPose>|null=null;
  private visiblePondLife=0;
  private visibleRings=0;
+ private schools=COMMONS_PONDS.map(()=>new PondSchool());
  private visibleWings=0;
  private riverVisible=false;
  private butterflies:ReturnType<typeof commonsWingPose>=[];
  private riverFloat:{spot:RiverSpot;x:number;y:number;ready:boolean;motion:boolean;offset:number}|null=null;
- constructor(scene:Phaser.Scene){
+ private showingCast=false;
+ private hartY=0;
+ private contacts=0;
+ get hartTargets(){return this.contacts;}
+ private exchange?:StormExchange;
+ reserveCaptions(bounds:ViewBounds[]){this.exchange?.reserveCaptions(bounds);}
+ private hart?:Phaser.GameObjects.Graphics;
+ private cue:ReturnType<typeof meadowCue>='none';
+ private readonly bluff:ReturnType<typeof approachBluff>;
+ private readonly skiff:ReturnType<typeof moorSkiff>;
+ private readonly surface:Phaser.Scene;
+ constructor(scene:Phaser.Scene,feet:Point){
+  this.surface=scene;
+  this.bluff=approachBluff(scene,feet);
+  this.skiff=moorSkiff(scene);
   this.view=scene.add.graphics().setDepth(-980);
   this.workers=new CommonsWorkers(scene);
  }
@@ -59,8 +82,17 @@ export class TownCommonsLife{
   if(this.floatFrame===key)return;
   this.floatFrame=key;
   const view=this.floatView??=this.view.scene.add.graphics().setDepth(-979);
-  const offset=motion?Math.sin(frame*Math.PI/6)*1.7:0;
+  const bob=motion?Math.sin(frame*Math.PI/6):0;
   view.setPosition(point.x,point.y).setVisible(true).clear();
+  const offset=bob*1.7+(ready?Math.max(0,bob)*3:0);
+  const drift=motion?Math.cos(frame*Math.PI/6)*4:0;
+  if(ready){
+   // The survey clerk cannot identify a wet boot until it breaks the surface.
+   view.fillStyle(0x153c45,.53).fillEllipse(drift+6,3,33,13)
+    .fillTriangle(drift+17,4,drift+28,-3,drift+28,8)
+    .lineStyle(1.5,0xbce9d9,.84).strokeCircle(-12,-5-offset,2.6).strokeCircle(-17,-10-offset,1.5)
+    .lineStyle(1.5,0xf8deb0,.6).strokeEllipse(0,2,30+frame,12+frame*.36);
+  }
   view.lineStyle(1.6,0xd5e6bf,.8).strokeEllipse(0,1,17+frame/2,7+frame/4);
   view.fillStyle(0xf3ddb4).fillRoundedRect(-4,-9+offset,8,13,3);
   view.fillStyle(0xbf704e).fillRoundedRect(-4,-9+offset,8,6,2);
@@ -68,19 +100,44 @@ export class TownCommonsLife{
   if(ready)view.lineStyle(2,0xffedb9,.95).lineBetween(-10,-10,-14,-14).lineBetween(10,-10,14,-14);
   this.riverFloat={spot:cast.spot,...point,ready,motion,offset};
  }
- update(ms:number,enabled:boolean,camera:Phaser.Geom.Rectangle,player?:Point){
+ update(ms:number,enabled:boolean,camera:Phaser.Geom.Rectangle,player?:Point,lens?:import('../game/lampwright.ts').Lens|null,postmark=false,contacts=0){
+  if(player)this.bluff(player);
+  this.skiff?.(ms,enabled,camera,lens,postmark);
   this.workers.update(ms,enabled,camera,player);
   const visiblePondLife=document.hidden?0:visibleMask(camera,pondLifeAreas);
-  const visibleRings=enabled?visibleMask(camera,pondRingAreas):0;
+  const visibleRings=document.hidden?0:visibleMask(camera,pondRingAreas);
   const visibleWings=enabled?visibleMask(camera,wingAreas):0;
   const riverVisible=enabled&&camera.top<385&&camera.bottom>=319;
-  const dynamic=enabled&&(visiblePondLife!==0||visibleRings!==0||visibleWings!==0||riverVisible);
-  const bucket=dynamic?Math.floor(ms/100):0;
-  if(bucket===this.bucket&&enabled===this.enabled&&visiblePondLife===this.visiblePondLife&&
+  const visible=!document.hidden&&camera.left<center.x+176&&camera.right>center.x-100&&camera.top<center.y+60&&camera.bottom>center.y-140;
+  const now=performance.now();
+  const cue=visible?meadowCue(now):'none';
+  if(cue==='none'||cue==='calm'||currentCast(now))contacts=0;
+  const dynamic=enabled&&(cue!=='none'||visiblePondLife!==0||visibleRings!==0||visibleWings!==0||riverVisible);
+  // Static damage labels still have to appear and expire with motion off.
+  const showingCast=visible&&!!(currentCast(now)||meadowLoot(now));
+  // Ambient time stops under reduced motion. Damage, private marks and
+  // clearing the ring still follow the exchange clock on a still screen.
+  const bucket=showingCast||visible&&counterMark(now)?Math.floor(now/100):dynamic?Math.floor(ms/100):0;
+  const rest=hartAnchor(camera.top);
+  if(contacts===this.contacts&&(cue==='none'||this.hartY===rest.y)&&showingCast===this.showingCast&&cue===this.cue&&bucket===this.bucket&&enabled===this.enabled&&visiblePondLife===this.visiblePondLife&&
      visibleRings===this.visibleRings&&visibleWings===this.visibleWings&&riverVisible===this.riverVisible)return;
+  this.contacts=contacts;
+  this.showingCast=showingCast;
   this.bucket=bucket;this.enabled=enabled;this.visiblePondLife=visiblePondLife;
   this.visibleRings=visibleRings;this.visibleWings=visibleWings;this.riverVisible=riverVisible;
-  this.draws++;this.view.clear();
+  this.draws++;this.view.clear();this.cue=cue;
+  if(visibleRings)for(let i=0;i<this.schools.length;i++){
+   if(visibleRings&(1<<i))drawFish(this.view,this.schools[i].sample(i,ms,player,enabled),i===1);
+  }
+  if(visibleRings&&enabled)paintWater(this.view,ms,visibleRings,this.surface);
+  if(cue!=='none'){
+   this.hart??=this.surface.add.graphics().setDepth(center.y-72);
+   this.hartY=rest.y;
+   drawHart(this.hart,ms,enabled,rest,contacts);
+   this.exchange??=new StormExchange(this.surface);
+   this.exchange.draw(player,enabled,rest,now,camera);
+  }else {this.hart?.clear();this.exchange?.draw(undefined,false,rest);}
+  if(cue!=='none')paintStorm(this.view,cue,enabled?ms:0);
   this.moorhen=visiblePondLife&1?moorhenPose(ms,enabled):null;
   this.strider=visiblePondLife&2?striderPose(ms,enabled):null;
   this.dragonfly=visiblePondLife&4?dragonflyPose(ms,enabled):null;
@@ -102,7 +159,7 @@ export class TownCommonsLife{
    }
   }
   if(!visibleWings)return;
-  for(const [i,p]of commonsWingPose(ms,true).entries()){
+  for(const [i,p]of commonsWingPose(ms,true,player).entries()){
    if(!(visibleWings&(1<<i)))continue;
    this.butterflies.push(p);
    this.view.fillStyle(i%2?0xd6ba72:0xc2a3b5,.85).fillEllipse(p.x-p.wing*.6,p.y,p.wing*1.5,4).fillEllipse(p.x+p.wing*.6,p.y,p.wing*1.5,4);

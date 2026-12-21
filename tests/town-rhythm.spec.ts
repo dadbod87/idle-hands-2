@@ -1,3 +1,4 @@
+import {oakPalette} from './helpers/oak-palette.ts';
 import{revealPlace}from'./helpers/places.ts';
 import {test,expect,type Page} from '@playwright/test';
 import fs from 'node:fs';
@@ -49,7 +50,7 @@ async function canopyPixels(page:Page,name:string){
  const value=await climate(page),foot=await page.evaluate(()=>(window as any).__pilot.screenPoint(17.5,27.625)),canvas=(await page.locator('canvas').boundingBox())!;
  const clip={x:Math.round(canvas.x+foot.x-30),y:Math.round(canvas.y+foot.y-77),width:60,height:38};
  const png=await page.screenshot({clip,path:`${evidence}/rhythm-${name}-canopy.png`});
- const pixels=await page.evaluate(async({data,tint,alpha})=>{const image=new Image();image.src='data:image/png;base64,'+data;await image.decode();const canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height;const context=canvas.getContext('2d')!;context.drawImage(image,0,0);const rgba=context.getImageData(0,0,canvas.width,canvas.height).data;const overlay=[(tint>>16)&255,(tint>>8)&255,tint&255],composite=(color:number[])=>color.map((channel,index)=>Math.round(channel*(1-alpha)+overlay[index]*alpha));const leaves=[[125,153,108],[168,189,141]].map(composite),backgrounds=[[174,188,146],[222,208,172]].map(composite),distance=(a:number[],b:number[])=>a.reduce((sum,n,index)=>sum+(n-b[index])**2,0);let leaf=0,luminance=0;for(let i=0;i<rgba.length;i+=4){const pixel=[rgba[i],rgba[i+1],rgba[i+2]],leafDistance=Math.min(...leaves.map(color=>distance(pixel,color)));if(leafDistance<15**2*3&&leafDistance<Math.min(...backgrounds.map(color=>distance(pixel,color))))leaf++;luminance+=pixel[0]*.2126+pixel[1]*.7152+pixel[2]*.0722;}return{coverage:leaf/(rgba.length/4),meanLuminance:luminance/(rgba.length/4)};},{data:png.toString('base64'),tint:value.tint.color,alpha:value.effectiveAlpha});
+ const pixels=await page.evaluate(async({data,tint,alpha,oakPalette})=>{const image=new Image();image.src='data:image/png;base64,'+data;await image.decode();const canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height;const context=canvas.getContext('2d')!;context.drawImage(image,0,0);const rgba=context.getImageData(0,0,canvas.width,canvas.height).data;const overlay=[(tint>>16)&255,(tint>>8)&255,tint&255],composite=(color:number[])=>color.map((channel,index)=>Math.round(channel*(1-alpha)+overlay[index]*alpha));const leaves=oakPalette.map(composite),backgrounds=[[174,188,146],[222,208,172]].map(composite),distance=(a:number[],b:number[])=>a.reduce((sum,n,index)=>sum+(n-b[index])**2,0);let leaf=0,luminance=0;for(let i=0;i<rgba.length;i+=4){const pixel=[rgba[i],rgba[i+1],rgba[i+2]],leafDistance=Math.min(...leaves.map(color=>distance(pixel,color)));if(leafDistance<15**2*3&&leafDistance<Math.min(...backgrounds.map(color=>distance(pixel,color))))leaf++;luminance+=pixel[0]*.2126+pixel[1]*.7152+pixel[2]*.0722;}return{coverage:leaf/(rgba.length/4),meanLuminance:luminance/(rgba.length/4)};},{oakPalette,data:png.toString('base64'),tint:value.tint.color,alpha:value.effectiveAlpha});
  expect(pixels.coverage,`${name}: actual tinted canopy PNG coverage`).toBeGreaterThan(.85);return{climate:value,...pixels};
 }
 
@@ -280,4 +281,78 @@ test('placed indoor lamps warm the actual floor and follow furniture moves, relo
    unlit,lit,delta:lit-unlit,phase:'night',phone:{width:320,height:640,text:200,reducedMotion:true},api,
   },null,2));
  }finally{await context.close();}
+});
+
+test('workshop panes show the moon only on a clear night and keep drizzle outdoors',async({page})=>{
+ await page.setViewportSize({width:1440,height:900});
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await openSky(page,'night');
+ await page.getByRole('button',{name:'Open field guide'}).click();
+ await page.locator('#guide-workshop').click();
+ const observe=async(name:string)=>{
+  await expect.poll(async()=>(await snapshot(page)).room).toBe('workshop');
+  await expect.poll(async()=>(await climate(page)).interior).toBe(true);
+  expect((await climate(page)).precipitation.enabled).toBe(false);
+  const canvas=(await page.locator('canvas').boundingBox())!;
+  const clip={x:Math.round(canvas.x+canvas.width/2)-40,y:Math.round(canvas.y+canvas.height/2)-222,width:80,height:44};
+  await page.screenshot({path:evidence+'/joinery-'+name+'.png'});
+  const png=await page.screenshot({clip});
+  return page.evaluate(async data=>{
+   const image=new Image();
+   image.src='data:image/png;base64,'+data;
+   await image.decode();
+   const canvas=document.createElement('canvas');
+   canvas.width=image.width;canvas.height=image.height;
+   const ctx=canvas.getContext('2d')!;
+   ctx.drawImage(image,0,0);
+   const pixels=ctx.getImageData(0,0,image.width,image.height).data;
+   let moon=0,blue=0;
+   for(let i=0;i<pixels.length;i+=4){
+    const [r,g,b]=pixels.subarray(i,i+3);
+    if(r>218&&g>195&&b<190)moon++;
+    if(b-r>24&&r<80)blue++;
+   }
+   return {moon,blue};
+  },png.toString('base64'));
+ };
+ const before=await economy(page);
+ const night=await observe('moon');
+ expect(night.moon).toBeGreaterThan(25);
+ expect(night.blue).toBeGreaterThan(1300);
+ await openSky(page,'night','drizzle');
+ const rain=await observe('rain');
+ expect(rain.moon).toBe(0);
+ expect(rain.blue).toBeGreaterThan(900);
+ await openSky(page,'day');
+ const day=await observe('day');
+ expect(day.blue).toBeLessThan(100);
+ expect(await economy(page)).toEqual(before);
+});
+
+test('square heading stays clear of Marlow, the boarding house and street on rotation',async({page})=>{
+ await page.setViewportSize({width:667,height:375});
+ await openSky(page,'day');
+ for(const [width,height] of [[667,375],[1280,800],[320,640],[390,844],[667,375]]){
+  await page.setViewportSize({width,height});
+  await expect(page.locator('#location')).toBeVisible();
+  await expect.poll(()=>page.evaluate(()=>{
+   const card=document.querySelector('#location')!.getBoundingClientRect();
+   const canvas=document.querySelector('canvas')!.getBoundingClientRect();
+   const sound=document.querySelector('#place-sound')!.getBoundingClientRect();
+   return sound.bottom<=canvas.top&&sound.left>card.right&&card.bottom<=canvas.top&&card.left>=0&&card.right<=innerWidth&&document.documentElement.scrollWidth===innerWidth;
+  })).toBe(true);
+  await expect(page.locator('#location')).toContainText('Town square');
+ }
+});
+
+test('town hands turn toward a visitor and go back to work without changing shared feet',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.setViewportSize({width:960,height:620});
+ await page.addInitScript(()=>localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'square',position:{x:19.82,y:25.3}})));
+ await openSky(page,'day');
+ const clerk=()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.townActors.find((actor:{id:string})=>actor.id==='clerk'));
+ await expect.poll(clerk).toMatchObject({attentive:true,facing:'east'});
+ await page.keyboard.down('ArrowRight');
+ try{await expect.poll(clerk).toMatchObject({attentive:false,facing:'south'});}
+ finally{await page.keyboard.up('ArrowRight');}
 });

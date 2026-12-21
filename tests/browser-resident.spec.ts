@@ -262,3 +262,61 @@ test('a chosen arrival story survives reload and only changes the boarding-house
   }finally{await context.close();}
  }
 });
+
+test('a custom face turns, undoes, walks and returns in the solo fitting room',async({browser,baseURL},info)=>{
+ test.setTimeout(90000);
+ for(const width of [1280,320]){
+  const page=await browser.newPage({viewport:{width,height:width===320?640:800},hasTouch:width===320});
+  const errors:string[]=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  page.on('request',r=>{if(r.url().includes('/api/'))errors.push(r.url());});
+  const button=(name:string)=>page.getByRole('button',{name,exact:true});
+  const snap=(name:string)=>page.screenshot({path:info.outputPath(width+'-'+name+'.png')});
+  try{
+   await page.goto(baseURL+'/');await ready(page);
+   await edit(page);
+   await page.getByLabel('Name on your badge').fill('Rowan');
+   await page.locator('.portrait-editor summary').click();
+   await page.getByLabel('Skin tone',{exact:true}).selectOption('umber');
+   await page.getByLabel('Hair style',{exact:true}).selectOption('knot');
+   await page.getByLabel('Hair color',{exact:true}).selectOption('silver');
+   await page.getByLabel('Markings',{exact:true}).selectOption('freckles');
+   await page.getByLabel('Eyebrows',{exact:true}).selectOption('bushy');
+   await page.getByLabel('Facial hair',{exact:true}).selectOption('fork');
+   await page.getByLabel('Beard color',{exact:true}).selectOption('auburn');
+   await button('Randomize hair color').click();
+   await button('Undo').click();
+   await expect(page.locator('#portrait-hair')).toHaveValue('silver');
+   await button('Turn right').click();
+   await expect(page.locator('.portrait-stage canvas')).toHaveAttribute('aria-label',/^Right portrait/);
+   await button('Turn left').click();
+   if(width===320){
+    const header=(await page.locator('.dialog-head').boundingBox())!;
+    const preview=(await page.locator('.portrait-stage canvas').boundingBox())!;
+    expect(preview.y).toBeGreaterThanOrEqual(header.y+header.height-1);
+   }
+   await snap('studio');
+   expect(await page.locator('#panel').evaluate(e=>e.scrollWidth<=e.clientWidth+1)).toBe(true);
+   await button('Save changes').click();
+   await expect(page.locator('#resident-profile-status')).toContainText('Resident saved');
+   await close(page);
+   await page.reload();await ready(page);
+   expect(JSON.parse((await preferences(page)).profile!).portrait.hair).toBe('silver');
+   await page.keyboard.down('ArrowLeft');await page.waitForTimeout(320);await page.keyboard.up('ArrowLeft');
+   await page.keyboard.down('ArrowDown');await page.waitForTimeout(170);await page.keyboard.up('ArrowDown');
+   await snap('street');
+   await page.keyboard.press('c');await button('Wardrobe').click();
+   await page.locator('.style-sets').waitFor();await button('Carpenter').click();
+   await snap('wardrobe');
+   await close(page);await edit(page);await page.locator('.portrait-editor summary').click();
+   await expect(page.locator('#portrait-hair')).toHaveValue('silver');
+   await expect(page.locator('#portrait-brows')).toHaveValue('bushy');
+   await expect(page.locator('#portrait-beardColor')).toHaveValue('auburn');
+   await expect(page.locator('#portrait-beard')).toHaveValue('fork');
+   await button('Original').click();
+   await close(page);
+   expect(JSON.parse((await preferences(page)).profile!).portrait.hair).toBe('silver');
+   expect(errors).toEqual([]);
+  }finally{await page.close();}
+ }
+});

@@ -1,3 +1,4 @@
+import {VALLEY_PRESS_AWARD} from '../src/game/valley-print.ts';
 import {openBrowserDatabase} from '../tools/browser-target.ts';
 import{revealPlace}from'./helpers/places.ts';
 import {TOWN_SCHEMA} from '../src/game/protocol-version.ts';
@@ -97,4 +98,90 @@ test('elapsed garden fixture: readiness does not steal bed focus, goal-flower co
  const requestAfter=(await request.boundingBox())!;expect(Math.abs(requestAfter.y-requestBefore.y)).toBeLessThan(1);expect(requestAfter.height).toBe(requestBefore.height);await expect(page.locator('.garden-timer')).toContainText('Next request in');
  const final=await saved(page);expect(final.carpentry.keepEaselGoal).toBe(true);for(const key of ['inventory','owned','placements','job','stats','skills','bridgeKits'])expect(final[key]).toEqual(original[key as keyof typeof original]);
  writeFileSync(dir+'/clarity-elapsed-layout.json',JSON.stringify({disclosure:'Isolated browser save and garden starting-position fixture built with valid pure commands at past times; last six seconds of radish deadline pass in actual UI. Not a real four-hour wait or shared/server proof. Actual harvest and explicit goal-flower request; no real player or accepted practice modified.',deadline,before,after,requestBefore,requestAfter,oldJob:final.job,goalRetained:final.carpentry.keepEaselGoal},null,2));
+});
+
+for(const stage of ['new','ready','picked','flower'])test('Ada remembers the allotment · '+stage,async({browser,baseURL},info)=>{
+ const p=await browser.newPage({hasTouch:true,viewport:{width:stage==='ready'?320:360,height:740}});
+ const errors:string[]=[];
+ p.on('pageerror',e=>errors.push(e.message));
+ try{
+  const now=Date.now()-1000,plantAt=now-(stage==='flower'?14401000:301000);
+  let state=createWorkshop(plantAt);
+  const act=(action:string,time:number)=>{
+   const result=applyWorkshop(state,{kind:'garden',id:'ada-crop-'+action,
+    expectedRevision:state.revision,gardenAction:action==='plant'?{action,bed:0,crop:stage==='flower'?'marigold':'radish'}:{action,bed:0}},time);
+   expect(result.ok,result.message).toBe(true);
+   state=result.state;
+  };
+  if(stage!=='new')act('plant',plantAt);
+  if(stage==='picked'||stage==='flower')act('harvest',now);
+  await p.addInitScript(s=>{
+   if(sessionStorage.getItem('ada'))return;
+   localStorage.setItem('ih2:workshop:v2',JSON.stringify(s));
+   localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'garden',position:{x:9,y:13}}));
+   sessionStorage.setItem('ada','1');
+  },state);
+  await p.goto(baseURL+'/?sky-study=1&phase=day&weather=clear');
+  await expect.poll(()=>p.evaluate(()=>(window as any).__pilot?.metrics().ready)).toBe(true);
+  const shot=(name:string)=>p.screenshot({path:info.outputPath(name+'.png')});
+  await shot('gate');
+  const position=await p.evaluate(()=>(window as any).__pilot.screenPoint(5,13.4));
+  await p.locator('canvas').first().tap({position});
+  const lead=p.locator('.ada-lead');
+  await expect.poll(()=>lead.locator('img').evaluate((img:HTMLImageElement)=>img.naturalWidth)).toBe(288);
+  await expect(p.locator('canvas')).toHaveCount(1);
+  await expect(lead).toContainText(stage==='ready'?'bed 1 is ready':stage==='picked'?'witness':stage==='flower'?'portrait':'small scandal',{ignoreCase:true});
+  const ripe=p.getByText('Walk to the ripe crop',{exact:true});
+  const cafe=p.getByText('Walk to the café · keep my radish',{exact:true});
+  await expect(ripe).toBeVisible({visible:stage==='ready'});
+  await expect(cafe).toBeVisible({visible:stage==='picked'});
+  await shot('advice');
+  await expect(p.getByText('Walk to the trellis recipe',{exact:true})).toBeHidden();
+  const print=p.getByText('Preview the marigold portrait',{exact:true});
+  await expect(print).toBeVisible({visible:stage==='flower'});
+  if(stage==='flower'){
+   await print.tap();
+   await expect(p.locator('[data-workshop-prints] select')).toHaveValue('marigold');
+   await shot('print');
+  }else if(stage!=='new'){
+   await (stage==='ready'?ripe:cafe).tap();
+   await expect.poll(()=>p.evaluate(()=>(window as any).__pilot.snapshot().nearby),{timeout:30000})
+    .toBe(stage==='ready'?'garden-beds':'cafe');
+   await shot('destination');
+  }
+  const after=(await saved(p)).garden;
+  for(const key of ['produce','beds','practice','seeds','errand'] as const)expect(after[key]).toEqual(state.garden[key]);
+  expect(errors).toEqual([]);
+ }finally{await p.close();}
+});
+
+for(const own of [true,false])test('Ada shared · earned recipe '+own,async({page},info)=>{
+ const {pool}=await openBrowserDatabase();
+ try{
+ const now=Date.now()-2000,then=now-14400000;
+ let s=createWorkshop(then);
+ for(const action of ['plant','harvest']){
+  const r=applyWorkshop(s,{kind:'garden',id:'fixture-ada-'+action,expectedRevision:s.revision,gardenAction:action==='plant'?{action,bed:1,crop:'marigold'}:{action,bed:1}},action==='plant'?then:now);expect(r.ok).toBe(true);s=r.state;
+ }
+ const id=own?'bloom-maker':'bloom-starter',name=own?'Petal':'Cress';
+ await pool.query('insert into ih2.players(id,name,workshop,position) values($1,$2,$3,$4)',[id,name,s,{room:'garden',position:{x:5,y:14}}]);
+ if(own)await pool.query('insert into ih2.quest_awards(player_id,quest_id,content_version) values($1,$2,1)',[id,VALLEY_PRESS_AWARD]);
+ await page.setViewportSize({width:360,height:740});
+ await page.goto('/?town=1');
+ await page.getByRole('button',{name,exact:true}).click({timeout:10000});
+ await expect.poll(()=>page.evaluate(()=>(window as any).__pilot?.town()?.playerId)).toBe(id);
+ await expect(page.locator('#interact')).toBeEnabled();await page.locator('#interact').click();
+ await expect(page.locator('.ada-lead')).toContainText(own?'volunteered':'First Pressing');
+ const route=page.getByText('Walk to the trellis recipe',{exact:true});
+ await expect(route).toBeVisible({visible:own});
+ await expect(page.getByText('Preview the marigold portrait')).toBeHidden();
+ await page.screenshot({path:info.outputPath('choice.png')});
+ if(own){
+  await route.click();
+  await expect(page.locator('[data-recipe-card="orchard-trellis"]')).toBeInViewport({timeout:30000});
+  await page.screenshot({path:info.outputPath('bench.png')});
+ }
+ const after=(await pool.query('select workshop from ih2.players where id=$1',[id])).rows[0].workshop;
+ expect(after.garden.produce.marigold).toBe(1);
+ }finally{await pool.end()}
 });

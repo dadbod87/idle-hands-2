@@ -1,3 +1,7 @@
+import {QUAY_WORLD} from './quay.ts';
+import {picnicStop} from './pond-pavilion.ts';
+import {RUG_COUNTER} from './market-shelter.ts';
+import {CAVE,MOONPOOL} from './moonpool.ts';
 import {RIVER_GAUGES} from './river-crew.ts';
 import {BRIAR_HOLLOW,HOLLOW_WORLD,INKWOOD_BRIAR_PATH} from './briar-hollow-room.ts';
 import {LOWER_WORLDS, isLowerRoom, type LowerRoom} from './lower-pumpworks-room.ts';
@@ -12,10 +16,10 @@ import {SURVEY_IDS,SURVEYS} from './fieldwork.ts';
 import {TOWN_PEOPLE} from './town-people.ts';
 import {GLASSHOUSE_ENTRY,GLASSHOUSE_FRONT,GLASSHOUSE_ROOM} from './glasshouse-room.ts';
 import {LODGING_ROOM} from './lodging.ts';
-export type Room = typeof BRIAR_HOLLOW | LowerRoom | 'square' | 'workshop' | 'home' | 'home-expanded' | 'trail' | 'garden' | 'neighborhood' | 'lodging' | 'glasshouse' | 'pumpworks' | 'mossbank' | 'hidden-valley';
-export const practiceRoom=(room:Room)=>room==='lodging'||room==='pumpworks'||room==='hidden-valley'||isLowerRoom(room);
+export type Room = typeof MOONPOOL | typeof BRIAR_HOLLOW | LowerRoom | 'square' | 'workshop' | 'home' | 'home-expanded' | 'trail' | 'garden' | 'neighborhood' | 'lodging' | 'glasshouse' | 'pumpworks' | 'mossbank' | 'hidden-valley' | 'quay';
+export const practiceRoom=(room:Room)=>room===MOONPOOL||room==='lodging'||room==='pumpworks'||room==='hidden-valley'||isLowerRoom(room);
 export type Point = { x: number; y: number };
-export type Stop = { id: string; name: string; point: Point; text: string; transition?: Room; arrival?: Point; doorArea?: [number, number, number, number] };
+export type Stop = { id: string; name: string; point: Point; standAt?: Point; text: string; transition?: Room; arrival?: Point; doorArea?: [number, number, number, number] };
 export type World = { width: number; height: number; blocked: [number, number, number, number][]; stops: Stop[] };
 export const TILE = 32;
 export const WORKSHOP_FRONT={x:20,y:22} as const satisfies Point;
@@ -29,6 +33,8 @@ export const INKWOOD_GLASSHOUSE:Stop={
 export const worlds: Record<Room, World> = {
   ...LOWER_WORLDS,
   [BRIAR_HOLLOW]:HOLLOW_WORLD,
+  [MOONPOOL]:CAVE,
+  quay:QUAY_WORLD,
   mossbank:MOSSBANK_ROOM,
   'hidden-valley':HIDDEN_VALLEY_ROOM,
   pumpworks:PUMPWORKS_ROOM,
@@ -39,6 +45,7 @@ export const worlds: Record<Room, World> = {
     ...TOWN_SIZE,
     blocked: [...COMMONS_BLOCKED,[17, 16, 6, 6], [28, 16, 6, 6], [27, 30, 8, 5], [17, 26, 2, 2], [34, 26, 2, 2], [14, 17, 2, 2], [37, 19, 2, 2], [13, 30, 2, 2], [37, 33, 2, 2], [0, 10, TOWN_SIZE.width, 2]],
     stops: [
+      RUG_COUNTER,picnicStop,
       ...COMMONS_STOPS.map(s=>({...s,point:{...s.point},doorArea:[...s.doorArea] as [number,number,number,number]})),
       ...Object.values(RIVER_GAUGES),
       {id:'residential-gate',name:'Homes & neighbors',point:{...RESIDENTIAL_GATE},doorArea:[40.5,29.5,3,3],text:'A street for every neighbor. Visit the residential neighborhood.'},
@@ -128,8 +135,29 @@ export function canStand(room: Room, p: Point, geometry?:World): boolean {
     !w.blocked.some(([x, y, width, height]) => cx + r > x && cx - r < x + width && cy + r > y && cy - r < y + height);
 }
 export function clearSegment(room: Room, from: Point, to: Point, geometry?:World): boolean {
-  const steps = Math.max(1, Math.ceil(Math.hypot(to.x - from.x, to.y - from.y) / .1));
-  for (let i = 0; i <= steps; i++) if (!canStand(room, { x: from.x + (to.x - from.x) * i / steps, y: from.y + (to.y - from.y) * i / steps },geometry)) return false;
+  if (!canStand(room,from,geometry) || !canStand(room,to,geometry)) return false;
+  // The outer bounds are convex. Against each obstacle, intersect the time
+  // intervals when the feet overlap its two axes. Sampling every tenth of
+  // a tile missed the flume corner on the long walk through Mossbank.
+  const dx=to.x-from.x,dy=to.y-from.y,cx=from.x+.5,cy=from.y+.5,r=FOOT_RADIUS;
+  for(const [x,y,width,height] of (geometry??worlds[room]).blocked){
+    let enter=0,leave=1;
+    if(dx===0){
+      if(cx+r<=x||cx-r>=x+width)continue;
+    }else{
+      const a=(x-(cx+r))/dx,b=(x+width-(cx-r))/dx;
+      enter=Math.max(enter,Math.min(a,b));leave=Math.min(leave,Math.max(a,b));
+      if(enter>=leave)continue;
+    }
+    if(dy===0){
+      if(cy+r<=y||cy-r>=y+height)continue;
+    }else{
+      const a=(y-(cy+r))/dy,b=(y+height-(cy-r))/dy;
+      enter=Math.max(enter,Math.min(a,b));leave=Math.min(leave,Math.max(a,b));
+    }
+    // As in canStand, touching a boundary without crossing it is legal.
+    if(enter<leave)return false;
+  }
   return true;
 }
 export function routeTo(room: Room, from: Point, to: Point, geometry?:World): Point[] {

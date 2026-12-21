@@ -1,0 +1,86 @@
+{
+  "method": "Same Playwright spec ID and title on a tracked-clean checkout. Only the cases listed in focus groups ran on 60820718. A passing repeat does not change the baseline or count as a single-build gate.",
+  "groups": {
+    "initial-1": {
+      "commit": "604553fb",
+      "pass": 140,
+      "failed": 1,
+      "seconds": 1224.0
+    },
+    "initial-2": {
+      "commit": "604553fb",
+      "pass": 116,
+      "failed": 3,
+      "seconds": 1114.3
+    },
+    "initial-3": {
+      "commit": "604553fb",
+      "pass": 126,
+      "failed": 2,
+      "seconds": 1303.5
+    },
+    "repeat-2": {
+      "commit": "06928a40",
+      "pass": 119,
+      "failed": 0,
+      "seconds": 1070.7
+    },
+    "briar-hollow.spec.ts": {
+      "commit": "60820718",
+      "pass": 1,
+      "failed": 0,
+      "seconds": 53.7
+    },
+    "personal-tools.spec.ts": {
+      "commit": "60820718",
+      "pass": 3,
+      "failed": 0,
+      "seconds": 20.1
+    },
+    "workshop.spec.ts": {
+      "commit": "60820718",
+      "pass": 11,
+      "failed": 0,
+      "seconds": 90.3
+    },
+    "lower-pumpworks.spec.ts": {
+      "commit": "60820718",
+      "pass": 1,
+      "failed": 0,
+      "seconds": 20.3
+    },
+    "pumpworks.spec.ts": {
+      "commit": "60820718",
+      "pass": 1,
+      "failed": 0,
+      "seconds": 10.7
+    },
+    "nearby-chat.spec.ts": {
+      "commit": "60820718",
+      "pass": 2,
+      "failed": 0,
+      "seconds": 21.5
+    },
+    "crafting-clarity.spec.ts": {
+      "commit": "60820718",
+      "pass": 5,
+      "failed": 0,
+      "seconds": 110.5
+    },
+    "bag.spec.ts": {
+      "commit": "60820718",
+      "pass": 18,
+      "failed": 0,
+      "seconds": 73.6
+    }
+  },
+  "focused_cases": 42,
+  "initial_failures_passing_in_focus": [
+    "pumpworks.spec.ts · The Equipment Bag compares learned counter, reach and Dexterity on a phone",
+    "bag.spec.ts · bag: pocket, keyboard shortcuts and original icons stay readable on narrow/short doubled-text views with art fallback",
+    "bag.spec.ts · bag loadout: move the real hand saw between the bag and Tool slot",
+    "briar-hollow.spec.ts · Briar Hollow uses a private practice fight while neighbors keep the safe path",
+    "lower-pumpworks.spec.ts · The clearing blade unlocks at the survey locker and teaches its own short-range skill",
+    "personal-tools.spec.ts · personal tools: desktop and touch phone HUD, separate panels and doubled-text focus keep office usable"
+  ]
+}

@@ -21,6 +21,19 @@
 
 .header-actions > #place-sound .sound-label { display: none; }
 
+@media (min-height:481px) {
+ .shell:not(.town-mode) > header .header-actions > #place-sound {
+   width:60px;
+   gap:0;
+   align-content:center;
+ }
+ .shell:not(.town-mode) .header-actions > #place-sound .sound-label {
+   display:block;
+   font-size:.72rem;
+   line-height:1.1;
+ }
+}
+
 .sound-icon,
 .dialog-head .sound-icon {
   width: 44px;
@@ -65,3 +78,21 @@
   #panel-body:has(.place-music-controls) { padding: 12px; }
   .place-music-controls { gap: 8px; }
 }
+
+.place-music-controls summary { cursor:pointer;min-height:44px;padding-block:12px;font-weight:bold; }
+.place-music-controls details { min-width:0; }
+.place-music-controls details output { font-variant-numeric:tabular-nums; }
+
+html[data-reduce-motion] :is(#panel,.world-wrap,.game-controls) *,
+html[data-reduce-motion] :is(#panel,.world-wrap,.game-controls) *::before,
+html[data-reduce-motion] :is(#panel,.world-wrap,.game-controls) *::after {
+ animation-duration:.001ms!important;animation-iteration-count:1!important;
+ transition-duration:.001ms!important;scroll-behavior:auto!important;
+}
+
+.combat-ear[open] { display:grid;gap:8px; }
+.combat-ear > div { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(9rem,100%),1fr));gap:5px; }
+.combat-ear button { min-height:44px;overflow-wrap:anywhere; }
+.combat-ear button.guess { background:#dcebdc;color:#173e37; }
+.combat-ear p[aria-live]:not(:empty) { padding:8px;background:#fff5cf;border-left:4px solid #735836; }
+.combat-ear [hidden] { display:none; }

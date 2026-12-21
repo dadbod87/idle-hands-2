@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+<title>A floating tomato sandwich in a paper wrapper</title>
+<ellipse cx="31" cy="51" rx="28" ry="8" fill="#104452" opacity=".64"/>
+<g transform="rotate(-9 32 32)" stroke="#462e31" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+ <path d="M7 32h50v13l-5 7H11l-4-6Z" fill="#e48d37"/>
+ <path d="M6 35q5-8 15-5l14-2 21 3v9q-7 1-10-2l-6 6-8-5q-14 4-25 0Z" fill="#ee5941"/>
+ <path d="m6 34 1-9 43-5 10 11-4 5-8-2-4 4-11-3-10 5-9-5Z" fill="#93c64d"/>
+ <path d="M6 25Q9 16 36 9q10-1 21 11l1 8-7 4-38-1-7-2Z" fill="#e98528"/>
+ <path d="M9 23 35 10q6-3 18 9l-7 4Z" fill="#ffe399" stroke="none"/>
+ <path d="m28 17 3-1m7-1 1 1" stroke="#fff9cc"/>
+ <path d="m9 47 43 3-6 4H16Z" fill="#ffcd6a" stroke="none"/>
+ <path d="m5 25 22 7-2 23-17-5Z" fill="#fff1bf"/>
+ <path d="m8 35 17 6m-15 1 13 5" stroke="#ce513b"/>
+</g>
+<path d="M4 55q14 6 23 1m24-2 8-3" stroke="#aff4dc" stroke-width="3" fill="none" stroke-linecap="round"/>
+</svg>

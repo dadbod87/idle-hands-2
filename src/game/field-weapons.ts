@@ -20,9 +20,10 @@ export type FieldWeapon=typeof FIELD_WEAPON_IDS[number];
 export function isFieldWeapon(value:unknown):value is FieldWeapon{
  return FIELD_WEAPON_IDS.some(weapon=>weapon===value);
 }
+export const fieldReachLimit=(weapon:FieldWeapon,marks=0)=>FIELD_WEAPONS[weapon].reach+learnedReach(marks);
 export function fieldReach(weapon:FieldWeapon,distance:number,marks=0){
  if(weapon==='pike'&&distance<PIKE_PROFILE.minimumReach)return 'too-close';
- return distance<=FIELD_WEAPONS[weapon].reach+learnedReach(marks)?'ready':'out-of-range';
+ return distance<=fieldReachLimit(weapon,marks)?'ready':'out-of-range';
 }
 
 export const TWO_HAND_FITS={'fit-bow':'bow','fit-staff':'staff','fit-maul':'maul','fit-pike':'pike','fit-repeater':'repeater','fit-stormglass':'stormglass'} as const;
@@ -54,6 +55,6 @@ export function wieldWeapon(gear:FieldLoadout,weapon:FieldWeapon):FieldLoadout{
 export const STAFF_PUSH=.9;
 export const STAFF_PULSE_MS=300;
 export type StaffPulse={from:Point;to:Point;until:number};
-export type BowDraw={from:Point;remaining:number;practice:boolean};
+export type BowDraw={from:Point;remaining:number;practice:boolean;reed?:boolean;seconds?:number;radius?:number};
 export type BowTrace={from:Point;to:Point;until:number};
 export type RodSweep={from:Point;to:Point;until:number};

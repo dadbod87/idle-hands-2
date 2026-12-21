@@ -1,9 +1,12 @@
+import {adaPortrait} from '../art/ada.ts';
+import {adaAdvice} from '../game/ada.ts';
+import {harvestPracticeHint,workshopRank} from '../game/workshop-trades.ts';
 import {CROP_IDS,CROP_DEFS,CLIPPING_MARKERS,MARKER_IDS,MARKER_DEFS,STAKE_IDS,STAKE_CHOICES,STAKE_STUDIES,settleGarden,gardenStage,type GardenState,type GardenAction,type CropId,type MarkerId,type StakeId} from '../game/live-garden.ts';
 import{gardenBedView,gardenGrowthLabel,plantingConfirmation,gardenSideActivity,nextCropBed}from'../game/garden-view.ts';
 import {WorkshopUI,duration,type WorkshopCommandResult} from './workshop.ts';
 import './garden.css';
 type PublicGarden={credits:number;target:6;markers:Array<{ownerId:string;ownerName:string;marker:MarkerId}>};
-type GardenHost={open:(title:string)=>void;body:HTMLElement;feedback:(text:string)=>void;changed:()=>void;owner:()=>string;shared:boolean;publicState:()=>PublicGarden|undefined;canUse:(action:GardenAction)=>boolean;go:(room:'square'|'garden',stopId:string)=>void;accepted:(action:GardenAction)=>void;showFlowerPrint?:()=>void};
+type GardenHost={canMakeTrellis:()=>boolean;visitTrellis:()=>void;wren:()=>boolean;replacePlantReceipt:(previous:string,next:string)=>void;open:(title:string)=>void;body:HTMLElement;feedback:(text:string)=>void;changed:()=>void;owner:()=>string;shared:boolean;publicState:()=>PublicGarden|undefined;canUse:(action:GardenAction)=>boolean;go:(room:'square'|'garden',stopId:string)=>void;accepted:(action:GardenAction)=>void;showFlowerPrint?:()=>void};
 const choiceNames={'sound-end':'The firm, unbroken end','paint-mark':'The painted stripe','square-notch':'The square notch'};
 function writeText(element:HTMLElement,text:string){if(element.textContent!==text)element.textContent=text;}
 function setDisabled(element:HTMLButtonElement|HTMLInputElement|HTMLSelectElement,disabled:boolean){if(element.disabled!==disabled)element.disabled=disabled;}
@@ -16,7 +19,22 @@ export class GardenUI{
  get isSaving(){return this.busy||this.workshop.gardenSaveStatus().canRetry;}
  constructor(private host:GardenHost,private workshop:WorkshopUI){const timer=window.setInterval(()=>this.refresh(),1000);const visible=()=>{if(!document.hidden)this.refresh();};document.addEventListener('visibilitychange',visible);this.host.body.addEventListener('focusin',event=>{const target=event.target;if(target instanceof HTMLElement&&target.matches(':focus-visible')&&target.matches('button,input,select,summary,[tabindex="0"]')&&!target.classList.contains('garden-status'))requestAnimationFrame(()=>{if(this.active&&this.host.body.contains(target)&&document.activeElement===target)this.ensureVisible(target);});});window.addEventListener('pagehide',e=>{if(!e.persisted){clearInterval(timer);document.removeEventListener('visibilitychange',visible);this.layoutObserver?.disconnect();}});}
  closed(){this.active=null;this.status=null;this.notes=null;this.preview=false;this.layoutObserver?.disconnect();this.layoutObserver=null;const dialog=this.host.body.closest('dialog');if(dialog){dialog.classList.remove('garden-dialog');dialog.style.scrollPaddingTop='';dialog.style.scrollPaddingBottom='';}}
- refresh(){if(document.hidden||!this.active)return;if(this.owner!==this.host.owner()){this.preview=false;this.host.body.querySelectorAll<HTMLButtonElement|HTMLInputElement|HTMLSelectElement>('button,input,select').forEach(e=>e.disabled=true);if(this.status)this.status.textContent='The resident changed. Reopen this panel to review the current resident’s garden.';return;}if(!this.workshop.state.garden){if(this.status)this.status.textContent='This local town service needs its garden update before these controls are available.';this.host.body.querySelectorAll<HTMLButtonElement|HTMLInputElement|HTMLSelectElement>('button,input,select').forEach(e=>e.disabled=true);return;}this.active();}
+ private planted?:{bed:number;crop:CropId;deadline:number;receipt:string};
+ watchBed(bed:number,crop:CropId,deadline:number,receipt:string){
+  this.planted={bed,crop,deadline,receipt};
+ }
+ private refreshPlantReceipt(){
+  const last=this.planted;
+  if(!last||this.workshop.gardenClock()<last.deadline)return;
+  this.planted=undefined;
+  const bed=this.workshop.state.garden?.beds[last.bed];
+  if(bed?.readyAt!==last.deadline||bed.crop!==last.crop)return;
+  const name=last.crop==='radish'?'Radish':'Marigold';
+  this.host.replacePlantReceipt(last.receipt,'Bed '+(last.bed+1)+' · '+name+' ready. Inspect to harvest. It’ll wait for you.');
+ }
+ refresh(){if(document.hidden)return;
+  if(this.planted)this.refreshPlantReceipt();
+  if(!this.active)return;if(this.owner!==this.host.owner()){this.preview=false;this.host.body.querySelectorAll<HTMLButtonElement|HTMLInputElement|HTMLSelectElement>('button,input,select').forEach(e=>e.disabled=true);if(this.status)this.status.textContent='The resident changed. Reopen this panel to review the current resident’s garden.';return;}if(!this.workshop.state.garden){if(this.status)this.status.textContent='This local town service needs its garden update before these controls are available.';this.host.body.querySelectorAll<HTMLButtonElement|HTMLInputElement|HTMLSelectElement>('button,input,select').forEach(e=>e.disabled=true);return;}this.active();}
  private el<K extends keyof HTMLElementTagNameMap>(tag:K,text='',className=''){const e=document.createElement(tag);e.textContent=text;if(className)e.className=className;return e;}
  private image(key:string,size=48){const image=this.el('img');image.src='/art/garden/'+key+'.svg';image.alt='';image.width=size;image.height=size;return image;}
  private button(text:string,fn:()=>void,kind=''){const b=this.el('button',text,'destination');b.type='button';b.onclick=fn;if(kind)b.dataset.gardenAction=kind;return b;}
@@ -57,8 +75,13 @@ export class GardenUI{
   const firstFlower=action.action==='harvest'&&!this.host.shared&&!this.workshop.cafeLocalStatus()?.state?.garden.harvested.marigold;
   try{
    const result=await this.workshop.runGarden(action);
+   if(!this.host.shared&&result.ok&&action.action==='plant'){
+    const bed=this.workshop.state.garden?.beds[action.bed];
+    if(bed)this.watchBed(action.bed,bed.crop,bed.readyAt,result.message);
+   }
    const print=firstFlower&&result.ok&&!!this.workshop.cafeLocalStatus()?.state?.garden.harvested.marigold;
-   const message=result.message+(print?' A new flower print is in Journal → Workshop prints.':'');
+   const chirp=result.ok&&action.action==='observe'&&this.host.wren();
+   const message=chirp?'The Inkwood wren signs your soil report with two tiny feet. “No worms missing,” she claims. Growth and yield unchanged.':result.message+(print?' A new flower print is in Journal → Workshop prints.':'');
    if(status===this.status&&owner===this.host.owner()&&this.active){if(status)status.textContent=message;if(result.ok)this.preview=false;}
    if(owner===this.host.owner()){this.host.feedback(message);if(result.ok)this.host.accepted(action);}
    return result.ok;
@@ -116,6 +139,9 @@ export class GardenUI{
   const actions=this.el('div','','garden-primary-actions');
   const preview=this.button('Preview planting · free',()=>{receiptBed=null;this.preview=true;this.refresh();this.focusQuote(previewText);},'preview-plant');
   const harvest=this.button('Harvest · 1 produce + 1 seed',()=>{receiptBed=null;void this.perform({action:'harvest',bed:this.selected??0});},'harvest');actions.append(preview,harvest);body.append(actions,bedNotice);if(flowerPrint)body.append(flowerPrint);
+  const tasting=this.el('section'),choice=this.el('p');
+  const cafeWalk=this.navigation('square','cafe','Walk to the café · keep my radish');
+  tasting.hidden=true;tasting.append(choice,cafeWalk);body.append(tasting);
   const previewBox=this.el('section','','garden-preview'),previewText=this.el('p');previewText.dataset.gardenQuote='true';previewText.tabIndex=-1;
   const confirm=this.button('Confirm planting · 1 bound seed',()=>{
    const selected=this.selected??0,owner=this.host.owner(),dialog=confirm.closest('dialog');
@@ -137,6 +163,8 @@ export class GardenUI{
    this.preview=false;receiptBed=null;this.refresh();const target=preview.disabled?rows[this.selected??0].button:preview;
    target.focus({preventScroll:true});this.ensureVisible(target);
   },'cancel-preview');previewBox.append(previewText,confirm,cancel);body.append(previewBox);
+  const visitor=this.el('p','A red thread from your nest liner! The Inkwood wren has come to inspect the beds.','garden-visitor');
+  visitor.hidden=true;body.append(visitor);
   const inspect=this.button('Inspect soil & leaves · no production bonus',()=>void this.perform({action:'observe',bed:this.selected??0}),'observe');body.append(inspect);
   const practice=this.el('p','','garden-practice');
   const swap=this.el('select');swap.setAttribute('aria-label','Other bed to swap with');
@@ -169,7 +197,7 @@ export class GardenUI{
     if(r.button.disabled!==this.busy)r.button.disabled=this.busy;
    }
    writeText(stock,`Radish ${s.produce.radish}/12 · Marigold ${s.produce.marigold}/12`);
-   writeText(practice,`Gardening practice: ${s.practice}. Every harvest +1; rested bonus +1 when available (${s.rested.available}/6). An empty bonus bank never blocks base progress.`);
+   writeText(practice,`Gardening practice: ${s.practice}. Level ${workshopRank('gardening',s.practice).level} · ${workshopRank('gardening',s.practice).title}. Every harvest +1; rested bonus +1 when available (${s.rested.available}/6). An empty bonus bank never blocks base progress. Each new level adds flowers behind your beds.`);
    for(const[i,crop]of CROP_IDS.entries()){
     writeText(counts[i],s.seeds[crop]+' available');
     setDisabled(radios[i],this.busy);
@@ -192,7 +220,7 @@ export class GardenUI{
    }
    setDisabled(reviewHarvest,this.isSaving);
    const previousNeutral=this.neutralFeedback;
-   this.neutralFeedback=bed&&s.produce[bed.crop]>=12?'The plant and seed stay safe. Review produce uses or choose another bed.':bed&&bed.readyAt>now?'Plants wait safely while you explore another activity.':bed?'A harvest is ready. Review its bed before collecting.':this.bedFeedback;
+   this.neutralFeedback=bed&&s.produce[bed.crop]>=12?'The plant and seed stay safe. Review produce uses or choose another bed.':bed&&bed.readyAt>now?'Plants wait safely. The trellis lantern lights at harvest time.':bed?'A harvest is ready. Review its bed before collecting.':this.bedFeedback;
    if(previousNeutral!==this.neutralFeedback&&this.status?.textContent===previousNeutral)this.status.textContent=this.neutralFeedback;
    const factsView=gardenBedView(s,this.selected!,this.crop,now),grow=factsView.durationMs;
    writeText(factsTitle,'Bed '+(this.selected!+1)+' · '+factsView.name);
@@ -212,7 +240,12 @@ export class GardenUI{
    setDisabled(cancel,this.busy||hideQuote);
    writeText(cancel,showingReceipt?'Close planting receipt':'Cancel preview · free');
    writeText(bedNotice,!bed?(s.seeds[this.crop]>0?'Empty · choose a seed and preview planting.':'No selected seed in hand. Growing plants return theirs at harvest; the attendant replaces missing starter supply.'):
-    s.produce[bed.crop]>=12?'This produce space is full. The plant and seed wait safely; use produce or tend another bed.':bed.readyAt>now?'Growing · '+duration(bed.readyAt-now)+' left. Ready plants wait safely.':'Ready · harvest one produce, one seed and at least one practice point.');
+    s.produce[bed.crop]>=12?'This produce space is full. The plant and seed wait safely; use produce or tend another bed.':bed.readyAt>now?'Growing · '+duration(bed.readyAt-now)+' left. Ready plants wait safely.':'Ready · 1 produce + 1 seed. '+harvestPracticeHint(s.practice,s.rested.available)+'.');
+   const offer=s.produce.radish>0&&!this.preview;
+   if(tasting.hidden===offer)tasting.hidden=!offer;
+   if(offer)writeText(choice,s.produce.radish===1&&this.workshop.state.commission.madeCount===0?
+    'One radish, two job offers. Save it for Pip’s letterbox or serve it at the café.':
+    'The café takes one radish per tasting. Walking there costs nothing.');
    if(flowerPrint){
     const earned=!!this.workshop.cafeLocalStatus()?.state?.garden.harvested.marigold;
     if(flowerPrint.hidden===earned)flowerPrint.hidden=!earned;
@@ -220,6 +253,7 @@ export class GardenUI{
    setDisabled(harvest,this.blocked({action:'harvest',bed:this.selected!})||!bed||bed.readyAt>now||s.produce[bed.crop]>=12);
    const harvestTitle=bed&&s.produce[bed.crop]>=12?'This produce space is full. The ready plant and seed will wait.':'Use a ready bed with output space.';
    if(harvest.title!==harvestTitle)harvest.title=harvestTitle;
+   visitor.hidden=!this.host.wren()||!bed||bed.cared;
    setDisabled(inspect,this.blocked({action:'observe',bed:this.selected!})||!bed||bed.cared);
    setDisabled(swap,this.busy);
    setDisabled(swapButton,this.blocked({action:'swap-beds',from:this.selected!,to:Number(swap.value)})||Number(swap.value)===this.selected);
@@ -233,7 +267,16 @@ export class GardenUI{
  }
  showDesk(){
   this.begin('Allotment attendant','Choose a quest or request. Costs are shown before confirmation.');const b=this.host.body;
-  const lead=this.el('div','','garden-lead');lead.append(this.image('garden-attendant',48),this.el('p','Ada · Acting Dirt Liaison'));b.append(lead);
+  const lead=this.el('div','','garden-lead ada-lead'),speech=this.el('p'),words=this.el('div');
+  words.append(this.el('strong','Ada · Acting Dirt Liaison'),speech);
+  lead.append(adaPortrait(),words);
+  const ripe=this.navigation('garden','garden-beds','Walk to the ripe crop');
+  const tasting=this.navigation('square','cafe','Walk to the café · keep my radish');
+  const print=this.button('Preview the marigold portrait',()=>this.host.showFlowerPrint?.());
+  const bench=this.button('Walk to the trellis recipe',()=>{if(this.host.canMakeTrellis())this.host.visitTrellis();});
+  const routes={beds:ripe,cafe:tasting,print,trellis:bench};
+  for(const button of Object.values(routes)){button.dataset.gardenNav='true';button.hidden=true;}
+  b.append(lead,...Object.values(routes));
   this.notes?.append(this.el('p','“The committee has approved having roots. It would now like the roots in triplicate.”'),this.el('p','Find three usable pieces, compare their marks, then assemble a distinctive marker by hand. No workshop materials, XP, money or countdown.'));
   const seeds=this.el('p'),recover=this.button('Replace missing starter seeds · free',()=>void this.perform({action:'recover-seeds'}),'recover-seeds');
   const help=this.el('details','','garden-options');help.append(this.el('summary','Starter seed help'),seeds,recover);
@@ -245,7 +288,14 @@ export class GardenUI{
   const assemble=this.button('Assemble almost-straight marker · free',()=>void this.perform({action:'assemble-marker'}),'assemble-marker');b.append(assemble);if(!missing)b.append(help);
   this.requestSection(b);b.append(this.navigation('garden','garden-desk','Walk to the attendant'),this.navigation('garden','garden-beds','Return to your beds'),this.button('Preview owned markers',()=>this.showMarkers()));const retry=this.retryRow();
   const update=this.active;this.active=()=>{
-   update?.();const s=this.view().state;if(!s)return;
+   update?.();const {state:s,now}=this.view();if(!s)return;
+   const flowers=this.host.shared?(this.host.canMakeTrellis()?'trellis':'locked'):'print';
+   const advice=adaAdvice(s,now,flowers);
+   writeText(speech,'“'+advice.line.charAt(0).toUpperCase()+advice.line.slice(1)+'”');
+   for(const [id,button] of Object.entries(routes)){
+    const hide=advice.route!==id;
+    if(button.hidden!==hide)button.hidden=hide;
+   }
    seeds.textContent=`Starter seeds in hand: radish ${s.seeds.radish}, marigold ${s.seeds.marigold}. Growing and ready plants count toward your two-radish/one-marigold supply.`;
    recover.disabled=this.blocked({action:'recover-seeds'})||CROP_IDS.every(c=>s.seeds[c]+s.beds.filter(v=>v?.crop===c).length===CROP_DEFS[c].seedQuota);
    accept.disabled=this.blocked({action:'accept-errand'})||s.errand.accepted;accept.textContent=s.errand.accepted?'Stake errand accepted':'Accept the stake errand · free';
@@ -262,7 +312,7 @@ export class GardenUI{
    const{state:s,now}=this.view();if(!s)return;
    const credits=this.host.shared?this.host.publicState()?.credits:Math.min(6,s.requests),cooling=s.nextRequestAt!==null&&s.nextRequestAt>now;
    const spendsGoal=this.workshop.state.carpentry.keepEaselGoal&&s.produce.marigold===1;
-   progress.textContent=credits===undefined?'Welcome bed status has not loaded. Your produce is kept.':`Welcome bed: ${credits}/6. Your requests: ${s.requests}. ${credits>=6?'Complete · another request records personal recognition only.':'Any resident can contribute; one person can supply all six.'}`;
+   progress.textContent=credits===undefined?'Welcome bed status has not loaded. Your produce is kept.':`Welcome bed: ${credits}/6. Your requests: ${s.requests}. ${credits>=6?'Complete · another request records personal recognition only.':'Each request opens a flower in the square. One gardener can grow all six. Then the bee reports for work.'}`;
    caution.textContent=cooling?'Next request in '+duration(s.nextRequestAt!-now):spendsGoal?'Uses your last easel-goal flower. Confirm only if you want to spend it.':s.produce.radish<1||s.produce.marigold<1?'Keep one harvested radish and one marigold to make a request.':'Ready to confirm. Records recognition, with no points or production bonus.';
    button.textContent=spendsGoal?'Confirm · spend goal flower':'Confirm produce request';
    button.disabled=this.blocked({action:'submit-request'})||credits===undefined||s.produce.radish<1||s.produce.marigold<1||cooling;

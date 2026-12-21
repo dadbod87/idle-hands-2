@@ -7,7 +7,19 @@ async function ready(p:Page){await expect.poll(()=>p.evaluate(()=>(window as any
 function queuedSecond(){const start=Date.now()-8*3600000-5000;let s=createWorkshop(start);for(const resource of ['scrap','timber','supplies'])s=applyWorkshop(s,{kind:'gather',resource,id:'bag-'+resource,expectedRevision:s.revision},start).state;for(const [kind,id,at]of [['craft','first',start],['claim','first-claim',start+5000],['craft','second',start+5000]] as const){const result=applyWorkshop(s,{kind,id,...(kind==='craft'?{recipe:'planter'}:{}),expectedRevision:s.revision},at);expect(result.ok).toBe(true);s=result.state;}expect(isCurrentWorkshop(s)).toBe(true);return s;}
 test('bag: native claimed craft stacks, placed copies leave the bag, returned copies and reload conserve ownership',async({page})=>{
  mkdirSync(out,{recursive:true});const s=queuedSecond();await page.addInitScript(save=>{if(!sessionStorage.getItem('bag-fixture')){localStorage.setItem('ih2:workshop:v2',JSON.stringify(save));localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'workshop',position:{x:5,y:5}}));sessionStorage.setItem('bag-fixture','1');}},s);await page.goto('/');await ready(page);await page.locator('#bag').click();await expect(count(page,'planter')).toHaveText('1');await page.getByRole('button',{name:'Open journal',exact:true}).click();await page.locator('[data-activity-open=bench]').click();await page.getByRole('button',{name:'Collect finished work',exact:true}).click();await page.getByRole('button',{name:'Close panel'}).click();await page.locator('#bag').click();await expect(count(page,'planter')).toHaveText('2');await expect(count(page,'planter')).toHaveAttribute('aria-label','Optimistic planter: 2 available to place');await expect(page.locator('.bag-count-key')).toHaveText('Unplaced copies');await page.screenshot({path:out+'/bag-desktop-stacked.png'});
- await inspectBagItem(page,'Optimistic planter');
+ await bagPocket(page,'materials').click();
+ await page.getByText('Find in all pockets',{exact:true}).click();
+ const finder=page.getByRole('searchbox',{name:'Search bag'});
+ await page.getByLabel('Show bag items').selectOption('Furniture');
+ await expect(page.getByRole('button',{name:'Optimistic planter · Furniture · 2'})).toBeVisible();
+ await finder.fill('planter furniture');
+ await finder.press('ArrowDown');
+ await expect(page.getByRole('button',{name:'Optimistic planter · Furniture · 2'})).toBeFocused();
+ await page.keyboard.press('ArrowUp');
+ await expect(finder).toBeFocused();
+ await page.getByRole('button',{name:'Optimistic planter · Furniture · 2'}).click();
+ await expect(stack(page,'planter')).toHaveAttribute('data-bag-item-inspected','');
+ await expect(count(page,'planter')).toHaveText('2');
  const choose=page.getByRole('button',{name:'Choose a spot for Optimistic planter',exact:true});
  const originalViewport=page.viewportSize()!;
  for(const [layout,viewport,text]of [['desktop',originalViewport,'100%'],['short',{width:844,height:390},'200%']] as const){
@@ -161,9 +173,12 @@ test('bag: shared snapshots keep slot nodes, free pockets issue no command and i
 });
 test('bag: pocket, keyboard shortcuts and original icons stay readable on narrow/short doubled-text views with art fallback',async({page,browserName})=>{
  const nextTab=browserName==='webkit'?'Alt+Tab':'Tab';
- const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));await page.route('**/art/homes/home-stool-icon.svg',r=>r.abort());await page.goto('/');await ready(page);await page.locator('#bag').click();const layouts=[];
+ const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));await page.route('**/art/joinery/home-stool-icon.svg',r=>r.abort());await page.goto('/');await ready(page);await page.locator('#bag').click();const layouts=[];
  for(const shape of [{name:'phone320',w:320,h:568,text:100},{name:'phone360',w:360,h:640,text:100},{name:'short200',w:844,h:390,text:200},{name:'phone200',w:320,h:640,text:200}]){await page.setViewportSize({width:shape.w,height:shape.h});await page.evaluate(n=>document.documentElement.style.fontSize=n+'%',shape.text);const gap=await page.locator('.canvas-bag').evaluate(root=>{const pockets=root.querySelector('.bag-pockets')!.getBoundingClientRect(),controls=root.querySelector('.bag-shortcuts')!.getBoundingClientRect();return controls.top-pockets.bottom;});expect(gap).toBeGreaterThanOrEqual(4);for(const group of ['furniture','materials','garden','equipment']){const b=page.locator('[data-bag-pocket='+group+']');await b.focus();await page.keyboard.press('Enter');await expect(b).toHaveAttribute('aria-pressed','true');await expect(page.locator('.bag-count-key')).toHaveText(group==='furniture'?'Unplaced copies':group==='materials'?'Carried materials':group==='garden'?'Kept items':'Drag to equip. Tap for actions.');if(group==='equipment'){await expect(count(page,'saw')).toHaveAttribute('aria-label','Bound hand saw: 0 kept');await expect(page.getByRole('button',{name:'Visit Nella’s workshop',exact:true})).toBeVisible();}expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(44);expect(await b.evaluate(el=>{const label=[...el.children].find(child=>getComputedStyle(child).display!=='none')!;const node=label.firstChild!;let offset=0;for(const part of label.textContent!.split(/(\s+)/)){if(part.trim()){const range=document.createRange();range.setStart(node,offset);range.setEnd(node,offset+part.length);if(range.getClientRects().length>1)return false;}offset+=part.length;}return true;})).toBe(true);expect(await page.locator('dialog').evaluate(e=>e.scrollWidth<=e.clientWidth)).toBe(true);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);for(const card of await page.locator('.bag-slots:not([hidden]) .bag-slot').all())expect(await card.evaluate(e=>e.scrollWidth<=e.clientWidth)).toBe(true);}
- await page.locator('[data-bag-pocket=furniture]').focus();await page.keyboard.press('Enter');await expect(stack(page,'stool').locator('.bag-art-fallback')).toBeVisible();await page.screenshot({path:out+'/bag-'+shape.name+'.png'});await page.getByRole('button',{name:'Open journal',exact:true}).focus();await page.keyboard.press('Enter');await page.getByRole('button',{name:'Close panel'}).focus();await page.keyboard.press(nextTab);await page.keyboard.press(nextTab);await expect(page.locator('[data-activity=bench] .activity-status')).toBeFocused();const h=(await page.locator('.dialog-head').boundingBox())!,b=(await page.locator('[data-activity=bench] .activity-status').boundingBox())!;expect(b.y).toBeGreaterThanOrEqual(h.y+h.height);await page.getByRole('button',{name:'Open bag',exact:true}).click();layouts.push(shape);}
+ await page.locator('[data-bag-pocket=furniture]').focus();await page.keyboard.press('Enter');await expect(stack(page,'stool').locator('.bag-art-fallback')).toBeVisible();await page.screenshot({path:out+'/bag-'+shape.name+'.png'});await page.getByRole('button',{name:'Open journal',exact:true}).focus();await page.keyboard.press('Enter');await page.getByRole('button',{name:'Close panel'}).focus();await page.keyboard.press(nextTab);await expect(page.getByRole('button',{name:'Find a page',exact:true})).toBeFocused();await page.keyboard.press(nextTab);await page.keyboard.press(nextTab);await expect(page.getByRole('button',{name:'Story · The dry address',exact:true})).toBeFocused();await page.keyboard.press(nextTab);
+ await expect(page.getByRole('button',{name:'Find Scrap',exact:true})).toBeFocused();
+ await page.keyboard.press(nextTab);
+ await expect(page.locator('[data-activity=bench] .activity-status')).toBeFocused();const h=(await page.locator('.dialog-head').boundingBox())!,b=(await page.locator('[data-activity=bench] .activity-status').boundingBox())!;expect(b.y).toBeGreaterThanOrEqual(h.y+h.height);await page.getByRole('button',{name:'Open bag',exact:true}).click();layouts.push(shape);}
  expect(errors).toEqual([]);writeFileSync(out+'/bag-responsive-proof.json',JSON.stringify({fixture:'Fresh ungranted local defaults; deliberately intercepted stool artwork failure only. Native keyboard/viewport/text emulation, not a physical phone.',layouts,errors},null,2)+'\n');
 });
 test('bag: declared shared home allocation snapshots subtract placed copies without rebuilding held slots',async({page})=>{
@@ -194,6 +209,9 @@ test('bag: declared shared home allocation snapshots subtract placed copies with
  await arrangement.locator('[data-slot=south-west]').click();
  const place=arrangement.getByRole('button',{name:'Place here',exact:true});
  await expect(place).toBeEnabled();
+ await expect(arrangement.locator('[data-slot=north-east]')).toHaveAttribute('data-moving-from','');
+ await expect(arrangement.locator('[data-slot=south-west] img.proposal')).toHaveCount(1);
+ await expect(arrangement.locator('.placement-origin')).toContainText('Moving from Near the window');
  const moved=applyWorkshop(state,{kind:'place',id:'bag-fixture-move',expectedRevision:state.revision,prop:'stool',fromSlot:'north-east',slot:'south-west'},Date.now());
  expect(moved.ok,moved.message).toBe(true);
  state=moved.state;
@@ -203,6 +221,9 @@ test('bag: declared shared home allocation snapshots subtract placed copies with
  await expect(count(page,'rug')).toHaveText('1');
  await expect(arrangement.locator('[data-slot=north-east]')).toHaveText('Near the window: empty');
  await expect(arrangement.locator('[data-slot=south-west]')).toHaveText('Left nook: Committee stool · selected');
+ await expect(arrangement.locator('.placement-origin')).toBeHidden();
+ await expect(arrangement.locator('[data-moving-from]')).toHaveCount(0);
+ await expect(arrangement.locator('[data-slot=south-west] img.placed')).toHaveCount(1);
  await expect(place).toBeDisabled();
  await expect(arrangement.getByRole('button',{name:'Return this furniture to bag',exact:true})).toBeEnabled();
  expect(await page.evaluate(()=>(window as any).__bagHeld===document.querySelector('[data-bag-item=rug]'))).toBe(true);await expect(count(page,'stool')).toHaveText('0');expect(commands).toEqual([]);writeFileSync(out+'/bag-home-allocation-proof.json',JSON.stringify({fixture:'Explicitly intercepted shared snapshot/EventSource with donated stool in workshop and rug in fictional home. New snapshot returns the rug and moves the workshop stool through the pure placement rules. The browser sends no command.',stableSlot:true,arranged,commands},null,2)+'\n');
@@ -369,7 +390,7 @@ test('Bag Equipment keeps an earned saw through equip, pine work, put away and r
    }
    await page.locator('#bag').click();
    await pocket.click();
-   await expect(page.locator('.bag-worn-layout + .bag-paper-tools + .bag-wardrobe-shortcut')).toContainText('Original look');
+   await expect(page.locator('.bag-worn-layout + .bag-paper-tools + .bag-gear-packed + .bag-wardrobe-shortcut')).toContainText('Original look');
    await expect(page.locator('[data-bag-gear-slot=tool] .bag-gear-empty')).toHaveText('Empty');
    const inventoryBefore=(await state()).inventory;
    await page.getByRole('button',{name:'Edit headwear',exact:true}).click();
@@ -399,6 +420,8 @@ test('shared earned headwear switches a single slot and renders on a visible nei
    const position={room:'square',position:{x:24,y:25}};
    let workshop=createWorkshop(Date.now()),logged=false,owned=false,clerkOwned=false,worn:null|'inkwood'|'clerk'=null;
    const snapshot=()=>({playerId:'aster',name:'Aster',workshop,position,headwear:{owned,clerkOwned,worn},quest:{contentVersion:1,awarded:[]},bridge:{contributed:3,target:3,restored:true,phase:'open'},trail:{stamps:owned?['trailhead','old-sign','lookout']:[],pennantOwned:owned},plot:null,plots:[],seasonKey:'2026-11-20',scores:[],serverTime:Date.now(),serverInstance:'headwear-visual-fixture'});
+   let rejectChange=false,release!:()=>void;
+   const delayed=new Promise<void>(resolve=>{release=resolve;});
    const commands:{kind:string;item:string|null}[]=[];
    page.on('pageerror',error=>errors.push(error.message));
    await page.addInitScript(()=>{
@@ -419,6 +442,10 @@ test('shared earned headwear switches a single slot and renders on a visible nei
      const command=route.request().postDataJSON();
      commands.push(command);
      if(command.kind==='wear-headwear'&&(command.item===null||(command.item==='inkwood'?owned:clerkOwned))){
+      if(rejectChange){
+       await delayed;
+       return route.fulfill({json:{ok:false,message:'Outfit changed elsewhere. Check your gear.',snapshot:snapshot()}});
+      }
       worn=command.item;
       workshop={...workshop,revision:workshop.revision+1};
       return route.fulfill({json:{ok:true,message:'Headwear saved.',snapshot:snapshot()}});
@@ -455,6 +482,15 @@ test('shared earned headwear switches a single slot and renders on a visible nei
    await expect(card).toContainText('Wearing · visible to nearby residents');
    expect(commands).toHaveLength(1);
    expect(commands[0]).toMatchObject({kind:'wear-headwear',item:'inkwood'});
+   await bagPocket(page,'materials').click();
+   await page.getByText('Find in all pockets',{exact:true}).click();
+   await page.getByLabel('Show bag items').selectOption('Worn');
+   await expect(page.getByRole('button',{name:'Inkwood hood · Equipment · Worn',exact:true})).toBeVisible();
+   await page.getByRole('searchbox',{name:'Search bag'}).fill('worn headwear');
+   await page.getByRole('button',{name:'Inkwood hood · Equipment · Worn',exact:true}).click();
+   await expect(equipment).toHaveAttribute('aria-pressed','true');
+   await expect(putAway).toBeVisible();
+   expect(commands).toHaveLength(1);
    await putAway.scrollIntoViewIfNeeded();
    await page.screenshot({path:out+'/inkwood-equipment-'+shape+'.png'});
    await page.getByRole('button',{name:'Close panel',exact:true}).click();
@@ -529,6 +565,30 @@ test('shared earned headwear switches a single slot and renders on a visible nei
     await expect.poll(async()=>(await visual()).peerMotion.map((peer:{id:string})=>peer.id)).toEqual(['bea']);
    }
 
+   if(shape==='phone'){
+    rejectChange=true;
+    await bag.tap();await equipment.tap();
+    await inspectBagItem(page,'Clerk cap',true);
+    const change=cap.getByRole('button',{name:'Wear Clerk cap',exact:true});
+    const portrait=page.locator('.bag-return [data-outfit-layer=headwear]');
+    await expect(portrait).toHaveAttribute('href',/inkwood/);
+    await change.focus();await page.keyboard.press('Enter');
+    try{
+     await expect(change).toBeDisabled();
+     await expect(cap.locator('h4')).toBeFocused();
+     await expect(cap).toContainText('Saving headwear');
+     await expect(portrait).toHaveAttribute('href',/inkwood/);
+     await page.keyboard.press('Enter');
+     await expect.poll(()=>commands.length).toBe(5);
+    }finally{release();}
+    await expect(cap).toContainText('Outfit changed elsewhere');
+    await expect(change).toBeEnabled();
+    await expect(portrait).toHaveAttribute('href',/inkwood/);
+    expect((await visual()).headwear?.texture).toBe('headwear-inkwood');
+    await page.getByRole('button',{name:'Back to Clerk cap'}).tap();
+    await expect(page.getByRole('button',{name:'Inspect Clerk cap'})).toBeFocused();
+    expect(commands).toHaveLength(5);
+   }
    expect(errors).toEqual([]);
   }finally{await context.close();}
  }
@@ -953,7 +1013,7 @@ test('paper doll gear previews facts on hover, focus or tap without changing equ
     await expect(bow).toHaveAttribute('aria-expanded','true');
     await expect(tooltip).toBeHidden();
     await expect(gear.locator('[data-quality=common]')).toContainText('Survey locker');
-    await expect(gear.locator('.weapon-facts dt')).toHaveText(['Damage','Counter damage','Reach','Attack recovery']);
+    await expect(gear.locator('.weapon-facts dt')).toHaveText(['Damage','Counter damage Lower','Reach Farther','Attack recovery Slower']);
     await expect(gear.locator('.weapon-compare')).toHaveText('Sounding rod → Field bow');
     await expect(gear.locator('.weapon-facts dd')).toHaveText(['1','4 → 3','1.8 tiles → 3.6 tiles','0.46 s → 0.82 s']);
     await expect(gear.locator('.pump-weapon-skill')).toContainText('4 more marks to rank 1');
@@ -966,8 +1026,9 @@ test('paper doll gear previews facts on hover, focus or tap without changing equ
     await expect(tooltip).toContainText('Equipped: Sounding rod');
     await expect(tooltip.locator('[data-quality=common]')).toContainText('Common');
     await expect(tooltip.locator('[data-quality=common]')).toContainText('Survey locker');
-    await expect(tooltip.locator('dt')).toHaveText(['Damage','Counter damage','Reach','Attack recovery']);
+    await expect(tooltip.locator('dt')).toHaveText(['Damage','Counter damage Lower','Reach Farther','Attack recovery Slower']);
     await expect(tooltip.locator('dd').nth(2)).toContainText('→');
+    await expect(tooltip.locator('[data-tone=cost]')).toHaveText(['Lower','Slower']);
     await expect(bow).toHaveAttribute('aria-describedby',/bag-item-preview/);
     await expect(page.locator('[data-bag-gear-slot=weapon]')).toHaveAttribute('data-bag-preview-target','');
     await expect(bow).toHaveAttribute('aria-expanded','false');
@@ -989,6 +1050,49 @@ test('paper doll gear previews facts on hover, focus or tap without changing equ
     await expect(bow).toBeFocused();
    }
    expect(await storage()).toBe(before);
+   const back=page.getByRole('button',{name:'Back to Field bow',exact:true});
+   if(!shape.touch)await page.keyboard.press('Enter');
+   await expect(back).toBeInViewport();
+   await expect(gear.locator('.weapon-facts [data-tone=gain]')).toHaveText('Farther');
+   await expect(gear.locator('.weapon-facts [data-tone=cost]')).toHaveText(['Lower','Slower']);
+   await expect(gear.locator('.weapon-facts [data-change=Slower]')).toBeVisible();
+   const held=back.locator('[data-outfit-layer=weapon]');
+   await expect(held).toHaveAttribute('href',/sounding-rod/);
+   if(shape.touch)await back.tap();
+   else{await back.focus();await page.keyboard.press('Enter');}
+   await expect(bow).toBeFocused();
+   await expect(bow).toBeInViewport();
+   await expect(bow).toHaveAttribute('aria-expanded','false');
+   await expect(tooltip).toBeHidden();
+   expect(await storage()).toBe(before);
+   await inspectBagItem(page,'Field bow',shape.touch);
+   const equip=gear.getByRole('button',{name:'Equip field bow',exact:true});
+   if(shape.touch)await equip.tap();
+   else{await equip.focus();await page.keyboard.press('Enter');}
+   await expect(held).toHaveAttribute('href',/field-bow/);
+   await expect(gear.locator('[data-change]')).toHaveCount(0);
+   await expect(page.locator('.bag-paper-doll [data-outfit-layer=weapon]')).toHaveAttribute('href',/field-bow/);
+   await expect(page.locator('[data-bag-gear-slot=weapon] button')).toHaveAccessibleName('Inspect Field bow');
+   await page.screenshot({path:info.outputPath(shape.name+'-bow-confirmed.png')});
+   if(shape.touch){
+    await page.addStyleTag({content:'html {font-size:200%!important}'});
+    await expect(back).toBeInViewport();
+    await back.tap();
+   }else await back.click();
+   await expect(bow).toBeFocused();
+   await expect(bow).toBeInViewport();
+   expect(await page.locator('#panel').evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
+   const equippedSave=await storage();
+   const portrait=page.getByRole('button',{name:'Enlarge equipped portrait'});
+   if(shape.touch)await portrait.tap();else await portrait.press('Enter');
+   const wornBow=page.getByRole('group',{name:'Currently worn items'}).getByRole('button',{name:/Field bow/i});
+   await expect(wornBow).toBeVisible();
+   expect(await page.locator('#panel').evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
+   if(shape.touch)await wornBow.tap();else await wornBow.press('Enter');
+   await expect(bow).toHaveAttribute('aria-expanded','true');
+   expect(await storage()).toBe(equippedSave);
+   await bagPocket(page,'materials').click();
+   await expect(page.locator('.bag-return')).toHaveCount(0);
   }finally{await context.close();}
  }
 });
@@ -1063,4 +1167,65 @@ test('bag: crafted furniture names its source in desktop previews and narrow tou
    expect(await readSave()).toBe(before);
   }finally{await context.close();}
  }
+});
+
+test('maker pocket pins a personal route, swaps freely and survives reload',async({browser},info)=>{
+ for(const [width,height,kind] of [[1440,900,'bench'],[320,640,'garden']] as const){
+  const page=await browser.newPage({viewport:{width,height},hasTouch:width<500});
+  const errors:string[]=[];
+  page.on('pageerror',err=>errors.push(err.message));
+  try{
+   await page.goto('/');
+   await ready(page);
+   const saved=()=>page.evaluate(()=>localStorage.getItem('ih2:workshop:v2'));
+   await page.click('#bag');await bagPocket(page,'equipment').click();
+   const panel=page.locator('.maker-pocket');
+   await panel.locator('summary').click();
+   const baseline=await saved();
+   for(const id of ['bench','garden','plain',kind]){
+    const choice=panel.locator('[data-pocket="'+id+'"]');
+    if(width===320)await choice.tap();else await choice.click();
+    await expect(choice).toHaveAttribute('aria-pressed','true');
+    await expect(page.locator('.bag-paper-portrait [data-worn-pocket]')).toHaveCount(id==='plain'?0:1);
+   }
+   expect(await saved()).toEqual(baseline);
+   await page.screenshot({path:info.outputPath('pocket-'+width+'.png')});
+   await page.reload();await ready(page);
+   await page.click('#journal');
+   const route=page.locator('[data-pocket-route]');
+   await expect(route).toContainText(kind==='bench'?'Bench available':'Your beds are empty');
+   await route.locator('button').click();
+   await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.snapshot().nearby),{timeout:20000}).toBe(kind==='bench'?'bench':'garden-beds');
+   expect(errors).toEqual([]);
+  }finally{await page.close()}
+ }
+});
+
+for(const width of [320,667,1280])test('Pocket favorites stay personal and never use an item at '+width,async({page},info)=>{
+ await page.setViewportSize({width,height:width===667?320:720});
+ await page.addInitScript(save=>{
+  if(sessionStorage.getItem('star-loaded'))return;
+  localStorage.setItem('ih2:workshop:v2',JSON.stringify(save));
+  sessionStorage.setItem('star-loaded','yes');
+ },queuedSecond());
+ const open=async()=>{
+  await page.goto('/');
+  await ready(page);
+  await page.locator('#bag').click();
+  await page.getByText('Find in all pockets',{exact:true}).click();
+ };
+ await open();
+ const star=page.getByRole('button',{name:'Favorite Optimistic planter',exact:true});
+ await star.click();
+ await expect(star).toHaveAttribute('aria-pressed','true');
+ await open();
+ await page.getByLabel('Show bag items').selectOption('stars');
+ await expect(star).toHaveAttribute('aria-pressed','true');
+ await expect(page.locator('.bag-finder section')).toHaveCount(1);
+ await star.scrollIntoViewIfNeeded();
+ await page.screenshot({path:info.outputPath('favorite-'+width+'.png')});
+ await star.click();
+ await expect(star).toHaveCount(0);
+ await expect(page.getByLabel('Show bag items')).toBeFocused();
+ await expect(count(page,'planter')).toHaveText('1');
 });

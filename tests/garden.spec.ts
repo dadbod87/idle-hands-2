@@ -75,14 +75,20 @@ test('local save migration keeps legacy job and stock; a simulated old writer an
  const unsupported={...JSON.parse(updated),garden:{...JSON.parse(updated).garden,version:99}};await control.evaluate(raw=>localStorage.setItem('ih2:workshop:v2',raw),JSON.stringify(unsupported));await control.reload();await expect.poll(()=>control.evaluate(()=>(window as any).__pilot?.metrics().ready)).toBe(true);await expect(control.locator('#feedback')).toContainText('kept unchanged');expect(await control.evaluate(()=>localStorage.getItem('ih2:workshop:v2'))).toBe(JSON.stringify(unsupported));expect(await control.evaluate(()=>localStorage.getItem('ih2:workshop:v1'))).toBe(oldEncoded);await control.screenshot({path:dir+'/garden-unsupported-save-readonly.png'});writeFileSync(dir+'/garden-save-migration.json',JSON.stringify({disclosure:'Isolated browser localStorage legacy job fixture built with pure ordinary commands. A blank same-origin document and localStorage data are controlled fixtures. Writer coordination is real; an old-version recovery write to v1 is simulated, not execution of the old compiled app. Unsupported future data intentionally injected; no real account.',legacyJob:legacy.job,protectedKeys:['inventory','owned','placements','job','stats','skills','bridgeKits','receipts'],unsupportedRetained:true},null,2));
 });
 test('isolated elapsed fixture: ready crops wait at full capacity, another family harvests, a request frees space and the old job remains exact',async({page})=>{
+ const lamps=()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.garden.harvestLampX);
  const epoch=Date.now()-13*3600000;let at=epoch,s=createWorkshop(at),n=0;const act=(a:Record<string,unknown>)=>{const r=applyWorkshop(s,{...a,id:'elapsed-'+(++n),expectedRevision:s.revision},at);expect(r.ok).toBe(true);s=r.state;};
  for(const resource of ['scrap','timber','supplies'])act({kind:'gather',resource});act({kind:'craft',recipe:'planter'});at+=5000;act({kind:'claim'});act({kind:'place',prop:'planter',slot:'north-west'});act({kind:'craft',recipe:'bridge-kit'});const initial=at;
  for(const [bed,crop]of [[0,'radish'],[1,'radish'],[2,'marigold']] as const)act({kind:'garden',gardenAction:{action:'plant',bed,crop}});
  for(let i=1;i<=12;i++){at=initial+i*3600000;act({kind:'garden',gardenAction:{action:'harvest',bed:0}});act({kind:'garden',gardenAction:{action:'plant',bed:0,crop:'radish'}});}const job=structuredClone(s.job),old={inventory:s.inventory,owned:{...s.owned,teapot:0},skills:s.skills,stats:s.stats,bridgeKits:s.bridgeKits};
- await page.addInitScript(seed=>{if(!sessionStorage.getItem('garden-elapsed-fixture')){localStorage.setItem('ih2:workshop:v2',JSON.stringify(seed));localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'garden',position:{x:9,y:13}}));sessionStorage.setItem('garden-elapsed-fixture','1');}},s);await ready(page);await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.garden.bedTextures.filter((s:string)=>s.endsWith('ready')).length)).toBe(3);await page.screenshot({path:dir+'/garden-desktop-held-ready.png'});
+ await page.addInitScript(seed=>{if(!sessionStorage.getItem('garden-elapsed-fixture')){localStorage.setItem('ih2:workshop:v2',JSON.stringify(seed));localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'garden',position:{x:9,y:13}}));sessionStorage.setItem('garden-elapsed-fixture','1');}},s);await ready(page);await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.garden.bedTextures.filter((s:string)=>s.endsWith('ready')).length)).toBe(3);
+ await expect.poll(lamps).toEqual([176,304,432]);
+ await page.screenshot({path:dir+'/garden-desktop-held-ready.png'});
  await page.locator('#journal').click();await page.getByRole('button',{name:'Your allotment · crops, markers & quests',exact:true}).click();await expect(page.locator('[data-garden-bed="2"]')).toHaveAttribute('aria-pressed','true');await page.locator('[data-garden-bed="0"]').click();await expect(page.locator('[data-garden-action=harvest]')).toBeDisabled();await expect(page.locator('.garden-bed-notice')).toContainText('space is full');await page.screenshot({path:dir+'/garden-full-family-held.png'});await page.locator('[data-garden-bed="2"]').click();const practice=(await state(page)).garden.practice;await page.locator('[data-garden-action=harvest]').click();await expect.poll(async()=>(await state(page)).garden.produce.marigold).toBe(1);expect((await state(page)).garden.practice,'Empty bonus bank still gives base practice.').toBe(practice+1);
+ await expect.poll(lamps).toEqual([176,304]);
  await page.getByRole('button',{name:'Visit the allotment attendant',exact:true}).click();await expect(page.locator('#panel-title')).toHaveText('Allotment attendant');await page.locator('[data-garden-action=submit-request]').click();await expect.poll(async()=>(await state(page)).garden.requests).toBe(1);expect((await state(page)).garden.produce.radish).toBe(11);await expect(page.locator('[data-garden-action=submit-request]')).toBeDisabled();await expect(page.locator('.garden-timer')).toContainText('Next request in');
- await page.getByRole('button',{name:'Return to your beds',exact:true}).click();await expect(page.locator('#panel-title')).toHaveText('Your rented allotment');await page.locator('[data-garden-bed="0"]').click();await page.locator('[data-garden-action=harvest]').click();await expect.poll(async()=>(await state(page)).garden.produce.radish).toBe(12);const final=await state(page);expect(final.job).toEqual(job);for(const key of Object.keys(old))expect(final[key]).toEqual(old[key as keyof typeof old]);expect(final.garden.beds[0]).toBeNull();expect(final.garden.beds[1].crop).toBe('radish');await page.reload();await expect.poll(()=>page.evaluate(()=>(window as any).__pilot?.metrics().ready)).toBe(true);expect((await state(page)).garden.requests).toBe(1);expect((await state(page)).job).toEqual(job);writeFileSync(dir+'/garden-elapsed-fixture.json',JSON.stringify({disclosure:'Seeded isolated local save built via pure ordinary costs/commands at past timestamps, plus a declared starting-position fixture. Not an actual13-hour wait, real player or server-authority proof.',job,basePracticeWhenBonusEmpty:true,readyHeldThenSpaceFreed:true},null,2));
+ await page.getByRole('button',{name:'Return to your beds',exact:true}).click();await expect(page.locator('#panel-title')).toHaveText('Your rented allotment');await page.locator('[data-garden-bed="0"]').click();await page.locator('[data-garden-action=harvest]').click();await expect.poll(async()=>(await state(page)).garden.produce.radish).toBe(12);
+ await expect.poll(lamps).toEqual([304]);
+ const final=await state(page);expect(final.job).toEqual(job);for(const key of Object.keys(old))expect(final[key]).toEqual(old[key as keyof typeof old]);expect(final.garden.beds[0]).toBeNull();expect(final.garden.beds[1].crop).toBe('radish');await page.reload();await expect.poll(()=>page.evaluate(()=>(window as any).__pilot?.metrics().ready)).toBe(true);expect((await state(page)).garden.requests).toBe(1);expect((await state(page)).job).toEqual(job);writeFileSync(dir+'/garden-elapsed-fixture.json',JSON.stringify({disclosure:'Seeded isolated local save built via pure ordinary costs/commands at past timestamps, plus a declared starting-position fixture. Not an actual13-hour wait, real player or server-authority proof.',job,basePracticeWhenBonusEmpty:true,readyHeldThenSpaceFreed:true},null,2));
 });
 test('real shared garden: hand-made and quest markers, wrong-choice recovery, chosen owner projection and old property preservation',async({browser})=>{
  const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true}),page=await context.newPage();const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));const requests:Array<{kind:string;action?:string;id:string}> = [];page.on('request',req=>{if(req.url().endsWith('/api/town/command')){const p=req.postDataJSON();requests.push({kind:p.kind,action:p.gardenAction?.action,id:p.id});}});
@@ -91,7 +97,52 @@ test('real shared garden: hand-made and quest markers, wrong-choice recovery, ch
   await page.locator('#journal').click();await page.getByRole('button',{name:'Your allotment · crops, markers & quests',exact:true}).click();await page.getByRole('button',{name:'Visit the allotment attendant',exact:true}).click();await expect(page.locator('#panel-title')).toHaveText('Allotment attendant',{timeout:process.env.CI?40000:15000});await page.locator('[data-garden-action=accept-errand]').click();await expect.poll(async()=>(await state(page)).garden.errand.accepted).toBe(true);
   for(const station of STAKE_IDS){await page.getByRole('button',{name:'Find '+STAKE_STUDIES[station].name.toLowerCase(),exact:true}).click();await expect(page.locator('#panel-title')).toHaveText(STAKE_STUDIES[station].name,{timeout:process.env.CI?40000:15000});if(station==='forked'){await page.locator('[data-stake-choice=paint-mark]').click();await expect(page.locator('.garden-status')).toContainText('unbroken');expect((await state(page)).garden.errand.pieces).not.toContain('forked');}await page.locator(`[data-stake-choice="${STAKE_STUDIES[station].answer}"]`).click();await expect.poll(async()=>(await state(page)).garden.errand.pieces.includes(station)).toBe(true);await page.getByRole('button',{name:'Return to the allotment attendant',exact:true}).click();await expect(page.locator('#panel-title')).toHaveText('Allotment attendant',{timeout:process.env.CI?40000:15000});}
   await page.locator('[data-garden-action=assemble-marker]').click();await expect.poll(async()=>(await state(page)).garden.markers.includes('almost-straight')).toBe(true);expect((await state(page)).garden.selectedMarker).toBeNull();await page.getByRole('button',{name:'Preview owned markers',exact:true}).click();await page.locator('[data-marker-preview=almost-straight]').click();await page.locator('[data-garden-action=display-marker]').click();await expect.poll(async()=>(await state(page)).garden.selectedMarker).toBe('almost-straight');await page.screenshot({path:dir+'/garden-shared-quest-marker.png'});
+  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.plotMarker)).toBe('garden-marker-almost-straight');
   await page.getByRole('button',{name:'Make a design at the field',exact:true}).click();await expect(page.locator('#panel-title')).toHaveText('Field clippings · hand-made markers',{timeout:process.env.CI?40000:15000});await page.locator('[data-marker-preview=sunburst]').click();await page.locator('[data-garden-action=make-marker]').click();await expect.poll(async()=>(await state(page)).garden.markers.includes('sunburst')).toBe(true);expect((await state(page)).garden.selectedMarker).toBe('almost-straight');await page.getByRole('button',{name:'See owned markers',exact:true}).click();await page.getByRole('button',{name:'Walk to the display registry',exact:true}).click();await expect(page.locator('#panel-title')).toHaveText('Garden displays · chosen, not automatic',{timeout:process.env.CI?40000:15000});
   const after=await state(page);for(const key of ['inventory','owned','placements','job','skills','stats','bridgeKits','sketches'])expect(after[key]).toEqual(before[key]);await page.reload();await expect.poll(()=>page.evaluate(()=>(window as any).__pilot?.town()?.playerId)).toBe('casey');expect((await state(page)).garden.selectedMarker).toBe('almost-straight');await page.locator('#resident').click();await page.getByRole('dialog').getByRole('button',{name:'Bea',exact:true}).click();await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.town()?.playerId)).toBe('bea');expect((await state(page)).garden.markers).toEqual([]);await page.locator('#journal').click();await page.getByRole('button',{name:'Your allotment · crops, markers & quests',exact:true}).click();await page.getByRole('button',{name:'See chosen garden displays',exact:true}).click();await expect(page.locator('#panel-title')).toHaveText('Garden displays · chosen, not automatic',{timeout:process.env.CI?40000:15000});await expect(page.locator('[data-marker-owner=casey]')).toContainText('Casey');await expect(page.locator('[data-marker-owner=casey]')).toContainText('Officially almost straight');expect((await state(page)).garden.produce).toEqual({radish:0,marigold:0});await page.locator('[data-marker-owner=casey]').scrollIntoViewIfNeeded();await page.screenshot({path:dir+'/garden-shared-other-owner.png'});expect(errors).toEqual([]);expect(requests.every(r=>r.kind==='garden')).toBe(true);writeFileSync(dir+'/garden-shared.json',JSON.stringify({disclosure:'Real UI→HTTP→isolatedSQL→reload and different signed fictional resident. No API/time/position interceptions or new grants. Uses existing browser Casey/Bea48kit/2planter fixtures; not real accounts or hosted authentication.',requests,protectedKeys:['inventory','owned','placements','job','skills','stats','bridgeKits','sketches'],errors},null,2));
  }finally{await context.close();}
+});
+
+test('five mixed requests carry into town, the sixth earns a visiting bee and reload awards nothing twice',async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.emulateMedia({reducedMotion:'reduce'});
+ let now=Date.now()-8*86400000,save=createWorkshop(now);
+ const act=(gardenAction:Record<string,unknown>)=>{
+  const result=applyWorkshop(save,{id:'sixth-flower-'+save.revision,kind:'garden',gardenAction,expectedRevision:save.revision},now);
+  expect(result.ok).toBe(true);
+  save=result.state;
+ };
+ for(let i=0;i<6;i++){
+  act({action:'plant',bed:0,crop:'radish'});
+  act({action:'plant',bed:1,crop:'marigold'});
+  now+=5*3600000;
+  for(const bed of [0,1])act({action:'harvest',bed});
+  if(i<5)act({action:'submit-request'});
+  now+=20*3600000;
+ }
+ await page.addInitScript(s=>{
+  if(localStorage.getItem('ih2:workshop:v2'))return;
+  localStorage.setItem('ih2:workshop:v2',JSON.stringify(s));
+  localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'square',position:{x:20,y:37}}));
+ },save);
+ const show=()=>page.evaluate(()=>{
+  const garden=(window as any).__pilot?.metrics().visual?.garden;
+  return [garden?.blooms,garden?.bee,garden?.welcomeTexture];
+ });
+ await page.goto('/');
+ await expect.poll(show).toEqual([5,false,'garden-welcome-collecting']);
+ await page.locator('#interact').click();
+ const send=page.locator('[data-garden-action=submit-request]');
+ await expect(page.locator('.garden-request-progress')).toContainText('5/6');
+ await send.click();
+ await expect(send).toBeDisabled();
+ const full=[6,true,'garden-welcome-open'];
+ await expect.poll(show).toEqual(full);
+ await close(page);
+ const after=(await state(page)).garden;
+ expect(after.requests).toBe(6);
+ expect(after.produce).toEqual({radish:0,marigold:0});
+ await page.reload();
+ await expect.poll(show).toEqual(full);
+ expect((await state(page)).garden).toEqual(after);
 });

@@ -1,0 +1,1484 @@
+{
+  "enemyHealth": 9,
+  "delayMs": [
+    0,
+    100,
+    200,
+    300,
+    400
+  ],
+  "rows": [
+    {
+      "room": "solo",
+      "marks": 0,
+      "dexterity": 0,
+      "hz": 30,
+      "fit": "Bare",
+      "counter": 4,
+      "reach": 1.8,
+      "recovery": 460,
+      "onCue": [
+        6,
+        6,
+        6,
+        5,
+        5
+      ],
+      "eager": {
+        "damage": 5,
+        "counters": 1,
+        "swings": 6,
+        "deflections": 4
+      }
+    },
+    {
+      "room": "solo",
+      "marks": 0,
+      "dexterity": 0,
+      "hz": 30,
+      "fit": "Brass echo",
+      "counter": 5,
+      "reach": 1.8,
+      "recovery": 580,
+      "onCue": [
+        6,
+        6,
+        6,
+        6,
+        6
+      ],
+      "eager": {
+        "damage": 6,
+        "counters": 1,
+        "swings": 5,
+        "deflections": 3
+      }
+    },
+    {
+      "room": "solo",
+      "marks": 0,
+      "dexterity": 0,
+      "hz": 30,
+      "fit": "Reed wrap",
+      "counter": 3,
+      "reach": 2.1,
+      "recovery": 460,
+      "onCue": [
+        5,
+        5,
+        5,
+        4,
+        4
+      ],
+      "eager": {
+        "damage": 4,
+        "counters": 1,
+        "swings": 6,
+        "deflections": 4
+      }
+    },
+    {
+      "room": "solo",
+      "marks": 0,
+      "dexterity": 0,
+      "hz": 30,
+      "fit": "Clean echo study",
+      "counter": 5,
+      "reach": 1.8,
+      "recovery": 660,
+      "onCue": [
+        6,
+        6,
+        6,
+        6,
+        6
+      ],
+      "eager": {
+        "damage": 5,
+        "counters": 1,
+        "swings": 5,
+        "deflections": 3
+      }
+    },
+    {
+      "room": "solo",
+      "marks": 0,
+      "dexterity": 0,
+      "hz": 60,
+      "fit": "Bare",
+      "counter": 4,
+      "reach": 1.8,
+      "recovery": 460,
+      "onCue": [
+        6,
+        6,
+        6,
+        5,
+        5
+      ],
+      "eager": {
+        "damage": 5,
+        "counters": 1,
+        "swings": 6,
+        "deflections": 4
+      }
+    },
+    {
+      "room": "solo",
+      "marks": 0,
+      "dexterity": 0,
+      "hz": 60,
+      "fit": "Brass echo",
+      "counter": 5,
+      "reach": 1.8,
+      "recovery": 580,
+      "onCue": [
+        7,
+        6,
+        6,
+        6,
+        6
+      ],
+      "eager": {
+        "damage": 6,
+        "counters": 1,
+        "swings": 5,
+        "deflections": 3
+      }
+    },
+    {
+      "room": "solo",
+      "marks": 0,
+      "dexterity": 0,
+      "hz": 60,
+      "fit": "Reed wrap",
+      "counter": 3,
+      "reach": 2.1,
+      "recovery": 460,
+      "onCue": [
+        5,
+        5,
+        5,
+        4,
+        4
+      ],
+      "eager": {
+        "damage": 4,
+        "counters": 1,
+        "swings": 6,
+        "deflections": 4
+      }
+    },
+    {
+      "room": "solo",
+      "marks": 0,
+      "dexterity": 0,
+      "hz": 60,
+      "fit": "Clean echo study",
+      "counter": 5,
+      "reach": 1.8,
+      "recovery": 660,
+      "onCue": [
+        6,
+        6,
+        6,
+        6,
+        6
+      ],
+      "eager": {
+        "damage": 4,
+        "counters": 1,
+        "swings": 4,
+        "deflections": 3
+      }
+    },
+    {
+      "room": "solo",
+      "marks": 0,
+      "dexterity": 2,
+      "hz": 30,
+      "fit": "Bare",
+      "counter": 4,
+      "reach": 1.8,
+      "recovery": 414,
+      "onCue": [
+        6,
+        6,
+        6,
+        6,
+        5
+      ],
+      "eager": {
+        "damage": 6,
+        "counters": 1,
+        "swings": 7,
+        "deflections": 4
+      }
+    },
+    {
+      "room": "solo",
+      "marks": 0,
+      "dexterity": 2,
+      "hz": 30,
+      "fit": "Brass echo",
+      "counter": 5,
+      "reach": 1.8,
+      "recovery": 522,
+      "onCue": [
+        7,
+        7,
+        6,
+        6,
+        6
+      ],
+      "eager": {
+        "damage": 7,
+        "counters": 1,
+        "swings": 6,
+        "deflections": 3
+      }
+    },
+    {
+      "room": "solo",
+      "marks": 0,
+      "dexterity": 2,
+      "hz": 30,
+      "fit": "Reed wrap",
+      "counter": 3,
+      "reach": 2.1,
+      "recovery": 414,
+      "onCue": [
+        5,
+        5,
+        5,
+        5,
+        4
+      ],
+      "eager": {
+        "damage": 5,
+        "counters": 1,
+        "swings": 7,
+        "deflections": 4
+      }
+    },
+    {
+      "room": "solo",
+      "marks": 0,
+      "dexterity": 2,
+      "hz": 30,
+      "fit": "Clean echo study",
+      "counter": 5,
+      "reach": 1.8,
+      "recovery": 594,
+      "onCue": [
+        6,
+        6,
+        6,
+        6,
+        6
+      ],
+      "eager": {
+        "damage": 5,
+        "counters": 1,
+        "swings": 5,
+        "deflections": 3
+      }
+    },
+    {
+      "room": "solo",
+      "marks": 0,
+      "dexterity": 2,
+      "hz": 60,
+      "fit": "Bare",
+      "counter": 4,
+      "reach": 1.8,
+      "recovery": 414,
+      "onCue": [
+        6,
+        6,
+        6,
+        6,
+        5
+      ],
+      "eager": {
+        "damage": 6,
+        "counters": 1,
+        "swings": 7,
+        "deflections": 4
+      }
+    },
+    {
+      "room": "solo",
+      "marks": 0,
+      "dexterity": 2,
+      "hz": 60,
+      "fit": "Brass echo",
+      "counter": 5,
+      "reach": 1.8,
+      "recovery": 522,
+      "onCue": [
+        7,
+        6,
+        6,
+        6,
+        6
+      ],
+      "eager": {
+        "damage": 6,
+        "counters": 1,
+        "swings": 5,
+        "deflections": 3
+      }
+    },
+    {
+      "room": "solo",
+      "marks": 0,
+      "dexterity": 2,
+      "hz": 60,
+      "fit": "Reed wrap",
+      "counter": 3,
+      "reach": 2.1,
+      "recovery": 414,
+      "onCue": [
+        5,
+        5,
+        5,
+        5,
+        4
+      ],
+      "eager": {
+        "damage": 5,
+        "counters": 1,
+        "swings": 7,
+        "deflections": 4
+      }
+    },
+    {
+      "room": "solo",
+      "marks": 0,
+      "dexterity": 2,
+      "hz": 60,
+      "fit": "Clean echo study",
+      "counter": 5,
+      "reach": 1.8,
+      "recovery": 594,
+      "onCue": [
+        6,
+        6,
+        6,
+        6,
+        6
+      ],
+      "eager": {
+        "damage": 5,
+        "counters": 1,
+        "swings": 5,
+        "deflections": 3
+      }
+    },
+    {
+      "room": "solo",
+      "marks": 38,
+      "dexterity": 0,
+      "hz": 30,
+      "fit": "Bare",
+      "counter": 5,
+      "reach": 1.95,
+      "recovery": 460,
+      "onCue": [
+        7,
+        7,
+        7,
+        6,
+        6
+      ],
+      "eager": {
+        "damage": 6,
+        "counters": 1,
+        "swings": 6,
+        "deflections": 4
+      }
+    },
+    {
+      "room": "solo",
+      "marks": 38,
+      "dexterity": 0,
+      "hz": 30,
+      "fit": "Brass echo",
+      "counter": 6,
+      "reach": 1.95,
+      "recovery": 580,
+      "onCue": [
+        7,
+        7,
+        7,
+        7,
+        7
+      ],
+      "eager": {
+        "damage": 7,
+        "counters": 1,
+        "swings": 5,
+        "deflections": 3
+      }
+    },
+    {
+      "room": "solo",
+      "marks": 38,
+      "dexterity": 0,
+      "hz": 30,
+      "fit": "Reed wrap",
+      "counter": 4,
+      "reach": 2.25,
+      "recovery": 460,
+      "onCue": [
+        6,
+        6,
+        6,
+        5,
+        5
+      ],
+      "eager": {
+        "damage": 5,
+        "counters": 1,
+        "swings": 6,
+        "deflections": 4
+      }
+    },
+    {
+      "room": "solo",
+      "marks": 38,
+      "dexterity": 0,
+      "hz": 30,
+      "fit": "Clean echo study",
+      "counter": 6,
+      "reach": 1.95,
+      "recovery": 660,
+      "onCue": [
+        7,
+        7,
+        7,
+        7,
+        7
+      ],
+      "eager": {
+        "damage": 6,
+        "counters": 1,
+        "swings": 5,
+        "deflections": 3
+      }
+    },
+    {
+      "room": "solo",
+      "marks": 38,
+      "dexterity": 0,
+      "hz": 60,
+      "fit": "Bare",
+      "counter": 5,
+      "reach": 1.95,
+      "recovery": 460,
+      "onCue": [
+        7,
+        7,
+        7,
+        6,
+        6
+      ],
+      "eager": {
+        "damage": 6,
+        "counters": 1,
+        "swings": 6,
+        "deflections": 4
+      }
+    },
+    {
+      "room": "solo",
+      "marks": 38,
+      "dexterity": 0,
+      "hz": 60,
+      "fit": "Brass echo",
+      "counter": 6,
+      "reach": 1.95,
+      "recovery": 580,
+      "onCue": [
+        8,
+        7,
+        7,
+        7,
+        7
+      ],
+      "eager": {
+        "damage": 7,
+        "counters": 1,
+        "swings": 5,
+        "deflections": 3
+      }
+    },
+    {
+      "room": "solo",
+      "marks": 38,
+      "dexterity": 0,
+      "hz": 60,
+      "fit": "Reed wrap",
+      "counter": 4,
+      "reach": 2.25,
+      "recovery": 460,
+      "onCue": [
+        6,
+        6,
+        6,
+        5,
+        5
+      ],
+      "eager": {
+        "damage": 5,
+        "counters": 1,
+        "swings": 6,
+        "deflections": 4
+      }
+    },
+    {
+      "room": "solo",
+      "marks": 38,
+      "dexterity": 0,
+      "hz": 60,
+      "fit": "Clean echo study",
+      "counter": 6,
+      "reach": 1.95,
+      "recovery": 660,
+      "onCue": [
+        7,
+        7,
+        7,
+        7,
+        7
+      ],
+      "eager": {
+        "damage": 5,
+        "counters": 1,
+        "swings": 4,
+        "deflections": 3
+      }
+    },
+    {
+      "room": "solo",
+      "marks": 38,
+      "dexterity": 2,
+      "hz": 30,
+      "fit": "Bare",
+      "counter": 5,
+      "reach": 1.95,
+      "recovery": 414,
+      "onCue": [
+        7,
+        7,
+        7,
+        7,
+        6
+      ],
+      "eager": {
+        "damage": 7,
+        "counters": 1,
+        "swings": 7,
+        "deflections": 4
+      }
+    },
+    {
+      "room": "solo",
+      "marks": 38,
+      "dexterity": 2,
+      "hz": 30,
+      "fit": "Brass echo",
+      "counter": 6,
+      "reach": 1.95,
+      "recovery": 522,
+      "onCue": [
+        8,
+        8,
+        7,
+        7,
+        7
+      ],
+      "eager": {
+        "damage": 8,
+        "counters": 1,
+        "swings": 6,
+        "deflections": 3
+      }
+    },
+    {
+      "room": "solo",
+      "marks": 38,
+      "dexterity": 2,
+      "hz": 30,
+      "fit": "Reed wrap",
+      "counter": 4,
+      "reach": 2.25,
+      "recovery": 414,
+      "onCue": [
+        6,
+        6,
+        6,
+        6,
+        5
+      ],
+      "eager": {
+        "damage": 6,
+        "counters": 1,
+        "swings": 7,
+        "deflections": 4
+      }
+    },
+    {
+      "room": "solo",
+      "marks": 38,
+      "dexterity": 2,
+      "hz": 30,
+      "fit": "Clean echo study",
+      "counter": 6,
+      "reach": 1.95,
+      "recovery": 594,
+      "onCue": [
+        7,
+        7,
+        7,
+        7,
+        7
+      ],
+      "eager": {
+        "damage": 6,
+        "counters": 1,
+        "swings": 5,
+        "deflections": 3
+      }
+    },
+    {
+      "room": "solo",
+      "marks": 38,
+      "dexterity": 2,
+      "hz": 60,
+      "fit": "Bare",
+      "counter": 5,
+      "reach": 1.95,
+      "recovery": 414,
+      "onCue": [
+        7,
+        7,
+        7,
+        7,
+        6
+      ],
+      "eager": {
+        "damage": 7,
+        "counters": 1,
+        "swings": 7,
+        "deflections": 4
+      }
+    },
+    {
+      "room": "solo",
+      "marks": 38,
+      "dexterity": 2,
+      "hz": 60,
+      "fit": "Brass echo",
+      "counter": 6,
+      "reach": 1.95,
+      "recovery": 522,
+      "onCue": [
+        8,
+        7,
+        7,
+        7,
+        7
+      ],
+      "eager": {
+        "damage": 7,
+        "counters": 1,
+        "swings": 5,
+        "deflections": 3
+      }
+    },
+    {
+      "room": "solo",
+      "marks": 38,
+      "dexterity": 2,
+      "hz": 60,
+      "fit": "Reed wrap",
+      "counter": 4,
+      "reach": 2.25,
+      "recovery": 414,
+      "onCue": [
+        6,
+        6,
+        6,
+        6,
+        5
+      ],
+      "eager": {
+        "damage": 6,
+        "counters": 1,
+        "swings": 7,
+        "deflections": 4
+      }
+    },
+    {
+      "room": "solo",
+      "marks": 38,
+      "dexterity": 2,
+      "hz": 60,
+      "fit": "Clean echo study",
+      "counter": 6,
+      "reach": 1.95,
+      "recovery": 594,
+      "onCue": [
+        7,
+        7,
+        7,
+        7,
+        7
+      ],
+      "eager": {
+        "damage": 6,
+        "counters": 1,
+        "swings": 5,
+        "deflections": 3
+      }
+    },
+    {
+      "room": "shared",
+      "marks": 0,
+      "dexterity": 0,
+      "hz": 30,
+      "fit": "Bare",
+      "counter": 4,
+      "reach": 1.8,
+      "recovery": 460,
+      "onCue": [
+        6,
+        6,
+        6,
+        6,
+        5
+      ],
+      "eager": {
+        "damage": 6,
+        "counters": 1,
+        "swings": 7,
+        "deflections": 4
+      }
+    },
+    {
+      "room": "shared",
+      "marks": 0,
+      "dexterity": 0,
+      "hz": 30,
+      "fit": "Brass echo",
+      "counter": 5,
+      "reach": 1.8,
+      "recovery": 580,
+      "onCue": [
+        7,
+        6,
+        6,
+        6,
+        6
+      ],
+      "eager": {
+        "damage": 6,
+        "counters": 1,
+        "swings": 5,
+        "deflections": 3
+      }
+    },
+    {
+      "room": "shared",
+      "marks": 0,
+      "dexterity": 0,
+      "hz": 30,
+      "fit": "Reed wrap",
+      "counter": 3,
+      "reach": 2.1,
+      "recovery": 460,
+      "onCue": [
+        5,
+        5,
+        5,
+        5,
+        4
+      ],
+      "eager": {
+        "damage": 5,
+        "counters": 1,
+        "swings": 7,
+        "deflections": 4
+      }
+    },
+    {
+      "room": "shared",
+      "marks": 0,
+      "dexterity": 0,
+      "hz": 30,
+      "fit": "Clean echo study",
+      "counter": 5,
+      "reach": 1.8,
+      "recovery": 660,
+      "onCue": [
+        6,
+        6,
+        6,
+        6,
+        6
+      ],
+      "eager": {
+        "damage": 5,
+        "counters": 1,
+        "swings": 5,
+        "deflections": 3
+      }
+    },
+    {
+      "room": "shared",
+      "marks": 0,
+      "dexterity": 0,
+      "hz": 60,
+      "fit": "Bare",
+      "counter": 4,
+      "reach": 1.8,
+      "recovery": 460,
+      "onCue": [
+        6,
+        6,
+        6,
+        6,
+        5
+      ],
+      "eager": {
+        "damage": 6,
+        "counters": 1,
+        "swings": 7,
+        "deflections": 4
+      }
+    },
+    {
+      "room": "shared",
+      "marks": 0,
+      "dexterity": 0,
+      "hz": 60,
+      "fit": "Brass echo",
+      "counter": 5,
+      "reach": 1.8,
+      "recovery": 580,
+      "onCue": [
+        7,
+        7,
+        6,
+        6,
+        6
+      ],
+      "eager": {
+        "damage": 6,
+        "counters": 1,
+        "swings": 5,
+        "deflections": 3
+      }
+    },
+    {
+      "room": "shared",
+      "marks": 0,
+      "dexterity": 0,
+      "hz": 60,
+      "fit": "Reed wrap",
+      "counter": 3,
+      "reach": 2.1,
+      "recovery": 460,
+      "onCue": [
+        5,
+        5,
+        5,
+        5,
+        4
+      ],
+      "eager": {
+        "damage": 5,
+        "counters": 1,
+        "swings": 7,
+        "deflections": 4
+      }
+    },
+    {
+      "room": "shared",
+      "marks": 0,
+      "dexterity": 0,
+      "hz": 60,
+      "fit": "Clean echo study",
+      "counter": 5,
+      "reach": 1.8,
+      "recovery": 660,
+      "onCue": [
+        6,
+        6,
+        6,
+        6,
+        6
+      ],
+      "eager": {
+        "damage": 5,
+        "counters": 1,
+        "swings": 5,
+        "deflections": 3
+      }
+    },
+    {
+      "room": "shared",
+      "marks": 0,
+      "dexterity": 2,
+      "hz": 30,
+      "fit": "Bare",
+      "counter": 4,
+      "reach": 1.8,
+      "recovery": 414,
+      "onCue": [
+        6,
+        6,
+        6,
+        6,
+        5
+      ],
+      "eager": {
+        "damage": 6,
+        "counters": 1,
+        "swings": 7,
+        "deflections": 4
+      }
+    },
+    {
+      "room": "shared",
+      "marks": 0,
+      "dexterity": 2,
+      "hz": 30,
+      "fit": "Brass echo",
+      "counter": 5,
+      "reach": 1.8,
+      "recovery": 522,
+      "onCue": [
+        7,
+        7,
+        6,
+        6,
+        6
+      ],
+      "eager": {
+        "damage": 7,
+        "counters": 1,
+        "swings": 6,
+        "deflections": 3
+      }
+    },
+    {
+      "room": "shared",
+      "marks": 0,
+      "dexterity": 2,
+      "hz": 30,
+      "fit": "Reed wrap",
+      "counter": 3,
+      "reach": 2.1,
+      "recovery": 414,
+      "onCue": [
+        5,
+        5,
+        5,
+        5,
+        4
+      ],
+      "eager": {
+        "damage": 5,
+        "counters": 1,
+        "swings": 7,
+        "deflections": 4
+      }
+    },
+    {
+      "room": "shared",
+      "marks": 0,
+      "dexterity": 2,
+      "hz": 30,
+      "fit": "Clean echo study",
+      "counter": 5,
+      "reach": 1.8,
+      "recovery": 594,
+      "onCue": [
+        7,
+        6,
+        6,
+        6,
+        6
+      ],
+      "eager": {
+        "damage": 5,
+        "counters": 1,
+        "swings": 5,
+        "deflections": 3
+      }
+    },
+    {
+      "room": "shared",
+      "marks": 0,
+      "dexterity": 2,
+      "hz": 60,
+      "fit": "Bare",
+      "counter": 4,
+      "reach": 1.8,
+      "recovery": 414,
+      "onCue": [
+        7,
+        6,
+        6,
+        6,
+        6
+      ],
+      "eager": {
+        "damage": 6,
+        "counters": 1,
+        "swings": 7,
+        "deflections": 4
+      }
+    },
+    {
+      "room": "shared",
+      "marks": 0,
+      "dexterity": 2,
+      "hz": 60,
+      "fit": "Brass echo",
+      "counter": 5,
+      "reach": 1.8,
+      "recovery": 522,
+      "onCue": [
+        7,
+        7,
+        7,
+        6,
+        6
+      ],
+      "eager": {
+        "damage": 7,
+        "counters": 1,
+        "swings": 6,
+        "deflections": 3
+      }
+    },
+    {
+      "room": "shared",
+      "marks": 0,
+      "dexterity": 2,
+      "hz": 60,
+      "fit": "Reed wrap",
+      "counter": 3,
+      "reach": 2.1,
+      "recovery": 414,
+      "onCue": [
+        6,
+        5,
+        5,
+        5,
+        5
+      ],
+      "eager": {
+        "damage": 5,
+        "counters": 1,
+        "swings": 7,
+        "deflections": 4
+      }
+    },
+    {
+      "room": "shared",
+      "marks": 0,
+      "dexterity": 2,
+      "hz": 60,
+      "fit": "Clean echo study",
+      "counter": 5,
+      "reach": 1.8,
+      "recovery": 594,
+      "onCue": [
+        7,
+        6,
+        6,
+        6,
+        6
+      ],
+      "eager": {
+        "damage": 5,
+        "counters": 1,
+        "swings": 5,
+        "deflections": 3
+      }
+    },
+    {
+      "room": "shared",
+      "marks": 38,
+      "dexterity": 0,
+      "hz": 30,
+      "fit": "Bare",
+      "counter": 5,
+      "reach": 1.95,
+      "recovery": 460,
+      "onCue": [
+        7,
+        7,
+        7,
+        7,
+        6
+      ],
+      "eager": {
+        "damage": 7,
+        "counters": 1,
+        "swings": 7,
+        "deflections": 4
+      }
+    },
+    {
+      "room": "shared",
+      "marks": 38,
+      "dexterity": 0,
+      "hz": 30,
+      "fit": "Brass echo",
+      "counter": 6,
+      "reach": 1.95,
+      "recovery": 580,
+      "onCue": [
+        8,
+        7,
+        7,
+        7,
+        7
+      ],
+      "eager": {
+        "damage": 7,
+        "counters": 1,
+        "swings": 5,
+        "deflections": 3
+      }
+    },
+    {
+      "room": "shared",
+      "marks": 38,
+      "dexterity": 0,
+      "hz": 30,
+      "fit": "Reed wrap",
+      "counter": 4,
+      "reach": 2.25,
+      "recovery": 460,
+      "onCue": [
+        6,
+        6,
+        6,
+        6,
+        5
+      ],
+      "eager": {
+        "damage": 6,
+        "counters": 1,
+        "swings": 7,
+        "deflections": 4
+      }
+    },
+    {
+      "room": "shared",
+      "marks": 38,
+      "dexterity": 0,
+      "hz": 30,
+      "fit": "Clean echo study",
+      "counter": 6,
+      "reach": 1.95,
+      "recovery": 660,
+      "onCue": [
+        7,
+        7,
+        7,
+        7,
+        7
+      ],
+      "eager": {
+        "damage": 6,
+        "counters": 1,
+        "swings": 5,
+        "deflections": 3
+      }
+    },
+    {
+      "room": "shared",
+      "marks": 38,
+      "dexterity": 0,
+      "hz": 60,
+      "fit": "Bare",
+      "counter": 5,
+      "reach": 1.95,
+      "recovery": 460,
+      "onCue": [
+        7,
+        7,
+        7,
+        7,
+        6
+      ],
+      "eager": {
+        "damage": 7,
+        "counters": 1,
+        "swings": 7,
+        "deflections": 4
+      }
+    },
+    {
+      "room": "shared",
+      "marks": 38,
+      "dexterity": 0,
+      "hz": 60,
+      "fit": "Brass echo",
+      "counter": 6,
+      "reach": 1.95,
+      "recovery": 580,
+      "onCue": [
+        8,
+        8,
+        7,
+        7,
+        7
+      ],
+      "eager": {
+        "damage": 7,
+        "counters": 1,
+        "swings": 5,
+        "deflections": 3
+      }
+    },
+    {
+      "room": "shared",
+      "marks": 38,
+      "dexterity": 0,
+      "hz": 60,
+      "fit": "Reed wrap",
+      "counter": 4,
+      "reach": 2.25,
+      "recovery": 460,
+      "onCue": [
+        6,
+        6,
+        6,
+        6,
+        5
+      ],
+      "eager": {
+        "damage": 6,
+        "counters": 1,
+        "swings": 7,
+        "deflections": 4
+      }
+    },
+    {
+      "room": "shared",
+      "marks": 38,
+      "dexterity": 0,
+      "hz": 60,
+      "fit": "Clean echo study",
+      "counter": 6,
+      "reach": 1.95,
+      "recovery": 660,
+      "onCue": [
+        7,
+        7,
+        7,
+        7,
+        7
+      ],
+      "eager": {
+        "damage": 6,
+        "counters": 1,
+        "swings": 5,
+        "deflections": 3
+      }
+    },
+    {
+      "room": "shared",
+      "marks": 38,
+      "dexterity": 2,
+      "hz": 30,
+      "fit": "Bare",
+      "counter": 5,
+      "reach": 1.95,
+      "recovery": 414,
+      "onCue": [
+        7,
+        7,
+        7,
+        7,
+        6
+      ],
+      "eager": {
+        "damage": 7,
+        "counters": 1,
+        "swings": 7,
+        "deflections": 4
+      }
+    },
+    {
+      "room": "shared",
+      "marks": 38,
+      "dexterity": 2,
+      "hz": 30,
+      "fit": "Brass echo",
+      "counter": 6,
+      "reach": 1.95,
+      "recovery": 522,
+      "onCue": [
+        8,
+        8,
+        7,
+        7,
+        7
+      ],
+      "eager": {
+        "damage": 8,
+        "counters": 1,
+        "swings": 6,
+        "deflections": 3
+      }
+    },
+    {
+      "room": "shared",
+      "marks": 38,
+      "dexterity": 2,
+      "hz": 30,
+      "fit": "Reed wrap",
+      "counter": 4,
+      "reach": 2.25,
+      "recovery": 414,
+      "onCue": [
+        6,
+        6,
+        6,
+        6,
+        5
+      ],
+      "eager": {
+        "damage": 6,
+        "counters": 1,
+        "swings": 7,
+        "deflections": 4
+      }
+    },
+    {
+      "room": "shared",
+      "marks": 38,
+      "dexterity": 2,
+      "hz": 30,
+      "fit": "Clean echo study",
+      "counter": 6,
+      "reach": 1.95,
+      "recovery": 594,
+      "onCue": [
+        8,
+        7,
+        7,
+        7,
+        7
+      ],
+      "eager": {
+        "damage": 6,
+        "counters": 1,
+        "swings": 5,
+        "deflections": 3
+      }
+    },
+    {
+      "room": "shared",
+      "marks": 38,
+      "dexterity": 2,
+      "hz": 60,
+      "fit": "Bare",
+      "counter": 5,
+      "reach": 1.95,
+      "recovery": 414,
+      "onCue": [
+        8,
+        7,
+        7,
+        7,
+        7
+      ],
+      "eager": {
+        "damage": 7,
+        "counters": 1,
+        "swings": 7,
+        "deflections": 4
+      }
+    },
+    {
+      "room": "shared",
+      "marks": 38,
+      "dexterity": 2,
+      "hz": 60,
+      "fit": "Brass echo",
+      "counter": 6,
+      "reach": 1.95,
+      "recovery": 522,
+      "onCue": [
+        8,
+        8,
+        8,
+        7,
+        7
+      ],
+      "eager": {
+        "damage": 8,
+        "counters": 1,
+        "swings": 6,
+        "deflections": 3
+      }
+    },
+    {
+      "room": "shared",
+      "marks": 38,
+      "dexterity": 2,
+      "hz": 60,
+      "fit": "Reed wrap",
+      "counter": 4,
+      "reach": 2.25,
+      "recovery": 414,
+      "onCue": [
+        7,
+        6,
+        6,
+        6,
+        6
+      ],
+      "eager": {
+        "damage": 6,
+        "counters": 1,
+        "swings": 7,
+        "deflections": 4
+      }
+    },
+    {
+      "room": "shared",
+      "marks": 38,
+      "dexterity": 2,
+      "hz": 60,
+      "fit": "Clean echo study",
+      "counter": 6,
+      "reach": 1.95,
+      "recovery": 594,
+      "onCue": [
+        8,
+        7,
+        7,
+        7,
+        7
+      ],
+      "eager": {
+        "damage": 6,
+        "counters": 1,
+        "swings": 5,
+        "deflections": 3
+      }
+    }
+  ]
+}

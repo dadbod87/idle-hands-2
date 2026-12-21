@@ -16,6 +16,7 @@ export function renderPlaces(body: HTMLElement, options: {
  lowerProgress?:LowerProgress;
  focusDestination?:string;
  favoriteOwner?:string;
+ coastalTrip?:HTMLElement;
 }):PlacesRefresh {
  if(isLowerRoom(options.room)){
   const chart=lowerPumpworksMap(options.room,options.position,options.stops,options.lowerProgress??null,options.walk);
@@ -24,7 +25,7 @@ export function renderPlaces(body: HTMLElement, options: {
   return (_peers,progress)=>{if(progress)chart.updateProgress(progress);};
  }
  const view = placesView(options.room, options.stops, options.state, options.goal, options.now, options.neighborhood);
- const regionalRoom=options.room==='mossbank'||options.room==='hidden-valley'?options.room:null;
+ const regionalRoom=options.room==='quay'||options.room==='mossbank'||options.room==='hidden-valley'?options.room:null;
  if(!regionalRoom){
   const intro = document.createElement('p');
   intro.className = 'places-intro';
@@ -66,6 +67,9 @@ export function renderPlaces(body: HTMLElement, options: {
   appendStops(primary, view.primary);
   browse.append(heading, primary);
  }
+ const trip=options.coastalTrip;
+ const berth=document.createElement('div');
+ if(trip){berth.append(trip);browse.append(berth)}
  const map = options.room==='square'?townMap(options.position,options.stops,options.walk,options.peers,options.wave):undefined;
  if (map) browse.append(map.element);
  for (const group of view.groups) {
@@ -130,12 +134,17 @@ export function renderPlaces(body: HTMLElement, options: {
   results.hidden = !query;
   results.replaceChildren();
   if (!query) {
+   if(trip)berth.append(trip);
    status.textContent = '';
    return;
   }
   const terms = query.split(/\s+/);
   const matches = searchable.filter(({name}) => terms.every(term => name.includes(term)));
-  status.textContent = matches.length === 0 ? 'No matching places here.' : matches.length === 1 ? '1 place found' : matches.length + ' places found';
+  const keywords='bellwether quay coast tide survey '+(trip?.hasAttribute('data-quay-road')?'marks beach iona lamp signal':'chart');
+  const coast=trip&&terms.every(term=>keywords.includes(term));
+  const count=matches.length+Number(!!coast);
+  status.textContent = count === 0 ? 'No matching places here.' : count === 1 ? '1 place found' : count + ' places found';
+  if(coast)results.append(trip);
   appendStops(results, matches.map(({stop}) => stop));
  });
  body.insertBefore(label, browse);

@@ -1,0 +1,122 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ledgerwick to Brackenford • Isolated route study</title>
+<style>
+body{background:#132f32;color:#fff3cd;margin:0 auto;max-width:1000px;font:18px Georgia;text-align:center}h1{font-size:clamp(26px,5vw,44px);margin:.6em}canvas{width:100%;height:clamp(220px,50vh,390px);display:block;background:#50684e}button{background:#ffe0a2;color:#173833;border:2px solid #4a3226;padding:13px 20px;min-height:48px;border-radius:8px;font:bold 17px Georgia;touch-action:none;user-select:none}nav{display:flex;gap:7px;justify-content:center;margin:12px}p{margin:12px}small{font:14px system-ui;color:#dfc49a}
+</style>
+<p>Idle Hands 2 · Isolated wilderness study</p><h1 id="place">Ledgerwick</h1>
+<canvas aria-label="A continuous road to Brackenford"></canvas>
+<p id="story">Hold an arrow key or a direction below. Walk east to Brackenford.</p>
+<nav><button id="west">← West</button><button id="speed">Walk ×1</button><button id="east">East →</button></nav>
+<small id="metrics"></small>
+<script type="module">
+import {side,end,region,vergeTrees,vergeColor,TerrainWindow} from './window.mjs';
+const field=document.querySelector('canvas'),c=field.getContext('2d'),cache=new TerrainWindow(),seen=new Set();
+const label=document.querySelector('#place'),stats=document.querySelector('#metrics'),story=document.querySelector('#story');
+const step=22;
+window.routeStats={waits:0,peak:0,released:0,regions:0};
+let x=0,dir=0,rate=5,last=0,paused=false;
+const release=t=>{t.width=t.height=0};
+addEventListener('pagehide',()=>{cache.clear(release);dir=0;last=0;});
+// Optional latency and one interrupted orchard request for offline testing.
+const options=new URLSearchParams(location.search);
+const slow=options.has('slow');
+if(options.has('tight'))cache.budget=4;
+let interrupted=false;
+function load(key,signal){
+ if(!slow||key<=0)return paint(key);
+ return new Promise((resolve,reject)=>{
+  const timer=setTimeout(()=>{
+   if(key===1&&!interrupted){interrupted=true;reject(Error('Toll road closed'));return;}
+   resolve(paint(key));
+  },650);
+  signal.addEventListener('abort',()=>{clearTimeout(timer);reject(signal.reason);},{once:true});
+ });
+}
+function paint(key){
+ const tile=document.createElement('canvas');tile.width=side*step;tile.height=360;
+ const g=tile.getContext('2d'),start=key*side;
+ const grass=g.createLinearGradient(0,0,tile.width,0);
+ for(let i=0;i<=side;i++)grass.addColorStop(i/side,'rgb('+vergeColor(start+i).join(',')+')');
+ g.fillStyle=grass;g.fillRect(0,0,tile.width,360);
+ const oval=(x,y,w,h,color)=>{g.beginPath();g.ellipse(x,y,w,h,0,0,Math.PI*2);g.fillStyle=color;g.fill()};
+ const road=x=>180+18*Math.sin((x/step+start)/7);
+ for(let i=0;i<tile.width;i++){
+  const y=road(i);
+  for(const [d,color] of [[44,'#45574138'],[39,'#8b7252'],[35,'#ddbe83'],[27,'#d4ae74']]){
+   g.fillStyle=color;g.fillRect(i,y-d,1,d*2);
+  }
+ }
+ let seed=(key+7)*997;
+ const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+ for(let i=0;i<130;i++){
+  const u=8+random()*(tile.width-16),v=road(u)+(i%2?1:-1)*(47+random()*70);
+  oval(u,v,6,2,'#35463548');
+  oval(u-1,v-2,2,3,i%9?'#acb767':'#fff2bc');
+  oval(u,road(u)+random()*60-30,random()*5,2,i%3?'#96764e44':'#ffdfa264');
+ }
+ for(const tree of vergeTrees(start*step,(start+side)*step)){
+  const zone=region(tree.x/step);
+  g.save();g.translate(tree.x-start*step,tree.y);g.scale(tree.size,tree.size);
+  oval(8,4,29,8,'#19353552');
+  g.fillStyle='#343533';g.fillRect(-6,-35,12,38);
+  g.fillStyle='#936045';g.fillRect(-4,-33,5,34);
+  if(zone==='Inkwood'){
+   for(let j=0;j<3;j++){
+    const w=29-j*5,y=-9-j*19;
+    for(const [dy,color] of [[0,'#1c3938'],[-5,'#285049'],[-12,'#427164']]){
+     g.fillStyle=color;g.beginPath();g.moveTo(0,y-37);
+     g.lineTo(-w-dy*.6,y+dy);g.lineTo(0,y+dy-4);g.lineTo(w+dy*.6,y+dy);g.fill();
+    }
+   }
+  }else{
+   for(const [x,y,r] of [[0,-53,23],[-14,-35,19],[13,-37,18],[0,-32,19]]){
+    oval(x,y,r,r,'#273f37');oval(x,y-1,r-2,r-2,'#426642');
+    oval(x-2,y-5,r-5,r-8,'#648345');oval(x-6,y-8,6,3,'#9caa57');
+    if(zone==='Pear orchards'){
+     oval(x+5,y-1,4,5,'#875032');oval(x+5,y-3,3,5,'#ffc65e');oval(x+3,y-8,3,1,'#314e34');
+    }
+   }
+  }
+  g.restore();
+ }
+ return tile;
+}
+function frame(now){
+ const dt=Math.min(.05,(now-last)/1000);last=now;
+ const width=Math.min(1000,field.clientWidth);
+ if(field.width!==width||field.height!==360){field.width=width;field.height=360}
+ const pad=navigator.getGamepads?.()?.[0];
+ const stick=pad?.axes[0]??0;
+ const steering=pad?.buttons[15]?.pressed?1:pad?.buttons[14]?.pressed?-1:Math.abs(stick)>.2?stick:0;
+ const v=(dir||steering)*rate,to=Math.max(0,Math.min(end,x+dt*v));
+ const ready=cache.update(to,v,width/(2*step),now,load,release);
+ Object.assign(window.routeStats,{pending:cache.pending.size,failures:cache.failures,canceled:cache.canceled});
+ if(ready)x=to;
+ else if(seen.size)window.routeStats.waits++;
+ window.routeStats.reserved=cache.peakReserved;window.routeStats.peak=cache.peak;window.routeStats.released=cache.releases;
+ const zone=region(x);
+ if(!ready){story.textContent=cache.retryAt.size?'The road crew misplaced a hill. Retrying… You can turn back.':'Surveying the road… You can turn back.';paused=true}
+ else if(paused||label.textContent!==zone||!seen.size){
+  label.textContent=zone;seen.add(zone);window.routeStats.regions=seen.size;paused=false;
+  story.textContent=zone==='Toll fort'?'The toll collector has gone underground. Literally.':zone==='Brackenford'?'Brackenford discovered. The return road is open.':'Hold ← or → to travel. East leads to Brackenford.';
+ }
+ for(const [k,cell] of cache.cells){
+  const left=Math.round(width/2+(k*side-x)*step);
+  if(left<width&&left+cell.value.width>0)c.drawImage(cell.value,left,0);
+ }
+ c.save();c.translate(width/2,180+18*Math.sin(x/7));c.fillStyle='#453a2f70';c.beginPath();c.ellipse(0,9,16,6,0,0,7);c.fill();
+ for(const s of [-1,1]){c.fillStyle='#3b3031';c.fillRect(s*6-3,0,7,9+s*Math.sin(x*5)*3)}
+ c.fillStyle='#2c524f';c.fillRect(-10,-20,20,23);c.beginPath();c.arc(0,-26,11,0,7);c.fillStyle='#d79863';c.fill();c.fillStyle='#223d38';c.fillRect(-14,-35,28,8);c.fillRect(-8,-42,16,8);c.restore();
+ stats.textContent=Math.floor(x)+' / 900 tiles · '+seen.size+' regions · '+cache.cells.size+' loaded · '+cache.releases+' released';
+ requestAnimationFrame(frame);
+}
+for(const [id,d] of [['west',-1],['east',1]]){
+ const b=document.querySelector('#'+id);
+ b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);dir=d};
+ b.onlostpointercapture=()=>dir=0;
+}
+window.onkeydown=e=>{if(e.key==='ArrowRight')dir=1;if(e.key==='ArrowLeft')dir=-1};
+window.onkeyup=e=>{if(e.key.startsWith('Arrow'))dir=0};window.onblur=()=>dir=0;
+document.querySelector('#speed').onclick=e=>{rate=rate===5?15:5;e.target.textContent=rate===5?'Walk ×1':'Ride ×3'};
+requestAnimationFrame(frame);
+</script></html>

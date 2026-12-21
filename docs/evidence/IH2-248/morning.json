@@ -1,0 +1,183 @@
+{
+  "timezone": "America/Los_Angeles",
+  "method": "Focused Node regression batches and tools/briar/timing.mjs. Ten simulated clients, 0\u2013180 ms view delay, live wall time. Elapsed in seconds, maxGap in ms. Self-contained checks skip database cases. Canceled indicates deliberate pauses.",
+  "total": {
+    "elapsed": 7072,
+    "ticks": 139135,
+    "wins": 12774,
+    "receipts": 12774,
+    "expired": 0,
+    "canceled": 362,
+    "maxGap": 70
+  },
+  "windows": [
+    {
+      "start": "2026-12-13T06:23",
+      "commit": "604553fb",
+      "attempt": 1,
+      "pass": 67,
+      "fail": 0,
+      "skipped": 1,
+      "elapsed": 889,
+      "ticks": 17486,
+      "maxGap": 56,
+      "cleared": {
+        "bear": 407,
+        "appeal": 402,
+        "final": 399,
+        "moss": 397
+      },
+      "wins": 1605,
+      "receipts": 1605,
+      "expired": 0,
+      "canceled": 46
+    },
+    {
+      "start": "2026-12-13T06:38",
+      "commit": "604553fb",
+      "attempt": 1,
+      "pass": 67,
+      "fail": 0,
+      "skipped": 1,
+      "elapsed": 888,
+      "ticks": 17471,
+      "maxGap": 61,
+      "cleared": {
+        "bear": 407,
+        "appeal": 402,
+        "final": 399,
+        "moss": 397
+      },
+      "wins": 1605,
+      "receipts": 1605,
+      "expired": 0,
+      "canceled": 46
+    },
+    {
+      "start": "2026-12-13T06:53",
+      "commit": "604553fb",
+      "attempt": 1,
+      "pass": 67,
+      "fail": 0,
+      "skipped": 1,
+      "elapsed": 889,
+      "ticks": 17488,
+      "maxGap": 58,
+      "cleared": {
+        "bear": 407,
+        "appeal": 402,
+        "final": 399,
+        "moss": 397
+      },
+      "wins": 1605,
+      "receipts": 1605,
+      "expired": 0,
+      "canceled": 46
+    },
+    {
+      "start": "2026-12-13T07:08",
+      "commit": "604553fb",
+      "attempt": 1,
+      "pass": 67,
+      "fail": 0,
+      "skipped": 1,
+      "elapsed": 888,
+      "ticks": 17473,
+      "maxGap": 64,
+      "cleared": {
+        "bear": 407,
+        "appeal": 402,
+        "final": 399,
+        "moss": 397
+      },
+      "wins": 1605,
+      "receipts": 1605,
+      "expired": 0,
+      "canceled": 46
+    },
+    {
+      "start": "2026-12-13T07:23",
+      "commit": "604553fb",
+      "attempt": 1,
+      "pass": 67,
+      "fail": 0,
+      "skipped": 1,
+      "elapsed": 888,
+      "ticks": 17480,
+      "maxGap": 70,
+      "cleared": {
+        "bear": 407,
+        "appeal": 402,
+        "final": 397,
+        "moss": 397
+      },
+      "wins": 1603,
+      "receipts": 1603,
+      "expired": 0,
+      "canceled": 46
+    },
+    {
+      "start": "2026-12-13T07:38",
+      "commit": "06928a40",
+      "attempt": 1,
+      "pass": 87,
+      "fail": 0,
+      "skipped": 1,
+      "elapsed": 888,
+      "ticks": 17484,
+      "maxGap": 56,
+      "cleared": {
+        "bear": 405,
+        "appeal": 402,
+        "final": 399,
+        "moss": 397
+      },
+      "wins": 1603,
+      "receipts": 1603,
+      "expired": 0,
+      "canceled": 46
+    },
+    {
+      "start": "2026-12-13T07:53",
+      "commit": "06928a40",
+      "attempt": 1,
+      "pass": 87,
+      "fail": 0,
+      "skipped": 1,
+      "elapsed": 888,
+      "ticks": 17467,
+      "maxGap": 58,
+      "cleared": {
+        "bear": 405,
+        "appeal": 401,
+        "final": 399,
+        "moss": 397
+      },
+      "wins": 1602,
+      "receipts": 1602,
+      "expired": 0,
+      "canceled": 46
+    },
+    {
+      "start": "2026-12-13T08:08",
+      "commit": "d9a9b452",
+      "attempt": 1,
+      "pass": 87,
+      "fail": 0,
+      "skipped": 1,
+      "elapsed": 854,
+      "ticks": 16786,
+      "maxGap": 53,
+      "cleared": {
+        "bear": 391,
+        "appeal": 387,
+        "final": 387,
+        "moss": 381
+      },
+      "wins": 1546,
+      "receipts": 1546,
+      "expired": 0,
+      "canceled": 40
+    }
+  ]
+}

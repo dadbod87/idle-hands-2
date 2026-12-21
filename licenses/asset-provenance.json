@@ -3,6 +3,216 @@
   "selected_direction": "original illustrated company town",
   "original": [
     {
+      "id": "quay-answer",
+      "path": "public/art/quay/answer.svg",
+      "sha256": "8a5844a7e18c97c7de58a06fc7e4660a0af7d2966e2679ad9cdc8de6116e1649",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/quay/answer.svg",
+      "date": "2026-12-21",
+      "modifications": "Floating brass bell and amber lens."
+    },
+    {
+      "id": "quay-bollard",
+      "path": "public/art/quay/bollard.svg",
+      "sha256": "a941736bd3a4b41e6970890f707e7cf165986482259e69c4f3ff36342315156b",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/quay/bollard.svg",
+      "date": "2026-12-21",
+      "modifications": "Green band on the old mooring."
+    },
+    {
+      "id": "quay-citation",
+      "path": "public/art/quay/citation.svg",
+      "sha256": "1c3413e6007d940e041454cef709fe74801f8de315edd2310440bbe7338ba4d4",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/quay/citation.svg",
+      "date": "2026-12-21",
+      "modifications": "Sandwich service medal with five stars and a pair of seaweed ribbons."
+    },
+    {
+      "id": "quay-flood",
+      "path": "public/art/quay/flood.svg",
+      "sha256": "b8cbf7df80cdd0eb0180eb9d28904856f22bde569f0462fd98015af0e967d1e7",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/quay/flood.svg",
+      "date": "2026-12-21",
+      "modifications": "High-water line on the seawall."
+    },
+    {
+      "id": "quay-iona",
+      "path": "public/art/quay/iona.svg",
+      "sha256": "02b6d3ab53e2bb0adddbdcb7dc77d683c2f0f80399fbb97451348c990cea0dc3",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/quay/iona.svg",
+      "date": "2026-12-21",
+      "modifications": "Iona, keeper of the shore light."
+    },
+    {
+      "id": "quay-lantern-print",
+      "path": "public/art/quay/lantern-print.svg",
+      "sha256": "589a1fe15a6e067276107304856658c8f264b9959f9925b4056849ef327b00ee",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/quay/lantern-print.svg",
+      "date": "2026-12-21",
+      "modifications": "Three bells at dusk, a linocut of Iona\u2019s lamp overlooking the bay."
+    },
+    {
+      "id": "quay-lunch",
+      "path": "public/art/quay/lunch.svg",
+      "sha256": "7825825f512c7619333b5817783f4f465012251deef113f41e53103de2540c89",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/quay/lunch.svg",
+      "date": "2026-12-21",
+      "modifications": "A floating tomato sandwich in a paper wrapper."
+    },
+    {
+      "id": "quay-paddler",
+      "path": "public/art/quay/paddler.svg",
+      "sha256": "0491335666b255ceccf702de799fb649b3d9a325f3ad81f405841236d43ee08e",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/quay/paddler.svg",
+      "date": "2026-12-21",
+      "modifications": "The Secretary of Seals on lunch duty."
+    },
+    {
+      "id": "quay-pool",
+      "path": "public/art/quay/pool.svg",
+      "sha256": "4105ee3d564a4271efbb9d400b701fa5af1ef6f04df8162ee31b92e86eda632b",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/quay/pool.svg",
+      "date": "2026-12-21",
+      "modifications": "Shallow pools edged with wrack and skipping foam."
+    },
+    {
+      "id": "quay-reef",
+      "path": "public/art/quay/reef.svg",
+      "sha256": "a86118bc4f4180c57df152a784ed4bbeca2a08b929900c66e48cf4fd77c96844",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/quay/reef.svg",
+      "date": "2026-12-21",
+      "modifications": "Wet basalt with limpets and a fringe of seaweed."
+    },
+    {
+      "id": "quay-secretary",
+      "path": "public/art/quay/secretary.svg",
+      "sha256": "04cd55e30377cf939bfbd2720f431c95a8392a233014ed1d6478828da7facab1",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/quay/secretary.svg",
+      "date": "2026-12-21",
+      "modifications": "The Secretary of Seals with Iona\u2019s missing sandwich."
+    },
+    {
+      "id": "quay-shed",
+      "path": "public/art/quay/shed.svg",
+      "sha256": "7231507c84d2e43d96dd3b0765653c70af4968bcee591bfa0995726e33d9b1dc",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/quay/shed.svg",
+      "date": "2026-12-21",
+      "modifications": "Iona\u2019s lamp shop, with drying rope and a shuttered signal."
+    },
+    {
+      "id": "quay-strand",
+      "path": "public/art/quay/strand.svg",
+      "sha256": "8b868c0dd1bad8872a2d5feb793c817e0c2b0453d2b4c9a91972e57f47acf90e",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/quay/strand.svg",
+      "date": "2026-12-21",
+      "modifications": "Bellwether Quay, the tide steps and the old lamp walk."
+    },
+    {
+      "id": "quay-waypost",
+      "path": "public/art/quay/waypost.svg",
+      "sha256": "e5d3a1abc0c37ac0b574146730bb918f1ca2853e31ce34c7a77fedf5e49b7117",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/quay/waypost.svg",
+      "date": "2026-12-21",
+      "modifications": "Coast road marker and striped signal pennant."
+    },
+    {
+      "id": "square-garden-stake-forked",
+      "path": "public/art/square/garden-stake-forked.svg",
+      "sha256": "0f88015473c57c27143d57960a07279d2eb4263d2e95c71444634a28f91efa0c",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/square/garden-stake-forked.svg",
+      "date": "2026-12-14",
+      "modifications": "Illustrated square waymarker with leaves and ribbon."
+    },
+    {
+      "id": "square-pine-crooked-available",
+      "path": "public/art/square/pine-crooked-available.svg",
+      "sha256": "ad234077059c236e8910e0a76af5b92bea84def678208b753a6b7dce4022e8a8",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/square/pine-crooked-available.svg",
+      "date": "2026-12-14",
+      "modifications": "Illustrated square variant with layered boughs, bark and fallen wood."
+    },
+    {
+      "id": "square-pine-crooked-exhausted",
+      "path": "public/art/square/pine-crooked-exhausted.svg",
+      "sha256": "847403e992a05b4ec38ffd6fad567f5234f58e7b031be4af2921f7fab7f93dbf",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/square/pine-crooked-exhausted.svg",
+      "date": "2026-12-14",
+      "modifications": "Illustrated square variant with layered boughs, bark and fallen wood."
+    },
+    {
+      "id": "square-pine-forked-available",
+      "path": "public/art/square/pine-forked-available.svg",
+      "sha256": "ac39ee8426bf44206b907260ed3de8e38ae6da0fca16a451d9b3e4453737deba",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/square/pine-forked-available.svg",
+      "date": "2026-12-14",
+      "modifications": "Illustrated square variant with layered boughs, bark and fallen wood."
+    },
+    {
+      "id": "square-pine-forked-exhausted",
+      "path": "public/art/square/pine-forked-exhausted.svg",
+      "sha256": "a973b58806fb8b0788d22ff24fb5db382819b7655edc328169bc49856958343b",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/square/pine-forked-exhausted.svg",
+      "date": "2026-12-14",
+      "modifications": "Illustrated square variant with layered boughs, bark and fallen wood."
+    },
+    {
+      "id": "square-pine-sheltered-available",
+      "path": "public/art/square/pine-sheltered-available.svg",
+      "sha256": "77e8b53d9e8f4959a9037f7b69e297f4cbeb8abdfe36231300d7f69ef044e26c",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/square/pine-sheltered-available.svg",
+      "date": "2026-12-14",
+      "modifications": "Illustrated square variant with layered boughs, bark and fallen wood."
+    },
+    {
+      "id": "square-pine-sheltered-exhausted",
+      "path": "public/art/square/pine-sheltered-exhausted.svg",
+      "sha256": "e00132751a83e93f76a464a61205528c62926249245a421198676bf5d833b30f",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/square/pine-sheltered-exhausted.svg",
+      "date": "2026-12-14",
+      "modifications": "Illustrated square variant with layered boughs, bark and fallen wood."
+    },
+    {
       "id": "night-shift-lantern",
       "path": "public/art/pumpworks/night-shift-lantern.svg",
       "sha256": "f42214c5fa58502bf007add4e6542691beef916d7a77d6260d6429fb7b5ff413",
@@ -385,7 +595,7 @@
     {
       "id": "pumpworks-dry-forge",
       "path": "public/art/pumpworks/dry-forge.svg",
-      "sha256": "75cc5d4398c97551e515687564b5f4bac4b8687cd6c8227bb03f3f9aada9c8e7",
+      "sha256": "3447a933dbc1713c536c0fb5feb94903eff2699b75310db63c1d9548c099eb3f",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "public/art/pumpworks/dry-forge.svg",
@@ -525,7 +735,7 @@
     {
       "id": "pumpworks-practice-bell",
       "path": "public/art/pumpworks/practice-bell.svg",
-      "sha256": "2facc3a0a9b48800c31782557fcd42ccace522bd3d82a638bcae21b27ed04667",
+      "sha256": "331f5c7c6c8e8adcd5129cdf567c99c5342d91c472b47db392516942e5146862",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "public/art/pumpworks/practice-bell.svg",
@@ -541,6 +751,126 @@
       "source": "public/art/pumpworks/field-seal.svg",
       "date": "2026-11-25",
       "modifications": "Hand-authored vector illustration for the earned workshop display. No imported media."
+    },
+    {
+      "id": "rug-hearth",
+      "path": "public/art/interiors/rug-hearth.svg",
+      "sha256": "af598317a9b8069d32db88a27ff1ec615ef8da93fd3e5a21c8084a14ea9e3001",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-workshop.mjs",
+      "date": "2026-12-13",
+      "modifications": "Workshop weave for the floor and Journal. No imported media."
+    },
+    {
+      "id": "rug-marigold",
+      "path": "public/art/interiors/rug-marigold.svg",
+      "sha256": "fff505a3805bf00043849c64334c5a4d5d5f315c34d4f65332839e4ea703647d",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-workshop.mjs",
+      "date": "2026-12-13",
+      "modifications": "Workshop weave for the floor and Journal. No imported media."
+    },
+    {
+      "id": "rug-sluice",
+      "path": "public/art/interiors/rug-sluice.svg",
+      "sha256": "9adb328a57e4c2bd864624528ba6f7e31f7553dfb7115db2cc7d1692ea15e18a",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-workshop.mjs",
+      "date": "2026-12-13",
+      "modifications": "Workshop weave for the floor and Journal. No imported media."
+    },
+    {
+      "id": "rug-laundry",
+      "path": "public/art/interiors/rug-laundry.svg",
+      "sha256": "cf8cad129a00289d90bd0b378753fbf7c189b1cade3793d666a9659954d45b83",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-workshop.mjs",
+      "date": "2026-12-13",
+      "modifications": "Workshop weave for the floor and Journal. No imported media."
+    },
+    {
+      "id": "rug-shuttle",
+      "path": "public/art/interiors/rug-shuttle.svg",
+      "sha256": "c9c6ba2c034cfaea838d31480c6ce2da27b3ff3ce9dd364ec06f06e8b0fdf953",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-workshop.mjs",
+      "date": "2026-12-15",
+      "modifications": "Nell’s original pattern for the loom, Journal and workshop. No imported media."
+    },
+    {
+      "id": "rug-orchard",
+      "path": "public/art/interiors/rug-orchard.svg",
+      "sha256": "04e64167847f272c8c7567e9f8d2afe526293f2b1862be988c7e384c75c52be4",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-workshop.mjs",
+      "date": "2026-12-15",
+      "modifications": "Nell’s original pattern for the loom, Journal and workshop. No imported media."
+    },
+    {
+      "id": "rug-burrow",
+      "path": "public/art/interiors/rug-burrow.svg",
+      "sha256": "e30343ce635b1b58c95b834f2d4ede5c9eebe94d283b5abb8f980267849324b2",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-workshop.mjs",
+      "date": "2026-12-15",
+      "modifications": "Nell’s original pattern for the loom, Journal and workshop. No imported media."
+    },
+    {
+      "id": "rug-appeal",
+      "path": "public/art/interiors/rug-appeal.svg",
+      "sha256": "b73aa172008036b00ab4d15f6079c6586c706c7890552c8197dd868bf6588d3b",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-workshop.mjs",
+      "date": "2026-12-15",
+      "modifications": "Nell’s original pattern for Double entry, Journal and workshop. No imported media."
+    },
+    {
+      "id": "joinery-room",
+      "path": "public/art/interiors/joinery-room.svg",
+      "sha256": "91d1379d446eb74f9e9ed8805f955e9e27f9df7d52b0716980d29f179c9bbe57",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-workshop.mjs",
+      "date": "2026-12-13",
+      "modifications": "Original workshop scenery for the existing tile grid. No imported media."
+    },
+    {
+      "id": "joinery-bench",
+      "path": "public/art/interiors/joinery-bench.svg",
+      "sha256": "a5a7f518bf026e78393307796cb2a9e3c7a14bdebc842fe9c1dc49dd49bde7d2",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-workshop.mjs",
+      "date": "2026-12-13",
+      "modifications": "Original workshop scenery for the existing tile grid. No imported media."
+    },
+    {
+      "id": "joinery-crates",
+      "path": "public/art/interiors/joinery-crates.svg",
+      "sha256": "d51a144eaf1c7307e1a6f2d166924cdfe1b660a2196a0b90dbed51a604d949e6",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-workshop.mjs",
+      "date": "2026-12-13",
+      "modifications": "Original workshop scenery for the existing tile grid. No imported media."
+    },
+    {
+      "id": "pumpworks-dry-socks",
+      "path": "public/art/pumpworks/dry-socks.svg",
+      "sha256": "fedbf73f30a8c8b148035d71c092f0bc4e56f90c1ea420f4819361539c306812",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/pumpworks/dry-socks.svg",
+      "date": "2026-12-13",
+      "modifications": "Original vector game art for the Dry Socks Society workshop print. No imported media."
     },
     {
       "id": "mossbank-road-inkwood",
@@ -635,7 +965,7 @@
     {
       "id": "pumpworks-floor",
       "path": "public/art/pumpworks/floor.svg",
-      "sha256": "071bb81f2ec4b0e01ae32f1d377b820b68995fbf489a9f7ba68b655b1b0e08cf",
+      "sha256": "cd25f37a4fed66ff5c83b30330ff823ffe563b8c64101a0edbb147d70ba2577f",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "public/art/pumpworks/floor.svg",
@@ -1115,12 +1445,12 @@
     {
       "id": "variety-town-terrain",
       "path": "public/art/variety/town-terrain.svg",
-      "sha256": "e3c5a2d07195b04cc41d96a5cdeae78364be884071072d75d5112aac48df54a9",
+      "sha256": "69125d0b2303ae59c843a9aab4c20e047ecedb8184cd3b2fbc754c2d2b193262",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "tools/create-town-terrain.py",
-      "date": "2026-12-02",
-      "modifications": "Playable grass plate derived from the original town square. Current roads and water are drawn together with the town scenery."
+      "date": "2026-12-14",
+      "modifications": "Dappled grass, flowers and stones beneath the playable streets, drawn by tools/create-town-terrain.py."
     },
     {
       "id": "variety-ground-square",
@@ -2475,12 +2805,12 @@
     {
       "id": "connected-streets",
       "path": "public/art/neighborhood/connected-streets.svg",
-      "sha256": "b6b84eee1abe11101dcb17f01f12f9485f26b0cc1d8016fc22d92e36e0afc40e",
+      "sha256": "865ec4126c6e4683776e55a4c6693271c2f10e7f0983b10456ab66f64b384b97",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "tools/create-neighborhood-streets.ts",
-      "date": "2026-12-04",
-      "modifications": "Connected original neighborhood roads with worn setts, brick, gravel, dirt tracks and street-specific verge planting."
+      "date": "2026-12-14",
+      "modifications": "Connected original neighborhood roads, hand-drawn worn stone, broken edges, meadow turf and pooled shade across the lots."
     },
     {
       "id": "residential-brick-expanded",
@@ -3063,6 +3393,16 @@
       "modifications": "Original illustrated browser-practice field record. No imported media or game items."
     },
     {
+      "id": "river-post-boat",
+      "path": "public/art/river/post-boat.svg",
+      "sha256": "678fbe13799cbb1e94635eb2ef202f72aa12247d2604bfaba290c79658d95d8b",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/river/post-boat.svg",
+      "date": "2026-12-15",
+      "modifications": "Original sunset print of the Ledgerwick post skiff. No imported media."
+    },
+    {
       "id": "river-wet-boot",
       "path": "public/art/river/wet-boot.svg",
       "sha256": "9aef4f7881abadefe848b5dd463febccbcfb676c8af8f1c0a6add75aa67d4e06",
@@ -3315,12 +3655,12 @@
     {
       "id": "mosswalk-boots-worn",
       "path": "public/art/outfitting/mosswalk-boots-worn.svg",
-      "sha256": "7a05800488b4649dba11c3ee3d5d7ba20fd06c6366eee1f1e1c095a14bd21dc1",
+      "sha256": "2053dcd9eef12062fb2aa37c0bb36edb00b1bcb1d38b7d359a80664b43c85d20",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "tools/create-mosswalk-art.ts",
       "date": "2026-12-02",
-      "modifications": "Original leather boot pair over the shared directional walking frames."
+      "modifications": "Original walking layer aligned to the shared traveler gait and mirrored profile."
     },
     {
       "id": "jerkin-vest",
@@ -3415,12 +3755,12 @@
     {
       "id": "work-trousers-brick",
       "path": "public/art/tailoring/work-trousers-brick.svg",
-      "sha256": "10e3f32e9332093bb0074a30a8255941c20a122256eac48d19430fe8e4369731",
+      "sha256": "4ea6719143ae9e0c7f91747b02f2586772593dbd05c586f5086b373762ba3439",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "tools/create-work-trousers-art.ts",
       "date": "2026-12-03",
-      "modifications": "Original Work trousers study adapted to the existing four-facing resident gait and independent Gear slot. No imported media."
+      "modifications": "Original walking layer aligned to the shared traveler gait and mirrored profile."
     },
     {
       "id": "work-trousers-oat-icon",
@@ -3435,12 +3775,12 @@
     {
       "id": "work-trousers-oat",
       "path": "public/art/tailoring/work-trousers-oat.svg",
-      "sha256": "d340c223993b662bf5b40caf692ca18e59b760138bf0d95dde56f201fd01631f",
+      "sha256": "b8ec8bfd7ddabd45f329ec5d4d932ac21a5316dcf3ddbe707a50b35ffae36ea6",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "tools/create-work-trousers-art.ts",
       "date": "2026-12-03",
-      "modifications": "Original Work trousers study adapted to the existing four-facing resident gait and independent Gear slot. No imported media."
+      "modifications": "Original walking layer aligned to the shared traveler gait and mirrored profile."
     },
     {
       "id": "work-trousers-slate-icon",
@@ -3455,12 +3795,12 @@
     {
       "id": "work-trousers-slate",
       "path": "public/art/tailoring/work-trousers-slate.svg",
-      "sha256": "5999298096af42218d8cf72970f0de6c9541afa6e683d65436205736a3c5c300",
+      "sha256": "8ac7051006e21c9db95827c6a5499f4734692c8b296819fb0329ac47b20ecf76",
       "creator": "Original code-authored for Idle Hands 2",
       "license": "project-original",
       "source": "tools/create-work-trousers-art.ts",
       "date": "2026-12-03",
-      "modifications": "Original Work trousers study adapted to the existing four-facing resident gait and independent Gear slot. No imported media."
+      "modifications": "Original walking layer aligned to the shared traveler gait and mirrored profile."
     },
     {
       "id": "pumpworks-plate-vest",
@@ -3631,6 +3971,516 @@
       "source": "tools/create-copperwork-gloves.py",
       "date": "2026-12-03",
       "modifications": "Original cloth and copper-cuff detail on authored resident hand anchors. No imported media."
+    },
+    {
+      "id": "traveler-aster-picking",
+      "path": "public/art/travelers/aster-picking.svg",
+      "sha256": "525a8948ceb174c4d2a09d91ae1a09724ed9539a3498d3075bd9b5f3aa16ec26",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-travelers.py",
+      "date": "2026-12-14",
+      "modifications": "Live traveler with directional skin, hair, cloth and leather shading and a soft ground shadow. Original study sheets retained."
+    },
+    {
+      "id": "traveler-bea-picking",
+      "path": "public/art/travelers/bea-picking.svg",
+      "sha256": "d0a7e54367c9a4fc9b8b23f4ff1874e59805a4ab2ce297f34e31c2007efaa4a1",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-travelers.py",
+      "date": "2026-12-14",
+      "modifications": "Live traveler with directional skin, hair, cloth and leather shading and a soft ground shadow. Original study sheets retained."
+    },
+    {
+      "id": "traveler-carpentry-actions-aster",
+      "path": "public/art/travelers/carpentry-actions-aster.svg",
+      "sha256": "32eb7cc533d5c5282321a0c25a232378e6443cc170ae5cf30477da4e383695e0",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-travelers.py",
+      "date": "2026-12-14",
+      "modifications": "Live traveler with directional skin, hair, cloth and leather shading and a soft ground shadow. Original study sheets retained."
+    },
+    {
+      "id": "traveler-carpentry-actions-bea",
+      "path": "public/art/travelers/carpentry-actions-bea.svg",
+      "sha256": "83110839875093c418b6bff682867165bb7897235098a9c18201323c9251d0ef",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-travelers.py",
+      "date": "2026-12-14",
+      "modifications": "Live traveler with directional skin, hair, cloth and leather shading and a soft ground shadow. Original study sheets retained."
+    },
+    {
+      "id": "traveler-carpentry-actions-casey",
+      "path": "public/art/travelers/carpentry-actions-casey.svg",
+      "sha256": "5a9dd8b45af7cd315571195b00ca5454064c7ec1d0022594891fea9a1e0f90cb",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-travelers.py",
+      "date": "2026-12-14",
+      "modifications": "Live traveler with directional skin, hair, cloth and leather shading and a soft ground shadow. Original study sheets retained."
+    },
+    {
+      "id": "traveler-carpentry-actions-devon",
+      "path": "public/art/travelers/carpentry-actions-devon.svg",
+      "sha256": "85a98ceb49c5ccbb23d11b2f62ac89582bbc326594fa5c972f448ee2e49a9029",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-travelers.py",
+      "date": "2026-12-14",
+      "modifications": "Live traveler with directional skin, hair, cloth and leather shading and a soft ground shadow. Original study sheets retained."
+    },
+    {
+      "id": "traveler-casey-picking",
+      "path": "public/art/travelers/casey-picking.svg",
+      "sha256": "964f441320f9a4e53e1e8c0f3904f81f713c265ce5d343f53bf4a55b1d7f20af",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-travelers.py",
+      "date": "2026-12-14",
+      "modifications": "Live traveler with directional skin, hair, cloth and leather shading and a soft ground shadow. Original study sheets retained."
+    },
+    {
+      "id": "traveler-devon-picking",
+      "path": "public/art/travelers/devon-picking.svg",
+      "sha256": "aa0e253215a75d886a520a2a76539f065be363a80790882ae98ed4111cc644fb",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-travelers.py",
+      "date": "2026-12-14",
+      "modifications": "Live traveler with directional skin, hair, cloth and leather shading and a soft ground shadow. Original study sheets retained."
+    },
+    {
+      "id": "traveler-garden-actions-aster",
+      "path": "public/art/travelers/garden-actions-aster.svg",
+      "sha256": "5cb665519ce6d025a8ce6a408161755808a66d27188849ba673bd0086ad078b0",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-travelers.py",
+      "date": "2026-12-14",
+      "modifications": "Live traveler with directional skin, hair, cloth and leather shading and a soft ground shadow. Original study sheets retained."
+    },
+    {
+      "id": "traveler-garden-actions-bea",
+      "path": "public/art/travelers/garden-actions-bea.svg",
+      "sha256": "7f98748be7c49253f5a8a5e809b6344fe67d4dd491f34c6f8c7bcc62717eb2f0",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-travelers.py",
+      "date": "2026-12-14",
+      "modifications": "Live traveler with directional skin, hair, cloth and leather shading and a soft ground shadow. Original study sheets retained."
+    },
+    {
+      "id": "traveler-garden-actions-casey",
+      "path": "public/art/travelers/garden-actions-casey.svg",
+      "sha256": "45d15ddc4d172e1f954f082044600a946628d16d8f1be5dd0c3eded4a9d0f24d",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-travelers.py",
+      "date": "2026-12-14",
+      "modifications": "Live traveler with directional skin, hair, cloth and leather shading and a soft ground shadow. Original study sheets retained."
+    },
+    {
+      "id": "traveler-garden-actions-devon",
+      "path": "public/art/travelers/garden-actions-devon.svg",
+      "sha256": "885ce5a82c729e3a29b10daa8d0ce8120764b20480458f4b7194917b4eaf2d04",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-travelers.py",
+      "date": "2026-12-14",
+      "modifications": "Live traveler with directional skin, hair, cloth and leather shading and a soft ground shadow. Original study sheets retained."
+    },
+    {
+      "id": "traveler-resident-aster",
+      "path": "public/art/travelers/resident-aster.svg",
+      "sha256": "af3ea8b3ff530119940e928bbaa6fa46cec78996015ef2ae876238b8494a3313",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-travelers.py",
+      "date": "2026-12-14",
+      "modifications": "Live traveler with directional skin, hair, cloth and leather shading and a soft ground shadow. Original study sheets retained."
+    },
+    {
+      "id": "traveler-resident-bea",
+      "path": "public/art/travelers/resident-bea.svg",
+      "sha256": "656c951a7716cb8e21a0b0c6108200397afec8ac0d8574000c8add81c1d5771c",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-travelers.py",
+      "date": "2026-12-14",
+      "modifications": "Live traveler with directional skin, hair, cloth and leather shading and a soft ground shadow. Original study sheets retained."
+    },
+    {
+      "id": "traveler-resident-casey",
+      "path": "public/art/travelers/resident-casey.svg",
+      "sha256": "12c37bb259593b43793492d04eb9b4c36a55aa1e4677d95ebdba629eabcfa5e9",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-travelers.py",
+      "date": "2026-12-14",
+      "modifications": "Live traveler with directional skin, hair, cloth and leather shading and a soft ground shadow. Original study sheets retained."
+    },
+    {
+      "id": "traveler-resident-devon",
+      "path": "public/art/travelers/resident-devon.svg",
+      "sha256": "a8e26c08b85b9d4542a04e165b31068f1f98fb02e3a0e9e469ab3eeb8b3ac3e7",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-travelers.py",
+      "date": "2026-12-14",
+      "modifications": "Live traveler with directional skin, hair, cloth and leather shading and a soft ground shadow. Original study sheets retained."
+    },
+    {
+      "id": "traveler-saw-equipped-aster",
+      "path": "public/art/travelers/saw-equipped-aster.svg",
+      "sha256": "7f4f5f722cdc11e370795f6cd14b125f1828bbffbcc0c9d629f41e7b40929575",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-travelers.py",
+      "date": "2026-12-14",
+      "modifications": "Live traveler with directional skin, hair, cloth and leather shading and a soft ground shadow. Original study sheets retained."
+    },
+    {
+      "id": "traveler-saw-equipped-bea",
+      "path": "public/art/travelers/saw-equipped-bea.svg",
+      "sha256": "e188cab7dc14f2627790d692bf00fe1776ae910449b1c5e5ce92143463e3bd1c",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-travelers.py",
+      "date": "2026-12-14",
+      "modifications": "Live traveler with directional skin, hair, cloth and leather shading and a soft ground shadow. Original study sheets retained."
+    },
+    {
+      "id": "traveler-saw-equipped-casey",
+      "path": "public/art/travelers/saw-equipped-casey.svg",
+      "sha256": "dac4f459db22889e567bbbdb9fc56e2e0817582e5906cc54307d48c473f3a6f9",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-travelers.py",
+      "date": "2026-12-14",
+      "modifications": "Live traveler with directional skin, hair, cloth and leather shading and a soft ground shadow. Original study sheets retained."
+    },
+    {
+      "id": "traveler-saw-equipped-devon",
+      "path": "public/art/travelers/saw-equipped-devon.svg",
+      "sha256": "060ae9b3776828f60833a8eb17cb52e4bdc698e641cca6c4fbc6ebe98b0a88d9",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-travelers.py",
+      "date": "2026-12-14",
+      "modifications": "Live traveler with directional skin, hair, cloth and leather shading and a soft ground shadow. Original study sheets retained."
+    },
+    {
+      "id": "pumpworks-silt-hopper-poses",
+      "path": "public/art/pumpworks/silt-hopper-poses.svg",
+      "sha256": "25f4d4f1876f8893c51a83197b4dac53d1a69a109ac06d521bcd8ef3ee443d2f",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/pumpworks/silt-hopper-poses.svg",
+      "date": "2026-12-14",
+      "modifications": "Original watching, guarding and open poses. Ground shadow now drawn separately by WorldScene."
+    },
+    {
+      "id": "grove-depot-scrap",
+      "path": "public/art/grove/depot-scrap.svg",
+      "sha256": "a7d90de6ee022af7f6e2549639d7e10ff71a90ef7ac8f13bd04f0078ee90d317",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/grove/depot-scrap.svg",
+      "date": "2026-12-14",
+      "modifications": "Original shaded square depot with contact shadow, face-specific glazes and hand-drawn edge light."
+    },
+    {
+      "id": "grove-depot-supplies",
+      "path": "public/art/grove/depot-supplies.svg",
+      "sha256": "738683c9889529c7c3925c8cd0d32f7dc315b43a6db39a39db9b0d8ebecb7550",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/grove/depot-supplies.svg",
+      "date": "2026-12-14",
+      "modifications": "Original shaded square depot with contact shadow, face-specific glazes and hand-drawn edge light."
+    },
+    {
+      "id": "grove-depot-timber",
+      "path": "public/art/grove/depot-timber.svg",
+      "sha256": "6c39b9d7bbed512be4e1fa71f232ca3b9dff9cdd0b1e1d1a5faa77b87303d8d0",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/grove/depot-timber.svg",
+      "date": "2026-12-14",
+      "modifications": "Original shaded square depot with contact shadow, face-specific glazes and hand-drawn edge light."
+    },
+    {
+      "id": "grove-tree-birch-canopy",
+      "path": "public/art/grove/tree-birch-canopy.svg",
+      "sha256": "d3d8edd245a1dd8e81fb2891ef83131b38f33107cd4397481c7ba102fcf1847b",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/grove/tree-birch-canopy.svg",
+      "date": "2026-12-15",
+      "modifications": "Original overlapping leaf clusters, individual gradients and fruit from tools/create-grove.py."
+    },
+    {
+      "id": "grove-tree-birch-trunk",
+      "path": "public/art/grove/tree-birch-trunk.svg",
+      "sha256": "b97ac9e81135b349e70f34a247df21f94d4d3dd5cf07e6a9ec18057d15801aea",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/grove/tree-birch-trunk.svg",
+      "date": "2026-12-11",
+      "modifications": "Layered town trees and supply depots drawn with tools/create-grove.py."
+    },
+    {
+      "id": "grove-tree-fruit-canopy",
+      "path": "public/art/grove/tree-fruit-canopy.svg",
+      "sha256": "1adabdd30f00594157ba47eaa7ae2b25751476d04eedc9334907d76a4309d26c",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/grove/tree-fruit-canopy.svg",
+      "date": "2026-12-15",
+      "modifications": "Original overlapping leaf clusters, individual gradients and fruit from tools/create-grove.py."
+    },
+    {
+      "id": "grove-tree-fruit-trunk",
+      "path": "public/art/grove/tree-fruit-trunk.svg",
+      "sha256": "9e07fca3ab64619d767ebae5bcb85c004bf8ebb2c005d2f1b3a09c37a0cc61a1",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/grove/tree-fruit-trunk.svg",
+      "date": "2026-12-11",
+      "modifications": "Layered town trees and supply depots drawn with tools/create-grove.py."
+    },
+    {
+      "id": "grove-tree-oak-canopy",
+      "path": "public/art/grove/tree-oak-canopy.svg",
+      "sha256": "96770379045fcb1a87a599125ccd9ea3bdbf91a19dd6e63b614ef9be6383167b",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/grove/tree-oak-canopy.svg",
+      "date": "2026-12-15",
+      "modifications": "Original overlapping leaf clusters, individual gradients and fruit from tools/create-grove.py."
+    },
+    {
+      "id": "grove-tree-oak-trunk",
+      "path": "public/art/grove/tree-oak-trunk.svg",
+      "sha256": "caf7b0f0dbd73313dfbe8e41621a151335259a02f114e53dfbbaff4148b58e0d",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "public/art/grove/tree-oak-trunk.svg",
+      "date": "2026-12-11",
+      "modifications": "Layered town trees and supply depots drawn with tools/create-grove.py."
+    },
+    {
+      "id": "joinery-easel-preview",
+      "path": "public/art/joinery/easel-preview.svg",
+      "sha256": "615c8d7f803493019dcc2e0e3affa121993acd8df13c23c670e1ddd3a4c7ae6a",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-joinery-art.py",
+      "date": "2026-12-14",
+      "modifications": "Illuminated playable variant of public/art/carpentry/easel-preview.svg"
+    },
+    {
+      "id": "joinery-finishing-rack-empty",
+      "path": "public/art/joinery/finishing-rack-empty.svg",
+      "sha256": "6b71bbb4a111cd267c0bc760f7e5d079b224bd4dee4bc7d39ef68a91f3ff92d9",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-joinery-art.py",
+      "date": "2026-12-14",
+      "modifications": "Original pine drying rack with a pinned order, brush and varnish pot for the playable workshop."
+    },
+    {
+      "id": "joinery-finishing-rack-ready",
+      "path": "public/art/joinery/finishing-rack-ready.svg",
+      "sha256": "c88edc17cc3d3753a575b8a9a14a5fc0151efc9cfe11dce6d4c3b3282d741d69",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-joinery-art.py",
+      "date": "2026-12-14",
+      "modifications": "Illuminated playable variant of public/art/carpentry/finishing-rack-ready.svg"
+    },
+    {
+      "id": "joinery-finishing-rack-working",
+      "path": "public/art/joinery/finishing-rack-working.svg",
+      "sha256": "9be1e9bd9e4008f2c59fc1c720cb6c09ee9439d950942849965c433e8de5950d",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-joinery-art.py",
+      "date": "2026-12-14",
+      "modifications": "Illuminated playable variant of public/art/carpentry/finishing-rack-working.svg"
+    },
+    {
+      "id": "joinery-home-crate-icon",
+      "path": "public/art/joinery/home-crate-icon.svg",
+      "sha256": "232c5a0c9df3c2845279ffc550eda467dede3703529f5637e139c91ad60481b7",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-joinery-art.py",
+      "date": "2026-12-14",
+      "modifications": "Illuminated playable variant of public/art/homes/home-crate-icon.svg"
+    },
+    {
+      "id": "joinery-home-crate-world",
+      "path": "public/art/joinery/home-crate-world.svg",
+      "sha256": "d3871067ca79cf7a5fc94a78310cada95a4443df18de9b144666c01e76f5a0d1",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-joinery-art.py",
+      "date": "2026-12-14",
+      "modifications": "Illuminated playable variant of public/art/homes/home-crate-world.svg"
+    },
+    {
+      "id": "joinery-home-easel-icon",
+      "path": "public/art/joinery/home-easel-icon.svg",
+      "sha256": "380d9c64d737d93323692a2bd335104eb4c2c2a90ca833a4d021d179ebcc8003",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-joinery-art.py",
+      "date": "2026-12-14",
+      "modifications": "Illuminated playable variant of public/art/homes/home-easel-icon.svg"
+    },
+    {
+      "id": "joinery-home-easel-world",
+      "path": "public/art/joinery/home-easel-world.svg",
+      "sha256": "0aa7f5d083a829121edb5ce36cfab5aead29a27e6ff6f1c2e1551d9c089c563c",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-joinery-art.py",
+      "date": "2026-12-14",
+      "modifications": "Illuminated playable variant of public/art/homes/home-easel-world.svg"
+    },
+    {
+      "id": "joinery-home-lamp-icon",
+      "path": "public/art/joinery/home-lamp-icon.svg",
+      "sha256": "2b36cba09ae72bf8720189015aee4ec35145c0f2f158dbc8942dff5456f26e37",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-joinery-art.py",
+      "date": "2026-12-14",
+      "modifications": "Illuminated playable variant of public/art/homes/home-lamp-icon.svg"
+    },
+    {
+      "id": "joinery-home-lamp-world",
+      "path": "public/art/joinery/home-lamp-world.svg",
+      "sha256": "c3db5b1264013af7467f4a7166400e7692801ea607b3a85b9dcb5c2d4642804f",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-joinery-art.py",
+      "date": "2026-12-14",
+      "modifications": "Illuminated playable variant of public/art/homes/home-lamp-world.svg"
+    },
+    {
+      "id": "joinery-home-planter-icon",
+      "path": "public/art/joinery/home-planter-icon.svg",
+      "sha256": "1d6dde98275d5db65bdf95435c117866fcfe647c568562189dabfc784a7cece7",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-joinery-art.py",
+      "date": "2026-12-14",
+      "modifications": "Illuminated playable variant of public/art/homes/home-planter-icon.svg"
+    },
+    {
+      "id": "joinery-home-planter-world",
+      "path": "public/art/joinery/home-planter-world.svg",
+      "sha256": "3b7f2b447fe8ccd82af48f7b5f8b06c7955f75ab69d28bf68e0ddff66782a7be",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-joinery-art.py",
+      "date": "2026-12-14",
+      "modifications": "Illuminated playable variant of public/art/homes/home-planter-world.svg"
+    },
+    {
+      "id": "joinery-home-rug-icon",
+      "path": "public/art/joinery/home-rug-icon.svg",
+      "sha256": "d8d77ca658ebd72ff39bcf583e95eaf1796018326841f1bd5bcb255463b97c60",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-joinery-art.py",
+      "date": "2026-12-14",
+      "modifications": "Illuminated playable variant of public/art/homes/home-rug-icon.svg"
+    },
+    {
+      "id": "joinery-home-rug-world",
+      "path": "public/art/joinery/home-rug-world.svg",
+      "sha256": "982f51d1d45bedc8d58f844adc224894243318b6440baad8f15b1acec4c7bd95",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-joinery-art.py",
+      "date": "2026-12-14",
+      "modifications": "Illuminated playable variant of public/art/homes/home-rug-world.svg"
+    },
+    {
+      "id": "joinery-home-scrap-icon",
+      "path": "public/art/joinery/home-scrap-icon.svg",
+      "sha256": "0734f09aa967b9b974361e4079becec8964addd87d6b0cc1d5dcb45363b692da",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-joinery-art.py",
+      "date": "2026-12-14",
+      "modifications": "Illuminated playable variant of public/art/homes/home-scrap-icon.svg"
+    },
+    {
+      "id": "joinery-home-shelf-icon",
+      "path": "public/art/joinery/home-shelf-icon.svg",
+      "sha256": "3e35b167998e8395efd4496c3f058ab86b69e0cd475dd30ee2d4fe29d0129bbe",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-joinery-art.py",
+      "date": "2026-12-14",
+      "modifications": "Illuminated playable variant of public/art/homes/home-shelf-icon.svg"
+    },
+    {
+      "id": "joinery-home-shelf-world",
+      "path": "public/art/joinery/home-shelf-world.svg",
+      "sha256": "3e6b0de1211f06e69da8b235e81e29c93b7430f24c58243f1628dd84e4c8f474",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-joinery-art.py",
+      "date": "2026-12-14",
+      "modifications": "Illuminated playable variant of public/art/homes/home-shelf-world.svg"
+    },
+    {
+      "id": "joinery-home-stool-icon",
+      "path": "public/art/joinery/home-stool-icon.svg",
+      "sha256": "5ee9e0bda9d5b36c51f3ff0448f94c35b651f1218dc75000df9a1e402b39a606",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-joinery-art.py",
+      "date": "2026-12-14",
+      "modifications": "Illuminated playable variant of public/art/homes/home-stool-icon.svg"
+    },
+    {
+      "id": "joinery-home-stool-world",
+      "path": "public/art/joinery/home-stool-world.svg",
+      "sha256": "bbe9c9c8e3ec4800203bcb128aba61e44fa8f159d443bc44e1c2f49b607525ba",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-joinery-art.py",
+      "date": "2026-12-14",
+      "modifications": "Illuminated playable variant of public/art/homes/home-stool-world.svg"
+    },
+    {
+      "id": "joinery-home-supplies-icon",
+      "path": "public/art/joinery/home-supplies-icon.svg",
+      "sha256": "07277e1fd486e1ccd1df687198de2d27fe6f9eaaada831b87d52973bf07e0ac0",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-joinery-art.py",
+      "date": "2026-12-14",
+      "modifications": "Illuminated playable variant of public/art/homes/home-supplies-icon.svg"
+    },
+    {
+      "id": "joinery-home-timber-icon",
+      "path": "public/art/joinery/home-timber-icon.svg",
+      "sha256": "40842d7eae8c4feb14ce898aa0d3a243e07224cd1dd401488db7a5c89c2cfca4",
+      "creator": "Original code-authored for Idle Hands 2",
+      "license": "project-original",
+      "source": "tools/create-joinery-art.py",
+      "date": "2026-12-14",
+      "modifications": "Illuminated playable variant of public/art/homes/home-timber-icon.svg"
     }
   ],
   "comparison": {

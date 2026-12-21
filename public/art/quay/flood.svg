@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="105" viewBox="0 0 160 105">
+ <title>High-water line on the seawall</title>
+ <ellipse cx="80" cy="92" rx="80" ry="10" fill="#594a34" opacity=".32"/>
+ <g stroke-linejoin="round" stroke="#414745" stroke-width="3">
+  <path d="M9 92V24l10-11h115l19 10v69Z" fill="#888776"/>
+  <path d="M10 50h142M11 72h141M57 26v24m47 0v22M34 72v20m102-20v20" fill="none"/>
+  <path d="M5 31V18l11-9h127l13 9v13Z" fill="#c9bd96"/>
+  <path d="M5 18h150m-50-9 3 10v11m-62-21-4 10v10" fill="none"/>
+  <path d="M51 33h56v56H51Z" fill="#f1dba5"/>
+  <path d="M11 57h140" stroke="#ffe7a7" stroke-width="12"/>
+  <path d="M11 57h140" stroke="#b43e36" stroke-width="7"/>
+  <path d="M58 40h15M58 47h9M58 68h9M58 76h16M58 83h9"/>
+  <path d="M84 72l8-10 9 10h-5v10h-7V72Z" fill="#b43e36" stroke="none"/>
+  <path d="M6 87h19l6 6H2zm118 5 10-13h14l10 14Z" fill="#758355"/>
+ </g>
+</svg>

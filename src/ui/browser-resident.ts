@@ -1,3 +1,4 @@
+import {portraitEditor} from './portrait-editor.ts';
 import {HEADWEAR,headwearName,isHeadwear} from '../art/headwear.ts';
 import {ARRIVAL_STORIES,isArrivalStory} from '../game/arrival-stories.ts';
 import {RESIDENT_IDS, type ResidentId} from '../art/variety.ts';
@@ -77,7 +78,7 @@ export function mountBrowserResident(host:Host) {
    preview.setAttribute('aria-hidden','true');
    const art=document.createElement('span');
    art.className='resident-profile-art';
-   art.style.backgroundImage='url(/art/variety/resident-'+look+'.svg)';
+   art.style.backgroundImage='url(/art/travelers/resident-'+look+'.svg)';
    const top=document.createElement('span');
    top.className='resident-profile-headwear';
    art.append(top);
@@ -115,7 +116,7 @@ export function mountBrowserResident(host:Host) {
   story.id=storyLabel.htmlFor;
   story.append(new Option('No story','none'));
   for(const [id,choice] of Object.entries(ARRIVAL_STORIES))story.append(new Option(choice.label,id));
-  story.value=current.resident?.version===3?current.resident.story:'none';
+  story.value=current.resident&&'story' in current.resident?current.resident.story??'none':'none';
   const storyPreview=document.createElement('p');
   storyPreview.id='arrival-story-preview';
   const previewStory=()=>{
@@ -144,7 +145,9 @@ export function mountBrowserResident(host:Host) {
    first.onclick=()=>void save(true);
    status.dataset.morningFeedback='';
   }
-  editor.append(label,options,choices,submit);
+  const face=portraitEditor(current.resident?.version===4?current.resident.portrait:null,()=>selected,headwear);
+  looks.addEventListener('change',face.refresh);
+  editor.append(label,options,face.root,choices,submit);
   if(first)editor.append(first);
   editor.append(status);
   host.body.append(editor);
@@ -162,7 +165,9 @@ export function mountBrowserResident(host:Host) {
    const submittedName=name.value,submittedLook=selected;
    const submittedHat=isHeadwear(headwear.value)?headwear.value:null;
    const submittedStory=isArrivalStory(story.value)?story.value:null;
-   const write=()=>saveBrowserResident(storage,baseline,submittedName,submittedLook,submittedHat,submittedStory);
+   const portrait=face.value();
+   face.root.inert=true;
+   const write=()=>saveBrowserResident(storage,baseline,submittedName,submittedLook,submittedHat,submittedStory,portrait);
    try{
     const result=navigator.locks?await navigator.locks.request(BROWSER_RESIDENT_KEY,write):write();
     if(result.status==='saved'){
@@ -188,6 +193,7 @@ export function mountBrowserResident(host:Host) {
    }catch{
     if(editor.isConnected)status.textContent='Your appearance could not be saved. The previous appearance is kept.';
    }finally{
+    face.root.inert=false;
     submit.disabled=false;
     if(first)first.disabled=false;
     name.readOnly=false;

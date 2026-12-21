@@ -155,6 +155,7 @@ test('a fresh shared resident follows confirmed depot receipts on a phone to the
    await expect(view(page)).toHaveAttribute('data-collection-saved','true');
    await expect(view(page).locator('.remote-retry')).toBeHidden();
    await expect(button(label)).toHaveAccessibleDescription(/Saved[.]/);
+   await expect.poll(()=>page.evaluate(id=>(window as any).__pilot.metrics().visual.depots.find((d:any)=>d.resource===id)?.stock,resource)).toBe(0);
    if(resource==='supplies')await page.evaluate(()=>document.documentElement.style.fontSize='200%');
    await button(label).evaluate(element=>element.scrollIntoView({block:'center'}));
    await expect.poll(async()=>{

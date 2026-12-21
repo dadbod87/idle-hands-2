@@ -1,0 +1,63 @@
+{
+  "license": "project-original",
+  "source": "tools/create-footbridge.py",
+  "basis": "New finish of our original IH2-053 bridge stages. Original threshold and phase indicators retained. No external media.",
+  "assets": [
+    {
+      "id": "trail-bridge-collecting",
+      "file": "trail-bridge-collecting.svg",
+      "width": 96,
+      "height": 112,
+      "sha256": "5c54fc2dee6b7517b776fcd705362e9a857cf72659bec2ae8695e9abb4933096",
+      "kind": "bridge-stage",
+      "phase": "collecting",
+      "foot": {
+        "x": 48,
+        "y": 112
+      },
+      "collisionNote": "Shared visual threshold only. Server bridge phase controls passage; foot maps to832,408 for every phase. Ready retains inspection bar, opened removes it."
+    },
+    {
+      "id": "trail-bridge-building",
+      "file": "trail-bridge-building.svg",
+      "width": 96,
+      "height": 112,
+      "sha256": "2e1b233e9b5f6a8aa2c368357bffb91e9298a57087f947047cd49456f8d9d2ce",
+      "kind": "bridge-stage",
+      "phase": "building",
+      "foot": {
+        "x": 48,
+        "y": 112
+      },
+      "collisionNote": "Shared visual threshold only. Server bridge phase controls passage; foot maps to832,408 for every phase. Ready retains inspection bar, opened removes it."
+    },
+    {
+      "id": "trail-bridge-ready",
+      "file": "trail-bridge-ready.svg",
+      "width": 96,
+      "height": 112,
+      "sha256": "605b32dbbba3c252aeb50c78de9240d14fa4252c9536ba26816af03a1901d35a",
+      "kind": "bridge-stage",
+      "phase": "ready",
+      "foot": {
+        "x": 48,
+        "y": 112
+      },
+      "collisionNote": "Shared visual threshold only. Server bridge phase controls passage; foot maps to832,408 for every phase. Ready retains inspection bar, opened removes it."
+    },
+    {
+      "id": "trail-bridge-open",
+      "file": "trail-bridge-open.svg",
+      "width": 96,
+      "height": 112,
+      "sha256": "2a9e795d6358fbce87077ec1dfaea59ad1b8ce4e68579a4965dff6cbe47c7451",
+      "kind": "bridge-stage",
+      "phase": "open",
+      "foot": {
+        "x": 48,
+        "y": 112
+      },
+      "collisionNote": "Shared visual threshold only. Server bridge phase controls passage; foot maps to832,408 for every phase. Ready retains inspection bar, opened removes it."
+    }
+  ]
+}

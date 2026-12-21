@@ -90,3 +90,43 @@ test('market footfalls follow real movement and disappear under reduced motion',
  finally{await page.keyboard.up('s');}
  expect(await steps()).toEqual(atRest);
 });
+
+test('boots change from turf to pine needles and back on the way to the woodland desk',async({page},info)=>{
+ const {renderStep}=await import('../src/audio/footfalls.ts');
+ const {AUDIO_RATE}=await import('../src/design/audio-sketch.ts');
+ await page.setViewportSize({width:390,height:760});
+ await page.addInitScript(()=>{
+  localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'square',position:{x:34,y:42}}));
+  const played:number[]=[];
+  (window as any).walkingAudio=played;
+  const start=AudioBufferSourceNode.prototype.start;
+  AudioBufferSourceNode.prototype.start=function(...args:Parameters<typeof start>){
+   if(!this.loop&&this.buffer)played.push(this.buffer.length);
+   start.apply(this,args);
+  };
+ });
+ await boot(page,'dusk','clear');
+ await page.locator('canvas').focus();
+ const walk=async(key:string,target:number)=>{
+  await page.keyboard.down(key);
+  try{
+   await page.waitForFunction(({key,target})=>{
+    const x=(window as any).__pilot.snapshot().position.x;
+    return key==='ArrowRight'?x>=target:x<=target;
+   },{key,target},{timeout:5000});
+  }finally{await page.keyboard.up(key);}
+ };
+ await walk('ArrowRight',40);
+ await page.screenshot({path:info.outputPath('pine.png')});
+ await walk('ArrowRight',47);
+ await page.screenshot({path:info.outputPath('desk.png')});
+ await walk('ArrowLeft',34.3);
+ const played:number[]=await page.evaluate(()=>(window as any).walkingAudio);
+ const steps=played.map(n=>{
+  for(const floor of ['grass','needles'] as const)for(const foot of ['left','right'] as const){
+   if(n===renderStep(`${floor}-${foot}`,AUDIO_RATE).length)return floor;
+  }
+ }).filter(Boolean);
+ expect(steps.filter((floor,i)=>floor!==steps[i-1])).toEqual(['grass','needles','grass','needles','grass']);
+ expect(await page.evaluate(()=>(window as any).__pilot.snapshot().room)).toBe('square');
+});

@@ -77,7 +77,8 @@ test('woodland certificate needs a recorded repair in both conditions', async ({
    await page.screenshot({path: output + '/' + size.name + '.png'});
    const visible = (await certificate.boundingBox())!;
    expect(visible.y, JSON.stringify({visible, header, size})).toBeGreaterThanOrEqual(header.y + header.height - 1);
-   expect(visible.y + visible.height, JSON.stringify({visible, header, size})).toBeLessThanOrEqual(size.height);
+   const panel=(await page.locator('#panel').boundingBox())!;
+   expect(visible.y + visible.height, JSON.stringify({visible, header, panel, size})).toBeLessThanOrEqual(Math.min(size.height,panel.y+panel.height));
   }
   expect(await ordinary()).toEqual(original);
   await page.reload();

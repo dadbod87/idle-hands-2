@@ -1,7 +1,26 @@
+import {homeItemIcon} from '../art/joinery.ts';
+import {hearingDestination} from '../game/mouse-hearing.ts';
+import {roomPlans} from './room-plans.ts';
+import {mouseHearing,residentDeeds} from './mouse-hearing.ts';
+import {titleOffice,selectedTitle,reviewTitle} from './title-office.ts';
+import type {Fitting} from './fitting.ts';
+import {roomSample} from './workshop-plan.ts';
+import {journalFinder} from './journal-finder.ts';
+import {journalRound} from './journal-round.ts';
+import {benchPlan,type Project} from './bench-plan.ts';
+import {roomPreview} from './workshop-plan.ts';
+import {workshopRugs,type RugControls} from './workshop-rugs.ts';
+import {RecipePin,nextIngredient} from './recipe-pin.ts';
+import {workshopSources} from './workshop-placement.ts';
+import {furnishingIcon} from '../game/home-identity.ts';
+import {matchesRecipe,recipeWords} from './recipe-search.ts';
+import {cookingPattern,orientationMaterials,practiceDepot,paintSkills,promotionReceipt,tradeProgress} from './workshop-progress.ts';
+import {pocketNote,pocketNames} from '../game/maker-pocket.ts';
+import {readPocket} from './maker-pocket.ts';
 import type {AlderBag} from '../game/bag.ts';
 import {KILN_SCREEN_ID} from '../game/kiln-screen.ts';
 import {RIVER_RUNNER_ID} from '../game/river-reed-runner.ts';
-import {isBenchFurnishing,TRELLIS_ID,TRELLIS_COST,POND_CHIME_ID,YARD_ONLY_FURNISHING,isYardOnlyFurnishing} from '../game/bench-furnishings.ts';
+import {CABINET_ID,isBenchFurnishing,TRELLIS_ID,TRELLIS_COST,POND_CHIME_ID,YARD_ONLY_FURNISHING,isYardOnlyFurnishing} from '../game/bench-furnishings.ts';
 import type {PaperDollView} from './bag-paper-doll.ts';
 import {INKMINT_FINISH,type Inkmint} from '../game/nursery-inkmint.ts';
 import {GLASSHOUSE_PLANTS,glasshousePlantArt,type GlasshousePlant} from '../game/glasshouse-plants.ts';
@@ -27,7 +46,7 @@ import type {CommissionAction} from '../game/commission.ts';
 import type {CarpentryAction} from '../game/carpentry.ts';
 import type {CropId,GardenAction} from '../game/garden.ts';
 import {SURVEY_IDS,SURVEYS,SURVEY_CHOICES,CHOICE_LABELS,type SurveyId} from '../game/fieldwork.ts';
-import { createWorkshop, loadWorkshop, settleWorkshop, applyWorkshop, questStep, RECIPES, RECIPE_IDS, type RecipeId, RESOURCE_IDS, PROP_IDS, INDOOR_PROPS, PROPS, PLACEMENT_SLOTS, type WorkshopState, type WorkshopCommand, type PropId, type SlotId, skillLevel } from '../game/live-workshop.ts';
+import { createWorkshop, loadWorkshop, settleWorkshop, applyWorkshop, questStep, RECIPES, RECIPE_IDS, type RecipeId, RESOURCE_IDS, PROP_IDS, INDOOR_PROPS, PROPS, PLACEMENT_SLOTS, type WorkshopState, type WorkshopCommand, type PropId, type SlotId } from '../game/live-workshop.ts';
 import './workshop.css';
 export const WORKSHOP_SAVE_KEY='ih2:workshop:v2';
 const SAVE_KEY=WORKSHOP_SAVE_KEY,LEGACY_SAVE_KEY='ih2:workshop:v1';
@@ -39,7 +58,7 @@ export type RemoteWorkshopAdapter={hasSnapshot?:()=>boolean;ownsFirstPressing?:(
 type StarterDestination=typeof RESOURCE_IDS[number]|'bench';
 type WorkshopTrip={text:string;label:string;walk:()=>void};
 type MaterialRoute={depot:(resource:typeof RESOURCE_IDS[number],arrive:VoidFunction)=>void;bench:VoidFunction;furnishing?:(target:FurnishingRoute,recipe:RecipeId)=>void};
-type PanelHost={orchardFirst?:{read:()=>boolean;set:(value:boolean)=>boolean};alderBag?:()=>AlderBag|undefined;alderRack?:()=>void;birdBox?:()=>void;marketTrip?:(recipe:RecipeId)=>WorkshopTrip|undefined;seedRoute?:(crop:CropId)=>{label:string;open:()=>void};benchAccess?:{at:()=>boolean;label:()=>string;walk:VoidFunction;directReturn?:()=>boolean};materialRoute?:MaterialRoute;supplyFavors?:()=>{open:VoidFunction;waiting:boolean}|undefined;nearbyChat?:()=>VoidFunction|undefined;fieldGear?:()=>HTMLElement[]|undefined;paperDoll?:()=>PaperDollView;fieldJournal?:(body:HTMLElement)=>void;inkmint?:()=>{state:Inkmint;tray:()=>void;pottery:()=>void;home?:()=>void}|undefined;nurseryPlant?:()=>{plant:GlasshousePlant;striped?:boolean;walk?:()=>void}|undefined;townHeadwear?:()=>TownHeadwear|undefined;readyWork?:(ready:boolean)=>void;recentFieldNotes?:()=>readonly FieldNote[];river?:{read:()=>RiverSurvey|null;walk:()=>void};savedMarigold?:(earned:boolean)=>void;prints?:{earned:()=>WorkshopPrint[];selected:()=>WorkshopPrint|null;choose:(print:WorkshopPrint|null)=>boolean};wardrobe?:()=>{label:string;open:()=>void};orchard?:()=>OrchardPantry|null|undefined;orchardWalk?:()=>void;walkToOrchardBranch?:(branch:BranchId)=>void;cafeParcels?:()=>void;cue?:(cue:WorldCue)=>void;outings?:()=>void;pondWatch?:()=>void;pondTrip?:()=>WorkshopTrip|undefined;woodlandTrip?:()=>WorkshopTrip|undefined;owner?:()=>string;rig?:()=>string;open:(heading:string)=>void;body:HTMLElement;feedback:(message:string)=>void;inside:()=>boolean;changed:()=>void;teaching?:()=>void;discoveries?:()=>void;returns?:()=>void;home?:()=>void;homeAvailable?:()=>boolean;yard?:()=>((id:PropId)=>void)|undefined;objective?:()=>{title:string;detail:string;complete?:boolean};commission?:()=>void;finishing?:()=>void;carpentry?:()=>void;garden?:()=>void;walkToWorkshop?:()=>void;walkToStarter?:(destination:StarterDestination)=>void;walkToStudy?:(id:SurveyId)=>void;walkToAllotment?:()=>void;kitUse?:()=>string};
+type PanelHost={viewNook?:(spot:typeof PLACEMENT_SLOTS[number])=>void;lunch?:VoidFunction;parcelBench?:VoidFunction;parcelJournal?:VoidFunction;rugs?:RugControls;orchardFirst?:{read:()=>boolean;set:(value:boolean)=>boolean};alderBag?:()=>AlderBag|undefined;alderRack?:()=>void;birdBox?:()=>void;quayTrip?:()=>WorkshopTrip|undefined;marketTrip?:(recipe:RecipeId)=>WorkshopTrip|undefined;seedRoute?:(crop:CropId)=>{label:string;open:()=>void};benchAccess?:{at:()=>boolean;label:()=>string;walk:VoidFunction;directReturn?:()=>boolean};materialRoute?:MaterialRoute;supplyFavors?:()=>{open:VoidFunction;waiting:boolean}|undefined;nearbyChat?:()=>VoidFunction|undefined;fieldGear?:()=>HTMLElement[]|undefined;paperDoll?:()=>PaperDollView;fieldJournal?:(body:HTMLElement)=>void;inkmint?:()=>{state:Inkmint;tray:()=>void;pottery:()=>void;home?:()=>void}|undefined;nurseryPlant?:()=>{plant:GlasshousePlant;striped?:boolean;walk?:()=>void}|undefined;townHeadwear?:()=>TownHeadwear|undefined;readyWork?:(ready:boolean)=>void;recentFieldNotes?:()=>readonly FieldNote[];river?:{read:()=>RiverSurvey|null;walk:()=>void};savedMarigold?:(earned:boolean)=>void;prints?:{visit:VoidFunction;earned:()=>WorkshopPrint[];selected:()=>WorkshopPrint|null;choose:(print:WorkshopPrint|null)=>boolean};wardrobe?:()=>{label:string;open:()=>void};orchard?:()=>OrchardPantry|null|undefined;orchardWalk?:()=>void;walkToOrchardBranch?:(branch:BranchId)=>void;cafeParcels?:()=>void;cue?:(cue:WorldCue)=>void;outings?:()=>void;pondWatch?:()=>void;pondTrip?:()=>WorkshopTrip|undefined;woodlandTrip?:()=>WorkshopTrip|undefined;owner?:()=>string;rig?:()=>string;open:(heading:string)=>void;body:HTMLElement;feedback:(message:string)=>void;inside:()=>boolean;changed:()=>void;teaching?:()=>void;discoveries?:()=>void;returns?:()=>void;home?:()=>void;homeAvailable?:()=>boolean;yard?:()=>((id:PropId)=>void)|undefined;objective?:()=>{title:string;detail:string;complete?:boolean};commission?:()=>void;finishing?:()=>void;carpentry?:()=>void;garden?:()=>void;atStation?:(id:'bench'|'garden-beds')=>boolean;walkToPlanter?:(arrive:()=>void)=>void;walkToWorkshop?:()=>void;walkToStarter?:(destination:StarterDestination)=>void;walkToStudy?:(id:SurveyId)=>void;walkToCafe?:()=>void;walkToAllotment?:()=>void;kitUse?:()=>string};
 export type WorkshopCommandResult={ok:boolean;message:string;state:WorkshopState;retry:boolean};
 export class WorkshopUI {
  state:WorkshopState;
@@ -47,6 +66,8 @@ export class WorkshopUI {
  private localOutcome:WriterOutcome|null=null;
  private serialized='';
  private active:(()=>void)|null=null;
+ private recipePin=new RecipePin();
+ private receiptPin?:RecipeId;
  private selected:string='planter';
  private preview:SlotId|null=null;
  private status:HTMLElement|null=null;
@@ -58,6 +79,7 @@ export class WorkshopUI {
  private ticker:number;
  private notebook:ActivityNotebook|null=null;
  private recentNotes?:{panel:HTMLDetailsElement;list:HTMLOListElement;entries?:readonly FieldNote[]};
+ private fitting:Fitting={};
  private bag:BagView|null=null;
  private collectionView:CollectionReceiptView|null=null;
  private collectionIntent:{id:string;owner:string;rig:string;view:CollectionReceiptView}|null=null;
@@ -90,12 +112,15 @@ export class WorkshopUI {
  private acceptLocal(r:WriterOutcome){if(r.status==='saved'&&r.teapotAwarded)this.host.cue?.('craft');this.localOutcome=r;this.host.savedMarigold?.(!!r.state?.garden.harvested.marigold);this.ownsSave=r.ownsLease&&r.working!==null;this.saved=!r.dirty&&!['save-failed','unreadable','unavailable','conflict'].includes(r.status);if(r.working)this.state=r.working;this.localReadOnlyReason=['ready','saved','unsaved'].includes(r.status)?'':r.message+(r.status==='unreadable'?' Saved data kept unchanged; actions are read-only.':'');if(this.localReadOnlyReason)this.host.feedback(this.localReadOnlyReason);const tag=document.querySelector('.pilot-tag span');if(tag)tag.textContent=r.dirty?'Unsaved practice · keep tab open':r.status==='ready'||r.status==='saved'?'Local workshop · saved here':'Kept save · read-only';this.host.changed();this.updateClocks();}
  public localSaveRecovery(action:'retry'|'flush'|'reload'|'cancel'){if(!this.localWriter)return;const r=action==='retry'?this.localWriter.retry():action==='flush'?this.localWriter.flush():action==='reload'?this.localWriter.discardAndReload():null;if(action==='cancel'&&this.localWriter.cancelPending())this.acceptLocal(this.localWriter.reload());if(r)this.acceptLocal(r);}
 
+ confirmedBenchState(){
+  if(this.remote)return this.remote.hasSnapshot?.()?this.state:undefined;
+  return this.localOutcome?.state??undefined;
+ }
  confirmedBenchJob():WorkshopState['job']{
-  if(this.remote)return this.remote.hasSnapshot?.()?this.state.job:null;
-  return this.localOutcome?.state?.job??null;
+  return this.confirmedBenchState()?.job??null;
  }
  snapshot(){return JSON.parse(JSON.stringify(this.state));}
- closed(){this.recentNotes=undefined;this.prints=undefined;this.bag?.destroy();this.bag=null;this.notebook?.destroy();this.notebook=null;this.host.body.closest('dialog')?.classList.remove('notebook-dialog');this.collectionView?.destroy();this.collectionView=null;this.host.body.classList.remove('collection-panel');this.host.body.closest('dialog')?.classList.remove('collection-dialog');this.active=null;this.status=null;this.preview=null;}
+ closed(){this.recentNotes=undefined;this.prints=undefined;this.bag?.destroy();this.bag=null;this.notebook?.destroy();this.notebook=null;this.host.body.closest('dialog')?.classList.remove('notebook-dialog');this.collectionView?.destroy();this.collectionView=null;this.host.body.classList.remove('collection-panel');this.host.body.closest('dialog')?.classList.remove('collection-dialog');this.active=null;this.status=null;this.preview=null;this.lastSlot=null;}
  private acceptRemote(state:WorkshopState){this.state=state;if(!this.remote?.canRetry())this.remoteError='';this.host.changed();this.updateClocks();this.host.body.querySelectorAll<HTMLElement>('[data-quantity]').forEach(el=>paintText(el,String(state.inventory[el.dataset.quantity as typeof RESOURCE_IDS[number]])));}
  private remoteNotice(){
   if(!this.remote||!this.status)return;
@@ -113,14 +138,21 @@ export class WorkshopUI {
   if(!this.remote||this.remoteBusy)return failed('A change is still being confirmed.');
   if(command&&this.remote.canRetry()){this.remoteError='Retry the previous request before making another change.';this.remoteNotice();return failed(this.remoteError);}
   const placementFocus=document.activeElement?.closest('#placement');
-  const benchOrigin=this.host.body.querySelector<HTMLElement>('[data-bench-work]');const before=this.state.revision;this.remoteBusy=true;this.remoteError='';this.updateClocks();const focusAnchor=document.activeElement;let reveal:(()=>void)|undefined;
+  const benchOrigin=this.host.body.querySelector<HTMLElement>('[data-bench-work]');const prior=this.state,before=prior.revision;this.remoteBusy=true;this.remoteError='';this.updateClocks();const focusAnchor=document.activeElement;let reveal:(()=>void)|undefined;
   try{
    const receipt:RemoteOutcome=command?await this.remote.command(command,this.collectionView?()=>false:present):this.remote.canRetry()?await this.remote.retry(this.collectionView?()=>false:present):{state:await this.remote.load(),message:'Town state refreshed.',ok:false};
    if(!present()){this.finishCollection(receipt);return failed('The submitting panel changed. Confirmed state is kept.');}
-   this.acceptRemote(receipt.state);const shown=this.finishCollection(receipt);if(this.collectionView&&!shown)this.collectionView.message(receipt.command?.kind==='gather'?'Original request resolved. '+receipt.message:receipt.message);this.host.feedback(receipt.message);this.remoteMessage=receipt.message;if(this.status&&!this.collectionView)this.status.textContent=receipt.message;this.preview=null;
+   const matched=command?.kind!=='gather'||receipt.collection?.revision===receipt.state.revision;
+   const rank=command&&receipt.ok&&matched?promotionReceipt(prior,receipt.state,command.kind):undefined;
+   const promotion=rank?.message??'';
+   if(rank)this.host.cue?.(rank.cue);
+   const message=receipt.message+promotion;
+   this.acceptRemote(receipt.state);
+   if(command?.kind==='claim'&&rank)this.showBenchPromotion(benchOrigin,rank.message);
+   const shown=this.finishCollection(receipt,true,promotion);if(this.collectionView&&!shown)this.collectionView.message(receipt.command?.kind==='gather'?'Original request resolved. '+receipt.message:receipt.message);this.host.feedback(message);this.remoteMessage=message;if(this.status&&!this.collectionView)this.status.textContent=message;this.preview=null;
    const placement=this.host.body.querySelector('#placement');
    if(placement)this.renderPlacement(placement===placementFocus);
-   reveal=()=>{if(present())this.revealBenchWork(benchOrigin,receipt.ok??receipt.state.revision>before,receipt.command??command,focusAnchor);};return{ok:receipt.ok??receipt.state.revision>before,state:this.state,message:receipt.message,retry:false};
+   reveal=()=>{if(present())this.revealBenchWork(benchOrigin,receipt.ok??receipt.state.revision>before,receipt.command??command,focusAnchor);};return{ok:receipt.ok??receipt.state.revision>before,state:this.state,message,retry:false};
   }catch(error){if(!this.remote.canRetry())this.collectionIntent=null;if(!present())return failed('The submitting panel changed. Confirmed state is kept.');this.remoteError=(error as Error).message;this.host.feedback(this.remoteError+(this.collectionView&&this.remote.canRetry()?' The request may have saved. Retry the same request.':''));return failed(this.remoteError);}
   finally{this.remoteBusy=false;this.updateClocks();if(this.remoteError)this.remoteNotice();reveal?.();}
  }
@@ -138,7 +170,11 @@ export class WorkshopUI {
  public async retryGarden():Promise<WorkshopCommandResult>{return this.remote?this.remoteDispatch(null):{ok:false,message:'There is no shared request to retry.',state:this.state,retry:false};}
  public async serveCafe(presentation:'slices'|'soup'|'formal',expectedRevision:number,present:()=>boolean):Promise<WorkshopCommandResult>{
   if(this.remote)return this.remoteDispatch({kind:'cafe-serve',presentation,expectedRevision},present);
-  const r=this.localWriter?.serve({presentation,expectedRevision});if(!r)return{ok:false,message:'The save is unavailable.',state:this.state,retry:false};this.acceptLocal(r);return{ok:r.status==='saved',message:r.message,state:this.state,retry:r.canRetry};
+  const before=this.state,r=this.localWriter?.serve({presentation,expectedRevision});if(!r)return{ok:false,message:'The save is unavailable.',state:this.state,retry:false};this.acceptLocal(r);
+  const rank=r.status==='saved'?promotionReceipt(before,this.state,'cafe-serve'):undefined;
+  if(rank)this.host.cue?.(rank.cue);
+  const message=r.message+(rank?.message??'');
+  return{ok:r.status==='saved',message,state:this.state,retry:r.canRetry};
  }
  public async retryCafe(present:()=>boolean):Promise<WorkshopCommandResult>{if(this.remote)return this.remoteDispatch(null,present);const r=this.localWriter?.retry();if(!r)return{ok:false,message:'No request to retry.',state:this.state,retry:false};this.acceptLocal(r);return{ok:r.status==='saved',message:r.message,state:this.state,retry:r.canRetry};}
  public cafeTeapotAvailable(){return this.state.owned.teapot-Object.values(this.state.placements).filter(p=>p==='teapot').length-(this.remote?.allocatedElsewhere?.('teapot')??0);}
@@ -157,18 +193,29 @@ export class WorkshopUI {
   if(this.remote){void this.remoteDispatch(command);return;}
   if(!this.ownsSave){const message=this.localReadOnlyReason||'Workshop open in another tab, or local-save coordination unavailable. Close other game tabs and reload this one to continue.';this.host.feedback(message);if(this.status)this.status.textContent=message;return{ok:false,message};}
   const benchOrigin=this.host.body.querySelector<HTMLElement>('[data-bench-work]');const before=this.state,id=typeof command.id==='string'?command.id:crypto.randomUUID();
-  const receipt=this.localWriter!.command({...command,id,expectedRevision:typeof command.expectedRevision==='number'?command.expectedRevision:this.state.revision});this.acceptLocal(receipt);const message=receipt.message;this.host.feedback(message);this.host.changed();
+  const receipt=this.localWriter!.command({...command,id,expectedRevision:typeof command.expectedRevision==='number'?command.expectedRevision:this.state.revision});this.acceptLocal(receipt);
+  const rank=receipt.status==='saved'&&receipt.ordinaryAccepted?promotionReceipt(before,this.state,command.kind):undefined;
+  const promotion=rank?.message??'';
+  const message=receipt.message+promotion;this.host.feedback(message);this.host.changed();
   // Keep the action controls stable: update quantities/timers without rebuilding the form.
   const grant=receipt.ordinaryAccepted&&command.kind==='gather'?collectionGrant(id,this.host.owner?.()??'local',command.resource,before,this.state):undefined;
   if(receipt.status==='saved'&&receipt.ordinaryAccepted&&(command.kind!=='gather'||grant)){
    const cue=rewardCue(command);
    if(cue)this.host.cue?.(cue);
+   if(rank)this.host.cue?.(rank.cue);
   }
-  this.finishCollection({state:this.state,message,ok:receipt.ordinaryAccepted,command:{...command,id},playerId:this.host.owner?.()??'local',collection:grant},this.saved);
+  this.finishCollection({state:this.state,message:receipt.message,ok:receipt.ordinaryAccepted,command:{...command,id},playerId:this.host.owner?.()??'local',collection:grant},this.saved,promotion);
   this.updateClocks();if(this.status&&!this.collectionView)this.status.textContent=message;
   this.host.body.querySelectorAll<HTMLElement>('[data-quantity]').forEach(el=>{el.textContent=String(this.state.inventory[el.dataset.quantity as typeof RESOURCE_IDS[number]]);});
+  if(command.kind==='claim'&&rank)this.showBenchPromotion(benchOrigin,rank.message);
   this.revealBenchWork(benchOrigin,receipt.ordinaryAccepted,command);return{ok:receipt.ordinaryAccepted,message};
  }
+ private showBenchPromotion(origin:HTMLElement|null,message:string){
+  if(!origin||this.host.body.querySelector('[data-bench-work]')!==origin||this.state.job)return;
+  const banner=origin.querySelector<HTMLElement>('.bench-promotion');
+  if(banner){banner.textContent=message.trim();banner.hidden=false;}
+ }
+
  private revealBenchWork(origin:HTMLElement|null,ok:boolean,command:Record<string,unknown>|null|undefined,focusAnchor?:Element|null){
   if(!ok||!['craft','claim'].includes(String(command?.kind))||!origin||document.hidden||this.host.body.querySelector('[data-bench-work]')!==origin)return;
   const dialog=origin.closest('dialog'),head=dialog?.querySelector('header');if(!dialog?.open||!head)return;
@@ -180,7 +227,7 @@ export class WorkshopUI {
   else{dialog.scrollTop+=origin.getBoundingClientRect().top-head.getBoundingClientRect().bottom-12;const h=head.getBoundingClientRect(),d=dialog.getBoundingClientRect();let b=target.getBoundingClientRect();if(b.y<h.bottom+8)dialog.scrollTop-=h.bottom+8-b.y;b=target.getBoundingClientRect();if(b.bottom>d.bottom-12)dialog.scrollTop+=b.bottom-(d.bottom-12);}
  }
  private disclosure(){return this.p(this.remote?'Shared practice town · fictional residents. Confirmed changes are saved here.':'Local practice save · this browser only. No account, trading or shared town progress.','disclosure');}
- private resources(){const list=document.createElement('dl');list.className='resource-list';for(const id of RESOURCE_IDS){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=names[id];const icon=document.createElement('img');icon.src='/art/homes/home-'+id+'-icon.svg';icon.alt='';icon.width=32;icon.height=32;icon.className='item-icon';dt.prepend(icon);dd.dataset.quantity=id;dd.textContent=String(this.state.inventory[id]);list.append(dt,dd);}return list;}
+ private resources(){const list=document.createElement('dl');list.className='resource-list';for(const id of RESOURCE_IDS){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=names[id];const icon=document.createElement('img');icon.src=homeItemIcon(id);icon.alt='';icon.width=32;icon.height=32;icon.className='item-icon';dt.prepend(icon);dd.dataset.quantity=id;dd.textContent=String(this.state.inventory[id]);list.append(dt,dd);}return list;}
  showSketchbook(station?:SurveyId){const render=()=>{
   const b=this.host.body;b.replaceChildren();
   b.append(this.p('The grounds committee needs three observations. Trees cannot fill out forms. Apparently that makes it your job. Explore the square in any order; looking is free, and your bench keeps working.'));
@@ -206,14 +253,17 @@ export class WorkshopUI {
   const id=crypto.randomUUID();this.collectionIntent={id,owner,rig,view};view.begin(id);this.host.feedback('Confirming collection…');
   if(this.remote)void this.remoteDispatch({kind:'gather',resource,id},()=>this.collectionCurrent(view,owner,rig));else this.dispatch({kind:'gather',resource,id});
  }
- private finishCollection(receipt:RemoteOutcome,saved=true){
+ private finishCollection(receipt:RemoteOutcome,saved=true,promotion=''){
   const intent=this.collectionIntent;if(!intent)return false;
   if(receipt.command?.id!==intent.id){if(!this.remote?.canRetry())this.collectionIntent=null;return false;}
   this.collectionIntent=null;
   if(!this.collectionCurrent(intent.view,intent.owner,intent.rig))return false;
   const g=receipt.collection;
   if(receipt.ok&&g&&g.commandId===intent.id&&g.playerId===intent.owner&&g.resource===intent.view.resource){
-   const confirmed=intent.view.confirm(g,saved,receipt.message);
+   // A retried receipt may be older than the current snapshot. Never attach
+   // a level earned by a later action to that collection.
+   const earned=saved&&g.revision===receipt.state.revision?promotion:'';
+   const confirmed=intent.view.confirm(g,saved,receipt.message,earned);
    if(confirmed&&saved)this.offerStarterRoute(intent.view);
   }else intent.view.message(receipt.message);
   return true;
@@ -223,7 +273,29 @@ export class WorkshopUI {
   const needed=RESOURCE_IDS.filter(resource=>this.state.inventory[resource]<RECIPES.planter.cost[resource]);
   return needed.length?needed.find(resource=>resource!==view.resource&&this.state.nodes[resource].stock>0):'bench';
  }
+ private openRecipeDepot(resource:typeof RESOURCE_IDS[number],recipe:RecipeId){
+  const route=this.host.materialRoute,owner=this.host.owner?.()??'local';
+  if(!route)return;
+  route.depot(resource,()=>{
+   if((this.host.owner?.()??'local')!==owner)return;
+   this.showResource(resource,{label:'Walk back to the work bench',walk:route.bench,recipe});
+  });
+ }
  private offerStarterRoute(view:CollectionReceiptView){
+  const id=this.receiptPin,route=this.host.materialRoute,owner=this.host.owner?.()??'local';
+  if(id&&route&&this.recipePin.read(owner)===id){
+   const next=nextIngredient(this.state,id,!!route.furnishing);
+   if(next.action.kind!=='depot'||next.action.id===view.resource){view.clearNext();return;}
+   const target=next.action.id;
+   view.offerNext('Next · '+names[target]+' depot',()=>{
+    const ready=this.remote?this.remote.hasSnapshot?.()&&!this.remote.canRetry()&&!this.remoteBusy&&!this.remote.busy?.():this.ownsSave&&this.saved;
+    if(!ready||owner!==(this.host.owner?.()??'local')||this.recipePin.read(owner)!==id)return;
+    const current=nextIngredient(this.state,id,!!route.furnishing).action;
+    if(current.kind!=='depot'||current.id!==target){this.offerStarterRoute(view);return;}
+    this.openRecipeDepot(target,id);
+   },!this.remote);
+   return;
+  }
   const walk=this.host.walkToStarter,next=this.starterDestination(view);
   if(!walk||!next){view.clearNext();return;}
   view.offerNext(next==='bench'?'Walk to the work bench':'Walk to '+names[next]+' depot',()=>{
@@ -233,16 +305,19 @@ export class WorkshopUI {
    walk(next);
   },!this.remote);
  }
- showResource(resource:typeof RESOURCE_IDS[number],returnRoute?:{label:string;walk:VoidFunction}){const render=()=>{
+ showResource(resource:typeof RESOURCE_IDS[number],returnRoute?:{label:string;walk:VoidFunction;recipe?:RecipeId}){const render=()=>{
   this.collectionView?.destroy();const b=this.host.body;b.replaceChildren();b.classList.add('collection-panel');b.closest('dialog')?.classList.add('collection-dialog');b.append(this.p('Rescued from the company’s extremely ambitious disposal policy.'),this.resources());
   const stock=this.p('');stock.dataset.node=resource;b.append(stock);const owner=this.host.owner?.()??'local',rig=residentArt(this.host.rig?.()??'devon');
-  const reserveRoute=!returnRoute&&!!this.host.walkToStarter&&!this.state.stats.plantersCrafted&&!this.state.job;
+  this.receiptPin=returnRoute?.recipe===this.recipePin.read(owner)?returnRoute?.recipe:undefined;
+  const reserveRoute=!!this.receiptPin||!returnRoute&&!!this.host.walkToStarter&&!this.state.stats.plantersCrafted&&!this.state.job;
   const view=new CollectionReceiptView(resource,rig,()=>this.collectionCurrent(view,owner,rig),()=>this.gather(resource,view),()=>void this.remoteDispatch(null,()=>this.collectionCurrent(view,owner,rig)),reserveRoute||!!this.remote);
   this.collectionView=view;b.append(view.root);this.status=view.status;
   if(returnRoute){const back=this.button(returnRoute.label,returnRoute.walk,'destination');back.dataset.depotReturn='';b.append(back);}
   b.append(this.p('Each depot holds at most 6. One unit returns every 4 real hours, for up to 24 real hours per absence. Bag capacity: 60 materials. Returning often does not speed it up.','disclosure'),this.disclosure());this.updateClocks();queueMicrotask(()=>{if(this.collectionCurrent(view,owner,rig))view.focus();});
  };this.begin(names[resource]+' depot',render);}
 
+ private project:Project=new Map();
+ private planner?:ReturnType<typeof benchPlan>;
  showBench(focusRecipe?:RecipeId){const render=()=>{
   const b=this.host.body;b.replaceChildren();b.classList.add('bench-panel');
   const access=this.remote?this.host.benchAccess:undefined;
@@ -254,13 +329,24 @@ export class WorkshopUI {
    b.append(preview);
   }else b.append(this.p('One job at a time. The forms can wait.','bench-intro'));
   const materials=document.createElement('div');materials.className='bench-materials';materials.setAttribute('aria-label','Materials in your bag');
-  for(const id of RESOURCE_IDS){const card=document.createElement('div'),label=document.createElement('span'),icon=document.createElement('img'),quantity=document.createElement('strong');icon.src='/art/homes/home-'+id+'-icon.svg';icon.alt='';icon.width=20;icon.height=20;label.append(icon,names[id]);quantity.dataset.quantity=id;quantity.textContent=String(this.state.inventory[id]);card.append(label,quantity);materials.append(card);}b.append(materials);
+  for(const id of RESOURCE_IDS){const card=document.createElement('div'),label=document.createElement('span'),icon=document.createElement('img'),quantity=document.createElement('strong');icon.src=homeItemIcon(id);icon.alt='';icon.width=20;icon.height=20;label.append(icon,names[id]);quantity.dataset.quantity=id;quantity.textContent=String(this.state.inventory[id]);card.append(label,quantity);materials.append(card);}b.append(materials);
   const work=document.createElement('section');work.className='bench-work';work.dataset.benchWork='';work.dataset.seen=this.state.job?'1':'0';work.hidden=!this.state.job;
   const title=document.createElement('h3');title.dataset.benchTitle='';const job=this.p('','bench-clock');job.dataset.job='';job.tabIndex=0;const detail=this.p('','bench-output');detail.dataset.benchWorkDetail='';
   const claim=this.button('Collect finished work',()=>this.dispatch({kind:'claim'}),'destination');claim.dataset.claim='';claim.setAttribute('aria-describedby','bench-work-detail');detail.id='bench-work-detail';detail.tabIndex=0;const bag=this.button('Open bag',()=>{
    const recipe=work.dataset.recipe;
    this.showInventory(false,RECIPE_IDS.includes(recipe as RecipeId)?recipe as RecipeId:undefined);
-  },'destination');const collected=document.createElement('span');collected.textContent='✓ Collected';collected.setAttribute('aria-hidden','true');collected.className='bench-bag-confirmation';bag.prepend(collected);bag.dataset.benchBag='';bag.setAttribute('aria-describedby','bench-work-detail');bag.hidden=true;work.append(title,job,detail,claim,bag);b.append(work);
+  },'destination');bag.dataset.benchBag='';bag.hidden=true;
+  const rank=this.p('','bench-promotion');rank.id='bench-promotion';rank.hidden=true;
+  const practice=document.createElement('div');
+  practice.className='bench-practice';practice.hidden=true;
+  const caption=document.createElement('strong'),meter=document.createElement('progress'),next=document.createElement('span');
+  meter.setAttribute('aria-label','Making progress toward the next rank');
+  practice.append(caption,meter,next);
+  bag.setAttribute('aria-describedby','bench-work-detail bench-promotion bench-practice');
+  practice.id='bench-practice';
+  // Keep the replacement action in the same slot even on a first mark or promotion.
+  work.append(title,job,detail,claim,bag,rank,practice);b.append(work);
+  this.host.parcelBench?.();
   const outing=document.createElement('section');
   outing.className='bench-outing';
   outing.dataset.benchOuting='';
@@ -274,41 +360,76 @@ export class WorkshopUI {
    if(id===KILN_SCREEN_ID&&!this.remote?.ownsKilnScreenPattern?.()&&!(this.state.owned[id]??0)&&this.state.job?.recipe!==id)continue;
    if(id===POND_CHIME_ID&&!this.remote?.ownsPondChimePattern?.()&&!(this.state.owned[id]??0)&&this.state.job?.recipe!==id)continue;
    const view=recipeView(this.state,id),section=document.createElement('section');section.className='recipe recipe-card';section.dataset.recipeCard=id;
-   const header=document.createElement('div');header.className='recipe-heading';const icon=document.createElement('img');icon.src='/art/homes/home-'+(id==='bridge-kit'?'crate':id)+'-icon.svg';icon.alt='';icon.width=40;icon.height=40;const name=document.createElement('h4');name.textContent='1 '+view.name;header.append(icon,name);
+   const header=document.createElement('div');header.className='recipe-heading';const icon=document.createElement('img');icon.src=homeItemIcon(id==='bridge-kit'?'crate':id);icon.alt='';icon.width=40;icon.height=40;const name=document.createElement('h4');name.textContent='1 '+view.name;header.append(icon,name);
    const output=this.p(isYardOnlyFurnishing(id)?YARD_ONLY_FURNISHING:'Bag · '+view.pocket+' pocket','recipe-output'),time=this.p('','recipe-time');time.dataset.recipeTime=id;const cost=this.p('Cost: '+(id===TRELLIS_ID?TRELLIS_COST:RESOURCE_IDS.filter(key=>view.cost[key]>0).map(key=>view.cost[key]+' '+key).join(' · ')),'recipe-cost'),reason=this.p('','recipe-reason');reason.dataset.recipeReason=id;reason.id='recipe-reason-'+id;reason.tabIndex=0;
    const craft=this.button('Make '+view.name,()=>this.dispatch({kind:'craft',recipe:id}),'destination');craft.dataset.craft=id;craft.setAttribute('aria-describedby',reason.id);section.append(header,output,time,cost,craft,reason);
    const route=this.host.materialRoute;
    if(route){
     const depot=this.button('',()=>{
      const resource=recipeView(this.state,id).depot;
-     if(resource)route.depot(resource,()=>this.showResource(resource,{label:'Walk back to the work bench',walk:route.bench}));
+     if(resource)this.openRecipeDepot(resource,id);
      else{const target=recipeView(this.state,id).furnishingRoute;if(target)route.furnishing?.(target,id);}
     },'destination recipe-depot');
     depot.dataset.recipeDepot=id;depot.hidden=true;depot.setAttribute('aria-describedby',reason.id);section.append(depot);
    }
-   cards.push({name:view.name.toLowerCase(),section,heading:name,action:craft});
+   cards.push({name:recipeWords(view),section,heading:name,action:craft});
    b.append(section);
   }
+  let reviewing:HTMLElement|undefined;
+  let applyFilter:(()=>void)|undefined;
+  const endReview=()=>{reviewing=undefined;back.remove();applyFilter?.();};
+  const back=document.createElement('button');
+  back.type='button';back.className='destination plan-return';back.textContent='Back to plan';
+  const review=(id:RecipeId,source:HTMLButtonElement)=>{
+   const card=cards.find(c=>c.section.dataset.recipeCard===id);
+   if(!card||!card.section.isConnected)return;
+   reviewing=card.section;applyFilter?.();
+   card.section.append(back);
+   back.onclick=()=>{
+    endReview();
+    const plan=source.closest('details');
+    if(plan)plan.open=true;
+    const target=source.closest('[hidden]')?plan?.querySelector('summary'):source;
+    target?.focus({preventScroll:true});
+    target?.scrollIntoView({block:'center'});
+   };
+   this.focusBenchRecipe(id);
+  };
+  this.planner=benchPlan(()=>this.state,cards.map(c=>c.section.dataset.recipeCard as RecipeId),this.project,review);
+  recipeHeading.before(this.planner.root);
   if(this.state.stats.planterPlacedAfterCraft&&cards.length>=6){
    const label=document.createElement('label');label.className='bench-find-recipe';label.textContent='Find a recipe';
    const search=document.createElement('input');search.type='search';search.autocomplete='off';search.enterKeyHint='search';
    const result=this.p('','bench-search-status');result.setAttribute('role','status');
-   label.append(search);recipeHeading.after(label,result);
+   search.placeholder='Name, ingredient, indoor or yard';
+   const stock=document.createElement('select');
+   stock.setAttribute('aria-label','Filter by materials');
+   stock.className='bench-stock';
+   stock.append(new Option('All recipes','all'),new Option('Enough materials','enough'),new Option('Missing materials','short'));
+   label.append(search);recipeHeading.after(label,stock,result);
    const filter=()=>{
     const query=search.value.toLowerCase().trim();
-    const words=query.split(/\s+/);
-    let matches=0;
+
+    let matches=0,extra=false;
     for(const {name,section} of cards){
-     section.hidden=!words.every(word=>name.includes(word));
-     if(!section.hidden)matches++;
+     const match=matchesRecipe(name,query,stock.value,section.dataset.missing==='yes');
+     const visible=match||section===reviewing;
+     if(visible&&!match)extra=true;
+     if(section.hidden===visible)section.hidden=!visible;
+     if(match)matches++;
     }
-    result.textContent=!query?'':matches?matches+' '+(matches===1?'recipe':'recipes')+' found.':'No recipes match.';
+    const message=extra?'Showing a planned recipe outside your filters.':!query&&stock.value==='all'?'':matches?matches+' '+(matches===1?'recipe':'recipes')+' found.':'No recipes match.';
+    if(result.textContent!==message)result.textContent=message;
    };
-   search.oninput=filter;
+   applyFilter=filter;
+   search.oninput=endReview;
+   stock.onchange=endReview;
+   stock.addEventListener('stockchange',filter);
    search.onkeydown=event=>{
     if(event.isComposing)return;
     if(event.key==='Enter'){
      event.preventDefault();
+     endReview();
      const first=cards.find(card=>!card.section.hidden);
      if(first){
       const target=first.action.disabled?first.heading:first.action;
@@ -316,12 +437,16 @@ export class WorkshopUI {
       target.focus({preventScroll:true});
       target.scrollIntoView({block:'center'});
      }
-    }else if(event.key==='Escape'&&search.value){
+    }else if(event.key==='Escape'&&(search.value||stock.value!=='all')){
      event.preventDefault();
      event.stopPropagation();
-     search.value='';filter();
+     search.value='';stock.value='all';endReview();
     }
    };
+  }
+  if(this.host.materialRoute&&cards.length){
+   const recipes=cards.map(card=>card.section.dataset.recipeCard as RecipeId);
+   cards[0]!.section.before(this.recipePin.picker(this.host.owner?.()??'local',recipes));
   }
   if(this.host.teaching)b.append(this.button('Orientation maintenance',()=>this.host.teaching?.(),'destination'));
   const activities=document.createElement('details'),summary=document.createElement('summary');activities.className='bench-activities';summary.textContent='Other things to do';activities.append(summary);
@@ -329,11 +454,22 @@ export class WorkshopUI {
   activities.append(this.button('While work runs · town sketchbook',()=>this.showSketchbook(),'destination'));if(this.host.carpentry)activities.append(this.button('Pine workshop · tools, easels & hampers',()=>this.host.carpentry!()));if(this.host.garden)activities.append(this.button('While work runs · your allotment',()=>this.host.garden?.(),'destination'));b.append(activities);
   const rules=document.createElement('details'),rulesTitle=document.createElement('summary');rules.className='bench-rules';rulesTitle.textContent='How crafting works';rules.append(rulesTitle,this.p('Materials are spent when a job starts. Time is real, even while you are away. Finished work waits for you to collect it into your bag. Jobs never repeat automatically. Your first planter takes five seconds; later ones take eight hours.'),this.p('This bench is extremely optimistic.'));b.append(rules);this.notice();b.append(this.disclosure());this.updateClocks();
  };this.begin('Your work bench',render);
- if(focusRecipe){
+ if(focusRecipe)this.focusBenchRecipe(focusRecipe);
+ }
+ private focusBenchRecipe(focusRecipe:RecipeId){
   const card=this.host.body.querySelector<HTMLElement>('[data-recipe-card="'+focusRecipe+'"]');
   const heading=card?.querySelector<HTMLElement>('h4');
-  if(heading){heading.tabIndex=-1;heading.focus();heading.scrollIntoView({block:'nearest'});}
- }
+  if(heading&&card){
+   heading.tabIndex=-1;
+   heading.focus({preventScroll:true});
+   const dialog=card.closest('dialog'),header=dialog?.querySelector('header');
+   if(dialog&&header){
+    const top=header.getBoundingClientRect().bottom+6;
+    const room=dialog.getBoundingClientRect().bottom-top;
+    const box=card.getBoundingClientRect();
+    dialog.scrollTop+=box.top-top-Math.max(0,(room-box.height)/2);
+   }else heading.scrollIntoView({block:'center'});
+  }
  }
  private switchPersonalTool(open:()=>void){
   open();
@@ -342,7 +478,7 @@ export class WorkshopUI {
  private toolSwitch(){
   const row=document.createElement('div');
   row.className='personal-tool-switch';
-  row.append(this.p('Notes & progress'),this.button('Open bag',()=>this.switchPersonalTool(()=>this.showInventory())));
+  row.append(journalFinder(this.host.body),this.button('Open bag',()=>this.switchPersonalTool(()=>this.showInventory())));
   return row;
  }
  get clerkCapOwned(){return this.host.townHeadwear?.()?.clerkOwned===true;}
@@ -351,24 +487,30 @@ export class WorkshopUI {
  showFieldGear(item?:string){this.showInventory(false,undefined,{field:true,fieldItem:item});}
  showTailoringGear(tailored:'shirt'|'trousers'|'gloves'|'apron'){this.showInventory(false,undefined,{tailored});}
  showHeadwear(item:EarnedHeadwear){this.showInventory(false,undefined,{item});}
- showInventory(arrange=false,received?:PropId|'bridge-kit'|'orchard-snack',equipment?:{backToWork?:()=>void;item?:EarnedHeadwear;field?:boolean;fieldItem?:string;tailored?:'shirt'|'trousers'|'gloves'|'apron'}){const render=()=>{
+ showInventory(arrange=false,received?:PropId|'bridge-kit'|'orchard-snack',equipment?:{backToWork?:()=>void;item?:EarnedHeadwear;field?:boolean;fieldItem?:string;boots?:boolean;tailored?:'shirt'|'trousers'|'gloves'|'apron'}){const render=()=>{
   const b=this.host.body;b.replaceChildren();b.closest('dialog')?.classList.add('notebook-dialog');
   const chooseFurniture=this.host.inside()?(id:PropId)=>{
    this.selected=id;
    select.value=id;
-   this.preview=null;
+   const planned=this.recipePin.planned(this.host.owner?.()??'local',id,this.state.placements);
+   this.preview=planned?.id??null;
    this.renderPlacement();
-   const firstEmpty=this.firstEmptyWorkshopSlot();
+   const firstEmpty=planned??this.firstEmptyWorkshopSlot();
    this.bag?.arrange(firstEmpty?'[data-slot="'+firstEmpty.id+'"]':'[data-placement-hint]');
   }:undefined;
   this.bag?.destroy();
   const owner=this.host.owner?.();
   const present=()=>this.bag===bag&&owner===this.host.owner?.();
   const preference=this.host.orchardFirst;
+  const paperDoll=this.host.paperDoll;
+  const titleOwner=this.host.owner?.()??'local';
+  const chosenTitle=selectedTitle(titleOwner,residentDeeds(titleOwner,this.state,paperDoll?.().deeds,!this.remote));
+  if(this.fitting.owner!==owner)this.fitting={owner};
+  const fitting=this.fitting;
   const bag=new BagView(this.state,this.host.orchard?.()!==undefined?()=>this.host.orchard?.()??null:undefined,chooseFurniture,owner,{
    alder:this.host.alderBag,alderRack:this.host.alderRack,birdBox:this.host.birdBox,
    orchardFirst:preference&&{read:preference.read,set:value=>present()&&preference.set(value)},
-   seedRoute:this.host.seedRoute,fieldGear:this.host.fieldGear?.(),paperDoll:this.host.paperDoll,wardrobe:this.host.wardrobe?.(),openSawLesson:this.host.carpentry,backToWork:equipment?.backToWork,
+   seedRoute:this.host.seedRoute,fieldGear:this.host.fieldGear?.(),paperDoll:paperDoll?()=>({...paperDoll(),chosenTitle:this.host.owner&&this.host.owner()!==titleOwner?undefined:chosenTitle,...(!this.remote?{makerPocket:true}:{}),fitting}):undefined,wardrobe:this.host.wardrobe?.(),openSawLesson:this.host.carpentry,backToWork:equipment?.backToWork,
    townHeadwear:this.remote?{trail:this.host.discoveries,carpentry:this.host.carpentry,wear:item=>{
     const owned=this.host.townHeadwear?.();
     const target=item??owned?.worn;
@@ -428,6 +570,7 @@ export class WorkshopUI {
  }else if(equipment){
   this.bag?.openPocket('equipment',true);
   if(equipment.item)this.bag?.focusHeadwear(equipment.item);
+  if(equipment.boots)this.bag?.focusGear('[data-mosswalk-gear]');
   if(equipment.field)this.bag?.focusGear(equipment.fieldItem?'[data-pump-bag='+CSS.escape(equipment.fieldItem)+']':undefined);
   if(equipment.tailored)this.bag?.focusGear(({shirt:'[data-market-shirt-bag]',trousers:'[data-work-trousers-bag]',gloves:'[data-copperwork-gloves-bag]',apron:'[data-catalog-apron-bag]'})[equipment.tailored]);
  }
@@ -437,6 +580,48 @@ export class WorkshopUI {
   const canRead=this.remote?this.remote.hasSnapshot?.()===true&&!this.remote.canRetry():this.saved&&this.ownsSave;
   return canRead&&!this.state.job&&this.state.stats.planterPlacedAfterCraft
    &&this.state.stats.bridgeJobsStarted===0&&!!river&&!river.cast&&!river.recorded.length;
+ }
+ private canPreviewFirstPlanter(){
+  return !this.remote&&this.saved&&this.ownsSave&&!this.localReadOnlyReason&&
+   questStep(this.state).id==='place'&&this.state.owned.planter>0;
+ }
+ private previewFirstPlanter(){
+  if(!this.canPreviewFirstPlanter()||!this.host.inside())return;
+  this.selected='planter';
+  const owner=this.host.owner?.()??'local';
+  const planned=this.recipePin.planned(owner,'planter',this.state.placements);
+  const spot=planned??this.firstEmptyWorkshopSlot();
+  this.showInventory(true);
+  if(!spot||!this.canPreviewFirstPlanter()||this.state.placements[spot.id])return;
+  this.openPlanterPlan(spot.id);
+ }
+ private openPlanterPlan(id:SlotId){
+  this.preview=id;
+  this.renderPlacement();
+  const plan=this.host.body.querySelector<HTMLDetailsElement>('#placement .workshop-plan');
+  if(plan){
+   plan.open=true;
+   this.bag?.arrange('.workshop-plan summary');
+  }
+ }
+ private hearingTrip(stage:number){
+  const target=hearingDestination(this.state,stage,this.host.inside());
+  switch(target){
+   case 'make':{
+    const stop=orientationMaterials(this.state)?.target;
+    const walk=this.host.walkToStarter;
+    if(walk&&stop&&stop!=='bench')return {label:'Walk to '+names[stop]+' depot',open:()=>walk(stop)};
+    if(walk&&!this.host.benchAccess?.at())return {label:'Walk to the work bench',open:()=>walk('bench')};
+    return {label:'Check the planter recipe',open:()=>this.showBench('planter')};
+   }
+   case 'arrange':return {label:'Arrange the planter',open:()=>{
+    this.selected='planter';this.preview=null;this.showInventory(true);
+   }};
+   case 'workshop':return this.host.walkToWorkshop&&{label:'Walk to the workshop',open:this.host.walkToWorkshop};
+   case 'beds':case 'restock':return this.host.walkToAllotment&&{
+    label:target==='restock'?'Grow another radish · Walk to beds':'Walk to the garden beds',open:this.host.walkToAllotment};
+   case 'cafe':return this.host.walkToCafe&&{label:'Walk to the café counter',open:this.host.walkToCafe};
+  }
  }
  showJournal(print?:WorkshopPrint){const render=()=>{
   const b=this.host.body;b.replaceChildren();b.closest('dialog')?.classList.add('notebook-dialog');b.append(this.toolSwitch());
@@ -451,7 +636,93 @@ export class WorkshopUI {
   const confirmed=this.remote
    ?this.remote.hasSnapshot?.()===true&&!this.remoteError&&!this.remote.canRetry()
    :this.saved&&!this.localReadOnlyReason;
+  if(this.canPreviewFirstPlanter()){
+   const inside=this.host.inside();
+   const preview=()=>this.previewFirstPlanter();
+   const action=this.button(inside?'Preview your planter':'Walk to workshop and preview',()=>{
+    if(!action.isConnected||!this.canPreviewFirstPlanter())return;
+    if(this.host.inside())preview();
+    else this.host.walkToPlanter?.(preview);
+   },'destination');
+   action.dataset.firstPlanter='';
+   if(inside||this.host.walkToPlanter)guidance.append(action);
+  }
+  if(confirmed&&orientationMaterials(this.state)){
+   const supplies=document.createElement('div');
+   supplies.dataset.lessonMaterials='';
+   guidance.append(supplies);
+  }
+  const owner=this.host.owner?.()??'local',pin=this.recipePin.read(owner),route=this.host.materialRoute;
+  if(confirmed&&pin&&route){
+   const section=document.createElement('section');
+   section.className='journal-ready-return';section.dataset.trackedRecipe=pin;
+   const title=document.createElement('h3');
+   title.textContent='Pinned · '+RECIPES[pin].name;
+   const note=this.p('');
+   const active=()=>section.isConnected&&owner===(this.host.owner?.()??'local')&&this.recipePin.read(owner)===pin;
+   const go=this.button('',()=>{
+    if(!active())return;
+    const {action}=nextIngredient(this.state,pin,!!route.furnishing);
+    if(action.kind==='bench')route.bench();
+    else if(action.kind==='errand')route.furnishing?.(action.id,pin);
+    else this.openRecipeDepot(action.id,pin);
+   },'destination');
+   const unpin=this.button('Unpin recipe',()=>{
+    if(!active())return;
+    this.recipePin.set(owner);section.remove();
+    heading.tabIndex=-1;heading.focus();
+   });
+   section.append(title,note,go,unpin);
+   const furnishing=INDOOR_PROPS.find(id=>id===pin);
+   if(furnishing){
+    const room=document.createElement('details');
+    room.className='recipe-room';
+    const summary=document.createElement('summary');
+    summary.textContent='Try it in your workshop';
+    const label=document.createElement('label');
+    const slots=document.createElement('select');
+    label.append('Planned spot',slots);
+    const preview=document.createElement('div');
+    const update=(selected?:SlotId)=>{
+     preview.replaceChildren();
+     if(!selected||this.state.placements[selected]){
+      preview.append(this.p('Choose an empty nook to preview this recipe. No materials spent.'));
+      return;
+     }
+     const plan=roomPreview(this.state,selected,furnishing,this.host.rugs?.read()??'hearth',()=>'bag',this.host.prints?.selected());
+     plan.root.open=true;
+     preview.append(this.p('Mock-up only. After crafting, choose a spot from Bag to review this nook. The plan lasts this visit.'),plan.root);
+    };
+    slots.onchange=()=>{
+     const spot=PLACEMENT_SLOTS.find(s=>s.id===slots.value);
+     if(active()&&this.recipePin.plan(owner,pin,this.state.placements,spot?.id))update(spot?.id);
+    };
+    room.ontoggle=()=>{
+     if(!room.open||!active())return;
+     const free=PLACEMENT_SLOTS.filter(s=>!this.state.placements[s.id]);
+     slots.replaceChildren(new Option(free.length?'No spot planned':'All nooks occupied',''),
+      ...free.map(s=>new Option(s.label,s.id)));
+     slots.disabled=!free.length;
+     const spot=this.recipePin.planned(owner,pin,this.state.placements);
+     slots.value=spot?.id??'';
+     if(!free.length)preview.replaceChildren(this.p('Return a furnishing to Bag to make room for this one.'));
+     else update(spot?.id);
+    };
+    room.append(summary,label,preview);
+    section.append(room);
+   }
+   b.append(section);
+  }
   const notes=confirmed?activityNotes(this.state,now):[];
+  if(!this.remote&&readPocket()!=='plain'){
+   const entry=document.createElement('section');
+   entry.className='journal-ready-return';
+   entry.dataset.pocketRoute='';
+   const name=document.createElement('h3');
+   entry.append(name,this.p(''),this.button('',()=>{},'destination'));
+   b.insertBefore(entry,guidance);
+   this.refreshPocket(this.gardenClock());
+  }
   this.host.fieldJournal?.(b);
   if(this.host.inkmint){
    const entry=document.createElement('section');
@@ -509,7 +780,26 @@ export class WorkshopUI {
     b.insertBefore(parcel,guidance);
    }else b.append(parcel);
   }
-  if(notes.some(note=>note.phase==='ready'))b.insertBefore(this.notebook.root,guidance);
+  // Let the story bookmark see whether an orchard collection is ready.
+  this.host.parcelJournal?.();
+  // Keep confirmed collections first, then pick up the current walk
+  // before suggesting unrelated orientation work.
+  const shore=b.querySelector('[data-on-shore]');
+  if(shore)b.insertBefore(shore,guidance);
+  // Keep finished work ahead of optional errands even when storage is full.
+  if(notes.some(note=>note.phase==='ready'||note.phase==='blocked'))b.insertBefore(this.notebook.root,shore??guidance);
+  if(this.host.paperDoll){
+   const owner=()=>this.host.owner?.()??'local';
+   const office=()=>titleOffice(owner,()=>residentDeeds(owner(),this.state,this.host.paperDoll?.().deeds,!this.remote));
+   let titles=office();
+   b.append(titles,mouseHearing(owner,()=>this.state,()=>{
+    this.host.changed();
+    const next=office();
+    next.open=titles.open;
+    titles.replaceWith(next);
+    titles=next;
+   },stage=>this.hearingTrip(stage)));
+  }
   const prints=this.host.prints;
   if(prints&&this.host.walkToWorkshop){
    const folio=document.createElement('details');
@@ -518,15 +808,24 @@ export class WorkshopUI {
    const heading=document.createElement('summary');
    heading.textContent='Workshop prints';
    this.prints=new WorkshopPrintControls({
+    renderRoom:print=>roomSample(this.state,this.host.rugs?.read()??'hearth',print),
     choose:print=>{
      const saved=prints.choose(print);
      this.prints?.update(prints.earned(),prints.selected());
      return saved;
     },
-    visit:this.host.walkToWorkshop,inWorkshop:this.host.inside,
+    visit:prints.visit,inWorkshop:this.host.inside,
    });
    folio.append(heading,this.prints.root);
    b.append(folio);
+   if(this.host.rugs)b.append(workshopRugs(this.host.rugs,this.host.walkToWorkshop,this.host.inside(),rug=>roomSample(this.state,rug,prints.selected())));
+   if(!this.remote)b.append(roomPlans({
+    recipe:id=>this.showBench(id),planter:()=>this.hearingTrip(0),
+    garden:this.host.walkToAllotment,cafe:this.host.walkToCafe,home:this.host.walkToWorkshop,
+    owner:()=>this.host.owner?.()??'local',inside:()=>this.host.inside(),read:()=>this.state,
+    render:placements=>roomSample({...this.state,placements},this.host.rugs?.read()??'hearth',prints.selected()),
+    submit:cmd=>this.remote?undefined:this.dispatch(cmd),
+   }));
   }
   if(this.host.recentFieldNotes){
    const notes=document.createElement('details');notes.className='journal-recent-notes';
@@ -544,7 +843,21 @@ export class WorkshopUI {
   if(this.host.pondWatch)other.append(this.button('Pond field walk',this.host.pondWatch,'destination'));
   if(this.host.cafeParcels)other.append(this.button('Check for café parcels',()=>this.host.cafeParcels?.(),'destination'));
   if(this.host.commission)other.append(this.button('Pip’s post · route & letterbox',()=>this.host.commission!(),'destination'));if(this.host.outings)other.append(this.button('Woodland work · borrowed tools & journal',()=>this.host.outings!(),'destination'));other.append(this.button('Town sketchbook · optional fieldwork',()=>this.showSketchbook(),'destination'));if(this.host.carpentry)other.append(this.button('Pine workshop · tools, easels & hampers',()=>this.host.carpentry!(),'destination'));if(this.host.discoveries)other.append(this.button('Trail field notebook',()=>this.host.discoveries?.(),'destination'));b.append(other);
-  const progress=document.createElement('details');progress.className='journal-progress';const title=document.createElement('summary');title.textContent='Skills & town progress';const skill=this.p('');skill.dataset.skills='';const kits=this.p('');kits.dataset.kits='';progress.append(title,skill,kits);if(this.host.orchard){const tasting=this.p('');tasting.dataset.orchardTasting='';progress.append(tasting);}if(this.host.returns)progress.append(this.button('Since your last visit',()=>this.host.returns?.(),'destination'));b.append(progress);this.notice();b.append(this.disclosure());this.updateClocks();
+  const round=journalRound(()=>this.host.owner?.()??'local',[
+   {id:'bench',name:'Work bench',open:()=>this.showBench()},
+   {id:'rack',name:'Pine rack',open:this.host.finishing},
+   {id:'crops',name:'Allotment',open:this.host.garden},
+   {id:'pond',name:'Pond Watch',open:this.host.pondWatch},
+   {id:'cafe',name:'Café parcels',open:this.host.cafeParcels},
+   {id:'post',name:'Pip’s post',open:this.host.commission},
+   {id:'woods',name:'Woodland work',open:this.host.outings},
+   {id:'sketch',name:'Town sketchbook',open:()=>this.showSketchbook()},
+   {id:'pine',name:'Pine workshop',open:this.host.carpentry},
+   {id:'trail',name:'Trail notebook',open:this.host.discoveries},
+  ]);
+  if(round.querySelector('li'))b.firstElementChild?.after(round);else other.before(round);
+  const progress=document.createElement('details');progress.className='journal-progress';const title=document.createElement('summary');title.textContent='Skills & town progress';const skill=document.createElement('div');skill.dataset.skills='';const kits=this.p('');kits.dataset.kits='';progress.append(title,skill);
+  progress.append(kits);if(this.host.orchard){const tasting=this.p('');tasting.dataset.orchardTasting='';progress.append(tasting);}if(this.host.returns)progress.append(this.button('Since your last visit',()=>this.host.returns?.(),'destination'));b.append(progress);this.notice();b.append(this.disclosure());this.updateClocks();
  };this.begin('Journal',render);
   if(print&&this.host.prints?.earned().includes(print)){
    const folio=this.host.body.querySelector<HTMLDetailsElement>('[data-workshop-prints]');
@@ -554,19 +867,44 @@ export class WorkshopUI {
  private firstEmptyWorkshopSlot(){
   return PLACEMENT_SLOTS.find(slot=>!this.state.placements[slot.id]);
  }
+ private placementSources(){
+  return workshopSources(this.state,this.selected as PropId,this.remote?.allocatedElsewhere?.(this.selected)??0);
+ }
  private refreshPlacementControls(area:Element){
   const hint=area.querySelector<HTMLElement>('[data-placement-hint]')!;
   const place=area.querySelector<HTMLButtonElement>('[data-placement-confirm]')!;
   const remove=area.querySelector<HTMLButtonElement>('[data-placement-return]')!;
   const inside=this.host.inside();
   const occupied=this.preview!==null&&!!this.state.placements[this.preview];
+  const visit=area.querySelector<HTMLButtonElement>('[data-visit-nook]');
+  if(visit){
+   const spot=PLACEMENT_SLOTS.find(slot=>slot.id===visit.dataset.visitNook);
+   const prop=spot&&this.state.placements[spot.id];
+   const visible=inside&&!!prop;
+   if(visit.hidden===visible)visit.hidden=!visible;
+   if(prop)paintText(visit,'Walk over to '+names[prop]);
+  }
+  const label=area.querySelector<HTMLElement>('.placement-origin');
+  const stale=!!this.preview&&!occupied&&area.getAttribute('data-sources')!==JSON.stringify(this.placementSources());
+  const plan=area.querySelector<HTMLDetailsElement>('.workshop-plan');
+  if(plan){
+   const hide=stale||!inside||plan.dataset.layout!==JSON.stringify(this.state.placements);
+   if(plan.hidden!==hide)plan.hidden=hide;
+  }
+  if(label){
+   const hidden=occupied||stale;
+   if(label.hidden!==hidden)label.hidden=hidden;
+   if(hidden)area.querySelector('[data-moving-from]')?.removeAttribute('data-moving-from');
+   else if(label.dataset.origin)area.querySelector('[data-slot="'+label.dataset.origin+'"]:not([data-moving-from])')?.setAttribute('data-moving-from','');
+  }
   let message='';
-  if(inside&&occupied)message='Return this furniture to Bag to free the nook.';
+  if(inside&&stale)message='Furniture changed. Select the nook again to choose a copy.';
+  else if(inside&&occupied)message='Return this furniture to Bag to free the nook.';
   else if(inside&&!this.firstEmptyWorkshopSlot())message='Workshop full. Pick a nook.';
   if(hint.textContent!==message)hint.textContent=message;
   if(hint.hidden===!!message)hint.hidden=!message;
   if(remove.hidden===occupied)remove.hidden=!occupied;
-  for(const [button,disabled] of [[place,!inside||!this.preview||occupied],[remove,!inside||!occupied]] as const){
+  for(const [button,disabled] of [[place,!inside||!this.preview||occupied||stale],[remove,!inside||!occupied]] as const){
    // A pending town read or write still owns the temporary disabled state.
    if(button.dataset.remoteDisabled!==undefined){
     if(button.dataset.remoteDisabled!==String(disabled))button.dataset.remoteDisabled=String(disabled);
@@ -581,19 +919,88 @@ export class WorkshopUI {
   const prop=this.state.placements[slot.id];
   return `${slot.label}: ${prop?names[prop]:'empty'}${this.preview===slot.id?(prop?' · selected':' · preview '+names[this.selected]):''}`;
  }
+ private paintFurnitureSlot(control:HTMLButtonElement,slot:(typeof PLACEMENT_SLOTS)[number]){
+  const item=this.state.placements[slot.id];
+  const proposal=!item&&this.preview===slot.id;
+  const shown=item||(proposal?this.selected as PropId:null);
+  const label=this.placementSlotText(slot);
+  const key=JSON.stringify([shown,label,this.state.commission.motif]);
+  if(control.dataset.slotAppearance===key)return;
+  control.dataset.slotAppearance=key;
+  control.setAttribute('aria-pressed',String(this.preview===slot.id));
+  control.replaceChildren();
+  if(shown){
+   const art=document.createElement('img');
+   art.alt='';
+   art.width=art.height=32;
+   art.src=furnishingIcon(shown,this.state.commission.motif);
+   art.className=proposal?'proposal':'placed';
+   control.append(art);
+  }
+  control.append(document.createTextNode(label));
+ }
  private renderPlacement(focusSlot=false){
   const area=this.host.body.querySelector('#placement');if(!area)return;const restoreFocus=focusSlot||area.contains(document.activeElement);area.replaceChildren();
-  const owned=this.p(this.placementCountText());owned.dataset.owned=this.selected;const picture=document.createElement('img');picture.src=this.selected==='teapot'?'/art/cafe/teapot-icon.svg':this.selected==='letterbox'?'/art/commission/letterbox-'+this.state.commission.motif+'-closed.svg':'/art/homes/home-'+this.selected+'-icon.svg';picture.alt=names[this.selected];picture.width=64;picture.height=64;picture.className='furniture-preview';area.append(picture,owned);
+  const owned=this.p(this.placementCountText());owned.dataset.owned=this.selected;const picture=document.createElement('img');picture.src=furnishingIcon(this.selected as PropId,this.state.commission.motif);picture.alt=names[this.selected];picture.width=64;picture.height=64;picture.className='furniture-preview';area.append(picture,owned);
   const hint=this.p('','placement-hint');
   hint.dataset.placementHint='';
   hint.tabIndex=-1;
   hint.setAttribute('role','status');
   area.append(hint);
+  const spot=PLACEMENT_SLOTS.find(slot=>slot.id===(this.preview??this.lastSlot));
+  if(spot&&this.host.viewNook){
+   const owner=this.host.owner?.();
+   const see=this.button('',()=>{
+    if(!see.isConnected||!this.host.inside()||!this.state.placements[spot.id]||
+      owner!==this.host.owner?.())return;
+    this.host.viewNook?.(spot);
+   },'destination');
+   see.dataset.visitNook=spot.id;
+   area.append(see);
+  }
   const grid=document.createElement('div');grid.className='placement-grid';grid.setAttribute('aria-label','Workshop furniture positions');
-  for(const slot of PLACEMENT_SLOTS){const button=this.button(this.placementSlotText(slot),()=>{this.preview=slot.id;this.lastSlot=slot.id;this.renderPlacement();});button.disabled=!this.host.inside();button.dataset.slot=slot.id;if(this.preview===slot.id)button.classList.add('preview');grid.append(button);}area.append(grid);
+  for(const slot of PLACEMENT_SLOTS){const button=this.button(this.placementSlotText(slot),()=>{this.preview=slot.id;this.lastSlot=slot.id;this.renderPlacement();});button.disabled=!this.host.inside();button.dataset.slot=slot.id;this.paintFurnitureSlot(button,slot);if(this.preview===slot.id)button.classList.add('preview');grid.append(button);}area.append(grid);
+  const sources=this.placementSources();
+  area.setAttribute('data-sources',JSON.stringify(this.preview&&!this.state.placements[this.preview]?sources:null));
+  const origin=document.createElement('select');
+  const label=document.createElement('label');
+  const markSource=()=>{
+   label.dataset.origin=origin.value;
+   for(const button of grid.querySelectorAll<HTMLButtonElement>('[data-slot]'))
+    button.toggleAttribute('data-moving-from',button.dataset.slot===origin.value);
+  };
+  if(this.preview&&!this.state.placements[this.preview]&&sources.length){
+   for(const source of sources)origin.append(new Option(source.label,source.key));
+   label.className='placement-origin';
+   if(sources.length>1)label.append('Take furniture from',origin);
+   else label.textContent=sources[0]!.key==='bag'?'From your bag':'Moving from '+sources[0]!.label;
+   origin.onchange=markSource;
+   area.append(label);
+   markSource();
+  }
+  if(this.preview&&this.host.inside()){
+   const plan=roomPreview(this.state,this.preview,this.selected as PropId,this.host.rugs?.read()??'hearth',()=>origin.value,this.host.prints?.selected());
+   plan.root.dataset.layout=JSON.stringify(this.state.placements);
+   origin.addEventListener('change',plan.refresh);
+   if(this.selected==='planter'&&this.canPreviewFirstPlanter()&&!this.state.placements[this.preview]){
+    const picker=document.createElement('select');
+    picker.setAttribute('aria-label','Preview planter location');
+    for(const slot of PLACEMENT_SLOTS){
+     if(!this.state.placements[slot.id])picker.add(new Option(slot.label,slot.id));
+    }
+    picker.value=this.preview;
+    picker.onchange=()=>{
+     const spot=PLACEMENT_SLOTS.find(slot=>slot.id===picker.value);
+     if(!spot||this.state.placements[spot.id]||!picker.isConnected||!this.host.inside()||!this.canPreviewFirstPlanter())return;
+     this.openPlanterPlan(spot.id);
+     area.querySelector<HTMLSelectElement>('.workshop-plan select')?.focus({preventScroll:true});
+    };
+    if(picker.length>1)plan.root.querySelector('summary')!.after(picker);
+   }
+   area.append(plan.root);
+  }
   const apply=this.button('Place here',()=>{
    if(!this.preview||!this.host.inside()||this.state.placements[this.preview])return;
-   const placed=Object.entries(this.state.placements).filter(([,prop])=>prop===this.selected);
    const available=(this.state.owned[this.selected as PropId]??0)-(this.remote?.allocatedElsewhere?.(this.selected)??0);
    if(this.remote&&available<=0){
     const message=(this.state.owned[this.selected as PropId]??0)===0?'Make or acquire this furniture before placing it.':'All copies are in your house plot. Return one to the bag there before placing it here.';
@@ -602,7 +1009,12 @@ export class WorkshopUI {
     if(this.status)this.status.textContent=message;
     return;
    }
-   const fromSlot=placed.length>=available?placed[0]?.[0]:undefined;
+   if(area.getAttribute('data-sources')!==JSON.stringify(this.placementSources())){
+    hint.hidden=false;
+    hint.textContent='That copy moved. Select the nook again to refresh the preview.';
+    return;
+   }
+   const fromSlot=origin.value&&origin.value!=='bag'?origin.value:undefined;
    this.dispatch({kind:'place',prop:this.selected,slot:this.preview,...(fromSlot?{fromSlot}:{})});
    if(!this.remote){this.preview=null;this.renderPlacement(true);}
   },'primary');
@@ -615,7 +1027,9 @@ export class WorkshopUI {
   remove.dataset.placementReturn='';
   area.append(apply,this.button('Cancel preview',()=>{this.preview=null;this.renderPlacement();}),remove);
   this.refreshPlacementControls(area);
-  if(restoreFocus){const next=area.querySelector<HTMLButtonElement>(`[data-slot="${this.lastSlot??PLACEMENT_SLOTS[0].id}"]`);next?.focus({preventScroll:true});if(next){next.scrollIntoView({block:'nearest'});const dialog=next.closest('dialog'),head=dialog?.querySelector('header');if(dialog&&head){const hidden=head.getBoundingClientRect().bottom+8-next.getBoundingClientRect().top;if(hidden>0)dialog.scrollTop-=hidden;}}}
+  if(restoreFocus){
+   const saved=!this.preview&&area.querySelector<HTMLButtonElement>('[data-visit-nook]:not([hidden])');
+   const next=saved||area.querySelector<HTMLButtonElement>(`[data-slot="${this.lastSlot??PLACEMENT_SLOTS[0].id}"]`);next?.focus({preventScroll:true});if(next){next.scrollIntoView({block:'nearest'});const dialog=next.closest('dialog'),head=dialog?.querySelector('header');if(dialog&&head){const hidden=head.getBoundingClientRect().bottom+8-next.getBoundingClientRect().top;if(hidden>0)dialog.scrollTop-=hidden;}}}
  }
  private updateRecentNotes(){
   if(!this.recentNotes||!this.host.recentFieldNotes)return;
@@ -674,7 +1088,31 @@ export class WorkshopUI {
   button.hidden=!walk;
   button.onclick=walk??null;
  }
+ private refreshPocket(now:number){
+  if(this.remote)return;
+  const entry=this.host.body.querySelector<HTMLElement>('[data-pocket-route]');
+  if(!entry)return;
+  const kind=readPocket();
+  entry.hidden=kind==='plain';
+  if(kind==='plain')return;
+  const text=entry.querySelector('p')!,name=entry.querySelector('h3')!,button=entry.querySelector('button')!;
+  const note=this.saved&&this.ownsSave&&!this.localReadOnlyReason?pocketNote(this.state,kind,now):null;
+  const label=note?note.text+(note.readyAt===null?'':' · '+Math.ceil((note.readyAt-now)/60000)+' min left'):'Waiting for confirmed workshop data.';
+  if(text.textContent!==label)text.textContent=label;
+  if(name.textContent!==pocketNames[kind])name.textContent=pocketNames[kind];
+  const target=kind==='bench'
+   ?(this.host.atStation?.('bench')?'Open work bench':'Walk to the work bench')
+   :(this.host.atStation?.('garden-beds')?'Check your beds':'Walk to your allotment');
+  if(button.textContent!==target)button.textContent=target;
+  button.hidden=!note;
+  button.onclick=()=>{
+   if(!this.saved||!this.ownsSave||this.localReadOnlyReason||kind!==readPocket())return;
+   if(kind==='bench')this.host.walkToStarter?.('bench');
+   else this.host.walkToAllotment?.();
+  };
+ }
  private updateClocks(){
+  if(this.notebook)this.refreshPocket(this.gardenClock());
   if(this.host.readyWork)this.host.readyWork(this.hasReadyActivity(this.gardenClock()));
   if(this.bag){
    const allocations=Object.fromEntries(PROP_IDS.map(id=>[id,this.remote?.allocatedElsewhere?.(id)??0]));
@@ -767,8 +1205,7 @@ export class WorkshopUI {
    for(const control of b.querySelectorAll<HTMLButtonElement>('[data-slot]')){
     const slot=PLACEMENT_SLOTS.find(slot=>slot.id===control.dataset.slot);
     if(!slot)continue;
-    const label=this.placementSlotText(slot);
-    if(control.textContent!==label)control.textContent=label;
+    this.paintFurnitureSlot(control,slot);
    }
   }
   for(const el of b.querySelectorAll<HTMLElement>('[data-node]')){const node=this.state.nodes[el.dataset.node as typeof RESOURCE_IDS[number]];el.textContent=`${node.stock} available · ${node.stock>=6?'depot full':`next unit in ${duration(node.lastAt+4*3600_000-now)}`}`;}
@@ -787,6 +1224,8 @@ export class WorkshopUI {
   if(workCard){
    const job=this.state.job;
    if(job){
+    const banner=workCard.querySelector<HTMLElement>('.bench-promotion');
+    if(banner&&!banner.hidden){banner.hidden=true;banner.textContent='';}
     const jobDetails={
      seen:'1',recipe:job.recipe,output:RECIPES[job.recipe].name,
      beforeCrafted:String(this.state.stats.crafted),collected:'0',
@@ -806,10 +1245,23 @@ export class WorkshopUI {
    if(!this.remote&&!this.saved)detail='Local save failed. Keep this tab open; reloading will lose this work.';
    else if(collected){
     if(firstPlanter)detail='Place it to unlock bridge kits.';
-    else if(workCard.dataset.recipe==='bridge-kit')detail='Collected. Open your bag to inspect the kit.';
-    else detail='Collected. Open your bag to inspect or place it.';
+    else if(workCard.dataset.recipe==='bridge-kit')detail='Find the kit in the Materials pocket.';
+    else if(isYardOnlyFurnishing(workCard.dataset.recipe))detail='Furniture pocket · '+YARD_ONLY_FURNISHING;
+    else detail='Furniture pocket · Inspect it or place it indoors.';
    }
    paintText(workCard.querySelector('[data-bench-work-detail]'),detail);
+   const practice=workCard.querySelector<HTMLElement>('.bench-practice')!;
+   const visible=collected&&!!(this.remote||this.saved);
+   if(practice.hidden===visible)practice.hidden=!visible;
+   if(visible&&practice.dataset.xp!==String(this.state.skills.making)){
+    const {level,title,bar,next}=tradeProgress('making',this.state.skills.making);
+    practice.dataset.xp=String(this.state.skills.making);
+    paintText(practice.querySelector('strong'),'Making '+level+' · '+title);
+    const meter=practice.querySelector('progress')!;
+    meter.hidden=!bar;
+    if(bar){meter.max=bar.max;meter.value=bar.value;}
+    paintText(practice.querySelector('span'),bar?bar.value+' / '+bar.max+' XP toward '+next:'Mastery · Wear your title in the Journal.');
+   }
    const bag=workCard.querySelector<HTMLButtonElement>('[data-bench-bag]')!;
    const idle=work.phase==='idle';
    if(bag.hidden===idle)bag.hidden=!idle;
@@ -822,7 +1274,8 @@ export class WorkshopUI {
   // Keep a focused outing stable during the last seconds of a job.
   if(outing&&!pending&&!outing.contains(document.activeElement)){
    const trips: WorkshopTrip[] = [];
-   if(savedJob&&(this.remote||this.saved)&&hasTime&&atBench){
+   const canLeave=!!savedJob&&!!(this.remote||this.saved)&&hasTime&&atBench;
+   if(canLeave&&savedJob){
     const study=SURVEY_IDS.find(id=>!this.state.sketches.includes(id));
     const garden=this.state.garden;
     const walkToStudy=this.host.walkToStudy,walkToAllotment=this.host.walkToAllotment;
@@ -851,17 +1304,25 @@ export class WorkshopUI {
      if(woodland)trips.push(woodland);
     }
    }
+   const coast=canLeave?this.host.quayTrip?.():undefined;
    const [trip,alternate]=trips;
-   const signature=JSON.stringify(trips.slice(0,2).map(({label,text})=>[label,text]));
+   const lunch=canLeave?this.host.lunch:undefined;
+   const signature=JSON.stringify([!!lunch,coast?.text,...trips.slice(0,2).map(({label,text})=>[label,text])]);
    if(outing.dataset.suggestions!==signature){
     outing.dataset.suggestions=signature;
     const expanded=outing.querySelector('details')?.open===true;
     outing.replaceChildren();
-    outing.hidden=!trip;
-    if(trip){
+    outing.hidden=!trip&&!lunch&&!coast;
+    if(trip||coast){
      const heading=document.createElement('h3');
      heading.textContent='A short trip outside';
-     outing.append(heading,this.p(trip.text),this.button(trip.label,trip.walk,'destination'));
+     outing.append(heading);
+     if(trip)outing.append(this.p(trip.text),this.button(trip.label,trip.walk,'destination'));
+     if(coast){
+      const reason=this.p(coast.text);
+      reason.className='bench-coast';
+      outing.append(reason,this.button(coast.label,coast.walk,'destination'));
+     }
      if(alternate){
       const other=document.createElement('details');
       other.open=expanded;
@@ -871,15 +1332,24 @@ export class WorkshopUI {
       outing.append(other);
      }
     }
+    if(lunch){
+     const game=this.button('Lunch break · Play the seal puzzle',lunch,'destination');
+     game.dataset.lunchBreak='';
+     outing.append(game);
+    }
    }
   }
   const away=!!this.remote&&this.host.benchAccess?.at()===false;
   const claimDisabled=pending||away||!work.canClaim;
   if(claim&&claim.disabled!==claimDisabled)claim.disabled=claimDisabled;
   if(claimFocused&&workCard&&work.phase==='idle')workCard.querySelector<HTMLButtonElement>('[data-bench-bag]')!.focus({preventScroll:true});
+  if(this.planner?.root.isConnected&&this.planner.root.open)this.planner.render();
+  let stockChanged=false;
   for(const button of b.querySelectorAll<HTMLButtonElement>('[data-craft]')){
    const id=button.dataset.craft as RecipeId,view=recipeView(this.state,id);
    const section=button.parentElement;
+   const missing=view.missing.length?'yes':'no';
+   if(section&&section.dataset.missing!==missing){section.dataset.missing=missing;stockChanged=true;}
    const disabled=pending||away||!!view.reason;
    if(button.disabled!==disabled)button.disabled=disabled;
    const reason=this.remoteError?'Connection needs attention. Retry below.':
@@ -903,6 +1373,7 @@ export class WorkshopUI {
     if(label&&depot.textContent!==label)depot.textContent=label;
    }
   }
+  if(stockChanged)b.querySelector('.bench-stock')?.dispatchEvent(new Event('stockchange'));
   const job=b.querySelector('[data-job]');
   if(job){
    const active=this.state.job;
@@ -915,11 +1386,79 @@ export class WorkshopUI {
     (active.readyAt<=now?'ready to collect':duration(active.readyAt-now)+' remaining'):'Bench is free. Choose a recipe.';
    paintText(job,workCard?benchClock:summary);
   }
-  const quest=b.querySelector('[data-quest]');if(quest){const objective=this.host.objective?.()??questStep(this.state);quest.textContent='Orientation: '+objective.title+' — '+objective.detail;
+  const quest=b.querySelector('[data-quest]');if(quest){const objective=this.host.objective?.()??questStep(this.state);const detail=b.querySelector('[data-first-planter]')&&this.canPreviewFirstPlanter()
+    ?'Try a spot for your planter. Nothing moves until you choose Place here.':objective.detail;
+   quest.textContent='Orientation: '+objective.title+' — '+detail;
    const guidance=b.querySelector<HTMLElement>('[data-journal-guidance]'),completed=b.querySelector<HTMLDetailsElement>('[data-completed-orientation]');
    if(guidance&&completed){const done=objective.complete===true,target=done?completed:guidance;if(quest.parentElement!==target)target.append(quest);guidance.hidden=done;completed.hidden=!done;}
   }
-  const skills=b.querySelector('[data-skills]');if(skills)skills.textContent=`Gathering L${skillLevel(this.state.skills.gathering)} (${this.state.skills.gathering} XP) · Making L${skillLevel(this.state.skills.making)} (${this.state.skills.making} XP). Skills are persistent practice progress; no speed bonus yet.`;
+  const tracked=b.querySelector<HTMLElement>('[data-tracked-recipe]');
+  if(tracked){
+   const id=this.recipePin.read(this.host.owner?.()??'local');
+   if(!id||id!==tracked.dataset.trackedRecipe)tracked.remove();
+   else{
+    const next=nextIngredient(this.state,id,!!this.host.materialRoute?.furnishing);
+    const text=tracked.querySelector('p')!,go=tracked.querySelector('button')!;
+    if(text.textContent!==next.line)text.textContent=next.line;
+    if(go.textContent!==next.label)go.textContent=next.label;
+   }
+  }
+  const skills=b.querySelector<HTMLElement>('[data-skills]');
+  if(skills){
+   const depot=practiceDepot(this.state),route=this.host.materialRoute;
+   const owner=this.host.owner?.()??'local';
+   const garden=this.host.walkToAllotment??this.host.garden;
+   const bench={label:'Work bench',open:()=>this.showBench()};
+   const cabinet=cookingPattern(this.state);
+   const pattern=cabinet?.ready?{label:'View cabinet recipe',open:()=>{
+    if((this.host.owner?.()??'local')===owner&&cookingPattern(this.state)?.ready)this.showBench(CABINET_ID);
+   }}:cabinet?this.hearingTrip(0):undefined;
+   paintSkills(skills,this.state,{
+    pattern,
+    gathering:depot&&route?{label:'Walk to '+names[depot],open:()=>route.depot(depot,()=>{
+     if((this.host.owner?.()??'local')===owner)this.showResource(depot,{label:'Walk back to the work bench',walk:route.bench});
+    })}:undefined,
+    making:bench,
+    gardening:garden&&{label:'Allotment',open:garden},
+    carpentry:this.host.carpentry&&{label:'Pine workshop',open:this.host.carpentry},
+    cooking:this.host.walkToCafe&&{label:'Café counter',open:this.host.walkToCafe},
+   },this.host.paperDoll?id=>reviewTitle(b,id):undefined);
+  }
+  const supply=b.querySelector<HTMLElement>('[data-lesson-materials]');
+  if(supply){
+   const lesson=orientationMaterials(this.state);
+   const key=JSON.stringify(lesson)??'done';
+   if(supply.dataset.lessonMaterials!==key){
+    supply.dataset.lessonMaterials=key;
+    supply.replaceChildren();
+    if(lesson){
+     const goal=document.createElement('div'),reward=document.createElement('img');
+     reward.src=homeItemIcon('planter');reward.alt='';reward.width=52;reward.height=52;
+     const caption=document.createElement('div'),name=document.createElement('strong');
+     name.textContent=RECIPES.planter.name;
+     caption.append(name,'Place it to unlock bridge kits.');
+     goal.className='lesson-reward';goal.append(reward,caption);supply.append(goal);
+     for(const {id,required,held,missing} of lesson.needs){
+      const item=document.createElement('div'),icon=document.createElement('img');
+      icon.src=homeItemIcon(id);icon.alt='';icon.width=32;icon.height=32;
+      const label=document.createElement('strong');
+      label.textContent=names[id];
+      item.className='lesson-stock';
+      item.dataset.stocked=String(!missing);
+      item.setAttribute('role','group');
+      item.setAttribute('aria-label',names[id]+' · '+held+' held, '+required+' required. '+(missing?missing+' more needed.':'Ready.'));
+      item.append(icon,label,held+'/'+required+(missing?'':' ✓'));
+      supply.append(item);
+     }
+     const target=lesson.target;
+     if(target&&this.host.walkToStarter){
+      supply.append(this.button(target==='bench'?'Go to the planter bench':'Find '+names[target],()=>{
+       if(orientationMaterials(this.state)?.target===target)this.host.walkToStarter?.(target);
+      },'destination'));
+     }else if(!target)supply.append('The bins are refilling. Even scrap needs a break.');
+    }
+   }
+  }
   const kits=b.querySelector('[data-kits]');if(kits)kits.textContent=`Bridge supplies in storage: ${this.state.bridgeKits}. ${this.host.kitUse?.()??(this.remote?'Visit the bridge committee to contribute.':'Shared practice has separate resources and bridge donations; stock from this browser is not imported.')}`;
  }
 }

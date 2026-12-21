@@ -11,6 +11,8 @@ import {CATALOG_APRON_PALETTE,WORKSHOP_COAT_PALETTES,type WorkshopOuterwear} fro
 import {residentArt} from '../art/variety.ts';
 import type {Headwear} from '../art/headwear.ts';
 import {KERCHIEF_RIG_WIDTH,KERCHIEF_INK,KERCHIEF_OUTLINES,KERCHIEF_TRIM,KERCHIEF_GOLD_TRIM} from '../art/field-kerchief.ts';
+import {badgeURL} from '../art/field-imprint.ts';
+import type {Animal} from '../game/inkwood-wildlife.ts';
 import {armorArtName,KERCHIEF_COLORS,KERCHIEF_DYES,KERCHIEF_TIES,type FieldKerchief,type KerchiefTie,type VestFinish} from '../game/field-appearance.ts';
 import type {FieldArmor} from '../game/pumpworks.ts';
 import type {Point} from '../game/world.ts';
@@ -117,7 +119,7 @@ export function kerchiefPreview(look?:OutfitLook){
  const capeBack=capeFrame('back'),capeShoulder=capeFrame('shoulder');
  if(rig){
   preview.classList.add('outfit-preview');
-  const character=sheet('/art/variety/resident-'+rig+'.svg',1792,80);
+  const character=sheet('/art/travelers/resident-'+rig+'.svg',1792,80);
   character.dataset.outfitLayer='base';
   preview.append(character);
   if(look?.workTrousers){
@@ -160,7 +162,7 @@ export function kerchiefPreview(look?:OutfitLook){
  }
  return {
   element:preview,
-  paint(color:FieldKerchief,armor:FieldArmor|null=null,tie:KerchiefTie='knot',finish:VestFinish='original',goldEdge=false,coat?:WorkshopOuterwear,cape?:CapeColor,boots=false){
+  paint(color:FieldKerchief,armor:FieldArmor|null=null,tie:KerchiefTie='knot',finish:VestFinish='original',goldEdge=false,coat?:WorkshopOuterwear,cape?:CapeColor,boots=false,die?:Animal){
    if(coat){
     drawCoatShape(coatLayer,coat);
     coatLayer.dataset.outfitLayer=coat==='catalog-apron'?'catalog-apron':'workshop-coat';
@@ -178,6 +180,12 @@ export function kerchiefPreview(look?:OutfitLook){
    }
    if(boots&&rig)preview.insertBefore(bootLayer,coatLayer.parentNode===preview?coatLayer:vest);
    else bootLayer.remove();
+   preview.querySelector('[data-outfit-layer=engraving]')?.remove();
+   if(die&&armor==='riveted'&&finish==='brass'){
+    const badge=sheet(badgeURL(die),13,13,25.5,39);
+    badge.dataset.outfitLayer='engraving';badge.dataset.die=die;
+    preview.insertBefore(badge,clothes);
+   }
    vest.style.display=armor?'':'none';
    if(armor){
     if(rig)vest.setAttribute('width',armor==='jerkin'?'1792':'256');

@@ -1,4 +1,6 @@
+import type {BorderFinish} from '../src/game/garden-fence.ts';
 import {CIDER_SERVINGS} from '../src/game/cider-court-batch.ts';
+import {TIDE_AWARDS} from '../src/game/quay.ts';
 import {RIVER_CREW_AWARD,RIVER_CREW_WINDOW} from '../src/game/river-crew.ts';
 import {PAPER_DUCK_COOLDOWN,PAPER_DUCK_MS} from '../src/game/paper-duck.ts';
 import {MARKET_EXHIBIT_LIMIT} from '../src/game/market-exhibition.ts';
@@ -21,7 +23,7 @@ type PlotRow={
  id:string;owner_id:string;name:string;level:1|2;
  placements:WorkshopState['placements'];workroom_placements:HomeLayout['workroomPlacements'];
  mounted_bird_box:boolean;
- plan_id:string|null;yard:ReturnType<typeof emptyYard>;housing_revision:number;
+ fence_finish:BorderFinish|null;plan_id:string|null;yard:ReturnType<typeof emptyYard>;housing_revision:number;
  pennant_owned:boolean;letterbox_motif:unknown;keepsake:HomeKeepsake|null;workroom_keepsake:HomeKeepsake|null;windowsill_plant:unknown;
 };
 type BridgeRow={
@@ -72,7 +74,7 @@ const query = `select /* coherent-town-snapshot */
    'position',resident.position,'quest_content_version',resident.quest_content_version,'orchard',resident.orchard,'river_survey',resident.river_survey,'pond_watch',resident.pond_watch,'worn_headwear',resident.worn_headwear,'worn_mosswalk_boots',resident.worn_mosswalk_boots,'valley_graft',resident.valley_graft) as player,
  coalesce((select jsonb_agg(to_jsonb(v)-'plot_order' order by v.plot_order) from (
    select p.id as plot_order,p.id::text as id,p.owner_id,p.level,p.placements,p.workroom_placements,
-     p.plan_id,p.yard,p.housing_revision,u.name,
+     p.fence_finish,p.plan_id,p.yard,p.housing_revision,u.name,
      display.keepsake,display.workroom_keepsake,
      case when p.glasshouse_plant_visible and resident.position->>'homePlotId'=p.id::text
        and resident.position->>'room' in ('home','home-expanded')
@@ -110,6 +112,9 @@ const query = `select /* coherent-town-snapshot */
            select 1 from ih2.quest_awards q where q.player_id=p.owner_id and q.quest_id=$7)
          when 'briar-print' then exists(
            select 1 from ih2.quest_awards q where q.player_id=p.owner_id and q.quest_id=$6)
+         when 'quay-print' then (
+           select count(distinct q.quest_id)=cardinality($10::text[]) from ih2.quest_awards q
+           where q.player_id=p.owner_id and q.quest_id=any($10::text[]))
          when 'river-crew-card' then exists(
            select 1 from ih2.quest_awards q where q.player_id=p.owner_id and q.quest_id=$8)
          when 'mossward-plaque' then exists(
@@ -242,6 +247,6 @@ const query = `select /* coherent-town-snapshot */
  where resident.id=$1`;
 
 export async function readSnapshotRows(client:PoolClient,id:string,now:number,key:string):Promise<SnapshotRows|undefined>{
- const {rows}=await client.query<SnapshotRows>(query,[id,now,key,MOSSBANK_AWARDS.finish,VALLEY_PRESS_AWARD,BRIAR_PRINT_AWARD,MAKERS_RIBBON_AWARD,RIVER_CREW_AWARD,MOSSWARD_WIN_AWARD]);
+ const {rows}=await client.query<SnapshotRows>(query,[id,now,key,MOSSBANK_AWARDS.finish,VALLEY_PRESS_AWARD,BRIAR_PRINT_AWARD,MAKERS_RIBBON_AWARD,RIVER_CREW_AWARD,MOSSWARD_WIN_AWARD,Object.values(TIDE_AWARDS)]);
  return rows[0];
 }

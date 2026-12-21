@@ -1,0 +1,75 @@
+{
+  "baseline": "4a8e7420",
+  "restSeconds": [
+    1.18,
+    1.7
+  ],
+  "hz": [
+    20,
+    30,
+    60,
+    90,
+    120
+  ],
+  "delayMs": [
+    250,
+    450,
+    550,
+    650,
+    750,
+    810,
+    900,
+    1000
+  ],
+  "trialsPerCell": 30000,
+  "results": [
+    {
+      "aim": 0.18,
+      "secondStep": false,
+      "trials": 1200000,
+      "clean": 996279,
+      "before": 980238,
+      "after": 996279
+    },
+    {
+      "aim": 0.18,
+      "secondStep": true,
+      "trials": 1200000,
+      "clean": 1151871,
+      "before": 1006578,
+      "after": 1151871
+    },
+    {
+      "aim": 0.35,
+      "secondStep": false,
+      "trials": 1200000,
+      "clean": 996011,
+      "before": 960163,
+      "after": 996011
+    },
+    {
+      "aim": 0.35,
+      "secondStep": true,
+      "trials": 1200000,
+      "clean": 1151568,
+      "before": 985103,
+      "after": 1151568
+    },
+    {
+      "aim": 0,
+      "secondStep": false,
+      "trials": 1200000,
+      "clean": 996401,
+      "before": 996401,
+      "after": 996401
+    },
+    {
+      "aim": 0,
+      "secondStep": true,
+      "trials": 1200000,
+      "clean": 1151754,
+      "before": 1024602,
+      "after": 1151754
+    }
+  ]
+}

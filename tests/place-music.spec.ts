@@ -1,3 +1,6 @@
+import {gullFlight} from '../src/audio/quay-gulls.ts';
+import {renderStep,steps} from '../src/audio/footfalls.ts';
+import {AUDIO_RATE,renderAccent} from '../src/design/audio-sketch.ts';
 import {SCORE_FRAMES,SCORE_NAMES,scoreForRoom} from '../src/audio/score.ts';
 import {MOSSBANK_FRONT} from '../src/game/mossbank-room.ts';
 import {MOSSBANK_VALLEY_FRONT} from '../src/game/hidden-valley-room.ts';
@@ -12,8 +15,13 @@ import { revealPlace } from './helpers/places.ts';
 const output = 'test-results/browser/place-music';
 mkdirSync(output, { recursive: true });
 
-async function instrument(page: Page) {
-  await page.addInitScript(({ orchard:orchardFrames, lodging:lodgingFrames }) => {
+async function instrument(page: Page, returningMuted=true) {
+  await page.addInitScript(({ orchard:orchardFrames, lodging:lodgingFrames, returningMuted }) => {
+    // These mixer and cue isolation cases model a returning, muted player.
+    // Keep preferences changed by a test across subsequent navigation.
+    if(returningMuted)for(const key of ['ih2:world-effects','ih2:local-music','ih2:company-music']){
+      if(localStorage.getItem(key)===null)localStorage.setItem(key,'off');
+    }
     const evidence = { contexts: 0, workers: 0, terminated: 0, starts: 0, stops: 0, frames: 0, effects: [] as number[], rainStarts: 0, rainStops: 0, scoreHash: "", orchardHash: "", lodgingHash: "" };
     Object.assign(window, { __musicEvidence: evidence });
     const NativeContext = window.AudioContext;
@@ -60,7 +68,7 @@ async function instrument(page: Page) {
       if (this.loop && this.buffer?.sampleRate === 12_000) evidence.rainStops++;
       return stop.apply(this, args);
     };
-  }, SCORE_FRAMES);
+  }, {...SCORE_FRAMES,returningMuted});
 }
 
 const evidence = (page: Page) => page.evaluate(() => (window as any).__musicEvidence);
@@ -157,7 +165,10 @@ test('place music controls fit narrow touch and enlarged landscape layouts', asy
       if (layout.name === 'phone') expect(label.y + label.height).toBeLessThan(box.y + box.height);
       expect(glyph.y).toBeGreaterThanOrEqual(box.y);
       expect(glyph.y + glyph.height).toBeLessThanOrEqual(box.y + box.height);
-      if (location) expect(location.x + location.width).toBeLessThan(box.x);
+      // Both layouts leave the whole canvas available for play.
+      expect(location).toBeTruthy();
+      expect(location!.right).toBeLessThan(box.left);
+      expect(box.bottom).toBeLessThanOrEqual((await page.locator('#world').boundingBox())!.y);
       await page.screenshot({ path: output + '/' + layout.name + '-world.png' });
       await sound.tap();
       const sheet = page.locator('.place-music-controls');
@@ -229,6 +240,9 @@ test('place music cancels preparation and recovers after a worker load failure',
 });
 
 
+// The walk to scrap takes the player through the feeding gulls.
+const flight=gullFlight(AUDIO_RATE).length;
+const footfalls=new Set(steps.map(step=>renderStep(step,AUDIO_RATE).length));
 test('optional effects play once for saved gathering and door entry, with independent volume', async ({ page }) => {
   await instrument(page);
   await ready(page);
@@ -255,18 +269,22 @@ test('optional effects play once for saved gathering and door entry, with indepe
   await openPlace('scrap', 'Inspect');
   await page.getByRole('button', { name: 'Collect available scrap' }).click();
   await expect(page.locator('.collection-receipt')).toHaveAttribute('data-collection-saved', 'true');
-  expect(await evidence(page)).toMatchObject({ contexts: 1, effects: [13451] });
+  const gathering=await evidence(page);
+  expect(gathering.contexts).toBe(1);
+  expect(gathering.effects.some((n:number)=>footfalls.has(n))).toBe(true);
+  expect(gathering.effects.filter((n:number)=>!footfalls.has(n))).toEqual([flight,13451]);
   await close.click();
 
   await openPlace('workshop', 'Enter workshop');
   await expect.poll(() => page.evaluate(() => (window as any).__pilot.snapshot().room)).toBe('workshop');
-  expect(await evidence(page)).toMatchObject({ effects: [13451, 9041] });
+  const audible=(await evidence(page)).effects;
+  expect(audible.filter((n:number)=>!footfalls.has(n))).toEqual([flight,13451,9041]);
 
   await sound.click();
   await page.getByRole('button', { name: 'Turn off effects' }).click();
   await close.click();
   await openPlace('door', 'Enter square');
-  expect(await evidence(page)).toMatchObject({ effects: [13451, 9041] });
+  expect((await evidence(page)).effects).toEqual(audible);
   await page.reload();
   await sound.click();
   await expect(page.getByRole('button', { name: 'Turn on effects' })).toBeVisible();
@@ -394,7 +412,7 @@ async function instrumentDoor(page:Page,hold=false){
 }
 const doorStarts=(page:Page)=>page.evaluate(()=>(window as any).__doorTest.starts);
 
-test('a native doorway briefly lights the world once without changing sound or input',async({page})=>{
+test('a native doorway briefly lights the world once and respects default effects and reduced motion',async({page})=>{
   await page.setViewportSize({width:360,height:640});
   await instrumentDoor(page,true);
   await page.addInitScript(()=>{
@@ -430,7 +448,7 @@ test('a native doorway briefly lights the world once without changing sound or i
   await expect(page.locator('#location')).toContainText('Town square');
   expect(await doorStarts(page)).toEqual([]);
   await page.getByRole('button',{name:'Sound settings',exact:true}).click();
-  await expect(page.getByRole('button',{name:'Turn on effects',exact:true})).toBeVisible();
+  await expect(page.getByRole('button',{name:'Turn off effects',exact:true})).toBeVisible();
 });
 
 test('a shared doorway waits for its fictional accepted movement reply before lighting',async({page})=>{
@@ -484,7 +502,7 @@ test('a shared doorway waits for its fictional accepted movement reply before li
   }
 });
 
-test('the quiet boarding-house score waits for audio opt-in and follows the real doorway', async ({ browser }) => {
+test('the muted boarding-house score waits for reactivation and follows the real doorway', async ({ browser }) => {
  const context = await browser.newContext({ viewport: { width:320, height:650 }, hasTouch:true });
  try {
   const page = await context.newPage();
@@ -581,7 +599,8 @@ test('short landscape puts the same Sound control beside the field guide and cle
     const sound = page.getByRole('button', { name: 'Sound settings', exact: true });
     const control = await sound.elementHandle();
     const world = page.getByRole('region', { name: 'Neighborhood playfield' });
-    await expect(world.getByRole('button', {name:'Sound settings'})).toBeVisible();
+    await expect(page.locator('.header-actions > #place-sound')).toBeVisible();
+    expect((await sound.boundingBox())!.y+(await sound.boundingBox())!.height).toBeLessThanOrEqual((await world.boundingBox())!.y);
     await sound.focus();
     await page.setViewportSize({ width: 844, height: 390 });
     await page.evaluate(() => document.documentElement.style.fontSize = '200%');
@@ -643,7 +662,8 @@ test('short landscape puts the same Sound control beside the field guide and cle
     await expect(sound).toBeFocused();
     await page.setViewportSize({ width: 320, height: 640 });
     await page.evaluate(() => document.documentElement.style.fontSize = '100%');
-    await expect(world.getByRole('button', {name:'Sound settings'})).toBeVisible();
+    await expect(page.locator('.header-actions > #place-sound')).toBeVisible();
+    expect((await sound.boundingBox())!.y+(await sound.boundingBox())!.height).toBeLessThanOrEqual((await world.boundingBox())!.y);
     await expect(sound).toBeFocused();
     expect(await control!.evaluate(node => node === document.querySelector('#place-sound'))).toBe(true);
     expect(errors).toEqual([]);
@@ -653,7 +673,7 @@ test('short landscape puts the same Sound control beside the field guide and cle
 });
 
 
-test('regional music is opt-in, follows real entries, and restores the cached previous theme',async({browser})=>{
+test('a muted resident enables regional music, follows real entries, and restores the cached previous theme',async({browser})=>{
  test.setTimeout(80000);
  const places=[
   {room:'mossbank',from:'square',front:MOSSBANK_FRONT,enter:'Enter Mossbank',exit:'mossbank-return'},
@@ -813,4 +833,290 @@ test('Riverwalk cues follow the confirmed cast and dip once, respecting Effects 
   await expect(clock).toContainText('Check the float');
   expect(await evidence(page)).toMatchObject({contexts:1,effects:[5733,4190],workers:0});
  }finally{await context.close();}
+});
+
+for(const [width,height] of [[320,640],[667,375],[1280,800]]){
+ test('Learn combat sounds · opt in, guess and mute at '+width,async({page},info)=>{
+  await page.setViewportSize({width,height});
+  await instrument(page);
+  await ready(page);
+  await page.getByRole('button',{name:'Sound settings',exact:true}).click();
+  const panel=page.locator('.combat-ear');
+  const click=(name:string)=>panel.getByRole('button',{name,exact:true}).click();
+  await panel.locator('summary').click();
+  await click('Hopper lunge');
+  await expect(panel).toContainText('Turn on effects');
+  await click('Test my ear');
+  expect((await evidence(page)).contexts).toBe(0);
+  await page.locator('#toggle-effects').click();
+  await expect(page.locator('#toggle-effects')).toHaveText('Turn off effects');
+  const before=(await evidence(page)).effects.length;
+  for(const name of ['Hopper lunge','Second rush','Hopper splash','Bailiff rush','Paw sweep','Counter ready','Counter landed'])await click(name);
+  expect((await evidence(page)).effects.length).toBe(before+7);
+  await click('Test my ear');
+  await click('Hear it again');
+  const samples=(await evidence(page)).effects;
+  expect(samples.length).toBe(before+9);
+  expect(samples.at(-1)).toBe(samples.at(-2));
+  await click('Paw sweep');
+  await expect(panel).toContainText('of 1');
+  expect((await evidence(page)).effects.length).toBe(before+9);
+  await panel.scrollIntoViewIfNeeded();
+  await page.screenshot({path:info.outputPath('ear-'+width+'.png')});
+  expect(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+  await click('End practice');
+  await page.getByText('Fine-tune sound effects',{exact:true}).click();
+  await page.locator('#mix-combat').focus();
+  await page.keyboard.press('Home');
+  await click('Counter ready');
+  await expect(panel).toContainText('Raise Combat and warnings');
+  expect((await evidence(page)).effects.length).toBe(before+9);
+ });
+}
+
+import {applyWorkshop,REGEN_MS} from '../src/game/live-workshop.ts';
+for(const muted of [false,true]){
+ test('Saved trade rank answers the tool once with activity '+(muted?'muted':'audible'),async({page})=>{
+  const day=REGEN_MS*6,then=Date.now()-5*day;
+  let state=createWorkshop(then);
+  for(let i=0;i<4;i++){
+   const receipt=applyWorkshop(state,{kind:'gather',resource:'scrap',id:'trade-'+i,expectedRevision:state.revision},then+i*day);
+   expect(receipt.ok).toBe(true);
+   state=receipt.state;
+  }
+  expect(state.skills.gathering).toBe(24);
+  await instrument(page);
+  await page.addInitScript(s=>{
+   if(!localStorage.getItem('ih2:workshop:v2'))localStorage.setItem('ih2:workshop:v2',JSON.stringify(s));
+  },state);
+  await page.setViewportSize(muted?{width:320,height:640}:{width:1280,height:800});
+  await ready(page);
+  const button=(name:string)=>page.getByRole('button',{name,exact:true});
+  await button('Sound settings').click();
+  await button('Turn on effects').click();
+  await expect(button('Turn off effects')).toBeVisible();
+  if(muted){
+   await page.getByText('Fine-tune sound effects',{exact:true}).click();
+   await page.locator('#mix-activity').press('Home');
+   await expect(page.locator('#mix-activity')).toHaveValue('0');
+  }
+  await button('Close panel').click();
+  await page.locator('#journal').click();
+  await page.getByText('Skills & town progress',{exact:true}).click();
+  await page.locator('[data-discipline="gathering"] button').press('Enter');
+  const collect=page.locator('[data-collect]');
+  await collect.waitFor({timeout:15000});
+  await collect.press('Enter');
+  await expect(page.locator('.collection-promotion')).toContainText('Twig Inspector');
+  await collect.press('Enter');
+  const effects=(await evidence(page)).effects;
+  expect(muted?effects:effects.filter((n:number)=>!footfalls.has(n))).toEqual(muted?[]:[flight,13451,21168]);
+  await page.reload();
+  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot?.metrics().ready)).toBe(true);
+  expect((await evidence(page)).effects).toEqual([]);
+  expect(await page.evaluate(()=>(window as any).__pilot.workshop().skills.gathering)).toBe(30);
+ });
+}
+
+import {veteranWorkshop} from './helpers/trade-mastery.ts';
+for(const [width,height] of [[320,640],[667,375],[1280,800]]){
+ test('Making mastery rings once and stays with the collected kit at '+width,async({page},info)=>{
+  await page.setViewportSize({width,height});
+  await instrument(page);
+  await page.addInitScript(s=>{
+   if(!localStorage.getItem('ih2:workshop:v2'))localStorage.setItem('ih2:workshop:v2',JSON.stringify(s));
+  },veteranWorkshop());
+  await ready(page);
+  const button=(name:string)=>page.getByRole('button',{name,exact:true});
+  await button('Sound settings').click();
+  await button('Turn on effects').click();
+  await expect(button('Turn off effects')).toBeVisible();
+  await button('Close panel').click();
+  await page.locator('#journal').click();
+  await page.getByText('Skills & town progress',{exact:true}).click();
+  await page.locator('[data-discipline="making"]').getByRole('button',{name:'Work bench'}).click();
+  await page.locator('[data-claim]').press('Enter');
+  const banner=page.locator('.bench-promotion');
+  await expect(banner).toContainText('Reason the Shed Stands');
+  await expect(banner).toBeInViewport({ratio:.99});
+  await expect(page.locator('[data-bench-bag]')).toBeFocused();
+  const heading=await page.locator('[data-bench-title]').boundingBox();
+  const header=await page.locator('#panel .dialog-head').boundingBox();
+  expect(heading!.y).toBeGreaterThanOrEqual(header!.y+header!.height);
+  await page.screenshot({path:info.outputPath('mastery-'+width+'.png')});
+  expect((await evidence(page)).effects).toEqual([19625,29106]);
+  await page.reload();
+  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot?.metrics().ready)).toBe(true);
+  expect((await evidence(page)).effects).toEqual([]);
+  expect(await page.evaluate(()=>(window as any).__pilot.workshop().skills.making)).toBe(120);
+ });
+}
+
+test('garden effects wait for a saved planting or harvest, with silent previews and readiness',async({page})=>{
+  await instrument(page);
+  const past=Date.now()-3600000;
+  const seeded=applyWorkshop(createWorkshop(past),{
+    id:'garden-sound-plant',expectedRevision:0,kind:'garden',gardenAction:{action:'plant',bed:0,crop:'radish'}
+  },past);
+  expect(seeded.ok).toBe(true);
+  await page.addInitScript(save=>{
+    localStorage.setItem('ih2:workshop:v2',JSON.stringify(save));
+    localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'garden',position:{x:9,y:13}}));
+  },seeded.state);
+  await ready(page);
+  await page.getByRole('button',{name:'Sound settings',exact:true}).click();
+  await page.getByRole('button',{name:'Turn on effects'}).click();
+  await expect(page.getByRole('button',{name:'Turn off effects'})).toBeVisible();
+  await page.getByRole('button',{name:'Close panel',exact:true}).click();
+  await page.locator('#interact').click();
+  await page.locator('[data-garden-bed="0"]').click();
+  expect((await evidence(page)).effects).toEqual([]);
+  await page.locator('[data-garden-action=harvest]').click();
+  const pick=Math.round(22050*.43),sow=Math.round(22050*.32);
+  const gardenEffects=async()=>((await evidence(page)).effects as number[]).filter(n=>n===pick||n===sow);
+  await expect.poll(gardenEffects).toEqual([pick]);
+  await page.locator('[data-garden-bed="1"]').click();
+  await page.locator('[data-garden-action=preview-plant]').click();
+  expect(await gardenEffects()).toEqual([pick]);
+  await page.locator('[data-garden-action=plant]').click();
+  await expect.poll(gardenEffects).toEqual([pick,sow]);
+});
+
+test('a fresh resident hears the score and footsteps on the first walk and keeps both mutes',async({page})=>{
+ await instrument(page,false);
+ await ready(page);
+ expect(await evidence(page)).toMatchObject({contexts:0,starts:0});
+ const walk=async()=>{
+  await page.locator('canvas').focus();
+  await page.keyboard.down('ArrowRight');
+  try{await page.waitForTimeout(800);}finally{await page.keyboard.up('ArrowRight');}
+ };
+ await walk();
+ await expect.poll(async()=>(await evidence(page)).scoreHash).not.toBe('');
+ await expect.poll(async()=>(await evidence(page)).effects.some((n:number)=>footfalls.has(n))).toBe(true);
+ const press=async(name:string)=>page.getByRole('button',{name,exact:true}).click({timeout:5000});
+ await press('Sound settings');
+ await press('Pause music');
+ await press('Turn off effects');
+ await page.reload();
+ await expect.poll(()=>page.evaluate(()=>(window as any).__pilot?.metrics()?.ready)).toBe(true);
+ await walk();
+ expect(await evidence(page)).toMatchObject({contexts:0,starts:0,effects:[]});
+});
+
+for(const mode of ['live','still','muted'])test('two quay gulls, one flight · '+mode,async({page},info)=>{
+ await page.setViewportSize({width:667,height:375});
+ await page.emulateMedia({reducedMotion:mode==='still'?'reduce':'no-preference'});
+ await instrument(page,mode==='muted');await ready(page);
+ const calls=async()=>((await evidence(page)).effects as number[]).filter(n=>n===flight).length;
+ const birds=()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.quayGulls);
+ await page.locator('#bag').click();
+ await page.getByRole('button',{name:'Close panel'}).click();
+ if(mode==='live')await expect.poll(async()=>(await evidence(page)).contexts).toBeGreaterThan(0);
+ expect(await calls()).toBe(0);
+ expect(await birds()).toBe('feeding');
+ await page.getByRole('button',{name:'Find scrap'}).click();
+ if(mode!=='still'){
+  await expect.poll(birds,{intervals:[50]}).toBe('out');
+  await page.waitForTimeout(250);
+  await page.screenshot({path:info.outputPath('wings.png')});
+ }
+ await expect(page.locator('[data-collect]')).toBeVisible();
+ await page.getByRole('button',{name:'Close panel'}).click();
+ if(mode!=='still')await expect.poll(birds).toBe('rest');
+ else expect(await birds()).toBe('feeding');
+ expect(await calls()).toBe(mode==='live'?1:0);
+});
+
+import {renderGardenCue} from '../src/audio/garden-cues.ts';
+import {STAKE_IDS,STAKE_STUDIES} from '../src/game/garden.ts';
+test('a saved survey sounds each cut, knot and posted design once, leaving mistakes and previews quiet',async({page})=>{
+  test.setTimeout(120000);
+  await instrument(page,false);
+  await ready(page);
+  const button=(name:string)=>page.getByRole('button',{name,exact:true}).click();
+  const cut=renderGardenCue('stake-cut',AUDIO_RATE).length;
+  const bind=renderGardenCue('marker-bind',AUDIO_RATE).length;
+  const set=renderGardenCue('marker-set',AUDIO_RATE).length;
+  const heard=async()=>((await evidence(page)).effects as number[]).filter(n=>[cut,bind,set].includes(n));
+  await page.locator('#journal').click();
+  await button('Your allotment · crops, markers & quests');
+  await button('Visit the allotment attendant');
+  await page.locator('[data-garden-action=accept-errand]').click();
+  const wanted:number[]=[];
+  for(const id of STAKE_IDS){
+    await button('Find '+STAKE_STUDIES[id].name.toLowerCase());
+    if(id==='forked'){
+      await page.locator('[data-stake-choice=paint-mark]').click();
+      await expect(page.locator('.garden-status')).toContainText('unbroken');
+      expect(await heard()).toEqual([]);
+    }
+    await page.locator('[data-stake-choice="'+STAKE_STUDIES[id].answer+'"]').click();
+    wanted.push(cut);
+    await expect.poll(heard).toEqual(wanted);
+    await button('Return to the allotment attendant');
+  }
+  await page.locator('[data-garden-action=assemble-marker]').click();
+  wanted.push(bind);
+  await expect.poll(heard).toEqual(wanted);
+  await button('Preview owned markers');
+  await page.locator('[data-marker-preview=almost-straight]').click();
+  expect(await heard()).toEqual(wanted);
+  await page.locator('[data-garden-action=display-marker]').click();
+  wanted.push(set);
+  await expect.poll(heard).toEqual(wanted);
+  const marker=()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.plotMarker);
+  await expect.poll(marker).toBe('garden-marker-almost-straight');
+  await page.locator('[data-garden-action=remove-marker]').click();
+  await expect.poll(marker).toBeNull();
+  expect(await heard()).toEqual(wanted);
+});
+
+for(const muted of [false,true])test('one light latch per allotment crossing, both ways · muted '+muted,async({page})=>{
+ await instrument(page,muted);
+ await page.addInitScript(()=>localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({
+  version:1,room:'square',position:{x:17,y:37},
+ })));
+ await ready(page);
+ const latch=renderGardenCue('rose-gate',AUDIO_RATE).length,door=renderAccent('door').length;
+ const heard=async()=>((await evidence(page)).effects as number[]).filter(n=>n===latch||n===door);
+ const room=()=>page.evaluate(()=>(window as any).__pilot.snapshot().room);
+ await page.locator('#bag').click();
+ await page.getByRole('button',{name:'Close panel'}).click();
+ expect(await heard()).toEqual([]);
+ await page.locator('#interact').click();
+ await expect.poll(room).toBe('garden');
+ await expect.poll(heard).toEqual(muted?[]:[latch]);
+ await page.locator('#places').click();
+ await (await revealPlace(page,'[data-destination=garden-exit]')).click();
+ await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.snapshot().nearby)).toBe('garden-exit');
+ await page.locator('#interact').click();
+ await expect.poll(room).toBe('square');
+ await expect.poll(heard).toEqual(muted?[]:[latch,latch]);
+});
+
+import {woodlandCall} from '../src/audio/inkwood-calls.ts';
+for(const muted of [false,true])test('Inkwood calls once on approach with saved mute '+muted,async({page})=>{
+ await instrument(page,muted);
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.addInitScript(()=>{
+  localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'trail',position:{x:11.8,y:15.3}}));
+  for(const mark of ['pass','trailhead','lookout','delivered','receipt'])localStorage.setItem('ih2:solo:unclaimed:v1:'+mark,'1');
+  localStorage.setItem('ih2:solo:field-sketches:v1',JSON.stringify({active:'fox',pages:[]}));
+ });
+ await ready(page);
+ const callFrames=woodlandCall('fox-chuff',AUDIO_RATE).length;
+ const count=async()=>((await evidence(page)).effects as number[]).filter(n=>n===callFrames).length;
+ const walk=async(x:number)=>{
+  const position=await page.evaluate(x=>(window as any).__pilot.screenPoint(x,15.3),x);
+  await page.locator('canvas').first().click({position});
+  await page.waitForFunction(x=>Math.abs((window as any).__pilot.snapshot().position.x-x)<.1,x,{timeout:4800});
+ };
+ expect(await count()).toBe(0);
+ await walk(10.8);await walk(11.8);await walk(10.8);
+ expect(await count()).toBe(muted?0:1);
+ await walk(13.8);await walk(10.8);
+ // Let the last call reach its audible beat, including the muted path.
+ await page.waitForTimeout(240);
+ expect(await count()).toBe(muted?0:2);
 });

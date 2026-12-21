@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="564" height="76" viewBox="0 0 564 76">
+ <title>Silt hopper · watching, guarding, winded, push, tuck, reach</title>
+ <defs>
+  <linearGradient id="moss" x2="0" y2="1">
+   <stop stop-color="#a6bd68"/><stop offset=".52" stop-color="#6d9858"/><stop offset="1" stop-color="#406e55"/>
+  </linearGradient>
+  <linearGradient id="reed" x2="0" y2="1">
+   <stop stop-color="#fff1a4"/><stop offset="1" stop-color="#c9ae64"/>
+  </linearGradient>
+  <linearGradient id="scute" x2=".4" y2="1">
+   <stop stop-color="#608978"/><stop offset=".65" stop-color="#3b6461"/><stop offset="1" stop-color="#254445"/>
+  </linearGradient>
+  <g id="legs" stroke="#293f35" stroke-width="2.5" stroke-linejoin="round">
+   <path d="M29 60Q1 65 7 48T29 39L43 61M65 60Q93 65 87 48T65 39L51 61" fill="url(#moss)"/>
+   <path d="M10 48Q14 39 21 42M84 48Q80 39 73 42" stroke="#b6c577" stroke-linecap="round" fill="none" stroke-width="2"/>
+   <path d="M29 59L8 62L12 65L8 68L27 67L37 60M65 59L86 62L82 65L86 68L67 67L57 60" fill="#ba924c"/>
+  </g>
+  <g id="back" stroke="#253e36" stroke-width="2.5" stroke-linejoin="round">
+   <path d="M15 49Q12 29 23 20L30 13L41 11L47 6L57 12L68 15L72 23Q83 33 78 49Z" fill="url(#scute)"/>
+   <path d="M20 33L33 23L47 21L60 24L73 33M33 23L31 15M47 21V10M60 24L66 16" stroke="#88a98b" stroke-width="2" fill="none"/>
+   <path d="M37 14Q24 12 26 5Q37 5 37 14M40 14Q35 5 43 3Q47 10 40 14" fill="#9db764" stroke-width="1.8"/>
+  </g>
+  <g id="arms" fill="url(#moss)" stroke="#273f35" stroke-width="2" stroke-linejoin="round">
+   <path d="M26 45Q16 48 22 61L17 66L24 65L26 69L30 65L35 67Q31 60 35 55M68 45Q78 48 72 61L77 66L70 65L68 69L64 65L59 67Q63 60 59 55"/>
+   <path d="M25 60L24 55M69 60L70 55" fill="none" stroke="#bbca78" stroke-linecap="round"/>
+  </g>
+  <g id="body">
+   <path d="M19 40Q17 30 25 27Q25 14 37 16L46 21L57 16Q69 14 70 27Q80 32 74 45Q74 63 48 65Q23 64 19 40Z" fill="url(#moss)" stroke="#253e36" stroke-width="2.6"/>
+   <path d="M27 45Q46 39 67 45Q63 62 47 62Q31 61 27 45Z" fill="url(#reed)"/>
+   <path d="M32 54Q46 60 62 54" stroke="#ae8944" stroke-width="1.5" fill="none"/>
+   <path d="M34 43Q47 39 60 43" stroke="#2e4233" stroke-linecap="round" stroke-width="2" fill="none"/>
+   <path d="M44 35L43 34M50 35L51 34" stroke="#384d32" stroke-linecap="round" stroke-width="2"/>
+   <g fill="#3e7047"><circle cx="24" cy="37" r="2"/><circle cx="28" cy="40" r="1.6"/><circle cx="70" cy="37" r="2"/><circle cx="66" cy="40" r="1.6"/></g>
+  </g>
+  <g id="eye">
+   <circle r="8" fill="#ffdb72" stroke="#2b3d31" stroke-width="2"/>
+   <ellipse rx="5.6" ry="4" fill="#263b34"/>
+   <circle cx="-2" cy="-2" r="1.6" fill="#fff7e5"/>
+  </g>
+  <g id="frill" stroke="#3a4235" stroke-width="2.2" stroke-linejoin="round">
+   <path d="M22 51Q7 54 3 46L10 43L3 37L11 35L7 27Q19 28 24 40Z" fill="#de894c"/>
+   <path d="M19 44L9 38M19 47L10 47M20 41L14 33" stroke="#ffe59a" stroke-width="2" stroke-linecap="round"/>
+  </g>
+  <g id="hind-kick" stroke="#243c37" stroke-width="2.4" stroke-linejoin="round">
+   <path d="M31 50Q12 25 7 40Q3 49 19 66L26 62L17 48L34 57Z" fill="url(#moss)"/>
+   <path d="M18 61L9 70L17 69L19 73L24 69L32 70L25 60Z" fill="#cd9753"/>
+   <path d="M10 43Q11 36 18 41M15 54L19 59" fill="none" stroke="#c3d582" stroke-width="2"/>
+  </g>
+  <g id="reaching" stroke="#233e37" stroke-width="2" stroke-linejoin="round">
+   <path d="M31 46Q24 41 17 49L9 54L3 53L6 59L3 63L12 62L14 66L17 60L32 55" fill="url(#moss)"/>
+   <path d="M10 56L19 50L24 49" stroke="#bcd376" fill="none"/>
+   <path d="M7 59L11 58M13 61L15 57" stroke="#edc27f" stroke-linecap="round"/>
+  </g>
+  <g id="jump-face">
+   <use xlink:href="#back"/><use xlink:href="#body"/>
+   <use xlink:href="#eye" x="34" y="27"/><use xlink:href="#eye" x="60" y="27"/>
+   <path d="M27 21L40 24M67 21L54 24" stroke="#314539" stroke-width="3" stroke-linecap="round"/>
+  </g>
+ </defs>
+ <g>
+  <use xlink:href="#legs"/><use xlink:href="#back"/><use xlink:href="#body"/>
+  <use xlink:href="#eye" x="34" y="27"/><use xlink:href="#eye" x="60" y="27"/>
+  <use xlink:href="#arms"/>
+ </g>
+ <g transform="translate(94 0)">
+  <use xlink:href="#legs"/><use xlink:href="#back" y="6"/>
+  <path d="M14 49Q12 18 47 17Q82 18 80 49L73 60L47 66L21 60Z" fill="url(#scute)" stroke="#233d38" stroke-width="3"/>
+  <path d="M15 43L30 35L34 22M30 35L47 44L64 35L60 22M64 35L79 43M47 44V63" fill="none" stroke="#203b38" stroke-width="3"/>
+  <path d="M20 35L29 30M37 32L47 37L57 32M65 30L74 35" fill="none" stroke="#a3bca0" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M25 43L44 49Q33 60 25 43M69 43L50 49Q61 60 69 43" fill="#ffd26c" stroke="#203534" stroke-width="2"/>
+  <path d="M34 47V51M60 47V51" stroke="#252f2e" stroke-width="3"/>
+ </g>
+ <g transform="translate(188 0)">
+  <use xlink:href="#legs"/><use xlink:href="#back" y="7"/>
+  <use xlink:href="#frill"/><use xlink:href="#frill" transform="translate(94 0) scale(-1 1)"/>
+  <use xlink:href="#body" transform="translate(0 4) scale(1 .98)"/>
+  <use xlink:href="#arms"/>
+  <path d="M27 31Q34 36 40 31M54 31Q61 36 67 31" fill="none" stroke="#2b4231" stroke-width="3.2" stroke-linecap="round"/>
+  <ellipse cx="47" cy="48" rx="9" ry="7" fill="#633931" stroke="#2b4132" stroke-width="2"/>
+  <path d="M41 51Q47 47 53 51Q47 56 41 51" fill="#e79374"/>
+  <path d="M22 24Q10 22 15 16Q20 13 22 24M72 24Q84 22 79 16Q74 13 72 24" fill="#cce3d1" stroke="#344c40" stroke-width="1.6"/>
+ </g>
+ <g transform="translate(282 0)">
+  <use xlink:href="#hind-kick"/><use xlink:href="#hind-kick" transform="translate(94 0) scale(-1 1)"/>
+  <use xlink:href="#jump-face" y="-1"/>
+  <use xlink:href="#arms" transform="translate(0 5) scale(1 .84)"/>
+ </g>
+ <g transform="translate(376 0)">
+  <use xlink:href="#legs" transform="translate(0 7) scale(1 .8)"/>
+  <use xlink:href="#jump-face"/>
+  <path d="M23 42Q16 58 32 58L36 61L38 56L42 53L34 50L31 46M71 42Q78 58 62 58L58 61L56 56L52 53L60 50L63 46" fill="url(#moss)" stroke="#273f35" stroke-width="2.3" stroke-linejoin="round"/>
+  <path d="M23 49L26 53M71 49L68 53" stroke="#c1dd7d" stroke-width="2"/>
+ </g>
+ <g transform="translate(470 0)">
+  <use xlink:href="#legs" y="-4"/><use xlink:href="#jump-face" y="2"/>
+  <use xlink:href="#reaching"/><use xlink:href="#reaching" transform="translate(94 0) scale(-1 1)"/>
+ </g>
+</svg>

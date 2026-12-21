@@ -1,3 +1,9 @@
+import {MARKS,VISIT_MS} from '../game/quay.ts';
+import type {Mark} from '../game/quay.ts';
+import type {BorderFinish} from '../game/garden-fence.ts';
+import {readOutfits,type Dress} from '../game/traveler-style.ts';
+import {readLights,type LanternLook} from '../game/lantern-look.ts';
+import {meadowSignal} from '../art/storm-weather.ts';
 import {lowerRecoverySchema,type LowerRecovery} from '../game/lower-recovery.ts';
 import {ciderBatchSchema,type CiderBatch,type CiderCommand} from '../game/cider-court-batch.ts';
 import {riverCrewSchema,type RiverCrew} from '../game/river-crew.ts';
@@ -20,7 +26,7 @@ import {sewingJob,tailoringSchema,type Tailoring,type TailoringAction} from '../
 import type {SurveyAction} from '../game/mossbank.ts';
 import {inkmintSchema,type Inkmint} from '../game/nursery-inkmint.ts';
 import {CHAT_HISTORY_LIMIT,nearbyChatMessageSchema,type ChatInput,type NearbyMessage} from '../game/nearby-chat.ts';
-import {activeWave} from '../game/town-wave.ts';
+import {activeWave,type Gesture} from '../game/town-wave.ts';
 import type {TownHeadwear} from '../game/earned-headwear.ts';
 import {glasshousePlantSchema,type GlasshousePlant} from '../game/glasshouse-plants.ts';
 import {glasshouseSnapshotSchema,type GlasshouseSnapshot} from '../game/glasshouse.ts';
@@ -44,14 +50,14 @@ import {TOWN_SCHEMA} from '../game/protocol-version.ts';
 import type {Room,Point} from '../game/world.ts';
 import type {RemoteWorkshopAdapter} from './workshop.ts';
 export type TownPosition={room:Room;position:Point;homePlotId?:string;districtId?:string};
-export type TownPlot={birdBox?:true;id:string;ownerId:string|null;ownerName?:string;tier?:number;level:1|2;placements:HomeLayout['placements'];workroomPlacements:HomeLayout['workroomPlacements'];pennantOwned?:boolean;letterboxMotif?:LetterboxMotif|null;planId?:string|null;yard?:ReturnType<typeof emptyYard>;keepsake?:HomeKeepsakeProjection['keepsake'];wallDisplay?:HomeKeepsakeProjection['wallDisplay'];workroomDisplay?:HomeKeepsakeProjection['workroomDisplay'];windowsillPlant?:GlasshousePlant;windowsillStriped?:true};
+export type TownPlot={fenceFinish?:BorderFinish;birdBox?:true;id:string;ownerId:string|null;ownerName?:string;tier?:number;level:1|2;placements:HomeLayout['placements'];workroomPlacements:HomeLayout['workroomPlacements'];pennantOwned?:boolean;letterboxMotif?:LetterboxMotif|null;planId?:string|null;yard?:ReturnType<typeof emptyYard>;keepsake?:HomeKeepsakeProjection['keepsake'];wallDisplay?:HomeKeepsakeProjection['wallDisplay'];workroomDisplay?:HomeKeepsakeProjection['workroomDisplay'];windowsillPlant?:GlasshousePlant;windowsillStriped?:true};
 export type TownLesson={startedAt:number|null;readyAt:number|null;completed:boolean;redeemed:boolean;route:'construction'|'upkeep'|null;legacySatisfied:boolean};
 export type TownSnapshot={lowerRecovery?:LowerRecovery;ciderBatch?:CiderBatch;marketFair?:MarketFair;riverCrew?:RiverCrew;surveyAnnex?:SurveyAnnex;alderJoinery?:AlderJoinery;marketExhibition?:MarketExhibition;mosswalkBoots?:ReturnType<typeof townMosswalkBoots>;homeGuestbook?:HomeGuestbook;supplyFavors?:true;incomingFavorUntil?:number;nearbyChat?:true;sharedPumpworks?:true;collectorGaugeOwned?:true;archiveChartOwned?:true;kilnScreenPattern?:true;filterMiteKeyOwned?:true;collectorDial?:CollectorDialSummary;valleyGraft?:ValleyGraft;valleyCourt?:ValleyCourtState;tailoring?:Tailoring|null;headwear?:TownHeadwear;glasshouse?:GlasshouseSnapshot;glasshousePlant?:GlasshousePlant;inkmint?:Inkmint;homeKeepsakes?:true;homeKeepsakeChoices?:true;plantWindowsill?:true;riverSurvey?:SharedRiverSurvey;pondWatch?:SharedPondWatch;orchard?:OrchardPantry|'unavailable'|null;outing?:OutingState;housingSites?:Array<{plotId:string;ownerId:string;ownerName:string;phase:string}>;housing?:{build:HousingBuild|null;quote:HousingQuote|null;nextPlotId:string};cafe?:CafePublicState;commissionTown?:{styles:Array<{ownerId:string;ownerName:string;motif:LetterboxMotif}>};serverInstance?:string;noticeboard?:NoticeboardState;playerId:string;name:string;workshop:WorkshopState;position:TownPosition;quest:{contentVersion:string|number;awarded:unknown};bridge:{contributed:number;target:number;restored:boolean;phase?:'collecting'|'building'|'open';startedAt?:number|null;readyAt?:number|null;openedAt?:number|null;grandfathered?:boolean};trail?:{stamps:string[];pennantOwned:boolean};projectJournal?:Array<{id:string;kind:'opened'|'grandfathered';effectiveAt:number|null;recordedAt:number}>;plot:TownPlot|null;plots:TownPlot[];seasonKey:string;scores:unknown;serverTime:number;gardenTown?:{credits:number;target:6;markers:Array<{ownerId:string;ownerName:string;marker:MarkerId}>};lesson?:TownLesson;lessonQuote?:{route:'construction'|'upkeep';expectedBridgeContributed:number}};
 export type TownCommand=Record<string,unknown>&{kind:string;id?:string;expectedRevision?:number};
-export type TownHooks={onGuestbookScope?:()=>void;onConfirmedCommand?:(command:TownCommand, reward:{collection:boolean;teapot:boolean})=>void;beforeCommand?:()=>Promise<void>;onSnapshot?:(snapshot:TownSnapshot,previous?:TownSnapshot|null)=>void;onPresence?:(presence:unknown)=>void;onNearbyChat?:(entry:NearbyMessage)=>void;onChatReconnect?:()=>void;onSupplyFavors?:(offered?:boolean)=>void;onField?:(view:SharedFieldView,previous:SharedFieldView|null)=>void;onDepths?:(view:LowerView)=>void;onBriar?:(view:BriarPracticeView|null)=>void;onConnection?:(state:string)=>void};
+export type TownHooks={onQuayVisit?:(peer:string,until:number)=>void;onOutfits?:(looks:Map<string,Dress>)=>void;onLights?:(looks:Map<string,LanternLook>)=>void;onPondCharms?:(ids:string[])=>void;onMill?:(phase:import('../phaser/RiverMill.ts').MillView)=>void;onGuestbookScope?:()=>void;onConfirmedCommand?:(command:TownCommand, reward:{collection:boolean;teapot:boolean})=>void;beforeCommand?:()=>Promise<void>;onSnapshot?:(snapshot:TownSnapshot,previous?:TownSnapshot|null)=>void;onPresence?:(presence:unknown)=>void;onNearbyChat?:(entry:NearbyMessage)=>void;onChatReconnect?:()=>void;onSupplyFavors?:(offered?:boolean)=>void;onField?:(view:SharedFieldView,previous:SharedFieldView|null)=>void;onDepths?:(view:LowerView)=>void;onBriar?:(view:BriarPracticeView|null)=>void;onConnection?:(state:string)=>void};
 type CommandOutcome={snapshot:TownSnapshot;message:string;ok:boolean;replayed:boolean;command:TownCommand;playerId:string;collection?:CollectionGrant};
 type Provenance={generation:number;epoch:number;playerId?:string;positionEpoch?:number;guestbookEpoch?:number};
-type TownRequestError=Error&{definite?:boolean;staleBoot?:boolean};
+type TownRequestError=Error&{movementCorrection?:boolean;definite?:boolean;staleBoot?:boolean};
 const marker=(snapshot:TownSnapshot|null|undefined)=>typeof snapshot?.serverInstance==='string'&&snapshot.serverInstance.length>0?snapshot.serverInstance:null;
 export const PUBLIC_REFRESH_WINDOW_MS = 75;
 export class TownClient {
@@ -95,6 +101,9 @@ export class TownClient {
  private scheduleClock(){this.cancelClock();if(!this.snapshot||this.closed||document.hidden)return;const now=this.serverNow(),state=this.snapshot.workshop;const deadlines=Object.values(state.nodes).filter(node=>node.stock<6).map(node=>node.lastAt+4*3600_000);if(state.job&&state.job.readyAt>now)deadlines.push(state.job.readyAt);const sewing=sewingJob(this.snapshot.tailoring);if(sewing&&sewing.readyAt>now)deadlines.push(sewing.readyAt);if(this.snapshot.lesson?.readyAt&&this.snapshot.lesson.readyAt>now)deadlines.push(this.snapshot.lesson.readyAt);if(this.snapshot.bridge.phase==='building'&&this.snapshot.bridge.readyAt&&this.snapshot.bridge.readyAt>now)deadlines.push(this.snapshot.bridge.readyAt);if(state.garden&&now>=state.garden.observedAt){const garden=nextGardenDeadline(state.garden,Math.floor(now));if(garden!==null)deadlines.push(garden);}if(state.carpentry&&now>=state.carpentry.observedAt){const nextCarpentry=nextCarpentryDeadline(state.carpentry,Math.floor(now));if(nextCarpentry!==null)deadlines.push(nextCarpentry);}if(this.snapshot.noticeboard?.phase==='installing'&&this.snapshot.noticeboard.readyAt!==null&&this.snapshot.noticeboard.readyAt>now)deadlines.push(this.snapshot.noticeboard.readyAt);if(this.snapshot.cafe?.readyAt&&this.snapshot.cafe.phase==='opening'&&this.snapshot.cafe.readyAt>now)deadlines.push(this.snapshot.cafe.readyAt);if(this.snapshot.housing?.build&&this.snapshot.housing.build.readyAt>now)deadlines.push(this.snapshot.housing.build.readyAt);const reviewUntil=this.snapshot.glasshouse?.review?.expiresAt;if(reviewUntil&&reviewUntil>now)deadlines.push(reviewUntil);const alderAt=alderReturnDeadline(this.snapshot.alderJoinery);if(alderAt!==null&&alderAt>now)deadlines.push(alderAt);const duck=this.snapshot.homeGuestbook?.duck;if(duck?.active&&duck.active.until>now)deadlines.push(duck.active.until);if(duck&&duck.readyAt>now)deadlines.push(duck.readyAt);const crewAt=this.snapshot.riverCrew?.hold?.until;if(crewAt!=null&&crewAt>now)deadlines.push(crewAt);const fairAt=this.snapshot.marketFair?.readyAt;if(fairAt!=null&&fairAt>now)deadlines.push(fairAt);const opensAt=this.snapshot.glasshouse?.project.opensAt;if(opensAt&&opensAt>now&&this.snapshot.glasshouse?.project.phase==='under-repair')deadlines.push(opensAt);const next=Math.min(...deadlines.filter(time=>time>now));if(Number.isFinite(next))this.clockTimer=window.setTimeout(()=>{this.clockTimer=null;void this.load().catch(error=>this.notify(error.message));},Math.min(2_147_483_647,Math.max(100,next-now+50)));}
 
  get isSaving(){return!!this.inFlight;}
+ get pendingTideMark(){
+  return this.retryAvailable&&this.pending?.kind==='quay-mark'?MARKS.find(mark=>mark===this.pending?.mark):undefined;
+ }
  get retryAvailable(){return !!this.pending&&!this.inFlight;}
  get orchardRetryAvailable(){return this.retryAvailable&&this.pending?.kind==='orchard';}
  async orchardCommand(action:OrchardAction|null,present:()=>boolean){
@@ -296,7 +305,9 @@ export class TownClient {
   try{response=await fetch('/api/town/'+path,{method:body===undefined?'GET':'POST',credentials:'same-origin',signal:this.identityAbort.signal,headers:{'X-IH2-Schema':TOWN_SCHEMA,...(body===undefined?{}:{'Content-Type':'application/json'})},body:body===undefined?undefined:JSON.stringify(body)});}catch(error){this.validateReply(context);throw error;}
   const data=await response.json().catch(()=>({message:'The town could not be reached.'}));
   const snapshot=data.snapshot??(data.workshop?data:undefined);this.validateReply(context,snapshot);
-  if(!response.ok){if(snapshot)this.accept(snapshot,context);const error:TownRequestError=new Error(data.message??data.error??'The town request failed.');error.definite=response.status>=400&&response.status<500;throw error;}
+  if(!response.ok){if(snapshot)this.accept(snapshot,context);const error:TownRequestError=new Error(data.message??data.error??'The town request failed.');error.definite=response.status>=400&&response.status<500;
+   if(path==='movement'&&response.status===409&&data.position&&!snapshot)error.movementCorrection=true;
+   throw error;}
   return{data,context};
  }
  private acceptField(value:unknown){
@@ -511,6 +522,9 @@ export class TownClient {
   return result;
  }
 
+ recordTideMark(mark:Mark,expectedPlayerId:string,expectedRevision:number,present:()=>boolean){
+  return this.workshopOutcome(this.command({kind:'quay-mark',mark,expectedPlayerId,expectedRevision},present));
+ }
  saveMossbankSurvey(action:SurveyAction,expectedRevision:number,present:()=>boolean){
   return this.workshopOutcome(this.command({kind:'mossbank-survey',action,expectedRevision},present));
  }
@@ -555,7 +569,7 @@ export class TownClient {
    return send();
   }
  }
- async wave(){const {data}=await this.request('wave',{});if(!activeWave(data.waveUntil,this.serverNow()))throw new Error('The wave has already passed.');return data.waveUntil;}
+ async wave(gesture:Gesture='wave'){const {data}=await this.request('wave',gesture==='wave'?{}:{gesture});if(!activeWave(data.waveUntil,this.serverNow()))throw new Error('The wave has already passed.');return data.waveUntil;}
  async logout(){this.changeIdentity();await this.request('logout',{});this.close();this.snapshot=null;this.pending=null;}
  close(){this.closed=true;this.changeIdentity();}
  connect(){if(this.guestbookStream)this.revokeGuestbook();this.guestbookStream=false;this.cancelPublicRefresh();this.cancelStreamRetry();this.events?.close();this.events=null;if(this.closed||document.hidden)return;const generation=this.generation,epoch=this.bootEpoch;const source=new EventSource('/api/town/events?schema='+TOWN_SCHEMA,{withCredentials:true});this.events=source;const current=()=>generation===this.generation&&epoch===this.bootEpoch&&this.events===source;const reload=()=>{if(current())this.refreshFromEvent();};source.onopen=()=>{
@@ -564,6 +578,45 @@ export class TownClient {
   this.guestbookEpoch++;
   this.guestbookStream=true;
   this.cancelStreamRetry(true);if(!this.pending)this.notify('Connected · practice town');this.refreshFromEvent(true);this.hooks.onChatReconnect?.();this.hooks.onSupplyFavors?.();};source.onerror=()=>{if(!current())return;this.clearBriar();this.guestbookStream=false;this.revokeGuestbook();if(!this.pending)this.notify('Connection interrupted. Reconnecting; changes require server confirmation.');if(source.readyState===2){this.cancelPublicRefresh();source.close();this.events=null;this.retryClosedStream(generation,epoch);}};source.addEventListener('invalidate',reload);
+ source.addEventListener('outfits',event=>{
+  if(!current())return;
+  try{
+   const looks=readOutfits(JSON.parse((event as MessageEvent).data));
+   if(looks)this.hooks.onOutfits?.(looks);
+  }catch{/* Cosmetic state is resent on connection. */}
+ });
+ source.addEventListener('lantern-looks',event=>{
+  if(!current())return;
+  try{
+   const looks=readLights(JSON.parse((event as MessageEvent).data));
+   if(looks)this.hooks.onLights?.(looks);
+  }catch{/* Cosmetic state is resent on connection. */}
+ });
+ source.addEventListener('quay-visit',event=>{
+  if(!current())return;
+  try{
+   const {peer,until}=JSON.parse((event as MessageEvent).data);
+   const remaining=until-this.serverNow();
+   if(typeof peer==='string'&&Number.isSafeInteger(until)&&remaining>0&&remaining<=VISIT_MS+1000)
+    this.hooks.onQuayVisit?.(peer,until);
+  }catch{/* A missed greeting has no effect on saved progress. */}
+ });
+ source.addEventListener('pond-charms',event=>{
+  if(!current())return;
+  try{
+   const ids:unknown=JSON.parse((event as MessageEvent).data);
+   if(Array.isArray(ids)&&ids.length<=10&&ids.every(id=>typeof id==='string'))this.hooks.onPondCharms?.(ids);
+  }catch{/* Current cosmetic state is resent on connection. */}
+ });
+ source.addEventListener('river-mill',event=>{
+  if(!current())return;
+  try{this.hooks.onMill?.(JSON.parse((event as MessageEvent).data));}catch{/* The next stream handshake restores the mill. */}
+ });
+ source.addEventListener('stormhart',event=>{
+  if(!current()||typeof document==='undefined')return;
+  try{const detail=JSON.parse((event as MessageEvent).data);meadowSignal(detail,performance.now());document.dispatchEvent(new CustomEvent('ih2-storm',{detail}));}
+  catch{/* A new stream or Atlas read restores the fight. */}
+ });
  source.addEventListener('guestbook-scope',event=>{
   if(!current())return;
   try{

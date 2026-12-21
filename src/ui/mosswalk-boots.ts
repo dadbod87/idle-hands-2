@@ -1,9 +1,9 @@
+import {gripLabel} from '../game/bank-run.ts';
 import {MOSSWALK_BOOTS,MOSSWALK_ICON} from '../game/mosswalk-boots.ts';
 import {showEquippedGear} from './bag-equipment-tray.ts';
 import type {TownClient} from './town-client.ts';
 
-export function mosswalkBootsCard(town:TownClient){
- const owner=town.snapshot?.playerId;
+function bootCard(owner:string|undefined){
  const card=document.createElement('li');card.className='bag-slot';card.dataset.mosswalkGear=owner??'';card.dataset.bagEquipSlot='feet';
  const art=document.createElement('div');art.className='bag-slot-art';
  const icon=document.createElement('img');icon.src=MOSSWALK_ICON;icon.alt='';art.append(icon);
@@ -11,6 +11,39 @@ export function mosswalkBootsCard(town:TownClient){
  const detail=document.createElement('p');detail.className='bag-slot-detail';
  const status=document.createElement('p');status.className='bag-equip-notice';status.role='status';
  const toggle=document.createElement('button');toggle.className='bag-equip-action';toggle.type='button';toggle.dataset.bagEquipToggle='';
+ card.append(art,title,detail,toggle,status);
+ return {card,detail,toggle,status};
+}
+
+export function soloBootsCard(state:()=>{receipt:string|null;worn:boolean},change:(receipt:string,wear:boolean)=>boolean){
+ const {card,detail,toggle,status}=bootCard('solo');
+ const initial=state().receipt;
+ function paint(){
+  const {receipt,worn}=state();
+  card.hidden=!receipt||receipt!==initial;
+  if(card.hidden)return;
+  showEquippedGear(card,worn);
+  detail.textContent=(worn?'Equipped':'Packed')+' · Woodland certificate · Moonpool Bank run. '+(worn?gripLabel+' per claw.':'Equip for '+gripLabel+' per claw.');
+  toggle.textContent=(worn?'Pack ':'Equip ')+MOSSWALK_BOOTS;
+ }
+ toggle.onclick=()=>{
+  const {receipt,worn}=state();
+  if(!card.isConnected||!receipt||receipt!==initial)return;
+  if(!change(receipt,!worn)){
+   status.textContent='The change could not be saved. Your woodland certificate is safe.';
+   return;
+  }
+  paint();
+  status.textContent=worn?'Boots packed.':'Boots equipped. The moss is optional.';
+ };
+ card.addEventListener('confirmed-boots',paint);
+ paint();
+ return card;
+}
+
+export function mosswalkBootsCard(town:TownClient){
+ const owner=town.snapshot?.playerId;
+ const {card,detail,toggle,status}=bootCard(owner);
  let busy=false;
  function paint(){
   const snapshot=town.snapshot,boots=snapshot?.mosswalkBoots;
@@ -33,6 +66,6 @@ export function mosswalkBootsCard(town:TownClient){
   finally{busy=false;paint();}
  };
  card.addEventListener('confirmed-boots',paint);
- card.append(art,title,detail,toggle,status);paint();
+ paint();
  return card;
 }

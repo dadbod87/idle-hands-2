@@ -1,0 +1,290 @@
+[
+  {
+    "profile": ".17-step-normal-center",
+    "runs": 14000,
+    "appeals": 4474,
+    "improved": 1308,
+    "timeout": 0,
+    "perfect": 10119,
+    "total": 221541
+  },
+  {
+    "profile": ".17-step-normal-manual",
+    "runs": 14000,
+    "appeals": 4497,
+    "improved": 1279,
+    "timeout": 0,
+    "perfect": 10084,
+    "total": 221350
+  },
+  {
+    "profile": ".17-step-slow-center",
+    "runs": 14000,
+    "appeals": 0,
+    "improved": 0,
+    "timeout": 0,
+    "perfect": 14000,
+    "total": 252000
+  },
+  {
+    "profile": ".17-step-slow-manual",
+    "runs": 14000,
+    "appeals": 0,
+    "improved": 0,
+    "timeout": 0,
+    "perfect": 14000,
+    "total": 252000
+  },
+  {
+    "profile": ".17-walk-normal-center",
+    "runs": 14000,
+    "appeals": 7442,
+    "improved": 985,
+    "timeout": 0,
+    "perfect": 7077,
+    "total": 173507
+  },
+  {
+    "profile": ".17-walk-normal-manual",
+    "runs": 14000,
+    "appeals": 7457,
+    "improved": 987,
+    "timeout": 0,
+    "perfect": 7066,
+    "total": 173389
+  },
+  {
+    "profile": ".17-walk-slow-center",
+    "runs": 14000,
+    "appeals": 681,
+    "improved": 579,
+    "timeout": 0,
+    "perfect": 13801,
+    "total": 251775
+  },
+  {
+    "profile": ".17-walk-slow-manual",
+    "runs": 14000,
+    "appeals": 696,
+    "improved": 589,
+    "timeout": 0,
+    "perfect": 13793,
+    "total": 251764
+  },
+  {
+    "profile": ".35-step-normal-center",
+    "runs": 14000,
+    "appeals": 4474,
+    "improved": 1308,
+    "timeout": 0,
+    "perfect": 10119,
+    "total": 221541
+  },
+  {
+    "profile": ".35-step-normal-manual",
+    "runs": 14000,
+    "appeals": 4647,
+    "improved": 1438,
+    "timeout": 0,
+    "perfect": 10012,
+    "total": 220281
+  },
+  {
+    "profile": ".35-step-slow-center",
+    "runs": 14000,
+    "appeals": 0,
+    "improved": 0,
+    "timeout": 0,
+    "perfect": 14000,
+    "total": 252000
+  },
+  {
+    "profile": ".35-step-slow-manual",
+    "runs": 14000,
+    "appeals": 84,
+    "improved": 84,
+    "timeout": 0,
+    "perfect": 14000,
+    "total": 252000
+  },
+  {
+    "profile": ".35-walk-normal-center",
+    "runs": 14000,
+    "appeals": 7442,
+    "improved": 985,
+    "timeout": 0,
+    "perfect": 7077,
+    "total": 173507
+  },
+  {
+    "profile": ".35-walk-normal-manual",
+    "runs": 14000,
+    "appeals": 7577,
+    "improved": 1030,
+    "timeout": 0,
+    "perfect": 6988,
+    "total": 173048
+  },
+  {
+    "profile": ".35-walk-slow-center",
+    "runs": 14000,
+    "appeals": 681,
+    "improved": 579,
+    "timeout": 0,
+    "perfect": 13801,
+    "total": 251775
+  },
+  {
+    "profile": ".35-walk-slow-manual",
+    "runs": 14000,
+    "appeals": 912,
+    "improved": 782,
+    "timeout": 0,
+    "perfect": 13736,
+    "total": 251688
+  },
+  {
+    "profile": ".48-step-normal-center",
+    "runs": 14000,
+    "appeals": 4474,
+    "improved": 1308,
+    "timeout": 0,
+    "perfect": 10119,
+    "total": 221541
+  },
+  {
+    "profile": ".48-step-normal-manual",
+    "runs": 14000,
+    "appeals": 5159,
+    "improved": 1849,
+    "timeout": 0,
+    "perfect": 9855,
+    "total": 218727
+  },
+  {
+    "profile": ".48-step-slow-center",
+    "runs": 14000,
+    "appeals": 0,
+    "improved": 0,
+    "timeout": 0,
+    "perfect": 14000,
+    "total": 252000
+  },
+  {
+    "profile": ".48-step-slow-manual",
+    "runs": 14000,
+    "appeals": 726,
+    "improved": 713,
+    "timeout": 0,
+    "perfect": 13978,
+    "total": 251977
+  },
+  {
+    "profile": ".48-walk-normal-center",
+    "runs": 14000,
+    "appeals": 7442,
+    "improved": 985,
+    "timeout": 0,
+    "perfect": 7077,
+    "total": 173507
+  },
+  {
+    "profile": ".48-walk-normal-manual",
+    "runs": 14000,
+    "appeals": 7937,
+    "improved": 1325,
+    "timeout": 1,
+    "perfect": 6863,
+    "total": 172512
+  },
+  {
+    "profile": ".48-walk-slow-center",
+    "runs": 14000,
+    "appeals": 681,
+    "improved": 579,
+    "timeout": 0,
+    "perfect": 13801,
+    "total": 251775
+  },
+  {
+    "profile": ".48-walk-slow-manual",
+    "runs": 14000,
+    "appeals": 1627,
+    "improved": 1434,
+    "timeout": 0,
+    "perfect": 13612,
+    "total": 251544
+  },
+  {
+    "profile": ".55-step-normal-center",
+    "runs": 14000,
+    "appeals": 5072,
+    "improved": 1824,
+    "timeout": 0,
+    "perfect": 9932,
+    "total": 219941
+  },
+  {
+    "profile": ".55-step-normal-manual",
+    "runs": 14000,
+    "appeals": 5467,
+    "improved": 2109,
+    "timeout": 1,
+    "perfect": 9761,
+    "total": 217908
+  },
+  {
+    "profile": ".55-step-slow-center",
+    "runs": 14000,
+    "appeals": 654,
+    "improved": 645,
+    "timeout": 0,
+    "perfect": 13981,
+    "total": 251980
+  },
+  {
+    "profile": ".55-step-slow-manual",
+    "runs": 14000,
+    "appeals": 1041,
+    "improved": 1004,
+    "timeout": 3,
+    "perfect": 13940,
+    "total": 251888
+  },
+  {
+    "profile": ".55-walk-normal-center",
+    "runs": 14000,
+    "appeals": 7874,
+    "improved": 1348,
+    "timeout": 0,
+    "perfect": 6930,
+    "total": 172963
+  },
+  {
+    "profile": ".55-walk-normal-manual",
+    "runs": 14000,
+    "appeals": 8182,
+    "improved": 1538,
+    "timeout": 1,
+    "perfect": 6770,
+    "total": 172164
+  },
+  {
+    "profile": ".55-walk-slow-center",
+    "runs": 14000,
+    "appeals": 1497,
+    "improved": 1343,
+    "timeout": 0,
+    "perfect": 13700,
+    "total": 251654
+  },
+  {
+    "profile": ".55-walk-slow-manual",
+    "runs": 14000,
+    "appeals": 2012,
+    "improved": 1760,
+    "timeout": 0,
+    "perfect": 13513,
+    "total": 251406
+  }
+]

@@ -1,0 +1,10 @@
+.wax-loom{display:grid;gap:10px;max-width:32rem;margin:auto}
+.wax-loom p{margin:0}
+.wax-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:repeating-linear-gradient(90deg,#193a34 0 5px,#476155 5px 7px);border-block:8px ridge #ac7041;padding:12px 8px;box-shadow:inset 0 0 9px #102725}
+.wax-strip i{height:54px;border:2px dashed var(--yarn);border-radius:5px;position:relative}
+.wax-strip i:before{content:'';position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%) rotate(45deg);width:13px;height:13px;background:var(--yarn);border:3px solid #473226;box-shadow:0 0 0 2px #f8e4bb}
+.wax-strip i[data-laid=true]{background:repeating-linear-gradient(45deg,#ffffff25 0 2px,#4f261920 2px 5px),var(--yarn);border:3px solid #643619}
+.wax-actions{display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(min(100%,125px),1fr))}
+#panel-body .wax-actions button{display:flex;flex-flow:column;align-items:center;justify-content:center;margin:0;min-height:46px;line-height:1.22;overflow-wrap:anywhere}
+.wax-actions svg{width:74px;max-height:14dvh}
+.cuff-card button:last-child{grid-column:1/-1}

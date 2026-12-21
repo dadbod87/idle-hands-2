@@ -1,3 +1,12 @@
+import {ValveMotion} from '../art/valve-motion.ts';
+import {archiveStacks} from './ArchiveStacks.ts';
+import {pathLight,worksPortal} from './WorksLights.ts';
+import {collectorSteps} from '../art/collector-steps.ts';
+import {collectorFloor} from './CollectorFloor.ts';
+import {exposedShell} from '../game/lower-target.ts';
+import {LowerFall} from './LowerFall.ts';
+import {boilerPose,paintCollector,type CollectorPose} from './Collector.ts';
+import {chargeLane} from './ChargeLane.ts';
 import {lowerRecoverySite} from '../game/lower-recovery.ts';
 import {ANNEX_STOPS,emptyAnnex,type SurveyAnnex} from '../game/survey-annex.ts';
 import type Phaser from 'phaser';
@@ -16,7 +25,6 @@ const chamberFinishes:Partial<Record<string,{surface:'wood'|'brick'|'plates';ton
   'Silt kiln':{surface:'brick',tone:0xa77458},
   'Valve gallery':{surface:'plates',tone:0x7c8c81},
   'Flooded archive':{surface:'plates',tone:0x648b80},
-  'Collector chamber':{surface:'plates',tone:0x8a786a},
 };
 const pixel=(n:number)=>(n+.5)*TILE;
 const CHEST_REVEAL_MS=600;
@@ -26,13 +34,27 @@ const waterLights={
   'pumpworks-sluice':[{x:11.8,y:11.5},{x:14.7,y:16.2},{x:21.5,y:9.4},{x:23,y:18.5}],
 } satisfies Record<LowerRoom,readonly Point[]>;
 type MitePose='still'|'scuttle-left'|'scuttle-right'|'coiled'|'open';
-type CollectorPose='still'|'lunge'|'pressure'|'open';
 type ChestAppearance='closed'|'locked'|'open';
 type FoeArt={ink:Phaser.GameObjects.Graphics;label:Phaser.GameObjects.Text;appearance?:string};
+
+function escapeArrow(cue:Phaser.GameObjects.Graphics,feet:Point,step:Point){
+ const x=pixel(step.x),y=pixel(step.y),a=Math.atan2(step.y-feet.y,step.x-feet.x);
+ const u=Math.cos(a),v=Math.sin(a);
+ cue.fillStyle(0x173839,.92).fillCircle(x,y,13);
+ cue.lineStyle(1.75,0x9bffdf,.95).strokeCircle(x,y,13);
+ for(const d of [0,6]){
+  cue.lineStyle(2.6,0xa4ffdf,1).beginPath()
+   .moveTo(x+(d-5)*u+5*v,y+(d-5)*v-5*u)
+   .lineTo(x+d*u,y+d*v)
+   .lineTo(x+(d-5)*u-5*v,y+(d-5)*v+5*u).strokePath();
+ }
+}
 
 function hardware(brush:Phaser.GameObjects.Graphics,x:number,y:number,w:number,h:number,fill:number){
   brush.fillStyle(outline,1).fillRoundedRect(x-3,y-3,w+6,h+6,3);
   brush.fillStyle(fill,1).fillRoundedRect(x,y,w,h,2);
+  brush.fillStyle(0xffedbd,.46).fillRect(x+2,y+1,w-4,2).fillRect(x+1,y+3,2,h-6);
+  brush.fillStyle(0x191c26,.36).fillRect(x+1,y+h-4,w-2,4).fillRect(x+w-4,y+2,4,h-6);
 }
 
 function diamond(ink:Phaser.GameObjects.Graphics,x:number,y:number,radius:number,color:number,alpha:number){
@@ -41,9 +63,13 @@ function diamond(ink:Phaser.GameObjects.Graphics,x:number,y:number,radius:number
 }
 
 export class LowerWorksArt {
+  private readonly fall:LowerFall;
+  private readonly valve=new ValveMotion();
+  private archiveDial?:Phaser.GameObjects.Graphics;
   private readonly floor:Phaser.GameObjects.Graphics;
   private annex?:Phaser.GameObjects.Graphics;
   private readonly waterLight:Phaser.GameObjects.Graphics;
+  private wheel?:Phaser.GameObjects.Graphics;
   private waterPhase:number|null=null;
   private readonly ward:Phaser.GameObjects.Graphics;
   private readonly ground:Phaser.GameObjects.Graphics;
@@ -54,6 +80,7 @@ export class LowerWorksArt {
   private readonly chestGlint:Phaser.GameObjects.Graphics;
   private chestReveal:{kind:LowerClaim;point:Point;startedAt:number}|null=null;
   private lastRevealedChest:LowerClaim|null=null;
+  private readonly landmarks:Array<{label:Phaser.GameObjects.Text;point:Point;offset:number}>=[];
   private readonly labels:Phaser.GameObjects.Text[]=[];
   private readonly foes=new Map<LowerEnemyId,FoeArt>();
   private readonly chests:Array<{kind:LowerClaim;ink:Phaser.GameObjects.Graphics;label:Phaser.GameObjects.Text;point:Point;appearance:ChestAppearance|null}>=[];
@@ -63,9 +90,12 @@ export class LowerWorksArt {
   private strikeReadyMark=false;
   private miteFoot:Point|null=null;
   private miteDistance=0;
+  private boilerFoot:Point|null=null;
+  private stride=0;
   private bellLabel?:Phaser.GameObjects.Text;
   private tray?:{label:Phaser.GameObjects.Text;part:Phaser.GameObjects.Graphics};
   constructor(private readonly scene:Phaser.Scene, private readonly room:LowerRoom){
+    this.fall=new LowerFall(scene);
     this.floor=scene.add.graphics().setDepth(-1000);
     this.waterLight=scene.add.graphics().setDepth(-999).setVisible(false);
     this.cue=scene.add.graphics().setDepth(0);
@@ -120,13 +150,21 @@ export class LowerWorksArt {
       }
     }
     paintPumpworksMasonry(this.floor,room);
+    const stacks=spaces.find(s=>s.name==='Flooded archive');
+    if(stacks){
+      const [left,top,w,h]=stacks.bounds;
+      const east=(left+w)*TILE,south=(top+h)*TILE;
+      archiveStacks(this.floor,east,south,w*TILE,h*TILE);
+      this.archiveDial=scene.add.graphics().setPosition(east+25,top*TILE+172).setDepth(-998);
+      this.archiveDial.fillStyle(0x733022).fillTriangle(-2,2,2,2,0,-12).fillCircle(0,0,3);
+    }
     this.paintStripes();
     for(const marker of markers){
       const x=pixel(marker.point.x),y=pixel(marker.point.y);
       if(marker.kind==='door'){
-        this.drawDoor(x,y,marker.id.startsWith('lift'));
+        worksPortal(this.floor,x,y,marker.id.startsWith('lift'));
         const name=marker.id==='exit'?'Upper Pumpworks':marker.name;
-        this.label(x,y+19,name);
+        this.landmark(marker.point,name,19);
       }
       const claim=marker.id==='store-chest'?'tool-chest':marker.id==='mite-cache'?'mite-cache':marker.id==='collector-chest'?'collector-reward':
         marker.id==='kiln-chest'||marker.id==='archive-chest'?marker.id:null;
@@ -137,16 +175,21 @@ export class LowerWorksArt {
     }
     if(room===LOWER_ROOMS[0]){
       const x=pixel(LANDING_BENCH.point.x),y=pixel(LANDING_BENCH.point.y);
-      hardware(this.floor,x-26,y-23,52,19,0xa99771);
+      this.floor.fillStyle(outline,.3).fillEllipse(x+4,y+4,72,16);
+      hardware(this.floor,x-26,y-23,52,19,0xae7750);
+      this.floor.lineStyle(2,0x654531,1).lineBetween(x-24,y-14,x+24,y-14);
+      pathLight(this.floor,x-27,y-14);
+      hardware(this.floor,x+5,y-27,16,13,0x76503a);
+      this.floor.fillStyle(0xfce2ad).fillRect(x+7,y-25,12,8);
       this.floor.fillStyle(outline,1).fillRect(x-19,y-5,5,8).fillRect(x+14,y-5,5,8);
-      this.label(x,y+8,LANDING_BENCH.name);
+      this.landmark(LANDING_BENCH.point,LANDING_BENCH.name,8);
       this.drawSign({x:15.1,y:25.4},'Stores / stairs →');
       this.drawSign({x:11.4,y:20.2},'Gallery ↑');
       this.drawSign({x:43.2,y:23.9},'Stairs ↗');
       this.drawSign({x:28.6,y:22},'Survey Annex ↑');
       this.annex=scene.add.graphics().setDepth(-998);
       this.drawAnnex(emptyAnnex);
-      for(const stop of Object.values(ANNEX_STOPS))this.label(pixel(stop.point.x),pixel(stop.point.y)+13,stop.name);
+      for(const stop of Object.values(ANNEX_STOPS))this.landmark(stop.point,stop.name,20);
 
     }else{
       this.drawSign({x:23.8,y:28.2},'Kiln →');
@@ -198,15 +241,46 @@ export class LowerWorksArt {
     const brick=finish?.surface==='brick';
     const plates=finish?.surface==='plates';
     ink.fillStyle(outline,1).fillRoundedRect(x-5,y-5,w+10,h+10,6);
+    if(name==='Collector chamber')return collectorFloor(ink,x,y,w,h);
     ink.fillStyle(finish?.tone??stone[kind],1).fillRect(x,y,w,h);
+    // Paint a shallow return at the wall. Keep the walking surface free of
+    // bright bands that could read as warning rings or trail markings.
+    for(const edge of [5,12,23]){
+      ink.fillStyle(0x1b1b25,.085).fillRect(x,y,w,edge)
+        .fillRect(x,y+edge,edge,h-edge).fillRect(x+w-edge,y+edge,edge,h-edge);
+    }
+    ink.fillStyle(0xf3cc95,.25).fillRect(x+1,y+h-3,w-2,2);
+    if(kind==='safe'&&!wood){
+      // Stagger the flagstones. Pairs of lit and dark edges pick up the low lamps.
+      for(let row=0;row<height;row++){
+        const ty=y+row*TILE;
+        for(let col=-(row%2);col<width;col+=2){
+          const tx=x+Math.max(0,col)*TILE;
+          const span=(Math.min(width,col+2)-Math.max(0,col))*TILE;
+          const seed=(row*13+col*7+11)%9;
+          ink.fillStyle(outline,.22).fillRoundedRect(tx,ty,span,TILE,3);
+          ink.fillStyle(seed<3?0x947f62:seed<6?0x9d896c:0xa68f6f,1)
+            .fillRoundedRect(tx+1,ty+1,span-2,TILE-3,3);
+          ink.fillStyle(0xffedbb,.25).fillRect(tx+4,ty+1,span-8,1);
+          ink.fillStyle(0x45362c,.23).fillRect(tx+3,ty+TILE-3,span-6,2);
+          if(seed<4)ink.fillStyle(outline,.23).fillEllipse(tx+9,ty+11,5,2).fillCircle(tx+15,ty+8,1);
+        }
+      }
+      return;
+    }
     if(wood||brick){
       const course=wood?16:12,length=wood?113:46;
       for(let row=0;row*course<h;row++){
         const from=y+row*course,depth=Math.min(course,y+h-from);
         ink.fillStyle(row%2?0x392f24:0xf8dcab,.07).fillRect(x,from,w,depth);
         ink.lineStyle(1,0x4c4134,.38).lineBetween(x,from,x+w,from);
+        if(depth>2)ink.fillStyle(0xffeac1,.16).fillRect(x,from+1,w,1);
         for(let joint=x+length-(row%2?length*.5:0);joint<x+w;joint+=length){
           ink.lineBetween(joint,from,joint,from+depth);
+          if(wood&&joint+9<x+w){
+            ink.fillStyle(outline,.46).fillCircle(joint+5,from+5,1.5);
+            ink.fillStyle(0xf8d4a0,.36).fillRect(joint+4,from+4,2,1);
+          }
         }
       }
       return;
@@ -216,7 +290,15 @@ export class LowerWorksArt {
       ink.fillStyle((row+column)%2?0xefdfb1:0x352f27,plates ? .055 : .10).fillRect(tx+1,ty+1,TILE-2,TILE-2);
       if(plates){
         ink.lineStyle(1,outline,.24).strokeRect(tx+.5,ty+.5,TILE-1,TILE-1);
-        if((row+column)%2===0)ink.fillStyle(outline,.38).fillCircle(tx+5,ty+5,1.5).fillCircle(tx+TILE-5,ty+TILE-5,1.5);
+        ink.fillStyle(0xffeab8,.22).fillRect(tx+2,ty+1,TILE-4,1).fillRect(tx+1,ty+2,1,TILE-4);
+        ink.fillStyle(0x182330,.20).fillRect(tx+2,ty+TILE-3,TILE-3,2).fillRect(tx+TILE-3,ty+2,2,TILE-5);
+        if((row+column)%2===0){
+          ink.fillStyle(outline,.52).fillCircle(tx+5,ty+5,2).fillCircle(tx+TILE-5,ty+TILE-5,2);
+          ink.fillStyle(0xf3dbac,.68).fillCircle(tx+4.5,ty+4.5,1).fillCircle(tx+TILE-5.5,ty+TILE-5.5,1);
+        }
+        if((row*13+column*7)%9===0){
+          ink.lineStyle(1,0xffe1ab,.22).lineBetween(tx+9,ty+17,tx+16,ty+11).lineBetween(tx+14,ty+17,tx+17,ty+14);
+        }
       }else if((row*13+column*7)%11===0)ink.fillStyle(outline,.30).fillRect(tx+10,ty+8,8,2);
     }
     if(kind==='water'){
@@ -233,8 +315,18 @@ export class LowerWorksArt {
     const ink=this.floor;
     for(const [x,y,w,h] of WHEELHOUSE_CATWALK){
       ink.fillStyle(0x8b7755,1).fillRect(x*TILE,y*TILE,w*TILE,h*TILE);
-      for(let row=0;row<h;row++)ink.lineStyle(1.5,outline,.38)
-        .lineBetween(x*TILE,(y+row+.18)*TILE,(x+w)*TILE,(y+row+.18)*TILE);
+      for(let row=0;row<h*2;row++){
+        const left=x*TILE,top=y*TILE+row*TILE/2,width=w*TILE;
+        ink.fillStyle(row%3===0?0xf7d28e:0x502c23,.10).fillRect(left,top,width,TILE/2);
+        ink.fillStyle(outline,.48).fillRect(left,top,width,2);
+        ink.fillStyle(0xfbe2ae,.33).fillRect(left+2,top+2,width-4,1);
+        for(let offset=9;offset<width-12;offset+=TILE*2){
+          const u=left+offset;
+          ink.fillStyle(0x4e3225,.35).fillRect(u,top+5+(row*3)%7,14+row%8,1);
+          ink.fillStyle(0x332b27,.62).fillCircle(u,top+8,1.5);
+          ink.fillStyle(0xffdb98,.58).fillCircle(u-.4,top+7.4,.8);
+        }
+      }
     }
     // Leave the inside of each turn and each mouth open at the rail.
     const rails=[
@@ -243,28 +335,47 @@ export class LowerWorksArt {
       [33.88,23.88,33.88,24.85],[36.88,20.88,36.88,24.85],
     ] as const;
     for(const [x,y,toX,toY] of rails){
+      ink.lineStyle(7,0x291b20,.33).lineBetween(x*TILE+3,y*TILE+4,toX*TILE+3,toY*TILE+4);
       ink.lineStyle(6,outline,1).lineBetween(x*TILE,y*TILE,toX*TILE,toY*TILE);
       ink.lineStyle(2,0xc59a68,1).lineBetween(x*TILE,y*TILE,toX*TILE,toY*TILE);
       ink.fillStyle(0xddb88a,1).fillCircle(x*TILE,y*TILE,3).fillCircle(toX*TILE,toY*TILE,3);
     }
     const x=pixel(33.1),y=pixel(19.35);
-    ink.fillStyle(0x396763,.75).fillEllipse(x,y+14,98,32);
-    ink.fillStyle(outline,1).fillCircle(x,y,43);
-    ink.fillStyle(0xb07d4f,1).fillCircle(x,y,38);
-    ink.fillStyle(0x3f625d,1).fillCircle(x,y,30);
+    // Axle and reflected light stay fixed while the slats turn behind them.
+    ink.fillStyle(0x142523,.62).fillEllipse(x+4,y+22,91,54);
+    ink.fillStyle(0x396763,.9).fillEllipse(x,y+28,96,25);
+    ink.fillStyle(outline,1).fillCircle(x,y+3,43);
+    ink.fillStyle(0x633e30,1).fillCircle(x,y+3,40);
+    ink.fillStyle(0x315951,1).fillCircle(x,y,33);
+    ink.fillStyle(0x152d32,.47).fillEllipse(x,y-6,63,49);
+    const wheel=this.wheel=this.scene.add.graphics().setPosition(x,y).setDepth(-998);
+    wheel.lineStyle(13,outline,1).strokeCircle(0,0,36);
+    wheel.lineStyle(8,0xb3794b,1).strokeCircle(0,0,36);
+    wheel.lineStyle(2,0xe4b575,1).strokeCircle(0,0,38);
     for(let spoke=0;spoke<8;spoke++){
-      const angle=spoke*Math.PI/4;
-      ink.lineStyle(4,0xcd9d66,1).lineBetween(x,y,x+Math.cos(angle)*38,y+Math.sin(angle)*38);
+      const angle=spoke*Math.PI/4,u=Math.cos(angle),v=Math.sin(angle);
+      wheel.lineStyle(8,outline,1).lineBetween(0,0,u*35,v*35);
+      wheel.lineStyle(5,0xbd8957,1).lineBetween(0,0,u*36,v*36);
+      wheel.lineStyle(1.5,0xf6c889,1).lineBetween(v,-u,u*35+v,v*35-u);
+      wheel.fillStyle(outline,1).fillCircle(u*36,v*36,3);
+      wheel.fillStyle(0xf5d18d,1).fillCircle(u*36,v*36,1.6);
     }
-    ink.fillStyle(outline,1).fillCircle(x,y,9);
-    ink.fillStyle(0xeace89,1).fillCircle(x,y,4);
+    const axle=this.scene.add.graphics().setDepth(-997);
+    axle.fillStyle(outline,1).fillCircle(x,y,12);
+    axle.fillStyle(0xb27c45,1).fillCircle(x,y,9);
+    axle.fillStyle(0xf2ca7f,1).fillCircle(x-1,y-2,7);
+    axle.fillStyle(outline,1).fillCircle(x,y,4);
+    axle.fillStyle(0xffedc4,1).fillCircle(x-4,y-5,2);
+    axle.lineStyle(2,0xffdaa1,.78).beginPath().arc(x,y,39,3.45,4.85).strokePath();
+    axle.lineStyle(2,0xaddacc,.68).lineBetween(x-44,y+29,x-30,y+29)
+      .lineBetween(x-35,y+34,x-26,y+34).lineBetween(x+26,y+33,x+40,y+33);
     this.paintRoute(WHEELHOUSE_GUIDE,0xf4d19e);
     this.drawSign({x:29.8,y:16.8},'Wheelhouse ↓');
     this.drawSign({x:37.2,y:24.55},'Spillway ↑');
   }
   private label(x:number,y:number,text:string){
     const label=this.scene.add.text(x,y,text,{
-      fontFamily:'Georgia,serif',fontSize:13,color:'#27382e',backgroundColor:'#f0e0b7',
+      fontFamily:'Georgia,serif',fontSize:13,color:'#fff2ca',backgroundColor:'#193c38',fontStyle:'bold',
       padding:{x:6,y:3},
     }).setOrigin(.5,0).setDepth(y+3);
     this.labels.push(label);
@@ -279,11 +390,6 @@ export class LowerWorksArt {
     this.floor.fillStyle(0x594d36,1).fillRect(x-4,y-22,7,27);
     this.label(x,y-27,text);
   }
-  private drawDoor(x:number,y:number,lift:boolean){
-    hardware(this.floor,x-18,y-40,36,40,lift?0x838878:0x9b7855);
-    for(let step=0;step<4;step++)this.floor.lineStyle(2,outline,.8).lineBetween(x-14,y-33+step*9,x+14,y-33+step*9);
-    this.floor.fillStyle(0xe7cb89,1).fillCircle(x+9,y-10,3);
-  }
   private paintStripes(){
     const route:Array<[number,number]>=this.room===LOWER_ROOMS[0]?
       SLUICE_WAYMARKS.map(({x,y})=>[x+.5,y+.5]):
@@ -292,9 +398,7 @@ export class LowerWorksArt {
     const lamps=this.room===LOWER_ROOMS[0]?[[8,26],[12,19],[12,11],[24,9],[39,9],[49,10]]:[[18,33],[19,27],[18,21],[18,14],[30,13]];
     for(const [x,y] of lamps){
       const cx=pixel(x!),cy=pixel(y!);
-      this.floor.fillStyle(0xffdd97,.13).fillCircle(cx,cy,19).fillCircle(cx,cy,11);
-      this.floor.fillStyle(outline,1).fillCircle(cx,cy,5);
-      this.floor.fillStyle(0xf8d683,1).fillCircle(cx,cy,3);
+      pathLight(this.floor,cx,cy);
     }
   }
   private paintRoute(route:readonly (readonly [number,number])[],ink:number){
@@ -318,6 +422,12 @@ export class LowerWorksArt {
   waterLightState(){return this.waterLight.visible?this.waterPhase:null;}
   paintWaterLight(now:number,reduced:boolean){
     const frame=this.scene.cameras.main.worldView;
+    if(this.wheel){
+      const wheel=this.wheel;
+      const visible=wheel.x+48>=frame.left&&wheel.x-48<=frame.right&&wheel.y+48>=frame.top&&wheel.y-48<=frame.bottom;
+      if(wheel.visible!==visible)wheel.setVisible(visible);
+      if(visible)wheel.setRotation(reduced?0:now*Math.PI/12000);
+    }
     const anchors=waterLights[this.room];
     const near=anchors.some(({x,y})=>frame.contains(pixel(x),pixel(y)));
     if(this.waterLight.visible!==near)this.waterLight.setVisible(near);
@@ -363,16 +473,20 @@ export class LowerWorksArt {
   chestLabels(){
     return this.chests.flatMap(({label,appearance})=>label.visible?[{text:label.text,appearance,bounds:label.getBounds()}]:[]);
   }
+  private landmark(point:Point,name:string,offset:number){
+    const label=this.label(pixel(point.x),pixel(point.y)+offset,name);
+    this.landmarks.push({point,label,offset});
+  }
   private positionLandmarkLabel(label:Phaser.GameObjects.Text,point:Point,feet:Point,belowOffset:number){
     const camera=this.scene.cameras.main,frame=camera.worldView,margin=6/camera.zoom;
-    const x=pixel(point.x),y=pixel(point.y),widthNeeded=label.width+margin*2;
+    const x=pixel(point.x),y=pixel(point.y),widthNeeded=label.displayWidth+margin*2;
     const visible=distance(feet,point)<6&&frame.contains(x,y-12)&&widthNeeded<=frame.width;
     if(label.visible!==visible)label.setVisible(visible);
     if(!visible)return;
     const inset=widthNeeded/2;
     const textX=Math.min(frame.right-inset,Math.max(x,frame.left+inset));
-    const below=y+belowOffset,above=y-30-label.height;
-    const bottom=frame.bottom-margin-label.height;
+    const below=y+belowOffset,above=y-54-label.displayHeight;
+    const bottom=frame.bottom-margin-label.displayHeight;
     const textY=Math.max(frame.top+margin,below<=bottom?below:above);
     if(label.x!==textX||label.y!==textY)label.setPosition(textX,textY);
   }
@@ -453,16 +567,34 @@ export class LowerWorksArt {
     ink.fillStyle(outline,1).fillCircle(x-6,y-10+carry,1.6).fillCircle(x+6,y-10+carry,1.6);
     art.label.setPosition(x,y+9).setDepth(y+10).setVisible(!engaged);
   }
-  private drawCrawler(art:FoeArt,feet:Point,engaged:boolean,opening:boolean,sweepAngle:number|null){
+  private drawCrawler(art:FoeArt,feet:Point,engaged:boolean,opening:boolean,sweepAngle:number|null,stroke:number){
     const x=pixel(feet.x),y=pixel(feet.y);
     const ink=art.ink.clear().setDepth(y);
     ink.fillStyle(outline,.35).fillEllipse(x,y+1,54,16);
     if(sweepAngle!==null){
       // The bronze rake turns into the same lane as the marked fan.
       const dx=Math.cos(sweepAngle),dy=Math.sin(sweepAngle);
-      const hubY=y-25,tipX=x+dx*39,tipY=y-43+dy*27;
+      // The rake winds back, then releases only on a confirmed opening.
+      // Water trails below the actor, leaving its shell clear for a tap.
+      const hubY=y-25,reach=stroke?SWEEP_RADIUS*TILE-5:39;
+      const tipX=x+dx*reach,tipY=stroke?y-6+dy*reach:y-43+dy*27;
+      if(stroke){
+        const start=sweepAngle-2*SWEEP_HALF_ANGLE*stroke;
+        for(let i=0;i<3;i++){
+          const r=reach-i*10;
+          ink.lineStyle(3-i*.6,0xc3f3db,.8-i*.19).beginPath()
+            .arc(x,y,r,Math.max(start,sweepAngle-.78+i*.12),sweepAngle).strokePath();
+          ink.fillStyle(0xdaf2cf,.82).fillCircle(x+dx*(r+8)-dy*i*6,y+dy*(r+8)+dx*i*6,2.5-i*.35);
+        }
+      }
       ink.lineStyle(9,outline,1).lineBetween(x,hubY,tipX,tipY);
       ink.lineStyle(5,0x899889,1).lineBetween(x,hubY,tipX,tipY);
+      ink.lineStyle(2,0xe4d69b,1).lineBetween(x+dx*14,hubY+dy*14,tipX,tipY);
+      for(const d of [-9,0,9]){
+        const u=tipX-dy*d,v=tipY+dx*d;
+        ink.lineStyle(4,outline).lineBetween(u,v,u+dx*8,v+dy*8);
+        ink.lineStyle(2,0xf4cd83).lineBetween(u,v,u+dx*7,v+dy*7);
+      }
       ink.lineStyle(9,outline,1).lineBetween(tipX+dy*12,tipY-dx*12,tipX-dy*12,tipY+dx*12);
       ink.lineStyle(5,0xe2ab71,1).lineBetween(tipX+dy*12,tipY-dx*12,tipX-dy*12,tipY+dx*12);
     }
@@ -475,42 +607,11 @@ export class LowerWorksArt {
     ink.fillStyle(0xe8d6a7,1).fillCircle(x,y-27,3).fillRect(x-12,y-13,24,3);
     art.label.setPosition(x,y+9).setDepth(y+10).setVisible(!engaged);
   }
-  private drawCollector(art:FoeArt,feet:Point,engaged:boolean,pose:CollectorPose,side:number){
+  private drawCollector(art:FoeArt,feet:Point,engaged:boolean,pose:CollectorPose,side:number,swing:number,load:number){
     const x=pixel(feet.x),y=pixel(feet.y);
     const ink=art.ink.clear().setDepth(y);
-    const open=pose==='open',pressure=pose==='pressure';
-    const lean=pose==='lunge'?side*7:0;
-    const bodyX=x+lean,bodyY=y+(pose==='lunge'?8:open?4:0);
-    ink.fillStyle(outline,.40).fillEllipse(x,y+2,88,23);
-    if(pressure){
-      for(const direction of [-1,1]){
-        const vent=x+direction*43;
-        hardware(ink,vent-9,y-49,18,14,0xbd825c);
-        ink.lineStyle(2,outline,1).lineBetween(vent-5,y-42,vent+5,y-42);
-        diamond(ink,x+direction*58,y-42,6,0xffdf9b,1);
-      }
-    }
-    hardware(ink,bodyX-33,bodyY-62,66,55,0xa65c43);
-    if(lean)ink.fillStyle(0xe9ad73,1).beginPath().moveTo(bodyX+lean*2,bodyY-58)
-      .lineTo(bodyX+lean*4,bodyY-54).lineTo(bodyX+lean*2,bodyY-51).closePath().fillPath();
-    hardware(ink,x-39-(pressure?5:0),y-31,18,28,0x555b4c);
-    hardware(ink,x+21+(pressure?5:0),y-31,18,28,0x555b4c);
-    ink.fillStyle(outline,1).fillRoundedRect(bodyX-22,bodyY-56,44,24,4);
-    ink.fillStyle(pressure?0xf7e69a:0xe19a60,1).fillRect(bodyX-15,bodyY-50,30,pose==='lunge'?5:9);
-    if(open){
-      hardware(ink,x-28,y-28,13,16,0x6a3d30);
-      hardware(ink,x+15,y-28,13,16,0x6a3d30);
-      ink.fillStyle(outline,1).fillCircle(x,y-21,13);
-      ink.fillStyle(0xf4d383,1).fillCircle(x,y-21,9);
-      ink.lineStyle(2,0x80583a,1).lineBetween(x-6,y-21,x+6,y-21).lineBetween(x,y-27,x,y-15);
-    }else{
-      ink.fillStyle(0x6a3d30,1).fillRoundedRect(bodyX-17,bodyY-29,34,16,4);
-      if(pressure)ink.lineStyle(2,0xf7e69a,1).lineBetween(x-10,y-21,x+10,y-21);
-    }
-    const neckX=bodyX-16,neckY=bodyY-66,tipX=bodyX+7,tipY=bodyY-80;
-    ink.lineStyle(7,outline,1).lineBetween(neckX,neckY,neckX,tipY).lineBetween(neckX,tipY,tipX,tipY);
-    ink.lineStyle(3,0xc3875e,1).lineBetween(neckX,neckY,neckX,tipY).lineBetween(neckX,tipY,tipX,tipY);
-    ink.fillStyle(0xedd18e,1).fillCircle(tipX+2,tipY,3);
+    ink.setPosition(x,y).fillStyle(outline,.40).fillEllipse(0,2,88,23);
+    paintCollector(ink,pose,side,swing,load);
     art.label.setPosition(x,y+11).setDepth(y+13).setVisible(!engaged);
   }
   paint(view:LowerView|null,feet:Point,reduced:boolean){
@@ -528,6 +629,7 @@ export class LowerWorksArt {
     const braced=current?.braced===true;
     if(this.brace.visible!==braced)this.brace.setVisible(braced);
     if(braced)this.brace.setPosition(pixel(feet.x),pixel(feet.y)).setDepth(pixel(feet.y)+2);
+    for(const {label,point,offset} of this.landmarks)this.positionLandmarkLabel(label,point,feet,offset);
     this.drawChests(current,feet);
     if(this.bellLabel)this.positionLandmarkLabel(this.bellLabel,COLLECTOR_BELL.point,feet,12);
     if(this.tray){
@@ -537,6 +639,7 @@ export class LowerWorksArt {
       if(this.tray.label.text!==label)this.tray.label.setText(label);
       this.positionLandmarkLabel(this.tray.label,SALVAGE_TRAY_ART,feet,12);
     }
+    this.fall.paint(this.lastView,current,reduced);
     if(current===this.lastView&&reduced===this.lastReducedMotion)return;
     this.lastView=current;
     this.lastReducedMotion=reduced;
@@ -555,6 +658,19 @@ export class LowerWorksArt {
     const cue=this.cue.clear();
     this.strikeReadyMark=false;
     const engaged=current?.enemy;
+    const rake=this.valve.read(current,this.scene.time.now,reduced);
+    if(this.archiveDial){
+      const load=rake?.load??(engaged?.id==='crawler'&&engaged.phase==='chase'?.32:0);
+      this.archiveDial.setRotation(-1.9+3.8*load);
+    }
+    if(engaged?.id==='collector'&&engaged.phase==='chase'&&!reduced){
+      if(this.boilerFoot)this.stride+=distance(this.boilerFoot,engaged.position);
+      this.boilerFoot=engaged.position;
+    }else{
+      this.boilerFoot=null;this.stride=0;
+    }
+    const motion=boilerPose(this.stride,engaged?.phase==='windup'?engaged.until-current!.serverAt:0,
+      LOWER_ENEMIES.collector.windup,reduced);
     const chasingMite=engaged?.id==='mite'&&engaged.phase==='chase'&&!reduced;
     if(chasingMite){
       if(this.miteFoot)this.miteDistance+=distance(this.miteFoot,engaged.position);
@@ -576,24 +692,24 @@ export class LowerWorksArt {
         chasingMite&&this.miteDistance>0?(Math.floor(this.miteDistance/.21)%2?'scuttle-right':'scuttle-left'):'still';
       if(id==='mite')this.mitePose=mitePose;
       const warning=active?.phase==='windup'?active.warning:null;
-      const sweepAngle=id==='crawler'&&warning?.kind==='sweep'?sweepHeading(warning.from,warning.target):null;
+      const sweepAngle=id==='crawler'?rake?.angle??null:null;
       const collectorPose:CollectorPose=warning?.kind==='pressure'||warning?.kind==='lunge'?
         warning.kind:opening?'open':'still';
       const leanSide=warning?.kind==='lunge'&&warning.target.x<warning.from.x?-1:1;
       const pose=id==='mite'?mitePose:id==='collector'?collectorPose:opening;
       const cueOrientation=id==='collector'&&collectorPose==='lunge'?leanSide:sweepAngle;
-      const appearance=[origin.x,origin.y,!!active,pose,cueOrientation].join(':');
+      const appearance=[origin.x,origin.y,!!active,pose,cueOrientation,id==='collector'?motion.load:0].join(':');
       if(art.appearance===appearance){art.label.setVisible(!active);continue;}
       art.appearance=appearance;
       if(id==='mite')this.drawMite(art,origin,!!active,mitePose);
-      else if(id==='crawler')this.drawCrawler(art,origin,!!active,opening,sweepAngle);
-      else this.drawCollector(art,origin,!!active,collectorPose,leanSide);
+      else if(id==='crawler')this.drawCrawler(art,origin,!!active,opening,sweepAngle,rake?.stroke??0);
+      else this.drawCollector(art,origin,!!active,collectorPose,leanSide,motion.swing,motion.load);
     }
     const warning=engaged?.warning;
     if(engaged&&warning?.kind==='lunge'){
       const {from,target}=warning;
       const x=pixel(target.x),y=pixel(target.y),radius=LOWER_ENEMIES[engaged.id].radius*TILE;
-      cue.lineStyle(radius*2,0xd79453,.55).lineBetween(pixel(from.x),pixel(from.y),x,y);
+      chargeLane(cue,pixel(from.x),pixel(from.y),x,y,radius);
       cue.lineStyle(3,0x6e3928,1).strokeCircle(x,y,radius);
       cue.lineBetween(x-10,y,x+10,y).lineBetween(x,y-10,x,y+10);
     }else if(warning?.kind==='sweep'){
@@ -612,6 +728,9 @@ export class LowerWorksArt {
       cue.lineStyle(5,0x652e27,1).strokeCircle(x,y,radius);
       cue.lineStyle(2,0xffe9b3,1).strokeCircle(x,y,radius-6).strokeCircle(x,y,radius-13);
     }
+    if(engaged?.id==='collector'&&warning&&!current?.clearOfWarning){
+      for(const step of collectorSteps(warning,feet))escapeArrow(cue,feet,step);
+    }
     if(engaged){
       const x=pixel(engaged.position.x),y=pixel(engaged.position.y),collector=engaged.id==='collector';
       const crawler=engaged.id==='crawler';
@@ -619,7 +738,7 @@ export class LowerWorksArt {
       cue.fillStyle(outline,1).fillRoundedRect(x-meter/2-2,meterY,meter+4,7,3);
       cue.fillStyle(0xf2dda3,1).fillRect(x-meter/2,meterY+2,meter*engaged.health/engaged.maxHealth,3);
       if(engaged.phase==='opening'&&!current?.collectorCounterUsed){
-        const w=collector?84:crawler?58:52,h=collector?83:crawler?48:34;
+        const {width:w,height:h,lift}=exposedShell[engaged.id];
         cue.lineStyle(2,0xffe5a4,1).strokeRoundedRect(x-w/2,y-h+3,w,h,6);
         if(current?.strikeCue==='ready'){
           const centerY=y-h/2+3;
@@ -627,6 +746,13 @@ export class LowerWorksArt {
             const centerX=x+side*(w/2+9);
             diamond(cue,centerX,centerY,8,outline,1);
             diamond(cue,centerX,centerY,4.5,0xdef2bd,1);
+          }
+          // Glints sit on the opened shell, inside the tappable area.
+          const cy=y-lift;
+          for(const side of [-1,1]){
+            const tip=x+side*w*.26;
+            cue.lineStyle(4,outline,.9).lineBetween(tip,cy-5,tip-side*4,cy).lineBetween(tip-side*4,cy,tip,cy+5);
+            cue.lineStyle(2,0xffef9d).lineBetween(tip,cy-5,tip-side*4,cy).lineBetween(tip-side*4,cy,tip,cy+5);
           }
           this.strikeReadyMark=true;
         }

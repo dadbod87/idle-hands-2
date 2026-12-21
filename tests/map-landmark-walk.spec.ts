@@ -908,7 +908,9 @@ test('Shared Pond Watch earns a print and a craftable Committee Wind Chime',asyn
   await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.snapshot().nearby)).toBe('home-door');
   await page.locator('#interact').tap();
   await expect.poll(async()=>(await town())?.position?.room,{timeout:15000}).toBe('neighborhood');
-  const chime=()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.neighborhood.yardItems.some(
+  // The server can acknowledge the door before the street has rendered.
+  // On reload even the pilot may still be mounting. Wait for the actual item.
+  const chime=()=>page.evaluate(()=>(window as any).__pilot?.metrics()?.visual?.neighborhood?.yardItems?.some(
    (item:any)=>item.texture==='home-committee-wind-chime-world'));
   await expect.poll(chime).toBe(true);
   await page.screenshot({path:info.outputPath('phone-pond-chime-yard.png')});
@@ -930,7 +932,7 @@ test('Completed Riverwalk opens a River Reed Runner that can be crafted and plac
   throw Error('Use the assigned disposable river furnishing ports.');
  const button=(name:string)=>page.getByRole('button',{name,exact:true});
  const town=()=>page.evaluate(()=>(window as any).__pilot.town());
- const placed=()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.home.furniture);
+ const placed=()=>page.evaluate(()=>(window as any).__pilot?.metrics()?.visual?.home?.furniture);
  const errors:string[]=[];
  try{
   page.on('pageerror',error=>errors.push(error.message));
@@ -1015,3 +1017,44 @@ test('Completed Riverwalk opens a River Reed Runner that can be crafted and plac
   expect(errors).toEqual([]);
  }finally{await phone.close();}
 });
+
+for(const [width,spot] of [[360,'riffle'],[390,'bridge'],[1280,'reeds']] as const){
+ test('Tap the actual float · early, ready and reloaded · '+width,async({browser},info)=>{
+  const p=await browser.newPage({viewport:{width,height:800},hasTouch:true,reducedMotion:width===390?'reduce':'no-preference'});
+  const now=Date.now(),key='ih2:river-survey:v1';
+  try{
+   await p.clock.setFixedTime(now);
+   await p.addInitScript(({now,spot,key})=>{
+    if(localStorage.getItem(key))return;
+    localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'square',position:{x:70,y:17}}));
+    localStorage.setItem(key,JSON.stringify({version:1,recorded:[],cast:{spot,readyAt:now+12000}}));
+   },{now,spot,key});
+   await p.goto('/');
+   const read=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)!),key);
+   const float=()=>p.evaluate(()=>(window as any).__pilot?.metrics()?.visual?.commons?.life?.riverFloat);
+   const tap=async()=>{
+    const pos=await p.evaluate(({x,y})=>(window as any).__pilot.screenPoint(x/32-.5,y/32-.5),await float());
+    await p.locator('canvas').first().tap({position:pos});
+   };
+   await expect.poll(float).toMatchObject({spot,ready:false});
+   await tap();
+   await expect(p.getByRole('button',{name:'Reel in and record'})).toBeDisabled();
+   await p.clock.setFixedTime(now+13000);
+   await expect.poll(float).toMatchObject({ready:true});
+   expect((await read()).recorded).toEqual([]);
+   await p.getByRole('button',{name:'Close panel'}).tap();
+   await p.screenshot({path:info.outputPath('bite.png')});
+   await tap();
+   await expect.poll(read).toEqual({version:1,cast:null,recorded:[spot]});
+   await expect(p.locator('dialog[open] [data-river-find="'+spot+'"]')).toBeVisible();
+   await p.reload();
+   await expect.poll(()=>p.evaluate(()=>(window as any).__pilot?.metrics().ready)).toBe(true);
+   expect(await float()).toBeNull();
+   expect((await read()).recorded).toEqual([spot]);
+   const tin=await p.evaluate(()=>(window as any).__pilot.screenPoint(2350/32-.5,444/32-.5));
+   await p.locator('canvas').first().tap({position:tin});
+   await expect(p.getByRole('heading',{name:'Borrow a rod'})).toBeVisible();
+   expect((await read()).recorded).toEqual([spot]);
+  }finally{await p.close();}
+ });
+}

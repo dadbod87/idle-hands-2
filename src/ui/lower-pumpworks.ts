@@ -1,3 +1,4 @@
+import {holdBrace,braceIntent} from '../game/lower-brace.ts';
 import {REPEATER_CAPACITY} from '../game/hedgerow-repeater.ts';
 import {BIND_MANA} from '../game/breeze-spells.ts';
 import {defensiveCast} from '../game/stormglass-caster.ts';
@@ -23,6 +24,14 @@ const openingGuidance:Partial<Record<NonNullable<LowerView['strikeCue']>,string>
   resetting:'Weapon resetting',
   unarmed:'Equip a field weapon',
 };
+
+const braceHints={
+  early:'Tap to brace as soon as it can cover this attack. Move clear to cancel.',
+  ready:'Brace now to cover the incoming attack.',
+  covered:'Braced through contact.',
+  recovering:'Brace is recovering. Move clear.',
+  pressure:'Move out of the pressure ring. Brace cannot stop it.',
+} as const;
 
 function quietGuidance(view:LowerView,area:string|null){
   const {progress}=view;
@@ -89,6 +98,8 @@ export function setupDepths({root,view,canAct,orchardFirst,send,message}:DepthsU
   const foodStock=ration.querySelector<HTMLElement>('[data-food-stock]')!;
   for(const action of [strike,brace,ward,reloadButton,ration])allowSecondaryTouch(action);
   let working=false;
+  let queued:ReturnType<typeof holdBrace>=null;
+  let paintedQueue=false;
   let painted:LowerView|null|undefined;
   let previousArmorStage='none';
   let paintedArea:string|null=null;
@@ -96,17 +107,22 @@ export function setupDepths({root,view,canAct,orchardFirst,send,message}:DepthsU
   const say=(part:HTMLElement,text:string)=>{if(part.textContent!==text)part.textContent=text;};
   async function perform(input:LowerInput){
     if(working||!canAct())return;
-    working=true;paint(!root.hidden);
+    queued=null;working=true;root.setAttribute('aria-busy','true');paint(!root.hidden);
     try{
       const reply=await send(input);
       message(reply.view.drawResult?.id===input.id?reply.view.drawResult.message:reply.message);
     }
     catch(error){message(error instanceof Error?error.message:'The action was interrupted.');}
-    finally{working=false;paint(!root.hidden);}
+    finally{working=false;root.setAttribute('aria-busy','false');paint(!root.hidden);}
   }
   function attack(action:'strike'|'brace'|'ward'){
     const active=view();
     if(!active?.encounter||action==='strike'&&(!active.weapon||strike.disabled))return;
+    if(action==='brace'){
+      if(brace.disabled||working||!canAct()||queued)return;
+      queued=holdBrace(active,performance.now());
+      if(queued){paint(!root.hidden);return;}
+    }
     if(action==='ward'&&(!defensiveCast(active.weapon)||ward.disabled))return;
     return perform({id:crypto.randomUUID(),kind:'combat',encounter:active.encounter,turn:active.turn,
       action:action==='ward'&&active.preparedSpell==='bind'?'bind':action});
@@ -133,10 +149,18 @@ export function setupDepths({root,view,canAct,orchardFirst,send,message}:DepthsU
   }
   function paint(show:boolean,area=paintedArea){
     if(root.hidden===show)root.hidden=!show;
-    if(!show){painted=undefined;previousArmorStage='none';say(conditionAlert,'');return;}
+    if(!show){queued=null;painted=undefined;previousArmorStage='none';say(conditionAlert,'');return;}
     const active=view(),allowed=canAct(),phase=active?.enemy?.phase;
+    if(queued){
+      const intent=allowed&&!working?braceIntent(queued,active,performance.now()):'cancel';
+      if(intent!=='wait')queued=null;
+      if(intent==='brace'&&active?.encounter){
+        void perform({id:crypto.randomUUID(),kind:'combat',encounter:active.encounter,turn:active.turn,action:'brace'});
+        return;
+      }
+    }
     const preference=orchardFirst();
-    if(painted===active&&paintedPending===working&&paintedAllowed===allowed&&paintedArea===area&&paintedPreference===preference)return;
+    if(paintedQueue===!!queued&&painted===active&&paintedPending===working&&paintedAllowed===allowed&&paintedArea===area&&paintedPreference===preference)return;
     if(painted?.magazine?.reloadAt&&active?.magazine?.rounds===REPEATER_CAPACITY&&
       active.serverInstance===painted.serverInstance&&active.playerId===painted.playerId&&active.room===painted.room)
       message('Repeater loaded.');
@@ -154,7 +178,7 @@ export function setupDepths({root,view,canAct,orchardFirst,send,message}:DepthsU
         message(details.join(' · '));
       }
     }
-    painted=active;paintedPending=working;paintedAllowed=allowed;paintedArea=area;paintedPreference=preference;
+    paintedQueue=!!queued;painted=active;paintedPending=working;paintedAllowed=allowed;paintedArea=area;paintedPreference=preference;
     const current=active?.progress.health,maxHealth=active?.maxHealth??FIELD_HEALTH;
     say(health,current==null?'Health —':'Health '+current+' / '+maxHealth);
     if(meter.max!==maxHealth)meter.max=maxHealth;
@@ -212,7 +236,7 @@ export function setupDepths({root,view,canAct,orchardFirst,send,message}:DepthsU
     const inReach=phase==='opening'&&strikeCue==='ready';
     root.toggleAttribute('data-opening-in-reach',inReach);
     say(status,!active?'Checking the passage…':phase==='windup'?
-      (binding&&active.bindReady&&mana>=BIND_MANA?'Windup · Bind now':enemy?.warning?.kind==='pressure'?'Pressure burst · step out':
+      (queued?'Brace queued · dodge to cancel':active.clearOfWarning?'Clear · wait for the opening':active.braceCue==='covered'?'Braced · wait for impact':binding&&active.bindReady&&mana>=BIND_MANA?'Windup · Bind now':enemy?.warning?.kind==='pressure'?'Pressure burst · step out':
         enemy?.warning?.kind==='sweep'?'Sweep · move out of the fan':'Lunge · move aside'):
       active.drawUntil?'Drawing bow · hold still':
       phase==='opening'?(active.collectorCounterUsed?'Shell recovering':
@@ -232,7 +256,12 @@ export function setupDepths({root,view,canAct,orchardFirst,send,message}:DepthsU
     strike.disabled=working||!allowed||!phase||!active?.weapon||!!active.drawUntil||resetting||loading||magazine?.rounds===0;
     const braced=String(active?.braced===true);
     if(brace.getAttribute('aria-pressed')!==braced)brace.setAttribute('aria-pressed',braced);
-    brace.disabled=working||!allowed||!phase;
+    const braceCue=active?.braceCue;
+    const help=braceCue?braceHints[braceCue]:'Brace against lunges and sweeps. Step out of pressure bursts.';
+    if(brace.title!==help){brace.title=help;brace.setAttribute('aria-description',help);}
+    brace.toggleAttribute('data-brace-now',braceCue==='ready'&&!active?.clearOfWarning);
+    brace.toggleAttribute('data-weapon-resetting',braceCue==='recovering');
+    brace.disabled=!!queued||working||!allowed||!phase||braceCue==='covered'||braceCue==='recovering'||braceCue==='pressure';
     const selected=selectedFieldRation(active,preference);
     const wait=active&&selected==='orchard'?orchardSnackRemaining(active.progress,active.serverAt):0;
     const unit=wait>=60_000?'minute':'second';

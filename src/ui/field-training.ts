@@ -1,8 +1,10 @@
-import {TRAINING_TIER_CAP,allocatedPoints,attackRecoveryReduction,trainingHealth,trainingMana,trainingPoints,untrained,type TrainingAction} from '../game/adventurer-attributes.ts';
-import type {PumpworksState} from '../game/pumpworks.ts';
+import {stepRecovery,previewTraining,planName,trainingPlans,trainingRoute} from '../game/training-preview.ts';
+import {TRAINING_TIER_CAP,allocatedPoints,attackRecoveryReduction,trainingHealth,trainingMana,trainingPoints,untrained,type TrainingAllocation,type TrainingAction} from '../game/adventurer-attributes.ts';
+import {soloTrainingPoints,type PumpworksState} from '../game/pumpworks.ts';
 
 type TrainingHost={
   body:HTMLElement;
+  solo?:boolean;
   read:()=>PumpworksState|undefined;
   load:()=>Promise<unknown>;
   pipCompleted:()=>boolean;
@@ -10,7 +12,7 @@ type TrainingHost={
   atBench:()=>boolean;
   walkLabel:string;
   walk:()=>void;
-  change:(action:TrainingAction,revision:number)=>Promise<{ok:boolean;message:string}>;
+  change:(action:TrainingAction,revision:number)=>Promise<{message:string}>;
 };
 
 export function mountFieldTraining(host:TrainingHost){
@@ -52,23 +54,44 @@ export function mountFieldTraining(host:TrainingHost){
     const refund=button('Return point',()=>void change(`untrain-${attribute}`));
     action.setAttribute('aria-label','Train '+label);
     refund.setAttribute('aria-label','Return '+label+' point');
+    const gain=document.createElement('p'),cost=document.createElement('p');
+    gain.id='gain-'+attribute;cost.id='refund-'+attribute;
+    action.setAttribute('aria-describedby',gain.id);refund.setAttribute('aria-describedby',cost.id);
     const actions=document.createElement('div');
     actions.className='training-actions';
     actions.append(action,refund);
-    row.append(heading,tier,effect,actions);
+    row.append(heading,tier,effect,gain,cost,actions);
     stats.append(row);
-    return {attribute,actions,tier,effect,action,refund};
+    return {attribute,actions,tier,effect,action,refund,gain,cost};
   });
   const walk=button(host.walkLabel,host.walk);
-  section.append(title,points,stats,nextPoint,walk,status);
+  const planner=document.createElement('details');
+  planner.className='training-planner';
+  const heading=document.createElement('summary');
+  heading.textContent='Compare builds';
+  const select=document.createElement('select');
+  select.setAttribute('aria-label','Training build');
+  const explanation=document.createElement('p');
+  explanation.textContent='Try your points on paper. Ink washes off. Mostly.';
+  const changes=document.createElement('ul');
+  const instruction=document.createElement('p');
+  instruction.setAttribute('role','status');
+  const locate=button('Show next move',()=>target?.focus());
+  let target:HTMLButtonElement|undefined;
+  let choices=trainingPlans(0),budget=-1;
+  planner.append(heading,explanation,select,changes,instruction,locate);
+  section.append(title,points,planner,stats,nextPoint,walk,status);
+  select.onchange=()=>{previewKey='';paint();};
+  planner.ontoggle=()=>{previewKey='';paint();};
 
+  let previewKey='';
   function paint(){
     const state=host.read();
     if(!state)return;
     const allocation=state.training??untrained;
     const pipCompleted=host.pipCompleted();
     const gaugeClaimed=host.gaugeClaimed();
-    const earned=trainingPoints(state.reported,pipCompleted,gaugeClaimed);
+    const earned=host.solo?soloTrainingPoints(state):trainingPoints(state.reported,pipCompleted,gaugeClaimed);
     const free=Math.max(0,earned-allocatedPoints(allocation));
     if(!earned&&!state.training){section.remove();return;}
     if(!section.isConnected)marker.before(section);
@@ -76,24 +99,58 @@ export function mountFieldTraining(host:TrainingHost){
     const effects={
       strength:trainingHealth(allocation)+' max Health · +1 per point',
       dexterity:attackRecoveryReduction(allocation)+'% shorter attack recovery · 5% per point',
-      intelligence:trainingMana(allocation)+' max Mana for staff Ward · +1 per point',
+      intelligence:host.solo?stepRecovery(allocation)+' ms Step recovery · 100 ms faster per point':trainingMana(allocation)+' max Mana for staff Ward · +1 per point',
     };
     const next=!state.reported?'File the Pumpworks survey to earn a point.':
+      host.solo?!state.drySocks?.length?'Earn a Dry Socks stamp with a clean rematch.':
+       !state.shiftAward?'Finish Overtime for a bell and a point.':'':
       !pipCompleted?'Finish Pip’s deliveries to earn a point.':
       !gaugeClaimed?'Recover the Collector’s Overdue Gauge in Lower Pumpworks to earn a point.':'';
     nextPoint.hidden=!next;
     nextPoint.textContent=next;
     const atBench=host.atBench();
     walk.hidden=atBench;
-    for(const {attribute,actions,tier,effect,action,refund} of rows){
+    const key=[state.revision,earned,atBench,!!state.fight,state.recovering].join(':');
+    for(const {attribute,actions,tier,effect,action,refund,gain,cost} of rows){
+      if(key!==previewKey){
+        const up=atBench&&previewTraining(state,earned,`train-${attribute}`,host.solo);
+        const down=atBench&&previewTraining(state,earned,`untrain-${attribute}`,host.solo);
+        gain.hidden=!up;cost.hidden=!down;
+        gain.textContent=up?'Train · '+up:'';
+        cost.textContent=down?'Return · '+down:'';
+      }
       const allocated=allocation[attribute]??0;
       tier.textContent='Tier '+allocated+' of '+TRAINING_TIER_CAP;
       effect.textContent=effects[attribute];
       actions.hidden=!atBench;
       refund.hidden=!allocated;
-      refund.disabled=pending;
-      action.disabled=pending||free<=0||allocated>=TRAINING_TIER_CAP;
+      refund.disabled=pending||!!cost.hidden;
+      action.disabled=pending||!!gain.hidden||free<=0||allocated>=TRAINING_TIER_CAP;
     }
+    if(key!==previewKey&&planner.open){
+      if(earned!==budget){
+        budget=earned;
+        choices=trainingPlans(earned);
+        select.replaceChildren(new Option('Choose a build',''),...choices.map(plan=>new Option(planName(plan))));
+      }
+      const choice=choices[select.selectedIndex-1];
+      const route=choice&&trainingRoute(state,earned,choice,host.solo);
+      changes.replaceChildren(...(route?.effects??[]).map(text=>{
+        const item=document.createElement('li');
+        item.textContent=text;
+        return item;
+      }));
+      const nextAction=route?.actions[0];
+      const row=rows.find(({attribute})=>nextAction?.endsWith('-'+attribute));
+      target=row&&nextAction?.startsWith('train-')?row?.action:row?.refund;
+      instruction.textContent=!choice?'':!route?'Compare again when safe.':!target?'Already wearing this build.':
+        (atBench?'Next move':'At the training bench')+' · '+target.getAttribute('aria-label')+' ('+route.actions.length+' left)';
+      changes.hidden=!route;
+      instruction.hidden=!choice;
+    }
+    locate.hidden=!target||!atBench;
+    locate.disabled=pending||!!target?.disabled;
+    previewKey=key;
     status.hidden=!status.textContent;
   }
 
@@ -128,5 +185,19 @@ export function mountFieldTraining(host:TrainingHost){
   const known=host.read();
   if(known)refresh();
   if(!known||known.training||known.reported||host.pipCompleted()||host.gaugeClaimed())void host.load().then(refresh).catch(()=>{});
-  return refresh;
+  function compare(goal:TrainingAllocation){
+    if(!marker.isConnected)return false;
+    planner.open=true;previewKey='';paint();
+    if(!planner.isConnected)return false;
+    const index=choices.findIndex(choice=>planName(choice)===planName(goal));
+    if(index<0){
+      // A set may predate another point. Show the saved allocation,
+      // without silently spending the point the player earned later.
+      explanation.textContent='Saved · '+planName(goal)+'. Choose a build for your current points.';
+      select.selectedIndex=0;
+    }else select.selectedIndex=index+1;
+    previewKey='';paint();select.focus();
+    return true;
+  }
+  return Object.assign(refresh,{compare});
 }

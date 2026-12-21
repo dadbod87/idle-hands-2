@@ -1,3 +1,7 @@
+import {gestureLabels,otherGestures,type Gesture} from '../game/town-wave.ts';
+import {chatFind} from './chat-find.ts';
+import {ChatUnread} from './chat-unread.ts';
+import {meetingFor,chatDrafts,appendDraft,recentNames,addressDraft} from './chat-drafts.ts';
 import {
  CHAT_BUBBLE_MS,CHAT_HISTORY_LIMIT,CHAT_HISTORY_MS,CHAT_MAX_LENGTH,chatInputSchema,chatRoom,
  type ChatInput,type NearbyMessage,
@@ -5,13 +9,17 @@ import {
 import type {TownClient} from './town-client.ts';
 
 type ChatHost={
+ pickGesture:()=>void;
+ muted?:()=>void;
  open:()=>void;
  body:HTMLElement;
  room:()=>string;
  ready:()=>boolean;
  activity:()=>void;
+ wave:(gesture:Gesture)=>Promise<void>;
+ walkToMeeting:(id:string)=>boolean;
 };
-const ROOM_NAMES={square:'Town square',mossbank:'Mossbank', 'hidden-valley':'Hidden Valley'};
+const ROOM_NAMES={square:'Town square',mossbank:'Mossbank',quay:'Bellwether Quay', 'hidden-valley':'Hidden Valley'};
 const MUTE_LIMIT=24;
 const muteKey=(resident:string)=>'ih2:practice-chat-mutes:v1:'+resident;
 function readMutedSpeakers(resident:string){
@@ -39,9 +47,31 @@ function element<K extends keyof HTMLElementTagNameMap>(tag:K,text?:string,class
 
 export class NearbyChatView {
  private identity='';
+ private unread=new ChatUnread();
+ private expiry?:number;
+ private badge(){
+  window.clearTimeout(this.expiry);
+  const toggle=document.querySelector<HTMLButtonElement>('#nearby-chat-toggle');
+  if(!toggle)return;
+  const now=this.client.serverNow();
+  const {count,until}=this.unread.check(now,this.entries);
+  if(count&&until!==null){
+   toggle.setAttribute('aria-label','Chat');
+   toggle.dataset.unread=count>9?'9+':String(count);
+   const hint=count+(count===1?' unread nearby message':' unread nearby messages');
+   toggle.setAttribute('aria-description',hint);
+   toggle.title=hint;
+   this.expiry=window.setTimeout(()=>this.badge(),Math.max(1,until-now));
+  }else{
+   delete toggle.dataset.unread;
+   toggle.removeAttribute('aria-label');
+   toggle.removeAttribute('aria-description');
+   toggle.removeAttribute('title');
+  }
+ }
  private entries:NearbyMessage[]=[];
  private bubbles=new Map<string,NearbyMessage>();
- private view?:{root:HTMLElement;list:HTMLOListElement;input:HTMLInputElement;send:HTMLButtonElement;status:HTMLElement;audience:HTMLElement};
+ private view?:{gestures:HTMLButtonElement[];undo:HTMLButtonElement;count:HTMLElement;prior?:string;find:ReturnType<typeof chatFind>;names:HTMLElement;drafts:HTMLDetailsElement;jump:HTMLButtonElement;root:HTMLElement;list:HTMLOListElement;input:HTMLInputElement;send:HTMLButtonElement;status:HTMLElement;audience:HTMLElement};
  private hiddenSpeech=false;
  private resident='';
  private muted=new Map<string,string>();
@@ -50,6 +80,7 @@ export class NearbyChatView {
  private retry?:{input:ChatInput;until:number};
  private loading?:Promise<void>;
  private sending=false;
+ private waving=false;
  constructor(private client:TownClient,private host:ChatHost){}
 
  sync(){
@@ -65,15 +96,18 @@ export class NearbyChatView {
    }
    this.muteView=undefined;
    this.entries=[];
+   this.unread.clear();this.badge();
    this.bubbles.clear();
    this.draft='';
    this.retry=undefined;
    this.view=undefined;
    this.loading=undefined;
    this.sending=false;
+   this.waving=false;
    this.hiddenSpeech=false;
   }
  }
+ isMuted(id:string){return this.muted.has(id);}
  enabled(){this.sync();return !!this.identity;}
  liveSpeech(){
   this.sync();
@@ -86,6 +120,9 @@ export class NearbyChatView {
   this.sync();
   if(!this.identity||this.entries.some(candidate=>candidate.sequence===entry.sequence))return;
   this.merge([entry]);
+  const reading=!!this.view?.root.isConnected&&!!this.view.root.closest('dialog[open]');
+  this.unread.receive(entry,this.client.serverNow(),this.resident,this.muted.has(entry.senderId),reading);
+  this.badge();
   this.confirm(entry);
   if(!this.muted.has(entry.senderId)&&entry.room===this.host.room()&&entry.sentAt+CHAT_BUBBLE_MS>this.client.serverNow())
    this.bubbles.set(entry.senderId,entry);
@@ -124,6 +161,7 @@ export class NearbyChatView {
  show(){
   if(!this.enabled())return;
   this.host.open();
+  this.unread.clear();this.badge();
   const root=element('section',undefined,'nearby-chat');
   const audience=element('p',undefined,'chat-audience');
   const list=element('ol',undefined,'chat-history');
@@ -150,6 +188,7 @@ export class NearbyChatView {
   input.placeholder='Message';
   input.oninput=()=>{
    this.draft=input.value;
+   if(this.view)this.view.prior=undefined;
    if(this.retry&&this.retry.input.text!==this.draft.trim())this.retry=undefined;
    this.paintControls();
   };
@@ -164,12 +203,76 @@ export class NearbyChatView {
   send.onclick=()=>void this.post();
   const status=element('p','', 'chat-status');
   status.setAttribute('role','status');
+  const tools=element('div',undefined,'chat-writing');
+  const undo=element('button','Undo addition');
+  undo.type='button';
+  undo.onclick=()=>{
+   const view=this.view;
+   if(!view||view.input!==input||view.prior===undefined||this.sending||this.retry)return;
+   input.value=this.draft=view.prior;
+   view.prior=undefined;
+   this.paintControls();
+   status.textContent='Previous draft restored.';
+   input.focus();
+   input.setSelectionRange(input.value.length,input.value.length);
+  };
+  const count=element('span');
+  count.id='nearby-remaining';
+  input.setAttribute('aria-describedby',count.id);
+  const perform=async(gesture:Gesture)=>{
+   if(!root.isConnected||this.view?.root!==root||this.waving||this.retry||this.sending||
+      !this.host.ready()||!chatRoom(this.host.room()))return;
+   const identity=this.identity;
+   this.waving=true;
+   this.paintControls();
+   status.textContent=gestureLabels[gesture].button+'…';
+   try{await this.host.wave(gesture);}
+   catch(error){
+    if(this.view?.root===root&&root.isConnected)
+     status.textContent=error instanceof Error?error.message:'Your gesture could not be confirmed.';
+   }finally{
+    if(identity===this.identity){this.waving=false;this.paintControls();}
+   }
+  };
+  const gestures=(['wave',...otherGestures] as const).map(gesture=>{
+   const button=element('button',gestureLabels[gesture].button);
+   button.type='button';
+   button.title='Greet the room without sending your draft';
+   button.onclick=()=>perform(gesture);
+   return button;
+  });
+  const row=element('div',undefined,'chat-gestures');
+  row.setAttribute('role','group');
+  row.setAttribute('aria-label','Gestures · keeps your draft private');
+  row.append(...gestures);
+  const pick=element('button','Gestures · G');
+  pick.type='button';
+  pick.onclick=this.host.pickGesture;
+  pick.setAttribute('aria-keyshortcuts','G');
+  pick.className='chat-picker';
+  tools.append(row,pick,undo,count);
   composer.append(input,send);
   const activity=element('button','Activity journal','chat-activity');
   activity.type='button';
   activity.onclick=this.host.activity;
-  root.append(audience,list,settings,this.speakerMutes(),label,composer,status,activity);
-  this.view={root,list,input,send,status,audience};
+  const jump=element('button','Jump to latest','chat-jump');
+  jump.type='button';
+  jump.hidden=true;
+  list.onscroll=()=>{
+   if(list.scrollHeight-list.clientHeight-list.scrollTop<22)jump.hidden=true;
+  };
+  jump.onclick=()=>{
+   list.scrollTop=list.scrollHeight;
+   jump.hidden=true;
+   list.focus({preventScroll:true});
+  };
+  const drafts=element('details',undefined,'chat-drafts');
+  const names=element('div',undefined,'chat-names');
+  drafts.append(element('summary','Quick phrases'),element('p','Add to your draft. Send a landmark invitation on its own to offer a walk.'),names);
+  drafts.ontoggle=()=>{if(drafts.open)this.paintNames();};
+  const find=chatFind(list,()=>this.client.serverNow());
+  root.append(audience,find.root,list,jump,settings,this.speakerMutes(),drafts,label,composer,tools,status,activity);
+  this.view={gestures:[...gestures,pick],undo,count,find,names,drafts,jump,root,list,input,send,status,audience};
   this.host.body.append(root);
   this.paint();
   this.refresh();
@@ -201,6 +304,7 @@ export class NearbyChatView {
    }
    if(muted){
     this.muted.set(id,name);
+    this.host.muted?.();
     this.bubbles.delete(id);
    }else this.muted.delete(id);
    let saved=true;
@@ -228,21 +332,88 @@ export class NearbyChatView {
   view.toggle.disabled=!view.select.value;
   view.toggle.textContent=this.muted.has(view.select.value)?'Unmute speaker':'Mute speaker';
  }
+ private paintNames(){
+  const view=this.view,room=this.host.room();
+  if(!view?.root.isConnected||!chatRoom(room))return;
+  const recent=()=>recentNames(this.entries,this.resident,room,this.muted,this.client.serverNow());
+  const names=recent(),key=JSON.stringify([room,names]);
+  if(view.names.dataset.key===key)return;
+  view.names.dataset.key=key;
+  view.names.replaceChildren();
+  if(!names.length)return;
+  view.names.append(element('p','Address someone by name. Everyone within earshot can hear you.'));
+  for(const name of names){
+   const add=element('button','Address '+name);
+   add.type='button';
+   add.onclick=()=>{
+    if(this.sending||this.retry||this.view!==view||room!==this.host.room())return;
+    if(!recent().includes(name)){this.paintNames();return;}
+    const next=addressDraft(this.draft,name);
+    if(next===null){view.status.textContent='That name won’t fit. Shorten your draft first.';return;}
+    if(next!==this.draft)view.prior=this.draft;
+    view.input.value=this.draft=next;
+    view.drafts.open=false;
+    view.status.textContent='Nearby draft only. Everyone within earshot can hear it if you send.';
+    this.paintControls();
+    view.input.focus();
+    view.input.setSelectionRange(next.length,next.length);
+   };
+   view.names.append(add);
+  }
+ }
  private paintControls(){
   const view=this.view;
   if(!view?.root.isConnected)return;
   const room=this.host.room(),allowed=chatRoom(room);
   view.audience.textContent=allowed?ROOM_NAMES[room]+' · Residents within earshot.':'You can talk in the town square, Mossbank or Hidden Valley.';
   view.input.readOnly=this.sending;
-  view.send.disabled=this.sending||!allowed||!this.draft.trim()||!this.host.ready();
+  if(!this.draft||this.sending||this.retry||!allowed||view.drafts.dataset.room!==room)view.prior=undefined;
+  view.undo.hidden=view.prior===undefined;
+  const remaining=CHAT_MAX_LENGTH-this.draft.length;
+  const caption=remaining+' characters left';
+  if(view.count.textContent!==caption)view.count.textContent=caption;
+  view.count.classList.toggle('chat-low',remaining<20);
+  view.drafts.hidden=!allowed||this.sending||!!this.retry;
+  if(allowed&&view.drafts.dataset.room!==room){
+   view.drafts.dataset.room=room;
+   view.drafts.querySelectorAll(':scope > button').forEach(button=>button.remove());
+   for(const [label,line] of chatDrafts(room)){
+    const add=element('button',label);
+    add.type='button';
+    add.onclick=()=>{
+     if(this.sending||this.retry||room!==this.host.room()||this.view!==view)return;
+     const next=appendDraft(this.draft,line);
+     if(next===null){view.status.textContent='That phrase won’t fit. Shorten your draft first.';return;}
+     if(next!==this.draft)view.prior=this.draft;
+     view.input.value=this.draft=next;
+     view.drafts.open=false;
+     view.status.textContent='Draft updated. Press Send when ready.';
+     this.paintControls();
+     view.input.focus();
+    };
+    view.drafts.append(add);
+   }
+  }
+  for(const button of view.gestures){
+   button.hidden=!allowed;
+   button.disabled=this.waving||this.sending||!!this.retry||!this.host.ready();
+  }
+  view.send.disabled=this.waving||this.sending||!allowed||!this.draft.trim()||!this.host.ready();
   view.send.textContent=this.sending?'Sending…':this.retry?'Retry':'Send';
  }
  private paint(){
   const view=this.view;
   if(!view?.root.isConnected)return;
   const pinned=view.list.scrollHeight-view.list.clientHeight-view.list.scrollTop<22;
+  const oldTop=view.list.getBoundingClientRect().top;
+  const anchor=pinned?undefined:Array.from(view.list.children).find(row=>row.getBoundingClientRect().bottom>oldTop);
+  const offset=anchor?anchor.getBoundingClientRect().top-oldTop:0;
+  const last=view.list.lastElementChild?.getAttribute('data-sequence');
   const rows=this.entries.filter(entry=>!this.muted.has(entry.senderId)).map(entry=>{
    const row=element('li');
+   row.dataset.sequence=String(entry.sequence);
+   view.find.identify(row,entry.senderId);
+   if(entry.senderId===this.resident)row.dataset.mine='';
    const label=element('div',undefined,'chat-meta');
    const name=element('strong',entry.senderName);
    name.dir='auto';
@@ -252,17 +423,41 @@ export class NearbyChatView {
    message.dir='auto';
    label.append(name,stamp,element('span',ROOM_NAMES[entry.room]));
    row.append(label,message);
+   const meeting=meetingFor(entry,this.host.room(),this.client.serverNow());
+   if(meeting){
+    const walk=element('button','Walk to '+meeting.place,'chat-meeting');
+    walk.type='button';
+    walk.onclick=()=>{
+     if(this.view!==view||!walk.isConnected)return;
+     if(!this.entries.includes(entry)||this.muted.has(entry.senderId)||
+        !meetingFor(entry,this.host.room(),this.client.serverNow())){
+      view.status.textContent='That invitation is no longer available here.';return;
+     }
+     if(this.sending||this.retry||!this.host.ready()){
+      view.status.textContent='Finish sending and wait for the town before walking.';return;
+     }
+     if(!this.host.walkToMeeting(meeting.id))view.status.textContent='That walk is unavailable right now.';
+    };
+    row.append(walk);
+   }
    return row;
   });
   view.list.replaceChildren(...(rows.length?rows:[element('li',this.entries.length?
    'Messages from muted speakers are hidden.':'No nearby messages yet.')]));
-  this.paintMutes();
-  if(pinned)view.list.scrollTop=view.list.scrollHeight;
+  view.find.refresh();
+  this.paintMutes();this.paintNames();
+  if(pinned){view.list.scrollTop=view.list.scrollHeight;view.jump.hidden=true;}
+  else{
+   const same=rows.find(row=>row.dataset.sequence===anchor?.getAttribute('data-sequence'));
+   if(same)view.list.scrollTop+=same.getBoundingClientRect().top-oldTop-offset;
+   else view.list.scrollTop=0;
+   if(Number(rows.at(-1)?.dataset.sequence)>Number(last))view.jump.hidden=false;
+  }
   this.paintControls();
  }
  private async post(){
   const view=this.view,room=this.host.room(),snapshot=this.client.snapshot;
-  if(this.sending||!view?.root.isConnected||!chatRoom(room)||!snapshot?.serverInstance||!this.host.ready())return;
+  if(this.waving||this.sending||!view?.root.isConnected||!chatRoom(room)||!snapshot?.serverInstance||!this.host.ready())return;
   const identity=this.identity,now=this.client.serverNow();
   const raw=this.draft.trim();
   if(!raw)return;

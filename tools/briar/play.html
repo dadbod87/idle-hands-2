@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'">
+<title>Idle Hands 2 | Briar Hollow</title>
+<style>
+/*HUD*/
+/*STICK*/
+#ring{z-index:2}
+*{box-sizing:border-box}
+:root{color:#ffefd0;background:#192f2b;font:16px system-ui,sans-serif}
+body{margin:0;height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overscroll-behavior:none}
+header,footer{padding:9px max(12px,env(safe-area-inset-left));background:#203e37}
+header,nav,#briar-controls{display:flex;align-items:center;gap:8px;justify-content:space-between}
+h1{margin:0;font:600 clamp(18px,3vw,27px) Georgia,serif}
+header small{display:block;font:bold 10px system-ui;letter-spacing:.18em;color:#ebc67d;text-transform:uppercase}
+button{font:600 15px system-ui;min-height:44px;padding:5px 14px;color:#193930;background:#ffe2a6;border:1px solid #b38c53;border-radius:8px;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.6;cursor:default}
+button:focus-visible,canvas:focus-visible{outline:3px solid #4be1d2;outline-offset:-3px}
+button[aria-pressed=true]{background:#a6ebd1}
+#field{min-height:0;overflow:hidden;touch-action:none;background:#85966f;position:relative}
+canvas{touch-action:none;display:block}
+footer{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) minmax(310px,36%);gap:12px;padding-bottom:max(10px,env(safe-area-inset-bottom))}
+p{margin:0;line-height:1.35}
+#feedback{font:18px/1.3 Georgia,serif;min-height:2.6em}
+#briar-controls button{font-size:16px;min-width:74px}
+.briar-readout{font-size:15px;gap:5px}
+.briar-health-meter{background:linear-gradient(90deg,#9ee3ac var(--health,0%),#172724 var(--health,0%))}
+.visually-hidden{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+dialog{width:min(410px,94%);background:#fbefd2;color:#233831;border:2px solid #936837;border-radius:16px;padding:22px;box-shadow:0 16px 40px #13282066}
+dialog::backdrop{background:#0a231eb3}
+summary{cursor:pointer;padding-block:12px;font-weight:bold}
+#mixer label{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:600}
+#mixer input{min-width:0;flex:1;height:40px;accent-color:#245842}
+#mixer output{min-width:4ch;text-align:right;font-variant-numeric:tabular-nums}
+#mixer p{font-size:14px}
+#incident h3{font-size:16px;margin:6px 0}
+#incident{margin-top:8px;border-top:1px solid #987f50}
+dialog h2{font:700 25px Georgia,serif;margin:0 0 10px}
+dialog p{margin:10px 0}
+dialog[data-pad] :focus{outline:3px solid #c35a1a;outline-offset:2px}
+dialog button{width:100%;margin-top:6px}
+#ribbonList{padding:0;margin:0;list-style:none}
+#ribbonList li{border-top:1px solid #b59966;padding:9px 4px 7px 26px;position:relative;overflow-wrap:anywhere}
+#ribbonList li::before{content:'';position:absolute;left:4px;top:13px;width:12px;height:12px;border:1px dashed #746342;border-radius:50%}
+#ribbonList li[data-won=true]::before{background:#ffdf80;border:2px solid #83501a;box-shadow:inset 0 0 0 2px #fff1c5,0 5px 0 -1px #285448}
+#ribbonList p{margin:3px 0;font-size:14px}
+#earned{font-weight:700;color:#704619}
+#day-next,#resume,#continue,#replay{background:#215543;color:white}
+#challenge{white-space:pre-line;font-weight:600;color:#385243}
+#recap{white-space:pre-line;font-variant-numeric:tabular-nums}
+#score{font-size:14px;border-block:1px solid #987f50;padding:10px 0;white-space:pre-line}
+#score:empty,[hidden]{display:none!important}
+@media(max-width:740px){footer{grid-template-columns:1fr;gap:4px}#feedback{font-size:15px;min-height:3.9em}#briar-controls{display:grid;grid-template-columns:1fr 1.1fr}#briar-controls button{min-width:0}.briar-readout{font-size:13px}header{padding:5px 8px}nav{gap:4px}button{font-size:13px;padding:4px 10px}}
+@media(max-height:480px) and (orientation:landscape){body{grid-template-columns:1fr 182px;grid-template-rows:auto 1fr}#field{grid-area:1/1/3/2}header{flex-wrap:wrap;justify-content:center}footer{grid-template-columns:1fr;align-content:center;padding:6px;gap:4px}#feedback{font-size:14px;min-height:6.5em}#briar-controls{display:grid;grid-template-columns:1fr;gap:6px}#briar-controls button{min-width:0}.briar-readout{font-size:13px}small{font-size:10px;letter-spacing:.12em;text-align:center}button{padding:4px 9px}}
+#briar-controls .briar-actions{grid-template-columns:repeat(3,minmax(44px,1fr))}
+#briar-controls .briar-actions button{min-width:0;padding-inline:3px;font-size:clamp(13px,1.7vw,16px)}
+#briar-controls .quickstep{font-variant-numeric:tabular-nums;background:#b2eadc}
+@media(max-width:740px) and (orientation:portrait){#briar-controls{grid-template-columns:minmax(0,1fr) minmax(146px,1.35fr)}}
+#review svg{display:block;width:100%;height:clamp(126px,29vh,240px);border-radius:8px;background:#132925}
+#drill{border-block:1px solid #b49463;padding:8px 0;margin-block:8px}
+#drill small{display:block;padding-block:6px;font:normal .9rem/1.35 system-ui;color:#3b493e}
+#verdict:empty{display:none}
+#verdict{color:#244836;font-weight:bold}
+body[data-rehearsing] #briar-controls .briar-actions button:not(.quickstep){display:none}
+body[data-rehearsing] #briar-controls .briar-actions{grid-template-columns:1fr}
+#scrub{width:100%;min-height:44px;accent-color:#a6ebd1;margin:0}
+#instant{display:block;font-variant-numeric:tabular-nums;color:#6b3825;text-align:center}
+#souvenir{display:block;margin-inline:auto;width:min(100%,56vh);width:min(100%,56dvh);height:auto}
+@media (max-height:480px){#souvenir{width:min(100%,48vh);width:min(100%,48dvh)}}
+#keepPrint{display:block;min-height:44px;text-align:center;color:#164137;padding:12px 0;font-weight:bold}
+#press p{font-size:.9rem}
+dialog[data-court] > :not(#court-sheet):not(#heading):not(#resume){display:none}
+#court-sheet{background:#f2dfb3;border:1px solid #a98546;border-radius:10px;padding:12px;margin:8px 0}
+#jump-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,7.25rem),1fr));gap:6px;margin:12px 0}
+#jump-list button,#to-list{color:#254337;background:#fff6de;border:1px solid #816e4c;min-height:44px;margin:0;padding:6px 3px;font-size:15px;overflow-wrap:anywhere}
+#jump-list button:hover,#to-list:hover{background:#f8e1ae}
+#casebook{background:#fff4d6;border:1px solid #a47e41;border-radius:9px;padding:0 10px;margin-block:10px;overflow-wrap:anywhere}
+#casebook summary{color:#244937}
+#casebook h3{font:700 20px Georgia,serif;margin:.35rem 0}
+#casebook .pages{display:flex;gap:6px}
+#casebook .pages button{margin:0;min-width:0}
+#seals{display:flex;gap:3px;font:600 13px/1.2 system-ui;color:#514532;justify-content:space-around}
+#seals span{flex:1;min-width:0;text-align:center;overflow-wrap:anywhere}
+#seals svg{display:block;width:clamp(38px,12vw,58px);margin:0 auto 5px;color:#988363}
+#seals [data-earned=true] svg{color:#a43420;filter:drop-shadow(0 2px 0 #702310)}
+#seals [data-earned=true]{color:#1a5a43}
+#seals [data-earned=true] .stamp-shine{fill:#f8cd68}
+#case-rank{font:bold 14px Georgia,serif;letter-spacing:.04em;text-align:center;color:#684226}
+#file-title{border-top:1px solid #b69965;padding-top:10px}
+#filing{font:14px/1.45 system-ui}
+#court-board{white-space:pre-line;line-height:1.5;font-weight:650}
+#court-leave{background:#fff6de;color:#343726}
+#day-slip{margin:8px 0;padding:10px 12px;border:1px solid #81613b;border-radius:9px;background:#f6e5bd}
+#day-slots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+#day-slots span{display:grid;justify-items:center;padding:4px 0;background:#fff7dc;border:1px dashed #af8960;border-radius:5px;font:700 1.1rem Georgia,serif}
+#day-slots span::before{content:attr(data-case);font:600 .7rem system-ui;color:#6e512e}
+#day-slots span[data-score="3"]{background:#275848;color:#fff6d1}
+#day-slots span[data-score="3"]::before{color:#f4d88e}
+</style></head><body>
+<header><h1><small id="pace">Idle Hands 2</small>Briar Hollow</h1><nav><button id="sound" aria-pressed="false">Sound</button><button id="menu">Practice</button></nav></header>
+<main id="field" aria-label="Practice clearing"><div class="field-touch-ring" aria-hidden="true" id="ring" hidden></div></main>
+<footer><p id="feedback" role="status">Opening the clearing…</p><div id="briar-controls"></div><button id="next" hidden>Next bout</button></footer>
+<dialog aria-labelledby="heading">
+<h2 id="heading">Briar Hollow</h2>
+<section id="court-sheet" hidden>
+<p id="court-board" role="status"></p>
+<p id="court-note"></p>
+<button id="court-next"></button>
+<button id="court-leave">Return to solo</button>
+</section>
+<p id="verdict"  role="status"></p>
+<p id="result"></p>
+<p id="challenge" hidden></p>
+<button id="resume">Resume</button>
+<button id="reenter" hidden>Back into the ring</button>
+<section id="day-slip" hidden>
+<strong id="day-score"></strong>
+<div id="day-slots" role="img"></div>
+<p id="day-note"></p>
+<button id="day-next"></button>
+<button id="day-retry">Use my appeal</button>
+</section>
+<button id="replay"  hidden>Try again</button>
+<button id="redeal" hidden>New deal</button>
+<button id="continue" hidden>Continue circuit</button>
+<nav id="jump-list" aria-label="Jump to practice options">
+<button id="to-school">School</button><button id="to-audio">Sound cues</button>
+<button id="to-input">Controls</button><button id="to-modes">Challenges</button>
+<button id="to-court">Two players</button><button id="to-solo">Solo bouts</button>
+</nav>
+<details id="casebook">
+<summary id="case-count">The Bailiff’s casebook · 0/18</summary>
+<p id="case-rank"></p>
+<div class="pages"><button id="prev-file">Previous</button><button id="next-file">Next</button></div>
+<section aria-live="polite">
+<h3 id="file-title"></h3><p id="file-story"></p><div id="seals" role="img"><span id="stamp0"><svg viewBox="0 0 52 52" aria-hidden="true"><path fill="currentColor" d="M26 2L32 4L40 5L44 11L49 18L48 26L50 34L44 40L39 46L31 48L24 50L16 47L9 43L4 35L3 27L2 20L7 12L14 7L19 4Z"/><circle cx="26" cy="26" r="19" fill="none" stroke="#ffedbb"/><g fill="#fff5c9" class="stamp-shine"><path d="M16 35Q13 30 23 21Q26 18 29 21Q40 30 36 35Q32 38 26 35Q20 38 16 35Z"/><ellipse cx="14" cy="22" rx="3" ry="4"/><ellipse cx="22" cy="15" rx="3" ry="5"/><ellipse cx="31" cy="15" rx="3" ry="5"/><ellipse cx="39" cy="22" rx="3" ry="4"/></g></svg>Win</span><span id="stamp1"><svg viewBox="0 0 52 52" aria-hidden="true"><path fill="currentColor" d="M26 2L32 4L40 5L44 11L49 18L48 26L50 34L44 40L39 46L31 48L24 50L16 47L9 43L4 35L3 27L2 20L7 12L14 7L19 4Z"/><circle cx="26" cy="26" r="19" fill="none" stroke="#ffedbb"/><g fill="#fff5c9" class="stamp-shine"><path d="M27 8L31 22L43 26L31 30L27 44L22 30L9 26L22 22Z"/></g></svg>Untouched</span><span id="stamp2"><svg viewBox="0 0 52 52" aria-hidden="true"><path fill="currentColor" d="M26 2L32 4L40 5L44 11L49 18L48 26L50 34L44 40L39 46L31 48L24 50L16 47L9 43L4 35L3 27L2 20L7 12L14 7L19 4Z"/><circle cx="26" cy="26" r="19" fill="none" stroke="#ffedbb"/><g fill="#fff5c9" class="stamp-shine"><path d="M15 25H38Q37 35 26 41Q16 35 15 25ZM13 23Q13 15 25 15L28 9L32 11L29 15Q39 16 40 23Z"/></g></svg>4 acorns</span></div>
+</section>
+<p>Two dodges, then counter. Earn seals for winning, taking no hits and landing on all four gold acorns in a win. All cases are open.</p>
+<button id="take-file">Start case</button>
+<button id="day-start">Start Court Day</button>
+<p>Six cases, one appeal. Score up to three seals per case this run. Starting a different solo challenge ends the run. Your casebook keeps its seals.</p>
+<p id="best-case"></p>
+<button id="ghost" aria-pressed="false">Race my trail · Off</button>
+<p>Violet dots show your fastest win this visit. Game time runs from the first warning. Keep one speed and finish within two minutes. Reduced motion hides the trail.</p>
+<button id="save-files" >Keep seals on this browser</button>
+<p id="filing"></p>
+</details>
+<details id="warm"><summary>Footwork school · One dodge</summary>
+<p>Try a real attack with Step ready. Your bout stays paused. Tuition waived after an incident with the bursar.</p>
+<button id="rush">Rush · Step sideways</button>
+<button id="sweep">Sweep · Leave the fan</button>
+<button id="quiz">Pop quiz · Four dodges</button>
+<p id="marks" role="status">Two rushes and two sweeps in a surprise order. Your starting speed applies to all four.</p>
+<p id="tuition" role="status"></p>
+</details>
+<aside id="drill" hidden>
+<button id="rehearse">Practice last dodge</button>
+<small>One attack with Step ready. Your bout stays paused.</small>
+</aside>
+<details id="review" hidden><summary id="reviewTitle">Last hit</summary>
+<p id="lesson"></p>
+<button id="jump-frame">Show the warning</button>
+<svg id="chart" aria-hidden="true">
+<path id="danger" stroke="#a94e3d" stroke-linecap="round"/>
+<circle id="origin" r=".24" fill="#ffe2a6" stroke="#192f2b" stroke-width=".055"/>
+<g fill="#91f3cc" stroke="#132925" stroke-width=".04">
+<path id="escape0" d="M0 -.26 .22 0 0 .26 -.22 0Z"/><path id="escape1" d="M0 -.26 .22 0 0 .26 -.22 0Z"/>
+</g>
+<polyline id="track" fill="none" stroke="#fff4dc" stroke-width=".05" stroke-dasharray=".12 .08"/>
+<polyline id="retryTrack" fill="none" stroke="#ffcf64" stroke-width=".075"/>
+<circle id="retryFeet" r=".33" fill="none" stroke="#ffcf64" stroke-width=".09" visibility="hidden"/>
+<circle id="feet" r=".21" fill="white" stroke="#1c2826" stroke-width=".07"/>
+</svg>
+<output id="instant" for="scrub"></output>
+<input id="scrub" type="range" min="0" step="1" aria-label="Review movement before impact">
+</details>
+<details id="rounds" hidden><summary>Round by round</summary><p id="recap"></p></details>
+<p id="score"></p>
+<details id="press" hidden><summary>Woodland press · Last win</summary>
+<img id="souvenir" width="960" height="1280" alt="">
+<a id="keepPrint" download="Briar-Hollow.png">Save print as PNG</a>
+<p>Each win replaces this print. Save it before the ink gets ideas.</p>
+</details>
+<p id="earned" hidden></p>
+<details><summary id="ribbonCount">Ribbons this visit</summary><ul id="ribbonList"></ul></details>
+<p>Use WASD or arrows. Click or tap to walk. Drag to steer and release to stop. Cross the posts, step outside the attack (footprints suggest safe spots), then press Space or tap Hit. When the guard stays open, press Hit again at “Queue hit” to swing as recovery ends. Press R to eat once.</p>
+<p>Hold a direction and press Q or tap Step for a short dodge. Tap a spot first and Step speeds you toward it. From rest you step to your right. Clear the whole danger zone before impact. Your shoes have no diplomatic immunity.</p>
+<button id="motion" aria-pressed="false">Reduce motion · Off</button>
+<button id="music" aria-pressed="true">Music on when Sound is on</button>
+<details id="mixer"><summary>Volume &amp; attack sounds</summary>
+<button id="master" aria-pressed="false">Sound off</button>
+<label>Effects <input id="fxVolume" type="range" value="100" min="0" max="100" step="5" aria-label="Effects volume"><output id="fxLevel" for="fxVolume">100%</output></label>
+<label>Music <input id="songVolume" type="range" value="100" min="0" max="100" step="5" aria-label="Music volume"><output id="songLevel" for="songVolume">100%</output></label>
+<p>Listen while paused. A rustle means step sideways. Two quick swishes mean circle out of the fan.</p>
+<button id="rushSample">Hear rush · Step aside</button>
+<button id="sweepSample">Hear sweep · Circle out</button>
+<button id="pairSample">Hear first dodge · One more</button>
+<button id="openSample">Hear opening · Counter</button>
+<button id="listen">Play mystery sound</button>
+<div id="answers" hidden>
+<button id="answerRush">Rush · Step sideways</button>
+<button id="answerSweep">Sweep · Circle out</button>
+<button id="answerPair">First dodge · Watch for another</button>
+<button id="answerOpen">Opening · Counter</button>
+</div>
+<p id="ear" role="status"></p>
+<p id="sampleStatus" role="status"></p>
+</details>
+<button id="pad-toggle" aria-pressed="false">Controller · Off</button>
+<button id="pad-swap" hidden aria-pressed="false">Swap Hit and Step · Off</button>
+<p id="pad-note" role="status">Standard controller · Left stick or D-pad to move. Bottom button hits, right button steps. Top eats. Left bumper steps, right bumper hits. Start opens Practice. In menus use D-pad, bottom to select, right to resume.</p>
+<button id="chalk"  aria-pressed="false">Center footprint taps · Off</button>
+<p>Tap inside a chalk circle to aim at its center. You still have to get there in time. No chalk in Bare paws.</p>
+<button id="land" aria-pressed="false">Step preview · Off</button>
+<p>Hold a direction during a warning with Step ready. Ring · clear landing. Clock · the blow may land first. X · unsafe landing. Two bars · retreat. The guide hides near obstacles. Off in Paw court and Bare paws.</p>
+<button id="slow" aria-pressed="false">Slow practice · 70%</button>
+<button id="audit">Acorn audit · Collect four</button>
+<p>Dodge onto the gold acorn as each blow lands. Two dodges, then hit. Leave the ring and the squirrels repossess everything.</p>
+<button id="court">Paw court · Two players</button>
+<p>Pass the device. Same deal, same speed. Win first, then compare counters, fewer hits taken and who kept their oatcake. Your solo bout waits here.</p>
+<button id="shuffle">Paw shuffle · Mixed pairs</button>
+<p>Two rushes, two sweeps, shuffled. Dodge twice before each counter. Miss a pair and the bear repeats it. Allegedly fair.</p>
+<button id="circuit">One oatcake · Four bouts</button>
+<p>Carry your health and one snack through all four fights. Starting a single bout ends the circuit.</p>
+<button id="bare">Bare paws · One hit ends it</button>
+<p>All four fights with 2 HP, no oatcake and no footprints. Watch the lane or fan. The bear ate the chalk.</p>
+<button id="bear">Bailiff · Rush</button>
+<button id="appeal">Appeal · Sweep and rush</button>
+<button id="moss">Mossward · Wide sweep</button>
+<button id="final">Final appeal · Double dodge</button>
+<details id="incident" hidden><summary>Pip’s incident report</summary><div id="testimony"></div><div id="replies"></div></details>
+<p id="postscript" hidden></p>
+<button id="hearing" hidden>Try the challenge</button>
+<p>Solo practice. Only casebook seals can be saved here. Your town save stays separate.</p>
+<button id="to-list">Back to options</button>
+</dialog>
+<script>/*PLAY*/</script></body></html>

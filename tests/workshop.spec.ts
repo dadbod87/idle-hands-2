@@ -3,6 +3,9 @@ import AxeBuilder from '@axe-core/playwright';
 import fs from 'node:fs';
 const dir=process.env.QA_EVIDENCE_DIR??'test-results/browser';fs.mkdirSync(dir,{recursive:true});
 const state=(page:Page)=>page.evaluate(()=>(window as any).__pilot.workshop());
+// A restored save may be available before Phaser has painted the room.
+const furnitureTextures=(page:Page)=>page.evaluate(()=>
+ (window as any).__pilot?.metrics().visual?.home?.furniture.map((item:any)=>item.texture)??[]);
 const pos=(page:Page)=>page.evaluate(()=>(window as any).__pilot.snapshot());
 async function tapWorld(page:Page,x:number,y:number){const screen=await page.evaluate(p=>(window as any).__pilot.screenPoint(p.x,p.y),{x,y});const box=(await page.locator('canvas').boundingBox())!;expect(screen.x).toBeGreaterThan(0);expect(screen.y).toBeGreaterThan(0);expect(screen.x).toBeLessThan(box.width);expect(screen.y).toBeLessThan(box.height);if(await page.evaluate(()=>navigator.maxTouchPoints>0))await page.touchscreen.tap(box.x+screen.x,box.y+screen.y);else await page.mouse.click(box.x+screen.x,box.y+screen.y);}
 async function walkVisible(page:Page,x:number,y:number){
@@ -37,10 +40,20 @@ for(const shape of [{name:'desktop',width:1440,height:900},{name:'narrow',width:
   await expect(page.locator('#feedback')).toHaveText('Tap a material depot to gather.');
   expect(await page.locator('#feedback').evaluate(el=>el.scrollHeight<=el.clientHeight)).toBe(true);
   await page.screenshot({path:`${dir}/${shape.name}-material-depots.png`});
+  await page.locator('#journal').click();
+  const lesson=page.locator('[data-lesson-materials]');
+  await expect(lesson.locator('.lesson-reward')).toContainText('Optimistic planter');
+  await expect(lesson.locator('[data-stocked=false]')).toHaveCount(3);
+  await expect(lesson.getByRole('button',{name:'Find Scrap',exact:true})).toBeInViewport({ratio:1});
+  await page.keyboard.press('Escape');
   // No destination directory. Actual direct clicks/taps approach the resource and open its panel.
   for(const [resource,x] of [['scrap',21],['timber',23],['supplies',25]] as const){await walkVisible(page,x,shape.name==='narrow'?27.3:28);await expect.poll(async()=>{const s=await pos(page);return s.locked;},{timeout:process.env.CI?30000:10000}).toBe(true);await expect(page.locator('#panel-title')).toHaveText(resource[0].toUpperCase()+resource.slice(1)+' depot');await expect(page.getByRole('dialog')).toBeVisible();await page.getByRole('button',{name:'Collect available '+resource}).click();expect((await state(page)).inventory[resource]).toBe(6);await expect(page.locator('[data-collect]')).toBeDisabled();await expect(page.locator('.collection-receipt')).toHaveAttribute('data-collection-quantity','6');await expect(page.locator('.collection-receipt')).toHaveAttribute('data-collection-saved','true');if(resource==='scrap')await page.screenshot({path:`${dir}/${shape.name}-collection-receipt.png`});await page.keyboard.press('Escape');}
   await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.depots.every((item:any)=>!item.needed))).toBe(true);
   await page.screenshot({path:`${dir}/${shape.name}-workshop-resources.png`});
+  await page.locator('#journal').click();
+  await expect(lesson.locator('[data-stocked=true]')).toHaveCount(3);
+  await expect(lesson.getByRole('button',{name:'Go to the planter bench'})).toBeVisible();
+  await page.keyboard.press('Escape');
   // Reach a clear approach, then tap the workshop door and bench rather than HUD Inspect.
   await walkVisible(page,19,25);await expect.poll(async()=>(await pos(page)).walking).toBe(false);
   await walkVisible(page,19.5,20.5);await expect.poll(async()=>(await pos(page)).room).toBe('workshop');await page.waitForTimeout(150);
@@ -51,6 +64,18 @@ for(const shape of [{name:'desktop',width:1440,height:900},{name:'narrow',width:
   await expect(page.getByRole('button',{name:'Collect finished work'})).toBeEnabled({timeout:8000});await page.getByRole('button',{name:'Collect finished work'}).click();
   expect((await state(page)).owned.planter).toBe(1);await expect(page.locator('[data-claim]')).toBeDisabled();await expect(page.locator('[data-claim]')).toBeHidden();await expect(page.locator('[data-bench-bag]')).toBeVisible();await page.keyboard.press('Escape');
   await page.getByRole('button',{name:'Journal',exact:true}).click();await expect(page.locator('[data-quest]')).toContainText('Put down a very small root');
+  const firstLayout=(await state(page)).placements;
+  await page.getByRole('button',{name:'Preview your planter',exact:true}).click();
+  await expect(page.locator('#placement .workshop-plan[open]')).toContainText('Preview');
+  const picker=page.getByRole('combobox',{name:'Preview planter location'});
+  await picker.selectOption('north-east');
+  await expect(picker).toBeFocused();
+  await expect(page.locator('#placement .workshop-plan [data-plan-slot="north-east"]')).toBeVisible();
+  await page.getByRole('button',{name:'Show current room',exact:true}).click();
+  await expect(page.locator('#placement .workshop-plan')).toContainText('Current');
+  await page.keyboard.press('Escape');
+  expect((await state(page)).placements).toEqual(firstLayout);
+  await page.getByRole('button',{name:'Journal',exact:true}).click();
   await page.getByRole('button',{name:'Open bag',exact:true}).click();await page.getByRole('button',{name:'Arrange furniture',exact:true}).click();await page.getByRole('combobox',{name:'Furniture to place'}).selectOption('planter');const before=await state(page);await page.locator('[data-slot="north-east"]').click();await page.getByRole('button',{name:'Cancel preview',exact:true}).click();expect(await state(page)).toEqual(before);
   await page.locator('[data-slot="north-east"]').click();await page.getByRole('button',{name:'Place here',exact:true}).click();expect((await state(page)).placements['north-east']).toBe('planter');await page.getByRole('button',{name:'Open journal',exact:true}).click();await expect(page.locator('[data-quest]')).toContainText('committee requests a kit');await page.getByRole('button',{name:'Open bag',exact:true}).click();await page.getByRole('button',{name:'Arrange furniture',exact:true}).click();
   // Place other starter props, then move one without creating an extra copy.
@@ -158,7 +183,7 @@ test('craft and place a two-person bench with its own art at phone size',async({
   await control('Place here').tap();
   await expect.poll(async()=>(await state(page)).placements['south-middle']).toBe(BENCH_ID);
   await control('Close panel').tap();
-  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.home.furniture.map((item:any)=>item.texture)))
+  await expect.poll(()=>furnitureTextures(page))
    .toContain('home-two-person-bench-world');
   await page.setViewportSize({width:1440,height:900});
   await page.evaluate(()=>document.documentElement.style.removeProperty('font-size'));
@@ -168,12 +193,38 @@ test('craft and place a two-person bench with its own art at phone size',async({
     const source=new Image();
     source.src='data:image/png;base64,'+encoded;
     await source.decode();
-    const raster=document.createElement('canvas');raster.width=20;raster.height=14;
-    const renderer=raster.getContext('2d')!;renderer.drawImage(source,0,0,20,14);
-    const data=renderer.getImageData(0,0,20,14).data;
-    let painted=0;
-    for(let i=0;i<data.length;i+=4)if(data[i]>30&&data[i+1]>30)painted++;
-    return painted/(20*14);
+    // Night foliage can be darker than the former brightness cutoff.
+    // Sample local detail in each cell. Both black and the renderer’s
+    // light green clear color must fail when the room misses a resize.
+    const raster=document.createElement('canvas');
+    const side=10;
+    raster.width=20*side;raster.height=14*side;
+    const renderer=raster.getContext('2d',{willReadFrequently:true})!;
+    const coverage=()=>{
+     const {width,height}=raster;
+     const data=renderer.getImageData(0,0,width,height).data;
+     let painted=0;
+     for(let y=0;y<height;y+=side)for(let x=0;x<width;x+=side){
+      for(let channel=0;channel<3;channel++){
+       let lo=255,hi=0;
+       for(let v=y;v<y+side;v++)for(let u=x;u<x+side;u++){
+        const sample=data[(v*width+u)*4+channel];
+        lo=Math.min(lo,sample);hi=Math.max(hi,sample);
+       }
+       if(hi-lo>=9){painted++;break;}
+      }
+     }
+     return painted/(20*14);
+    };
+    renderer.fillStyle='#a3b090';
+    renderer.fillRect(0,0,raster.width,raster.height);
+    if(coverage()!==0)throw Error('Blank canvas passed the coverage check');
+    renderer.drawImage(source,0,0,raster.width,raster.height);
+    const result=coverage();
+    renderer.fillStyle='black';
+    renderer.fillRect(0,0,raster.width/4,raster.height);
+    if(coverage()>.75)throw Error('Clipped canvas passed the coverage check');
+    return result;
    },snapshot.toString('base64'));
   };
   const resizeStarted=Date.now(),samples:Array<{elapsedMs:number;visible:number}>=[];
@@ -207,7 +258,7 @@ test('craft and place a two-person bench with its own art at phone size',async({
   await control('Place here').click();
   await expect.poll(async()=>(await state(page)).placements['south-east']).toBe(BOOT_RACK_ID);
   await control('Close panel').click();
-  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.home.furniture.map((item:any)=>item.texture)))
+  await expect.poll(()=>furnitureTextures(page))
    .toContain('home-damp-boot-rack-world');
   await page.screenshot({path:info.outputPath('desktop-damp-boot-rack.png')});
  }finally{await context.close();}
@@ -274,11 +325,11 @@ test('the café cabinet recipe names its unlock and appears in the furnished roo
   await control('Place here').tap();
   await expect.poll(async()=>(await state(page)).placements['south-east']).toBe(CABINET_ID);
   await control('Close panel').tap();
-  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.home.furniture.map((item:any)=>item.texture)))
+  await expect.poll(()=>furnitureTextures(page))
    .toContain('home-apothecary-cabinet-world');
   await page.setViewportSize({width:1440,height:900});
   await page.reload();
-  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.home.furniture.map((item:any)=>item.texture)))
+  await expect.poll(()=>furnitureTextures(page))
    .toContain('home-apothecary-cabinet-world');
   await page.screenshot({path:info.outputPath('desktop-apothecary-cabinet.png')});
  }finally{await context.close();}
@@ -304,6 +355,7 @@ test('a crafted workshop clock keeps town time and survives a reload',async({bro
   const page=await context.newPage(),control=(name:string)=>page.getByRole('button',{name,exact:true});
   const clockReading=()=>page.evaluate(()=>{
    const {visual,climate}=(window as any).__pilot.metrics();
+   if(!visual)return {count:0,drawn:null,minute:null};
    return {count:visual.timekeepers.length,drawn:visual.timekeepers[0]?.minute??null,
     minute:climate?.minute===undefined?null:Math.floor(climate.minute/5)*5};
   });
@@ -379,6 +431,29 @@ test('find an earned bench recipe without hiding the current job or spending on 
    await search.press('Escape');
    await expect(search).toBeFocused();
    await expect(cards).toHaveCount(total);
+   await search.fill('repair kit timber');
+   const materialFilter=page.getByRole('combobox',{name:'Filter by materials'});
+   await materialFilter.selectOption('short');
+   await expect(cards).toHaveCount(0);
+   await materialFilter.selectOption('enough');
+   await expect(cards).toHaveCount(1);
+   const project=page.locator('.bench-plan');
+   await project.locator('summary').click();
+   await project.locator('select').selectOption('planter');
+   await project.getByRole('button',{name:'Add to plan'}).click();
+   const review=project.getByRole('button',{name:/Review .* recipe/});
+   await review.press('Enter');
+   const planter=page.locator('[data-recipe-card=planter]');
+   await expect(planter.locator('h4')).toBeFocused();
+   await expect(page.locator('.bench-search-status')).toHaveText('Showing a planned recipe outside your filters.');
+   await planter.getByRole('button',{name:'Back to plan'}).click();
+   await expect(review).toBeFocused();
+   await expect(search).toHaveValue('repair kit timber');
+   await expect(materialFilter).toHaveValue('enough');
+   await expect(planter).toBeHidden();
+   await expect(cards).toHaveCount(1);
+   await project.locator('summary').click();
+   await materialFilter.selectOption('all');
    await search.fill('repair kit');
    const card=page.locator('[data-recipe-card=bridge-kit]');
    await expect(cards).toHaveCount(1);
@@ -403,4 +478,26 @@ test('find an earned bench recipe without hiding the current job or spending on 
    expect(await state(page)).toEqual(queued);
   }finally{await context.close();}
  }
+});
+
+for(const [width,height] of [[320,640],[667,375],[1280,800]])test('newcomer can follow the compass to the planter without Places · '+width,async({browser,baseURL},info)=>{
+ const page=await browser.newPage({viewport:{width,height},hasTouch:true});
+ try{
+  await page.goto(baseURL+'/');
+  const first=page.getByRole('button',{name:'Find scrap',exact:true});
+  await expect(first).toBeEnabled();
+  await page.screenshot({path:info.outputPath('first.png')});
+  const count=()=>page.evaluate(()=>(window as any).__pilot.workshop().inventory.scrap);
+  const before=await count();
+  if(width===1280)await page.keyboard.press('e');else await first.tap();
+  await expect(page.locator('[data-collect]')).toBeVisible();
+  expect(await count()).toEqual(before);
+  for(const next of ['Timber depot','Supplies depot','the work bench']){
+   await page.locator('[data-collect]').tap();
+   await page.getByRole('button',{name:'Walk to '+next,exact:true}).tap({timeout:6500});
+  }
+  await expect(page.locator('[data-craft=planter]')).toBeEnabled({timeout:11000});
+  expect(await page.evaluate(()=>(window as any).__pilot.snapshot().room)).toBe('workshop');
+  await page.screenshot({path:info.outputPath('bench.png')});
+ }finally{await page.close();}
 });

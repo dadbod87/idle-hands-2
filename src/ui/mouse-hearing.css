@@ -1,0 +1,7 @@
+.mouse-hearing { padding:.4rem .7rem; border:1px solid #83684a; border-radius:.45rem; margin:.5rem auto; background:#fff1d3; color:#283e34; overflow-wrap:anywhere; }
+.mouse-hearing summary { padding:.65em 0; cursor:pointer; font-weight:bold; min-height:44px; }
+.mouse-hearing h3 { color:#73391d; margin:.5em 0; }
+.mouse-hearing .mouse-goal { border-left:4px solid #937339; padding:.55em; background:#f2dfb1; }
+.mouse-hearing button { min-height:44px; width:100%; white-space:normal; margin:.24em 0; }
+.mouse-hearing [role=status]:empty { display:none; }
+.mouse-hearing img { display:block; width:100%; height:auto; max-width:336px; margin:auto; border-radius:.55rem; }

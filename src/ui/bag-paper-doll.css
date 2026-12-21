@@ -37,9 +37,13 @@
   width:100%;
   height:clamp(66px,14vh,110px);
 }
-.bag-paper-portrait svg {
+/* Keep the SVG viewport on one pose, even on a wide landscape card.
+   Nested cape and boot frames need their own authored sizes. */
+.bag-paper-portrait > svg {
   display:block;
-  width:100%;
+  width:auto;
+  max-width:100%;
+  overflow:hidden;
   height:100%;
 }
 .bag-worn-layout ~ .bag-gear-packed { min-height:44px; }
@@ -131,4 +135,206 @@
     align-items:center;
   }
   body:has(.shell.large-text) .bag-paper-portrait { height:64px; }
+}
+
+/* Keep the equipped traveler beside the panel title during inspection.
+   The whole portrait is a return target, outside the item action area. */
+#panel .dialog-head .bag-return {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  margin-inline-start:auto;
+  gap:2px;
+  height:48px;
+  padding:0 5px 0 2px;
+  font-size:18px;
+  background:#f7efd3;
+  color:#35463c;
+  border:1px solid #687862;
+  border-radius:6px;
+}
+#panel:not(:has(.canvas-bag[data-bag-pocket-view=equipment])) .bag-return {display:none}
+.bag-return-portrait,.bag-return-portrait > svg {
+  display:block;
+  width:37px;
+  height:46px;
+  pointer-events:none;
+}
+@media(max-width:375px),(max-height:450px){
+  #panel .dialog-head .bag-return{height:44px;gap:0;padding:0 2px;font-size:15px}
+  .bag-return-portrait,.bag-return-portrait > svg{width:32px;height:40px}
+}
+
+#panel-body .maker-pocket {
+  grid-column:1 / -1;
+  background:#f1e6c8;
+  border:1px solid #a98c60;
+  border-radius:7px;
+  padding:0 8px;
+  overflow-wrap:anywhere;
+}
+#panel-body .maker-pocket summary {cursor:pointer;font-weight:bold;min-height:44px;padding:10px 0}
+#panel-body .maker-pocket p {margin:2px 0 6px}
+#panel-body .maker-pocket button {min-height:44px;margin:3px 4px 6px 0;padding:6px 9px}
+#panel-body .maker-pocket button[aria-pressed=true] {background:#24564a;color:#fff3cb}
+#panel-body .maker-pocket [role=status]:not(:empty) {margin:4px 0 8px}
+
+.bag-paper-portrait {
+  border-radius:48% 48% 6px 6px;
+  background:
+    radial-gradient(ellipse at 50% 42%,#f6db9c 0%,#85977a 58%,#3f594b 100%);
+  box-shadow:inset 0 0 0 1px #423a28,inset 0 0 0 3px #e6c982;
+  padding:4px;
+  box-sizing:border-box;
+}
+.bag-paper-portrait > svg { min-height:0; filter:drop-shadow(0 2px 1px #172c2755); }
+.bag-paper-stats .equipped-practice {
+  margin:0 0 8px;
+  padding:8px;
+  color:#fff2cb;
+  background:#243f38;
+  font-size:.82rem;
+  border-radius:5px;
+  overflow-wrap:anywhere;
+  font-variant-numeric:tabular-nums;
+}
+.equipped-practice strong {display:block;margin-bottom:4px;}
+.equipped-practice progress {display:block;width:100%;height:10px;margin:5px 0;accent-color:#dcac52;}
+@media (forced-colors:active) {
+  .bag-paper-portrait,.bag-paper-stats .equipped-practice {border:1px solid CanvasText;}
+}
+
+.bag-paper-doll {isolation:isolate;position:relative;grid-template-rows:auto auto;}
+.bag-paper-doll .bag-paper-portrait,.bag-paper-doll .portrait-zoom {grid-column:1;grid-row:1;}
+#panel-body .bag-paper-doll .portrait-zoom {
+  position:relative;display:flex;justify-content:flex-end;align-items:flex-end;
+  align-self:stretch;justify-self:stretch;min-height:44px;min-width:44px;
+  margin:0;padding:0 4px;color:white;text-shadow:0 1px 2px #162321,0 0 3px #162321;
+  font:bold 22px/1.05 system-ui;background:transparent;border:0;box-shadow:none;
+  cursor:zoom-in;touch-action:manipulation;
+}
+#panel-body .bag-paper-doll .portrait-zoom:focus-visible {outline:3px solid #633919;outline-offset:1px;}
+#panel-body .bag-paper-doll.portrait-expanded .portrait-zoom {cursor:zoom-out;}
+.bag-paper-doll .portrait-worn[hidden] {display:none;}
+#panel-body .bag-worn-layout:has(.portrait-expanded) {grid-template-columns:minmax(0,1fr);}
+#panel-body .bag-worn-layout .portrait-expanded {
+  grid-column:1/-1;grid-template-columns:minmax(0,44%) minmax(0,1fr);
+  grid-template-rows:auto auto;align-items:center;gap:6px;padding:7px;
+}
+#panel-body .portrait-expanded .bag-paper-portrait {
+ height:clamp(140px,32dvh,258px);overflow:hidden;position:relative;
+ background:radial-gradient(ellipse at 50% 40%,#ffe7a4 5%,#88a280 54%,#294939 100%);
+}
+#panel-body .portrait-expanded .bag-paper-portrait > svg {position:relative;z-index:1;}
+#panel-body .portrait-expanded .portrait-zoom {z-index:2;}
+.portrait-expanded[data-honor] .bag-paper-portrait::before{
+ content:"";position:absolute;inset:8px;border-radius:inherit;
+ border:1px solid #fff1b5;opacity:.76;
+ background:repeating-conic-gradient(from 0deg at 50% 45%,#ffeeb52e 0deg 9deg,transparent 9deg 18deg);
+}
+@media(max-width:410px) and (orientation:portrait){
+ #panel-body .bag-worn-layout .portrait-expanded {grid-template-columns:minmax(0,1fr);}
+ #panel-body .portrait-expanded .bag-paper-portrait {height:clamp(150px,30dvh,212px);max-width:208px;}
+ #panel-body .portrait-expanded .portrait-zoom {justify-self:center;width:min(100%,208px);}
+ .portrait-expanded .portrait-worn {grid-column:1;grid-row:3;max-height:none;overflow:visible;}
+}
+.portrait-expanded figcaption {grid-column:1;grid-row:2;}
+.portrait-worn {
+  grid-column:2;grid-row:1/3;align-self:stretch;width:100%;min-width:0;
+  max-height:clamp(174px,39dvh,315px);overflow:auto;text-align:left;
+}
+.portrait-worn strong {display:block;margin:4px 2px;font-size:.88rem;}
+#panel-body .portrait-worn button {
+  width:100%;min-height:44px;margin:0 0 4px;padding:4px 6px;
+  display:block;text-align:left;white-space:normal;overflow-wrap:anywhere;
+  font-size:.82rem;line-height:1.22;background:#fff4d8;color:#273c34;
+  border:1px solid #968565;box-shadow:none;
+}
+.portrait-worn button span {display:block;font-size:.75rem;font-weight:normal;color:#664f30;}
+
+.bag-paper-stats .skill-history[hidden]{display:none}
+.skill-history ul{list-style:none;margin:0;padding:0;overflow-wrap:anywhere}
+.skill-history li{padding:.5rem 0;border-top:1px solid currentColor;line-height:1.35}
+.skill-history span{display:block;font-size:.85rem;font-variant-numeric:tabular-nums}
+
+.bag-paper-doll[data-honor] .bag-paper-portrait {
+ box-shadow:inset 0 0 0 2px #fbd485,inset 0 0 0 4px #855730;
+}
+.bag-paper-doll .field-honor {display:none}
+.bag-paper-doll.portrait-expanded .field-honor:not([hidden]) {
+ display:block;white-space:normal;overflow-wrap:anywhere;
+ font-size:.8rem;line-height:1.24;background:#24423b;color:#ffe1a3;
+ padding:4px 6px;margin-top:3px;border-radius:4px;
+}
+.field-milestones {margin:.5rem 0 .15rem;}
+.field-milestones [role=group] {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,44px),1fr));gap:4px}
+#panel-body .field-milestones button {
+ margin:0;min-height:44px;width:100%;min-width:0;padding:4px 1px;
+ font-size:.86rem;background:#fff9df;color:#4c402a;white-space:normal;
+ border:1px solid #9d8b6e;border-radius:6px;box-shadow:none;
+}
+#panel-body .field-milestones button[data-earned=true]{background:#d5e3c6;color:#254333;}
+#panel-body .field-milestones button[aria-pressed=true]{background:#24483e;color:#ffedba;box-shadow:inset 0 0 0 2px #e2b35c;}
+.field-milestones [role=status]{background:#fff7df;padding:.5rem;margin-block-start:5px;overflow-wrap:anywhere;}
+.field-milestones [role=status] span:first-child{font-weight:bold;}
+#panel-body .bag-paper-doll:not(.portrait-expanded) .fitting-mirror,
+#panel-body .fitting-mirror[hidden],#panel-body .fitting-mirror button[hidden] {display:none;}
+#panel-body .fitting-mirror {grid-column:1/-1;min-width:0;width:100%;font-size:.92rem;line-height:1.3;color:#2d372f;}
+#panel-body .fitting-mirror button {width:100%;min-height:44px;white-space:normal;font:inherit;padding:6px 3px;}
+#panel-body .fitting-mirror p {font:inherit;margin:.3rem 0;}
+#panel-body .fitting-mirror p:empty {display:none;}
+.fitting-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:5px 0;}
+.fitting-pair div {padding:.3rem;background:#faf1d5;border:1px solid #ac9063;border-radius:6px;}
+#panel-body .fitting-pair div > svg {
+ display:block;margin-inline:auto;overflow:hidden;
+ width:auto;max-width:100%;height:clamp(96px,18dvh,172px);
+}
+#panel-body .fitting-change {
+ display:flex;align-items:center;flex-wrap:wrap;gap:3px 8px;
+ padding:6px 0;border-top:1px solid #bdab88;overflow-wrap:anywhere;
+}
+.fitting-change strong {flex:1 0 100%}
+.fitting-change b {margin-left:auto;padding:3px 6px;border-radius:4px;background:#fae2a4;color:#533912}
+.fitting-change [data-direction=gain] {background:#19594a;color:#fff8dc}
+.fitting-change [data-direction=cost] {background:#853b32;color:#fff6dd}
+
+.bag-worn-layout:has(.relic-card:not([hidden])) {container-type:inline-size}
+.relic-card:not([hidden]) {
+  grid-column:1 / -1;
+  display:grid;
+  grid-template-columns:38px minmax(0,1fr) auto;
+  gap:8px;
+  align-items:center;
+  padding:8px;
+  background:linear-gradient(110deg,#153c3a,#275859);
+  color:#ffefc3;
+  border:2px solid #b88d47;
+  border-radius:8px;
+  box-shadow:inset 0 0 0 2px #153331;
+  font-size:.82rem;
+  line-height:1.35;
+  overflow-wrap:anywhere;
+}
+.relic-card > svg {width:100%}
+.relic-card strong {color:#ffda80;font-size:.94rem}
+.relic-card span {display:block}
+.relic-card [role=status] {color:#aef3df}
+#panel-body .relic-card button {margin:0;padding:5px 10px;min-height:44px}
+
+/* An early solo character often has no conventional equipment yet. */
+.bag-worn-layout:not(:has(.portrait-expanded)) .bag-gear-rack[hidden] ~ .relic-card:not([hidden]):where(:not(.relic-card:not([hidden]) ~ .relic-card)) {
+  grid-column:2;
+  align-self:stretch;
+  grid-template-columns:36px minmax(0,1fr);
+  align-content:center;
+}
+.bag-gear-rack[hidden] ~ .relic-card button {grid-column:1 / -1}
+@container (max-width:340px) {
+  .bag-worn-layout:not(:has(.portrait-expanded)) .bag-gear-rack[hidden] ~ .relic-card:not([hidden]) {
+    grid-template-columns:minmax(0,1fr);
+    position:relative;
+    gap:4px;
+  }
+  .bag-gear-rack[hidden] ~ .relic-card > svg {position:absolute;top:6px;right:6px;width:27px}
+  .bag-gear-rack[hidden] ~ .relic-card strong {display:block;padding-right:28px}
 }

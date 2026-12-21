@@ -1,17 +1,29 @@
 # Idle Hands 2 · December playable build
 
-December 11 review · Working target for December 31, 2026
+[December 12 local checkpoint](handoffs/2026-12-12-lantern.md) · Test the core first. The woodland expedition is an optional local prototype outside the December release requirements.
+
+December 12 review · Working target for December 31, 2026
 
 Give someone a fresh character and let them find their way without coaching. They should recognize their character, leave a visible mark on the town, and have a reason to come back tomorrow. Aim first for a reproducible local build with fictional residents. Invited online play needs the separate [preview decision](PRIVATE_PREVIEW_PLAN.md). The dates below are targets for active development sessions.
 
-## What already works in the candidate
+## Current playable checkpoint
 
-Use [the December 11 source and acceptance record](handoffs/2026-12-11-continue-idle-hands-2.md). The playable source is **08a1a39b**. The December 11 handoff a5990510 changes only documentation. Main at 168e8572 ends with Bag equipment. The difference in src, server and tests alone spans 362 files. Check for existing behavior before implementing any old queued card. Work trousers already have [local proof](handoffs/2026-12-03-work-trousers.md). Keep their source acceptance open.
+[Main ffd41f50](handoffs/2026-12-11-accepted.md) passed the neighborhood acceptance checks. It includes the original version of the travel pack, market reactions, character comparisons and practice combat. This replaces the earlier 08a1a39b review baseline. The 753-commit gap is closed.
+
+The [local playtest at a73fe0f4](../evidence/IH2-247/REHEARSAL.md) combines [the traveler and view](../evidence/IH2-244/VISUAL_REVIEW.md), [returning to gear](../evidence/IH2-245/INSPECTION.md), [reading the hopper](../evidence/IH2-246/EXCHANGE.md) and the [prebuilt solo package](../../README.md#prebuilt-local-playtest). These changes are ahead of main. The clean local run passed 796 game and database checks and 387 distinct browser cases. Prioritize two uncoached player observations and physical mobile testing before adding a new region.
 
 - The optional first morning, gathering, timed work, placement and Journal return give the first session a purpose. Shared restoration, outings, homes, sewing and the Pumpworks give later sessions depth. The recorded new-resident walkthrough pre-opened the bridge. Test a truly empty district before assuming a lone player will progress.
 - The [market](https://github.com/dadbod87/idle-hands-2/blob/docs/dec04-day-evidence/docs/evidence/2026-12-04-day/desktop-market-carrier.png) has a clear road and landmark. The small frontal figure and carrier compete at a similar scale. Walking through the open foreground should reveal who moved and what they crossed. Town workers, waterways and birds already animate. Tie a few responses directly to the player.
 - [Gear](https://github.com/dadbod87/idle-hands-2/blob/docs/dec04-day-evidence/docs/evidence/2026-12-04-day/phone-night-shift-gear.png) shows useful individual icons and the selected lantern. [Bag](https://github.com/dadbod87/idle-hands-2/blob/docs/dec04-day-evidence/docs/evidence/2026-12-04-day/phone-pond-chime-bag.png) spends much of a narrow screen on one item's details and extra destinations. Keep the grid anchored while inspecting and returning. Give the traveler a recognizable worn pack as well.
 - In the [archive](https://github.com/dadbod87/idle-hands-2/blob/docs/dec04-day-evidence/docs/evidence/2026-12-04-day/phone-archive-strike-opening.png) the opening is announced below the character. In [Briar Hollow](https://github.com/dadbod87/idle-hands-2/blob/docs/dec04-day-evidence/docs/evidence/2026-12-04-day/phone-briar-two-thumb.png) the controls take a large share of the screen. Keep accessible text and make the target's pose tell the same story. Still captures cannot establish timing, latency or enjoyment. Review recorded motion and play it by hand.
+
+## December 12 decision
+
+Keep the illustrated style and the current camera choice. The original traveler silhouettes, brighter straps and contact marks hold up better in motion. On a small screen the worker and traveler still converge near the stall. A visible counter opening matters more than another particle pass. Keep the current progression costs and practice curve until a player has compared both choices at the locker. The roadmap dates below are observation and acceptance targets. Most implementation work is already available locally.
+
+1. **Before December 18**, watch one new player reach the bench, place a planter and choose what to do during the next job. Check a real phone in portrait and landscape. On the narrow layout, verify that Places makes the depot outside the initial camera easy to find.
+2. **Before December 24**, have a progressed player compare the rod with the bow, switch equipment, detect the hopper opening with sound muted, and find their way back to the bench. Keep the shell and opening readable when the two actors overlap. Record the first wrong assumption in each route.
+3. **December 25–31**, prioritize any lost progress, input lock or illegible feedback. Repeat only the affected local checks during iteration, then validate the complete frozen source before release review. The [local measurements](../evidence/IH2-247/PERFORMANCE.md) leave software rendering above the desktop frame target. Review the real device results before deciding on a fallback. Invited play remains a separate decision.
 
 ## One route to prove first
 
@@ -19,8 +31,8 @@ From a fresh arrival, gather the required materials, make and place a planter, t
 
 | Target | Build and verify | Stop condition |
 | --- | --- | --- |
-| Dec 11–14 · 243 | Preserve exact 08a1a39b in a clean checkout. Run all three disposable browser groups, retain reports, trace failures. Record the two routes above, time to first independent action and first point of confusion. | Identify every prerequisite, dead end and test failure. Fix blockers first. |
-| Dec 15–18 · 244 | Compare the current traveler with one redesigned walking rig at gameplay size. Add pack and responsive ground on the market stretch. | A new observer can point out the player, facing and terrain change without labels. |
+| Dec 11–14 · 243 | Completed in PR #110. Preserve the accepted main and diagnostic records. | Reopen only for a demonstrated regression. |
+| Dec 15–18 · 244 | Compare the four updated travelers, ground contacts, pack and worker greeting in both camera modes. | A new observer can point out the player, facing and terrain change without labels. |
 | Dec 19–21 · 245 | Carry the same outfit into Gear. Pick up, inspect, compare, wear, pack and return to the same slot on phone and desktop. | The player can tell what changed without hunting through the list. |
 | Dec 22–24 · 246 | Practice bell, then one moving enemy. Read the windup, step clear, turn and land a counter. | A muted replay distinguishes miss, block, hit and counter and explains damage taken. |
 | Dec 25–31 · 247 | Freeze additions, fix regressions and repeat the fresh, returning and two-resident routes against the release build. | Verify exact source, restart, compatibility and playability. Record unresolved issues and a known good rollback point. |
@@ -34,7 +46,7 @@ From a fresh arrival, gather the required materials, make and place a planter, t
 
 ## Shipping discipline
 
-Start local experiments from the same candidate while verification runs. Keep a separate unmodified checkout for evidence. Review #108, then draft #109 when ready, then reconcile the combined candidate and the polish changes. Recheck exact heads and new main after each merge. Batch related fixes before hosted runs. Follow [Actions policy](ACTIONS_USAGE_POLICY.md). No change to spending, saved services or the original game.
+The #108–110 consolidation is complete. Keep the clean playtest checkout separate from evidence updates. Batch local changes before opening a review. Verify the eventual exact candidate and main after merge. Follow [Actions policy](ACTIONS_USAGE_POLICY.md). No change to spending, saved services or the original game.
 
 Use 1440×900, 390×844, 360×640, 320-wide, 844×390 and 200% text. Record a comparable walk and fight before and after. Check touch, pointer, keyboard, readable targets and half the viewport available for play. Measure desktop p95 frame time against 20 ms, initial compressed transfer against 5 MB and sustained physical-phone performance against 30 fps. Label emulation explicitly. Require physical-phone review before invited beta. Keep the existing database, restart, concurrency, visibility and exact CI gates.
 

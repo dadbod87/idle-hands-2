@@ -10,7 +10,8 @@ import {BUCKLER_COST,bucklerSchema,startBuckler,type BucklerAction} from './wick
 import {beginLantern,fieldLanternSchema,lanternReady,LANTERN_MATERIALS,NIGHT_LANTERN_MS,NIGHT_LANTERN_COST,type LanternAction} from './field-lantern.ts';
 import {armorCondition,armorMaterialCost,armorConditionLabel,armorConditionSchema,canReplaceArmor,nextRepair,ARMOR_WEAR_PER_HIT,LOAN_CONDITION,RIVETED_CONDITION,type ArmorConditions,type ArmorMaintenanceAction} from './armor-condition.ts';
 import {BASE_FIELD_HEALTH,MAX_FIELD_HEALTH,isTrainingAction,reviseTraining,trainingAllocationSchema,trainingHealth,trainingMana,untrained,type TrainingAction} from './adventurer-attributes.ts';
-import {beginFinishing,fieldTradePracticeSchema,finishingOrderSchema,finishingReady,practicedTrade,tradeRank} from './trade-practice.ts';
+import {imprint,names as dieNames,patterns,plateDie,plateStampSchema,type ImprintAction} from './field-imprint.ts';
+import {beginFinishing,fieldTradePracticeSchema,finishingReady,practicedTrade,tradeRank} from './trade-practice.ts';
 import {FORGE_ORDER_MS,forgeOrderSchema,forgeReady} from './forge-order.ts';
 import {z} from 'zod';
 import {FIELD_KERCHIEFS,KERCHIEF_ACTIONS,type FieldKerchief,KERCHIEF_COLORS,KERCHIEF_PACK_ACTIONS,KERCHIEF_TIES,type FieldDyeAction,VEST_FINISHES,type FieldArmor,type VestFinish,type ArmorFinishAction} from './field-appearance.ts';
@@ -53,7 +54,7 @@ export const pumpworksRecordSchema=z.object({
  jerkin:jerkinOrderSchema.optional(),
  fieldDressing:fieldDressingSchema.optional(),
  plate:plateOrderSchema.optional(),
- stamp:finishingOrderSchema.optional(),
+ stamp:plateStampSchema.optional(),
  lantern:fieldLanternSchema.optional(),
  buckler:bucklerSchema.optional(),
  armorCondition:armorConditionSchema.optional(),
@@ -62,18 +63,30 @@ export const pumpworksRecordSchema=z.object({
  oatcake:z.enum(['unissued','packed','used']).default('unissued'),
  satchel:z.enum(['none','carried','at-pump']),
  satchelRecoverBy:z.number().int().nonnegative().optional(),
+ overtime:z.literal(true).optional(),
+ doubleTime:z.literal(true).optional(),
+ timeCard:z.enum(['double','spotless']).optional(),
+ shiftAward:z.enum(['bell','silent']).optional(),
+ drySocks:z.array(z.enum(['rod','bow','staff','blade'])).min(1).max(4).optional(),
  fight:z.object({
+  dry:z.literal(true).optional(),
   health:z.number().int().min(1).max(HOPPER_HEALTH),
   tell:z.enum(['probe','rush','exposed']).optional(),
- }).strict().transform(({health})=>({health})).nullable(),
+ }).strict().transform(({health,dry})=>dry?{health,dry}:{health}).nullable(),
  recovering:z.boolean(),
  cleared:z.boolean(),
  reported:z.boolean(),
  rematch:z.boolean().default(false),
 }).strict().superRefine((state,ctx)=>{
  if(state.health>trainingHealth(state.training)||state.recovering!==(state.health===0)
+    ||state.doubleTime&&(!state.overtime||!state.shiftAward)||state.timeCard&&!state.shiftAward
+    ||state.overtime&&!state.rematch||state.shiftAward&&!state.reported
+    ||state.fight?.dry&&!state.rematch
+    ||state.drySocks&&(!state.reported||new Set(state.drySocks).size!==state.drySocks.length||state.drySocks.some(id=>state[id]==='unissued'))
     ||state.rematch!==(state.reported&&!state.cleared)
     ||state.fight&&(state.recovering||state.cleared)
+    ||state.forge?.waterDriven&&!state.reported
+    ||plateDie(state.stamp)&&!state.reported
     ||state.stamp!==undefined&&(!state.forge||state.forge.phase==='working'||state.stamp.startedAt<state.forge.readyAt)
     ||state.lantern!==undefined&&(state.stamp?.collectedAt==null||state.lantern.startedAt<state.stamp.collectedAt)
     ||state.buckler!==undefined&&(!state.forge||state.forge.phase==='working'||state.buckler.startedAt<state.forge.readyAt)
@@ -127,7 +140,7 @@ export function fieldSewingOrder(state:PumpworksState|undefined){
  if(jerkin?.phase==='working')return {name:JERKIN_NAME,readyAt:jerkin.readyAt};
  if(dressing?.phase==='working')return {name:FIELD_DRESSING_NAME,readyAt:dressing.readyAt};
 }
-export type PumpworksAction=JerkinAction|BreezePreparation|FieldDressingAction|PlateAction|TrainingAction|LanternAction|BucklerAction|MaulAction|PikeAction|RepeaterAction|StormglassAction|TwoHandFit|ArmorMaintenanceAction|ArmorFinishAction|FieldDyeAction|'issue'|'borrow-bow'|'borrow-staff'|'equip-staff'|'pack-staff'|'borrow-blade'|'equip-blade'|'pack-blade'|'borrow-vest'|'equip-vest'|'pack-vest'|'start-forge'|'collect-forge'|'start-stamp'|'collect-stamp'|'equip-riveted'|'pack-riveted'|'oatcake'|'eat'|'equip'|'pack'|'equip-bow'|'pack-bow'|'begin'|'strike'|'counter'|'hit'|'splash-hit'|'guard'|'retreat'|'rest'|'rematch'|'wake'|'recover'|'replace-satchel'|'report';
+export type PumpworksAction=ImprintAction|JerkinAction|BreezePreparation|FieldDressingAction|PlateAction|TrainingAction|LanternAction|BucklerAction|MaulAction|PikeAction|RepeaterAction|StormglassAction|TwoHandFit|ArmorMaintenanceAction|ArmorFinishAction|FieldDyeAction|'issue'|'borrow-bow'|'borrow-staff'|'equip-staff'|'pack-staff'|'borrow-blade'|'equip-blade'|'pack-blade'|'borrow-vest'|'equip-vest'|'pack-vest'|'start-forge'|'press-vest'|'collect-forge'|'start-stamp'|'collect-stamp'|'equip-riveted'|'pack-riveted'|'oatcake'|'eat'|'equip'|'pack'|'equip-bow'|'pack-bow'|'begin'|'strike'|'counter'|'hit'|'splash-hit'|'guard'|'retreat'|'rest'|'overtime'|'double-time'|'clock-out'|'rematch'|'wake'|'recover'|'replace-satchel'|'report';
 export type PumpworksPlace='locker'|'forge'|'arena'|'bench'|'bed'|'cache'|'desk'|'training'|'sewing-table'|'elsewhere';
 type Result={ok:false;message:string}|{ok:true;state:PumpworksState;message:string;returnToBed?:true};
 
@@ -199,13 +212,14 @@ export function satchelExpired(state:PumpworksState,now:number){
  return state.satchel==='at-pump'&&state.satchelRecoverBy!==undefined&&now>=state.satchelRecoverBy;
 }
 
-export function applyPumpworks(state:PumpworksState,action:PumpworksAction,place:PumpworksPlace,now=Date.now(),options:{earnedTraining?:number;wear?:true;connected?:true;knowsJerkin?:boolean;knowsPlate?:boolean;knowsRepeater?:boolean;knowsStormglass?:boolean;sewingBusy?:boolean}={}):Result{
+export function applyPumpworks(state:PumpworksState,action:PumpworksAction,place:PumpworksPlace,now=Date.now(),options:{patterns?:ReturnType<typeof patterns>;earnedTraining?:number;wear?:true;connected?:true;knowsJerkin?:boolean;knowsPlate?:boolean;knowsRepeater?:boolean;knowsStormglass?:boolean;sewingBusy?:boolean}={}):Result{
  const refuse=(message:string):Result=>({ok:false,message});
  const accept=(changes:Partial<PumpworksState>,message:string,returnToBed?:true):Result=>{
   const tradePractice=options.connected&&typeof action==='string'?practicedTrade(state.tradePractice,action,now):undefined;
   return {ok:true,state:{...state,...changes,...(tradePractice?{tradePractice}:{}),revision:state.revision+1},
    message,...(returnToBed?{returnToBed}:{})};
  };
+ if(options.connected&&(action==='overtime'||action==='double-time'||action==='clock-out'||state.overtime))return refuse('Overtime is a solo outing.');
  if(state.revision>=MAX_FIELD_REVISION)return refuse('The survey record cannot hold another entry.');
  if(state.recovering&&action!=='wake')return refuse('Recover at the boarding house first.');
  const packPlate=()=>state.plate?.phase==='equipped'?{plate:{...state.plate,phase:'packed' as const}}:{};
@@ -345,10 +359,19 @@ export function applyPumpworks(state:PumpworksState,action:PumpworksAction,place
    if(pendingForgeWork(state))return refuse('Collect your current forge work first.');
    if(!Number.isSafeInteger(now)||now<0||now>Number.MAX_SAFE_INTEGER-FORGE_ORDER_MS)return refuse('The forge clock needs to settle.');
    return accept({forge:{startedAt:now,readyAt:now+FORGE_ORDER_MS,phase:'working'}},'The riveted vest is underway.');
+  case 'press-vest':
   case 'collect-forge': {
-   if(place!=='forge'||!state.forge||!forgeReady(state.forge,now)||state.fight)return refuse('Collect the finished vest at the dry-side forge.');
+   const order=state.forge;
+   if(place!=='forge'||order?.phase!=='working'||state.fight||!Number.isSafeInteger(now)||now<order.startedAt)
+    return refuse('Collect the finished vest at the dry-side forge.');
+   if(action==='press-vest'&&(options.connected||!state.cleared||!state.reported))
+    return refuse('The water press needs a running pump and a signed inspection.');
+   const early=!forgeReady(order,now);
+   if(early&&action!=='press-vest')return refuse('Collect the finished vest at the dry-side forge.');
+   // If the timer elapsed during the last stroke, settle the original order.
+   const completed=early?{...order,readyAt:now,waterDriven:true as const}:order;
    const vest=state.vest==='equipped'?'packed':state.vest;
-   return accept({...packJerkin(),...packPlate(),vest,forge:{...state.forge,phase:'equipped'}},'Riveted vest collected and equipped. Smithing rank 1.');
+   return accept({...packJerkin(),...packPlate(),vest,forge:{...completed,phase:'equipped'}},'Riveted vest collected and equipped. Smithing rank 1.');
   }
   case 'start-stamp': {
    if(pendingForgeWork(state))return refuse('Collect your current forge work first.');
@@ -357,6 +380,17 @@ export function applyPumpworks(state:PumpworksState,action:PumpworksAction,place
    if(state.stamp)return refuse('Your brass plate already has a forge order.');
    const stamp=beginFinishing(now);
    return stamp?accept({stamp},'Brass plate underway. The stamp is surprisingly official.'):refuse('The forge clock needs to settle.');
+  }
+  case 'engrave-fox':case 'engrave-owl':case 'engrave-snail':{
+   const die=imprint(action),stamp=state.stamp;
+   if(!die||options.connected||!options.patterns?.includes(die)||!state.reported||!state.cleared||
+      place!=='forge'||state.fight||!stamp||!Number.isSafeInteger(now)||now<(stamp.collectedAt??stamp.startedAt))
+    return refuse('Bring the bound sketch and your plate to the restored forge.');
+   if(plateDie(stamp)===die&&state.armorFinishes?.riveted==='brass')return refuse('That design is already on the vest.');
+   return accept({stamp:{...stamp,die,collectedAt:stamp.collectedAt??now},
+    armorFinishes:{...state.armorFinishes,riveted:'brass'}},
+    dieNames[die]+' stamped in brass. '+(stamp.collectedAt===null?'Smithing rank 2. ':'')+
+    (state.forge?.phase==='equipped'?'Fitted to your vest.':'Equip your riveted vest in Bag.'));
   }
   case 'collect-stamp':
    if(place!=='forge'||state.fight||!state.stamp||!finishingReady(state.stamp,now))
@@ -605,11 +639,12 @@ export function applyPumpworks(state:PumpworksState,action:PumpworksAction,place
    return refuse('Check your current outing gear.');
   case 'begin':
    if(place!=='arena'||state.cleared||state.fight)return refuse('There is no new encounter here.');
-   return accept({fight:{health:HOPPER_HEALTH}},equippedFieldWeapon(state)?'The hopper spotted you.':'The hopper spotted you. The survey locker has a rod.');
+   return accept({fight:{health:HOPPER_HEALTH,...(state.rematch&&!options.connected?{dry:true as const}:{})}},equippedFieldWeapon(state)?'The hopper spotted you.':'The hopper spotted you. The survey locker has a rod.');
   case 'strike':
   case 'counter': {
    const weapon=equippedFieldWeapon(state);
    if(place!=='arena'||!state.fight||!weapon)return refuse('Get within reach with a weapon equipped.');
+   if(state.overtime&&action!=='counter')return refuse('Overtime · Dodge the rush and splash. Counter after the water falls.');
    const profile=FIELD_WEAPONS[weapon];
    const practiced=state.weaponPractice?.[weapon]??0;
    const marks=practiceGain(practiced,action);
@@ -618,14 +653,32 @@ export function applyPumpworks(state:PumpworksState,action:PumpworksAction,place
    const progress=marks!==practiced?{weaponPractice:{...state.weaponPractice,[weapon]:marks}}:{};
    const damage=action==='counter'?profile.counter+learnedCounter(practiced):profile.damage;
    const remaining=state.fight.health-damage;
+   // Only a newly witnessed solo rematch can earn a stamp. Earlier saves have no contact history.
+   const dry=state.fight.dry&&action==='counter'&&!options.connected;
+   if(remaining<=0&&state.overtime){
+    const shiftAward=dry||state.shiftAward==='silent'?'silent':'bell';
+    if(state.doubleTime){
+     const timeCard=dry||state.timeCard==='spotless'?'spotless':'double';
+     return accept({...progress,fight:null,cleared:true,rematch:false,overtime:undefined,doubleTime:undefined,shiftAward,timeCard},
+      (dry?'Spotless timecard! The water is filing a grievance.':'Double Time complete. Timecard punched twice.')+advance);
+    }
+    return accept({...progress,fight:null,cleared:true,rematch:false,overtime:undefined,shiftAward},
+     (dry?'Silent bell earned. Even the puddle missed you.':'Overtime complete. Night bell earned. The water has filed for damages.')+advance);
+   }
+   if(remaining<=0&&dry&&(weapon==='rod'||weapon==='blade'||weapon==='staff'||weapon==='bow')&&!state.drySocks?.includes(weapon)){
+    return accept({...progress,fight:null,cleared:true,rematch:false,drySocks:[...state.drySocks??[],weapon]},
+     'Dry Socks Society · '+profile.name+' stamp earned. Check your Journal.'+advance);
+   }
    if(remaining<=0)return accept({...progress,fight:null,cleared:true,rematch:false},(state.rematch
     ?'The hopper slipped away. Rematch complete.'
     :'The hopper slipped into the grate. The inspection desk is clear.')+advance);
    const contact=action==='counter'?
     (weapon==='staff'?'The pulse pushes the hopper back.':'Good timing. The hopper was open.'):
     weapon==='staff'?'The pulse clips the hopper.':weapon==='bow'?'The shot clips the hopper.':
-    weapon==='blade'?'The blade clips the hopper.':'The rod clips the hopper.';
-   return accept({...progress,fight:{health:remaining}},contact+advance);
+    weapon==='blade'?'The blade clips the hopper.':weapon==='maul'?'The maul rattles the hopper’s shell.':
+    weapon==='pike'?'The pike catches the hopper.':weapon==='repeater'?'The bolt clips the hopper.':
+    weapon==='stormglass'?'The Stormglass pulse catches the hopper.':'The rod clips the hopper.';
+   return accept({...progress,fight:{health:remaining,...(dry?{dry:true as const}:{})}},contact+advance);
   }
   case 'exchange-padded': {
    if(!options.wear)return refuse('Condition is available in connected practice.');
@@ -659,7 +712,7 @@ export function applyPumpworks(state:PumpworksState,action:PumpworksAction,place
    },state.satchel==='none'?'You wake at the boarding house.':
     'You wake at the boarding house. Your field satchel is on the Pumpworks shelf.'+note,true);
    const contact=action==='guard'?'Braced':action==='splash-hit'?'Caught by the splash':'Hit by the lunge';
-   return accept({...wear,health},contact+' · lost '+damage+' health.'+note);
+   return accept({...wear,health,...(state.fight.dry?{fight:{health:state.fight.health}}:{})},contact+' · lost '+damage+' health.'+note);
   }
   case 'retreat':
    if(place!=='arena'||!state.fight)return refuse('There is no active encounter to leave.');
@@ -668,6 +721,15 @@ export function applyPumpworks(state:PumpworksState,action:PumpworksAction,place
    if(place!=='bench'&&place!=='bed')return refuse('Find the dry bench or your boarding-house bed.');
    if(state.health===maxHealth&&!state.fight)return refuse('Your health is already full.');
    return accept({health:maxHealth,fight:null},'Health restored.');
+  case 'clock-out':
+   if(place!=='bench'||!state.overtime||state.fight)return refuse('Leave the fight and return to the dry bench first.');
+   return accept({cleared:true,rematch:false,overtime:undefined,doubleTime:undefined},'Clocked out. The hopper is on its own time now.');
+  case 'double-time':
+   if(place!=='bench'||!state.reported||!state.cleared||!state.shiftAward)return refuse('Earn a bell on Overtime, then return to the dry bench.');
+   return accept({cleared:false,rematch:true,overtime:true,doubleTime:true,health:maxHealth},'Double Time · Dodge two rushes, then the splash. Counter when the water falls.');
+  case 'overtime':
+   if(place!=='bench'||!state.reported||!state.cleared)return refuse('Finish the inspection and return to the dry bench first.');
+   return accept({cleared:false,rematch:true,overtime:true,health:maxHealth},'Overtime · Sidestep, run out of the splash, then counter.');
   case 'rematch':
    if(place!=='bench'||!state.reported||!state.cleared)return refuse('Finish the inspection and return to the dry bench first.');
    return accept({cleared:false,rematch:true,health:maxHealth},'The hopper is patrolling again. Your inspection seal is still earned.');
@@ -704,11 +766,15 @@ export function readPumpworks(storage:Pick<StorageAccess,'getItem'>):Read{
  }catch{/* A corrupt or inaccessible save remains untouched. */}
  return {ok:false,message:'The Pumpworks save could not be read. It has been kept unchanged.'};
 }
+// Solo awards come only from the record being written, never a caller budget.
+export const soloTrainingPoints=(s:PumpworksState)=>Number(s.reported)+Number(!!s.drySocks?.length)+Number(!!s.shiftAward);
+
 export function savePumpworks(storage:StorageAccess,expected:string|null,action:PumpworksAction,place:PumpworksPlace,now=Date.now()):Result{
  const current=readPumpworks(storage);
  if(!current.ok)return current;
  if(current.raw!==expected)return {ok:false,message:'This outing changed in another tab. Review the refreshed record.'};
- const result=applyPumpworks(current.state,action,place,now);
+ const result=applyPumpworks(current.state,action,place,now,{earnedTraining:soloTrainingPoints(current.state),
+  patterns:imprint(action)?patterns(storage):undefined});
  if(!result.ok)return result;
  const next=JSON.stringify(pumpworksRecordSchema.parse(result.state));
  try{

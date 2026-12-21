@@ -1,3 +1,4 @@
+import {gameMotion} from '../ui/motion-preference.ts';
 import {RECIPIENT_IDS,RECIPIENTS,MOTIFS,MOTIF_NAMES,routeCaption,type RecipientId,type LetterboxMotif,type CommissionAction} from '../game/commission.ts';
 import {WorkshopUI} from './workshop.ts';
 import './commission.css';
@@ -14,7 +15,8 @@ export class CommissionUI{
  }
  private ensureVisible(element:HTMLElement){
   const dialog=this.host.body.closest('dialog');if(!dialog)return;
-  const rect=element.getBoundingClientRect(),head=dialog.querySelector('.dialog-head')?.getBoundingClientRect().bottom??dialog.getBoundingClientRect().top,foot=this.status?.getBoundingClientRect().top??dialog.getBoundingClientRect().bottom;
+  const rect=element.getBoundingClientRect(),head=dialog.querySelector('.dialog-head')?.getBoundingClientRect().bottom??dialog.getBoundingClientRect().top,foot=this.status&&getComputedStyle(this.status).position==='sticky'
+   ?this.status.getBoundingClientRect().top:dialog.getBoundingClientRect().bottom;
   const shift=rect.top<head?rect.top-head-8:rect.bottom>foot?rect.bottom-foot+8:0;
   if(Math.abs(shift)>.5)dialog.scrollTop+=shift;
  }
@@ -31,7 +33,7 @@ export class CommissionUI{
   const focused=document.activeElement,owner=this.owner,generation=this.generation,status=this.status;
   const current=()=>owner===this.host.owner()&&generation===this.generation&&status===this.status&&this.active!==null;
   this.busy=true;if(status)status.textContent='Confirming this change…';this.refresh();this.host.changed();
-  try{const r=await this.workshop.runCommission(a,revision,current);if(!current())return;if(status)status.textContent=r.message;this.host.feedback(r.message);if(r.ok){this.quoteRevision=null;if(a.action==='make'&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){this.revealUntil=performance.now()+600;setTimeout(()=>{if(current())this.refresh();},650);}}}
+  try{const r=await this.workshop.runCommission(a,revision,current);if(!current())return;if(status)status.textContent=r.message;this.host.feedback(r.message);if(r.ok){this.quoteRevision=null;if(a.action==='make'&&!gameMotion().matches){this.revealUntil=performance.now()+600;setTimeout(()=>{if(current())this.refresh();},650);}}}
   finally{this.busy=false;this.refresh();this.host.changed();if(current()&&focused instanceof HTMLButtonElement&&(focused.disabled||focused.hidden||!focused.isConnected||focused.closest('[hidden]')))status?.focus({preventScroll:true});}
  }
 
@@ -52,10 +54,68 @@ export class CommissionUI{
   if(recipient!=='courier')b.hidden=this.workshop.state.commission.acceptedAt===null||this.workshop.state.commission.completedAt!==null;
  }
  showRecipient(recipient:RecipientId){
-  const r=RECIPIENTS[recipient],b=this.begin(r.name+' · addressed post');b.append(this.el('h3','A parcel with an actual address'),this.el('p',r.role+'. Choose a parcel to hand over explicitly. A wrong address returns the same parcel; nothing is spent.'));
-  const progress=this.el('p','','commission-stock');b.append(progress);const actions:HTMLButtonElement[]=[];
-  for(const id of RECIPIENT_IDS){const a:CommissionAction={action:'handover',parcel:id,recipient},button=this.button('Hand '+RECIPIENTS[id].name+'’s parcel to '+r.name,()=>void this.perform(a),'handover-'+id);button.prepend(this.image('parcel-'+RECIPIENTS[id].short,'',44,44));b.append(button);actions.push(button);}
-  b.append(this.nav('Return to Pip · receipts & resume','square','courier'));const retry=this.footer();this.active=()=>{const c=this.workshop.state.commission;progress.textContent=c.paused?'Route paused. Resume the same route with Pip.':`${c.order.length}/3 receipts kept. Parcels use no ordinary or produce bag space.`;actions.forEach((button,i)=>{const id=RECIPIENT_IDS[i];button.disabled=this.blocked({action:'handover',parcel:id,recipient})||c.acceptedAt===null||c.paused||c.order.includes(id)||c.completedAt!==null;button.lastChild!.textContent=c.order.includes(id)?RECIPIENTS[id].name+' · receipt already kept':'Hand '+RECIPIENTS[id].name+'’s parcel to '+r.name;});this.refreshFooter(retry);};this.refresh();
+  const r=RECIPIENTS[recipient],b=this.begin(r.name+' · addressed post');
+  const parcels=this.el('section');
+  const progress=this.el('p','','commission-stock');
+  parcels.append(this.el('h3','A parcel with an actual address'),
+   this.el('p',r.role+'. A wrong address returns the same parcel. Nothing is spent.'),progress);
+  const actions=RECIPIENT_IDS.map(id=>{
+   const a:CommissionAction={action:'handover',parcel:id,recipient};
+   const button=this.button('Hand '+RECIPIENTS[id].name+'’s parcel to '+r.name,()=>void this.perform(a),'handover-'+id);
+   button.prepend(this.image('parcel-'+RECIPIENTS[id].short,'',44,44));
+   parcels.append(button);
+   return button;
+  });
+  const receipt=this.el('section','','post-receipt');
+  const stamp=this.image('receipt-'+r.short,'',80,80);
+  const heading=this.el('div');
+  const count=this.el('strong');
+  heading.append(count,this.el('h3',r.parcel));
+  receipt.append(stamp,heading);
+  const next=this.el('section','','post-onward');
+  const prompt=this.el('h3');
+  const stops=RECIPIENT_IDS.map(id=>this.nav('Find '+RECIPIENTS[id].name,'square',id));
+  next.append(prompt,...stops);
+  const back=this.nav('Return to Pip · receipts & resume','square','courier');
+  b.append(parcels,receipt,next,back);
+  const retry=this.footer(),status=this.status!;
+  let showing=false;
+  this.active=()=>{
+   const c=this.workshop.state.commission;
+   const delivered=c.order.includes(recipient);
+   const full=c.order.length===RECIPIENT_IDS.length;
+   if(delivered!==showing){
+    showing=delivered;
+    if(delivered){
+     receipt.after(status);
+     b.closest('dialog')?.scrollTo(0,0);
+     if(!status.textContent)status.textContent=r.reply+' Receipt kept.';
+     if(!gameMotion().matches)stamp.animate([
+      {transform:'rotate(-16deg) scale(1.16)',opacity:.35},
+      {transform:'rotate(-5deg) scale(.96)',opacity:1},
+      {transform:'rotate(-6deg)'}
+     ],{duration:260,easing:'ease-out'});
+    }else b.append(status);
+   }
+   receipt.hidden=!delivered;
+   parcels.hidden=delivered;
+   next.hidden=!delivered||c.paused||c.completedAt!==null;
+   if(delivered){
+    count.textContent=c.order.length+' of 3 receipts';
+    back.textContent=full&&!c.paused?'Return to Pip for your route card':'Return to Pip · receipts & resume';
+    prompt.textContent=full?'All three delivered. Pip owes you a route card.':'Who gets the next parcel?';
+    stops.forEach((button,i)=>button.hidden=c.order.includes(RECIPIENT_IDS[i]));
+   }else{
+    progress.textContent=c.paused?'Route paused. Resume the same route with Pip.':c.order.length+'/3 receipts kept. Parcels use no ordinary or produce bag space.';
+    actions.forEach((button,i)=>{
+     const id=RECIPIENT_IDS[i];
+     button.disabled=this.blocked({action:'handover',parcel:id,recipient})||c.acceptedAt===null||c.paused||c.order.includes(id)||c.completedAt!==null;
+     button.lastChild!.textContent=c.order.includes(id)?RECIPIENTS[id].name+' · receipt already kept':'Hand '+RECIPIENTS[id].name+'’s parcel to '+r.name;
+    });
+   }
+   this.refreshFooter(retry);
+  };
+  this.refresh();
  }
  showPip(){
   const b=this.begin('Pip’s post'),intro=this.el('div','','commission-lead');intro.append(this.image('pip-work-surface'),this.el('p','The Post Must Go Somewhere. Three addressed parcels, no fee and no deadline. Your workbenches keep working.'));b.append(intro);

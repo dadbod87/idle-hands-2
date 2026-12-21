@@ -1,6 +1,394 @@
-## December 11 · neighborhood consolidation
+## December 21 · Bellwether Quay
 
-PRs #108 and #109 passed on main in order through b3a35780. The integrated December source, fresh-start fixes, traveler, Gear, combat feedback and local solo launcher are together on review/december-neighborhood. Check [IH2-243](handoffs/2026-12-11-neighborhood.md) and the [December plan](DECEMBER_PLAYABILITY.md) before resuming. Use GitHub for final acceptance of this candidate. Earlier queue and checkout instructions below are historical.
+Start with [the December 21 handoff](handoffs/2026-12-21-bellwether-quay.md). IH2-260 on feat/dec21-outings follows the December 16 spring and Company work. The December 11 review queue merged. Preserve the current gates and read the run record before opening or updating any PR.
+
+## December 16 · December 16 verification
+
+Use the newest verified feat/stormhart-footwork tip. Playable 5686697b, later verification 86d64949. Read [the final checks](../evidence/IH2-248/DEC16-PM.md#verification-and-safe-resume--5686697b). Next reproduce a second tap at the western bee after 180–250 ms of camera movement, keep free ground steering, and check save acknowledgment before a reload. Watch an uncoached player before growing the route. No ongoing time authorization past 14:40 Pacific on December 16.
+
+## December 16 · Walk home with Hydraulic
+
+Resume feat/stormhart-footwork from the newest verified tip containing 5686697b. Read [the afternoon record](../evidence/IH2-248/DEC16-PM.md), STORY_AND_RESTORATION and the latest handoff. The solo spring arc now has a playable ending and a personal song afterward. Shared Atlas movement gets a guarded recovery. Keep IH2-248 open for uncoached and physical checks. Next, let a restored service visibly change an existing route home. Play both branches with a returning save before extending terrain. Keep the town, saves, fast controls, narration and remembered sound choices intact. No merge, deployment or portfolio work.
+
+## December 16 · The second cup
+
+Resume feat/stormhart-footwork at a203299d or newer. See [afternoon evidence](../evidence/IH2-248/DEC16-PM.md). Read STORY_AND_RESTORATION before extending the campaign. Test a free detour and a later return. The two messengers are alternatives. Keep the whole site optional. Preserve the Atlas ending and local profiles. IH2-248 stays open.
+
+## December 16 · A spring in the meadow
+
+Resume feat/stormhart-footwork at c38704d6 or newer. Read [afternoon evidence](../evidence/IH2-248/DEC16-PM.md) and [story direction](STORY_AND_RESTORATION.md). Try Journal → Story after a detour. Preserve the option to walk away, the player’s chosen stall and the shared Atlas ending. IH2-248 stays open. No merge or release.
+
+## December 16 · After the detour
+
+Resume feat/stormhart-footwork at 0a2295c7 or newer. Check [afternoon evidence](../evidence/IH2-248/DEC16-PM.md). Read [Story and restoration](STORY_AND_RESTORATION.md) before scoping the next playable outcome. Preserve the shared ferry ending. Keep free travel, an optional story throughline, life after the ending and phased recovery of liberated towns as permanent requirements.
+
+## December 16 · Afternoon checkpoint
+
+Continue feat/stormhart-footwork from 02e1300a or newer. Read [the afternoon evidence](../evidence/IH2-248/DEC16-PM.md) and inspect pending work and test processes. Follow the bee without opening a guide, then try the field bow on a first shift. Next connect the wild wax to Nell’s loom and give the player a useful equipment choice. Keep shared arrivals and the frozen regression separate from solo evidence.
+
+## December 16 · West of the fox
+
+Continue feat/stormhart-footwork from 705af696 or newer. Inspect git and local processes, then read the [noon handoff](../evidence/IH2-248/DEC16.md#noon-handoff) and [playable routes](../evidence/IH2-248/DEC16.md#the-western-approach) before any reruns. Keep the prior game folder and saves. No deployment, merge or portfolio changes. Confirm the new session’s authorized period.
+
+Before expanding maps, reproduce [uneven shared startup](../evidence/IH2-248/DEC16.md#arrival-and-ten-local-seats). Log the first usable letter and successful dismissal alongside the visible canvas. The last three local contexts sometimes stalled together. Test staggered and separate-device joins before changing rendering.
+
+For IH2-248, first observe the west approach from the gate without showing the guide. Can the player find the hive from the road, bait a charge, counter, roll the comb and use the moths to reach fruit? If they miss the wall, improve the scout’s silhouette and flight line from the approach. Preserve direct manual steering. Also check the archive pressure dial with text and sound off. Do not expand the maps yet.
+
+## December 16 · Light the wick
+
+Continue feat/stormhart-footwork from 4dd791eb or newer. Check running work, remote, status and [evidence](../evidence/IH2-248/DEC16.md#trial-by-honey). Verify discovery of the west wall with no prompts, and test the walk back after lighting. Keep the prior offline builds and saves separate. Check the final browser shard and shared gesture rerun before claiming regression coverage.
+
+## December 16 · Return to Riverwalk
+
+Keep feat/stormhart-footwork b10c367a or newer, inspect local and remote and leave active suites intact. See [the fresh route and follow-through](../evidence/IH2-248/DEC16.md#first-half-hour). From a completed hearing, try a tap beside a placed planter. Leave the workshop and tap the tackle tin. Return to the ready float and check the Museum. In the field try the side-on practice swing and aim for an exposed fin. IH2-248 awaits uncoached review. Preserve older saves and extracted kits. No merge, portfolio or deployment.
+
+## December 16 · Follow the fruit
+
+Keep a9a18342 or newer on feat/stormhart-footwork. Check local changes, running tests and remote first. [December 16 evidence](../evidence/IH2-248/DEC16.md#picnic) separates the builds. From the normal solo clearing, forage on both banks and cook a batch at the bench. Return with jam. Try either basket as the bear winds up a charge, then move in behind him. Compare keeping lunch to heal. Confirm the choice reads with no coaching. Keep IH2-248 open for human play. No portfolio, deployment or merge.
+
+## December 16 · Try an unmarked bout
+
+Resume feat/stormhart-footwork at aaa4ed42 or newer. Read [the current evidence](../evidence/IH2-248/DEC16.md#reading-the-bear) and inspect live checkouts, active tests and origin before changing anything. First try the direct double tap and the red tails. Open Town field guide → Dodging and countering → Briar Hollow · Chalk guides. Test both settings and preserve the accessible default. Ask a new player to try a first appeal without instructions. Keep IH2-248 open pending human review. No portfolio, merge or deployment.
+
+## December 16 · From brambles to the Bailiff
+
+Resume feat/stormhart-footwork at 3dfbd12d **or newer**. Inspect local changes, remote tip and incomplete runs first. [Evidence](../evidence/IH2-248/DEC16.md) separates seeded profiles, offline trips, synthetic controllers and shared encounters. Keep IH2-248 open for unaided play.
+
+Try following the verge with no menus, cooking in the workshop, then using the jam after taking two hits. Circle the hedge with a fitted travel lens. Test a missed reversal on Double entry as well as a win. Preserve the hearing and no-lens routes. Next, check whether the world itself helps someone notice the fruit before a Journal route does. Keep previous ZIPs and use isolated profiles for migrations. No merge, deployment, portfolio or public release.
+
+## December 16 · Bring the work home
+
+Read the [morning evidence](../evidence/IH2-248/DEC16.md) first. Preserve 279ab06d and c14a8255 or newer. Follow a receipt to the goggles on the trail, break both seams with sound and take the single Rootglass entitlement to Nell. Test how readily someone can read the sparkle while planning a second approach. Also return to Jun wearing an engraved vest. Keep IH2-248 open for an uncoached session. The completed baseline browser sweep is on 01c7f132.
+
+## December 16 · Sketch to brass
+
+The latest solo path leads from a Briar bout to the woodland press. Bind the guide, observe an animal, then align its die at the restored Dry-side forge on a brass order. The mark follows the vest through Bag, the portrait and walking. Keep the idle and unengraved routes, never spend the original print or give extra ranks for changing a design. Preserve old builds and profiles separately. Compare the short landscape bench and inspect the latest [evidence](../evidence/IH2-248/DEC16.md).
+
+## December 16 · Water power
+
+Stay on feat/stormhart-footwork, IH2-248. Check local and remote tips and active runs first. [December 16 evidence](../evidence/IH2-248/DEC16.md) supersedes the Pumpworks to-do below. Walk in diagonally, attack the pale fan without Step, follow the flywheel to the desk and collect the seal. Walk from the desk to the forge in solo play. Match three rivets for the vest or keep the idle timer. The scripted fresh trip passed on 0948e10f. Try walking into a Moonpool claw and parrying once per run (742fe226). The square now shows personal stock as it refills. In the first Briar bout close on the bear, hit the green shoulder clasps and chase him down. Bind a copy at the press (0844814a), follow the leaves or animal tracks, and tap the moving animal (85bd09fe). Check the approach call as you walk. The original print is still yours. Next improve the visible reward for continued practice. Preserve idle orders, equipment and the previous offline package. Uncoached readability and physical controls still need players.
+
+## December 15 evening · A sunset for the stand
+
+[Verified private build and timings](../evidence/IH2-248/DEC15-PM.md#verified-evening-package) · cae8d6cd. A clean build matched the extracted ZIP. All 1,395 local tests passed. The full 600/602 browser result belongs to an earlier revision. Both misses passed on this build. The first workshop exit still takes about 200 ms. Record a hardware baseline before expanding the route. Preserve the existing art catalogs. Review the isolated regeneration findings in DEC15-PM.md before using the legacy writer.
+
+Resume IH2-248 on feat/stormhart-footwork from game cae8d6cd or newer. Inspect the remote, local work and pending checks first. Keep previous offline builds and player data. The December 15 work window ends at 20:00 Pacific. No merge, deployment, release or portfolio change.
+
+**Play the return trip.** Fit the pearl lens at the bench. Follow the walk to the bridge and go west on foot. Let the boat answer, preview the print and choose whether to hang it. The return walk now stops beside the picture. See the [route and regression record](../evidence/IH2-248/DEC15-PM.md#the-captain-sends-a-sunset).
+
+**Next playable task.** Give the Pumpworks chase the same readable escape as Briar Hollow. Watch a first-time player with feedback covered and audio muted before changing timing. Identify one missed cue. Have the creature and the ground show the dangerous side, the safe step and the recovery window. Retry from defeat, check independent co-op targets and rejoin, then compare the second attempt. Keep the hearing available. Real phone, controller, sustained performance and human readability remain open.
+
+## December 15 · Through the roses
+
+Continue IH2-248 on feat/stormhart-footwork at a85dbbb1 or newer. Check the worktree, remote and active tests first. Preserve older narrated builds, receipts and saves. No merge, deployment or portfolio work. See [gate, combat and town checks](../evidence/IH2-248/DEC15-PM.md#the-short-claw-the-signed-leaf-and-the-rose-gate).
+
+Walk toward the arch. Three hanging tokens match three ripe beds. Confirm a single harvest, then compare on return. Confirmed mixed requests open a flower each in the square. Six bring a bee. Shared contributions stay separate from personal beds. At Moonpool watch the short claw close and test pause between attacks. Watch the signed paper land beside the press in Briar Hollow. Carry it home. Continue testing the journey under load and on physical devices.
+
+## December 15 · Three cuts and a public marker
+
+Continue IH2-248 on feat/stormhart-footwork from b192f65d or newer. Preserve newer local and remote work and inspect running checks. See the [evening evidence](../evidence/IH2-248/DEC15-PM.md#dusk-at-the-allotment) for the route, confirmed sounds, measured performance and outstanding checks. Keep saves and earlier narrated builds intact. No merge, deployment or portfolio work.
+
+At the allotment attendant accept the survey, follow all three red ribbons and return. Preview the finished marker, explicitly display it and walk past it. Recheck on reload. Keep all four designs personal until selection. Resume with an actual walk to danger and back, and check that an earned reward changes the next outing. Keep longer mobile and multiplayer testing open.
+
+## December 15 · The paw seal and Nella’s yard
+
+Resume IH2-248 from 1dc4fe07 or newer on feat/stormhart-footwork. Verify the local and remote tips and inspect the running tests before launching another. Preserve the narrated offline builds and test saves on copies. The latest [walkthrough and checks](../evidence/IH2-248/DEC15-PM.md#return-visits-and-the-wrapping-paper) separate performance, visual and multiplayer evidence by revision.
+
+Walk from the orchard cart to Nell after packing a snack. Learn the shuttle and fit Windfall in time to see the sealed snack again. At Briar Hollow watch the marks beside the paws after striking. Check Nella’s board west of the allotment, including the view from behind it. Keep the solo shortcut separate from shared inventory. Follow up cold paint, the remaining field art and the fresh regression results. No consolidation, release or portfolio work.
+
+## December 15 · East of the market
+
+Continue IH2-248 on feat/stormhart-footwork from 7aaede8c or newer. Compare the local and GitHub tips, preserve existing saves and check active runs first. Read [the dated evidence](../evidence/IH2-248/DEC15-PM.md). Keep the previous offline kit and use disposable profiles for upgrades.
+
+Walk south from Nell’s shop. Pick two different branches and follow the winding path to the striped cart. The crowns remember your harvest. Check the cart again after another outing. At Moonpool dodge the stamp and turn as the claw lands. A gold rim invites a return, but the clerk checks your feet. The original hearing is still available.
+
+Keep the scope on walking, combat and practiced crafts. Continue profiling workshop and ford returns before enlarging the world. Check the route with new players, a physical phone and a real controller. Keep shared authority separate from solo prizes. No merge recommendation or deployment.
+
+## December 15 · Take the objection home
+
+Resume IH2-248 on feat/stormhart-footwork at 9d25ef53 or newer. Preserve local and remote work, check running tests before restarting and read the [trip and regression record](../evidence/IH2-248/DEC15-PM.md). The afternoon solo checkpoint is e67869ee. It includes the feathered ferry captions and uses existing save keys.
+
+Walk into Nell’s market with Rootglass. Weave Buried light in eight moves. Wear the sash, look up on the way out and challenge the Counterclerk on foot. After Double entry inspect the star, preview the new rug and walk it home. Check the boat picture, rug and garden after reloading. Keep the hearing available. Solo rewards still need separate shared authority. Never grant them to a shared character from browser storage.
+
+Next inspect the orchard signs on the market approach, stress the ford with mixed controls, and test arrival and the first half hour with newcomers. Keep the map footprint steady. A successful automated trip does not complete the multiplayer, physical phone, real controller or player review gates.
+
+## December 15 · Find scrap, follow the gulls
+
+Continue IH2-248 on feat/stormhart-footwork from cf41a8f7 or later, preserving both local and remote progress. Check running browser and offline sessions first. See the [build-specific results](../evidence/IH2-248/DEC15-PM.md). The full rerun targets 1fbfb1cf and predates the new square, market and gate.
+
+From the narrated opening try Find scrap on foot. Look for Pip’s response to the lens and the bear carving on the way out. Return with an earned garland, signal the mail boat and inspect the picture back home. Take Rootglass to Nell’s loom under the market roof. Check the worn sash and workshop rug after reload. Keep the hearing available and the streets clear on short phones. No portfolio changes, deployment or consolidation.
+
+## December 15 afternoon · Lampwright and the return post
+
+Start on feat/stormhart-footwork at 10b6c2e5 or newer. Preserve newer local and remote work. Read the [playable route, measurements and regression notes](../evidence/IH2-248/DEC15-PM.md) and inspect running checks first. IH2-248 stays active. Older checkpoints below are historical.
+
+Try a fresh solo trip from the narrated opening to Pip’s parcel and Moonpool. Bring the pearl home, grind a matching belt lens at the bench and follow the moths to Briar Hollow. Display the woodland leaf. On the west bank pause at the post boat, then preview Second-class passage in Journal → Workshop prints. Inspect the mounted picture for Return postage. The guide now offers standard controller walking and field combat. Keep real hardware, uncoached play, hosted checks and full candidate verification separate from local browser results. No launch or merge authorization.
+
+## December 15 afternoon · From the pearl to the bear
+
+Resume IH2-248 on feat/stormhart-footwork at 7f6a399c or later. Preserve newer work and saves. Inspect active tests before launching another runner. Check the [afternoon evidence](../evidence/IH2-248/DEC15-PM.md) and [integration plan](DEC15_INTEGRATION.md). Keep the morning archive intact.
+
+In solo play earn the pearl, carry it home and fit the lamp. Follow the pink moths from the ford to Briar Hollow. Watch the traveler during a missed dodge and the Bailiff's feet on a successful one. Bring the woodland print home. Check both rewards after reload. Refit Honey to change the next outing. Keep the original hearing available. Continue measuring first paint, repeated workshop visits and ford reversals before expanding the map. The branch remains under development. Athena owns the portfolio.
+
+## December 15 · Returning to Ledgerwick
+
+Follow the [permanent world direction](CONTINUOUS_WORLD.md) for crafting, exploration, combat, walk-in buildings, streaming and performance. Start with the Market Shelter and an isolated wilderness boundary. Keep existing maps and saves intact.
+
+Resume IH2-248 on feat/stormhart-footwork at 0304fcf3 or newer. Read the [integration and consolidation plan](DEC15_INTEGRATION.md) before selecting work. Preserve saves and local work. Inspect active test workers and their logs before launching another suite.
+
+## December 15 · Briar Hollow and the return journey
+
+Resume from [0304fcf3](../evidence/IH2-248/DEC15.md) or newer on feat/stormhart-footwork. IH2-248 stays open. Check the safe posts, follow the dodge footprints and step back into reach. Carry the print home. Solo and shared sparring passed separate source browser runs. The portable archive is solo only. A frozen server run passed 1,350 checks and restart. The older solo save kept its planter, one harvest and both mutes. The local review gallery now has 12 game recordings with audio and 20 stills.
+
+Before extending the world, address square recreation and first paint. Inspect town sign text and path drawing first. Reproduce the location card covering Marlow at 667 × 375 and the boarding house sign at 1280 × 800. Retest workshop returns, the Market Shelter and Inkwood on real phones. Keep the complete browser suite, save migration, ten-player checks and human combat review open. Start another session only under new authorization.
+
+## Earlier checks · Ada and the workshop
+
+Gameplay checkpoint [dea20fe0](../evidence/IH2-248/DEC15.md) includes Ada’s flower routes. In solo play harvest a marigold, speak to Ada and follow the portrait into the workshop. In the practice town try both sides of the First Pressing unlock. The flower must survive preview and travel. Check uncoached discovery when several crops compete for attention. Prioritize square creation and paint cost on the return from a workshop before extending the town. Forty offline crossings passed, with a worst observed frame of 63.3 ms. Keep the full candidate gates open.
+
+Local verification at dea20fe0 passed 1,350 disposable database checks and restart, 67 distinct focused browser cases and the older solo planter, timed harvest and mute upgrade. Eight approach and retreat cycles released and rebuilt the two Inkwood images. The observed change in browser backing storage was about 8.27 MiB each way after forced garbage collection. Next profile the return to the square with normal collection on a real phone. Check controller reversal and actual battery use separately. No full candidate browser or hosted gate is claimed.
+
+Replay Ada’s allotment visit at 5d6bc273. Meet her before sowing, return with a ripe crop, harvest it and speak to her again. Check that she recognizes the new Gardening title. Follow her café route without spending the radish. Compare the letterbox and café choices with an uncoached player. Keep routes optional. Check the marker errand alongside a full basket.
+
+At Founders’ pond, enter the picnic pavilion north of Water lookout. Pause on each lit board. Wrong notes are free. Walk back out, reverse and check the opening on touch. In solo play complete Pond Watch, display The pond is in session in the workshop and inspect the print for an encore. The practice town uses the same floor geometry. The saved visit is solo only.
+
+At b7d470b6 two practice town residents can play harmony. Stand together inside. Watch the other player’s blue notes while walking your own gold sequence. Recheck visitor mutes, simultaneous reversals and long connections. Only solo saves keep the encore. At 5d6bc273 all 1,349 local database suite checks and the restart tests passed. All 26 focused browser cases passed across separate solo and disposable shared runs. The earlier 53ba873b browser run ended at 535 of 540 passing. All five failures passed focused checks after changes. Require a fresh complete candidate run before consolidation. Check live workers before starting another run.
+
+Once you have mica, descend at Echo Cleft and follow the lantern dace along Moonpool’s south shore. Pause on each gold spark, then open Journal and walk to the work bench. Fit Sunscale, reload and check the fish on the floor. Compare another cut. This solo route leaves bag materials intact. On the first planter, check that Open bag replaces Collect under your finger before the brass mark announcement.
+
+At Moon mica in solo play, earn the Tide pin in Bank run. Choose Double entry. Follow white arrows inward before the lock if you are near an edge and still need a double. Bait the clerk near the middle, dodge toward the open bank and step back onto gold. It remembers your last escape when the other side is reachable. Return three stamps including a double. Star enamel gives the worn pin another quarter second on the final return. Store it and visit Nell. Try Floor of appeals under Workshop rugs, fit it and reload. Check that the original rug can still be restored.
+
+Walk toward the bridge, back away, then return. In Inkwood, skirt the left lamp to hear the shallows and leave ripples. Walk onto the boards for the change underfoot. Look for the glow and leaves on the current. Reduced motion keeps a still painting. The workshop garden and Inkwood paintings now release after time away. Profile early crossings and return-to-town frame stalls before scaling this up.
+
+In solo play, sign Pip’s receipt, find Rootglass at the Inspection stump and bring planter experience to Nell. Use the new walking route from the dig to Nell. Resume on the trail to check the hint against your weave and worn gear. Finish Buried light in eight moves. Fit the rug at home and wear the sash into Moonpool. Stand still through one claw, then dodge and return three stamps. Compare both rewards in Bag → Gear. Earlier weavers already own their matching sash. The fine weave guards one heart per run, never a free counter. Keep shared rewards separate until server validation and reconnect tests exist.
+
+Listen as the brook grows louder on the approach to Pip’s bridge, carries across both banks and recedes on the trail. Its level follows the Rain and running water slider. Outdoor rain remains optional. Test on real phones before tuning the mix further.
+
+Hold north on the centre boards of Pip’s unlocked solo bridge, then south between the lamps to return. The road bends to meet the bridge. Listen for the change underfoot. Tap and explicit entry remain available. The shared town retains confirmed travel. This still swaps scenes. The isolated wilderness prototype is separate. Under regular local conditions the background painter shortened median entry from 99 to 25 ms across 16 trials. Frame spikes and worse approach timing under contention need investigation. See IH2-248 ROUTES.md for both sets and device limits.
+
+At 55b7f116 all 1,325 isolated server checks and database restart passed after preserving the earlier bridge originals. Road and shoreline changes have separate focused checks. Inspect the running 53ba873b browser suite before launching another. Keep the merge gate open. Next verify phone steering, gamepad travel, rapid backtracking and memory pressure, then connect an actual regional craft to another visible field upgrade.
+
+Try the signed Inkwood receipt in your solo allotment. The wren visits an inspected crop and points out a ready harvest. Each new Gardening rank adds a flower cluster. The Tide pin can now be compared, worn and stored under Bag → Gear. The enlarged River Reed Runner passed isolated shared testing on cdb5d274. The older f753306f browser group one finished 217/219. Both failures passed separate focused checks after changes to the controls and night scene coverage test.
+
+Walk east through the sheltered pine clearing toward the woodland work desk. Listen for turf, fallen needles and the dirt track. Tap the desk sign, borrow a brace, check the pack, then take the bend. Compare with a free exchange, a reload and the detour. A secured main route changes the branch or rope line. The local resident wears the loan. Equipment on other players still needs separate verification. This walk is in the existing square. Keep the large streaming trial isolated. Tap the west arrow, seat the pin, reload and bind the post. Close the panel to reveal the return walk, then sign off separately. Finish both wind and soft-bank conditions. Inspect Mosswalk Boots in Gear, equip and verify the paper doll and resident. The boots remain cosmetic in shared play. In solo Moonpool Bank run the tacks on the closing ring give 0.25 s more to dodge per claw. Compare against packed boots and the separate Tide pin bonus. Solo remembers a wear choice separately from the outing journal. For the next equipment pass, compare meaningful field stats, sources and visible combat upgrades. Keep the creature, exploration and profession loop connected.
+
+Approach the workshop and boarding house, back away and return. Both now warm interior artwork, open the door and spill light onto the step. Seven focused browser checks passed including a held load and retry. A local offline capture includes both doors with game sound. The workshop prepares the mill garden during the approach. An earlier cold entry sample fell from 102 to 59 ms. Six fresh local entries on 47b351c2 measured 110.6 ms median under background load. Reserving space for the field action reduced the local offline median from 106.3 to 53.2 ms in paired batches of six. Check approach spikes separately. be5f5238 keeps both doors open at rest and cancels obsolete artwork during a retry. Hold the bench preview through entry and verify the workshop still opens. In Moonpool, 4eea4fa9 marks walkable escapes from the claw. Step clear, then return for the counter. Try the diagonal escape near the water. Watch the brass owl beside the door while a saved order completes, then collect at the bench. Earlier browser group two finished 123/125. Both Briar sound isolation and the linked trail journey passed focused retests. 6a8004d0 adds the last step and camera movement after arrival without delaying input. Test the workshop before gathering. Walk to the missing bin, finish the planter and place it from Bag. 0d95a55a and 8f1e2e69 add the tray, saved brass mark and guidance. Inspect cold frame spikes before expanding the doorway approach. Check shared play separately.
+
+In solo Moonpool, gather mica and release Stamp, then inspect Moon mica. Try Bank run with ordinary movement. Dodge sideways and return to gold three times. For a close shave, first cross the rim in the final 0.4 seconds. Watch the seal return and stagger the clerk. The Registry now recovers one corrected square walk. Both housing widths passed focused retests. In shared play, walk from Stores to Valve gallery. Check the blue route disappears at engagement. A suspended walk now offers Resume after a fresh snapshot. Steering dismisses it. Verify real radio interruption on hardware. The wearable Tide pin extends later counter windows. The hearing and Night court are still separate choices. At the Market Shelter, try the floorboards and opt-in rain through repeated crossings. Offline Chrome passed a 667 × 375 touch win. Follow up with a hardware controller and phone. Use `node tools/wilderness/check.mjs --slow --tight` to test the isolated orchard crossing with a failed request and a four-surface budget. Check cold return after eviction, loaded views and frame gaps on hardware. Never apply its test data to a save.
+
+Read [sound and buildings](DEC15_SOUND_AND_BUILDINGS.md). Athena’s 23fa30fc is included via dba69e2a. Review the remaining browser results before consolidation. Try the solo Journal’s rumbling stump after signing the receipt. The hearing now shows your resident dodging. Nell teaches three solo weaving patterns inside the Market Shelter. Visit through Journal → Workshop rugs. The final pattern uses the Toll Mole discovery. Fine rugs show gold corners. Review the fresh regression results before consolidation. Continue the isolated tools/wilderness route and verify multiplayer sight lines. Capture actual music and effects. Athena refreshed the public portfolio. Keep new review material local.
+
+## December 14 · The bestiary and the hearing
+
+Resume IH2-248 on feat/stormhart-footwork at ce768c7d or later. Keep the current saves. In solo play use the Journal to carry Pip’s parcel, sign for the nest and unlock the bestiary. Open the receipt map to reach Echo Cleft. Find the letter and the mica to call the Counterclerk. Tap the painted stones or press 1 to 3. Use the pearl at the workshop or play Night court to win Stamp’s deputy cap. The separate shared arrival and later voiced letters now use the same recording-clock fades. See tools/OFFLINE.txt for a first route.
+
+The frozen 32601f33 browser run finished with 492 of 493 passing. The corrected home check passed in isolation and all 164 cases in group three passed at 469495a9. At 997751ee all 1,270 isolated game and database checks passed, including restart coverage. Five focused encounter cases passed at 5f613141. Later chapter and packaged tests are recorded in the IH2-248 evidence. No exact-head full browser claim.
+
+## December 14 · Tea in company and the mill garden
+
+Resume IH2-248 on feat/stormhart-footwork at be3e3ff8 or later. Visit the workshop in solo play for the river, bridge and mill garden. Take Pip’s parcel across the bridge, return the signed docket and open the trail map from the receipt. Back to signed receipt restores the clue. G in shared play opens six gestures. Raise tea, Shrug and Point left work with a neighbor. The picker counts down the server rest period. Shared play requires the local town server.
+
+The frozen 32601f33 browser groups one and two passed. Group three encountered a missing visual during home reload. ac0121a3 passed the focused purchase and return in a fresh town. Inspect the remaining run and the dbb14729 server log before repeating. No claim of a full pass at this revision. Human discovery, equipment overlap and device testing remain open.
+
+## December 14 · Night court and the trail map
+
+Resume IH2-248 at 4b9d26c9 or later on feat/stormhart-footwork. Solo Journal → Inkwood · Trail map opens after Pip signs the receipt. Choose a marker, then walk. With a sketch in progress the lookout leads to the tracks. The hearing link goes to Echo Cleft outside the cave and Moon mica inside it. The crab appears after both discoveries. Win a pearl, then try Night court for a removable deputy cap.
+
+The b6bd2be3 solo build passed 1,267 isolated checks, a PostgreSQL restart, ten browser cases and five packaged checks. It predates the map. The separate complete browser run uses 32601f33 and passed groups one and two. Inspect group three before repeating. Keep hardware, human onboarding and listening review open. Preserve local saves and the separate server economy.
+
+## December 14 · Moonpool and the woodland edge
+
+Resume IH2-248 at 2c091222 or later on feat/stormhart-footwork. Solo play has a new optional mirror duel. Meet Stamp and gather moon mica in either order, then inspect Moon mica or the Dead letter office and challenge the Counterclerk. Pick a resting stone when moonlight lands under a claw. Leaping two stones spends the leap. An adjacent safe rest restores it. Reflect four beams within nine tides and take the pearl design to the work bench. The original finish stays fitted until you choose another.
+
+The 32601f33 browser run predates tea deliveries, the forest and the duel. Inspect its three group logs before restarting anything. The second group began after all 214 cases in the first passed. Keep human and physical device checks open. Preserve the local saves and the separate server economy. No hosted release.
+
+## December 14 · Tiny tea round
+
+Resume IH2-248 on feat/stormhart-footwork at 25bffed4 or later. In solo play, meet Stamp at the dead letter office in Moonpool. Open Journal → Café rumor · A table for three or visit the Almost Open Café. Choose a drink, follow the map from a trail landmark and lift the hidden tin. Read the order to identify the customer. A wrong stop adds a hint. Each delivery earns one mailbag for Stamp. Select it to change the portrait and the flying sprite. Returning to the envelope is free. Stamp can scout ahead or stay at the office.
+
+The extracted solo game at f2de9489 includes the tea round. 25bffed4 adds a second browser case. The full browser run at 32601f33 predates this work and uses an isolated clone. See the IH2-248 evidence before repeating checks. Shared inventory, story, clocks and plot ownership are unchanged.
+
+## December 14 · Inkwood clock
+
+Resume IH2-248 at 32601f33 or later on feat/stormhart-footwork. In solo play, earn the signed parcel receipt and make at least one field sketch from the birdwatching sign. Open Journal and walk to the bench for the Inkwood clock. Choose an animal from your sketchbook and change the two gears until they give twelve turns. The clock sits beside the pine rack. Making 2 or a full sketchbook unlocks the jade trim. No materials, XP or sketch pages are spent.
+
+Use 876407c0 or later for offline play. The earlier bcd34edc file build failed during workshop startup. The browser run at 269b7986 passed 484 out of 489 across three groups. Reload polling for the shared workshop timekeeper changed in 5db33b4b. The four other failures saw missing visual snapshots in the workroom and three clothing or equipment scenes. 32601f33 waits for those snapshots. A separate frozen run at 32601f33 is in progress. Check existing logs before repeating. No hosted run, merge or deployment.
+
+## December 14 · Shared combat
+
+Resume IH2-248 at 7a11ad5d or later on feat/stormhart-footwork. In Stormhart, make the dodge first. During the final half second of the reposition, pick the next move. Tap again to cancel or pick another to replace it. After the beat changes, confirm the player is clear before sending the action. On the lower floor the Collector can lead a sideways run. Its teal chevrons indicate walkable escapes from the locked warning. Watch the dial, raised gauntlets and alternating feet. Reduced motion shows the fully wound pose.
+
+50513342 passed 1,244 isolated checks with a database restart. The 269b7986 second browser group passed all 125. Inspect group three before repeating. See the evidence for the separate touch rehearsals.
+
+## December 14 · Inkwood wildlife and the garden catalog
+
+Resume IH2-248 at cb33f855 or later on feat/stormhart-footwork. After Pip hands over the signed receipt, open Journal → Inkwood sketchbook. Visit the birdwatching sign to start a trail. Day, night and drizzle favor different subjects. A missed approach or a reload keeps the sighting. Return to the sign between sketches. All three are optional and local.
+
+In the shared practice town open Housing registry → Arrange your yard → Fence. House, Garden and Gate preview all eight designs. The first uses your actual exterior, the second hides it to show the orchard and corners, and the third shows the hardware. Yard items are omitted in the preview. Pinning still requires the corresponding furnishing.
+
+4fb79eac passed 1,241 isolated checks and a database restart. At 269b7986 the first browser group passed 213 of 214. The clock test read the scene before it was ready. It reproduced alone and passed four focused runs with the guard in 5db33b4b. Inspect the other two groups and cb33f855 server logs before repeating. No hosted run, deployment or merge.
+
+## December 14 · Moon mica and the portrait studio
+
+Resume IH2-248 at 4fb79eac or later on feat/stormhart-footwork. In solo Moonpool turn the west mirror east and the east mirror west. Inspect the seam on the north wall, then follow the Journal to the work bench. Try the reusable lamp, refit it and put it away. Gathering 2 unlocks violet opal and Making 2 unlocks brass vines. The other light route still opens the post office. Stamp now flies above the hat when turning.
+
+Try Edit your resident → Face, hair & expression. A silver knot, bushy eyebrows and auburn forked beard fit in the same preview. Turn, save, reload and try the ranger in the wardrobe. The hand prop yields to occupied hands. Older portraits keep their original eight fields until edited.
+
+ba8dba53 passed 1,239 server checks with a database restart. Check the separate 269b7986 browser logs and the 4fb79eac server run before restarting anything. The next wilderness opportunity is a readable, optional incident on an existing trail. Keep the way home open and preserve all saves.
+
+## December 14 · The dead letter office
+
+Resume IH2-248 at a057a37c or later on feat/stormhart-footwork. Follow Pip’s parcel through the signed receipt, ring the Echo Cleft bells and choose Descend to Moonpool. The post map is left of the stairs. Guide light across the water, then north. Invite Stamp at the office and return to Inkwood. Use Journal to let the moth rest. The optional court summons and workshop plate are still available. Inspect a displayed workshop print for the four frame choices.
+
+Moonpool is solo. The earlier 269b7986 server checks passed 1,231 with a PostgreSQL restart. The separate browser run for that revision is in progress. Inspect its three logs and the later 19215b6b server results before repeating. The cave checks and accessibility limits are recorded under IH2-248. Preserve saves. No deployment.
+
+## December 14 · Solo court summons
+
+Resume IH2-248 on feat/stormhart-footwork at 6a8694fc or later. Start at Pip’s bridge parcel, inspect the Briar Hollow sign in Inkwood or follow the summons after the Echo Cleft plate. Choose to enter. Step past the posts, sidestep the charge and counter twice. Visit the woodland press for Officially Outdoors. Journal can find the press after a reload. A win never replaces a displayed print. The solo game records local marks. Shared sparring stays on the server.
+
+The latest touch checks passed, including a second visit without combat. The full ddedb106 browser run is older and still in progress. Check logs before rerunning. The cave remains a panel. Next try combining exploration, materials and earned crafting choices. Preserve saves and keep hosted work on hold.
+
+## December 14 · Gestures and the workshop
+
+Resume IH2-248 on feat/stormhart-footwork at 81b7823c or later. Use G in a shared square, Mossbank or Hidden Valley, with another player present, to try the gesture picker. Check the stocked pine rack, brass frame and woven threshold in the workshop. See INKWOOD_ADVENTURE.md and docs/evidence/IH2-248/README.md for the verified paths and remaining work. The standard gamepad test is simulated. The portable build covers solo play. Shared gestures require the local town.
+
+At c2114274 the disposable server checks passed 1,225 tests and the PostgreSQL restart. At 81b7823c the portable package passed both viewport checks and all three opening cases. Seven focused rack, parcel and print cases passed. In the separate frozen ddedb106 suite the first groups finished 208/213 and 118/125. All twelve failures now have focused passes on newer revisions. Group three continues. Inspect the existing logs before any rerun. Hold off on merges and deployment.
+
+## December 14 afternoon · Echo Cleft
+
+Resume IH2-248 from 97f75664 or later. The optional solo Inkwood receipt now leads to a three-bell puzzle, nocturnal bat courier, engraved plate and a printable workshop keepsake. See INKWOOD_ADVENTURE.md and docs/evidence/IH2-248/README.md. The entrance opens a panel. A playable cave, connected combat and shared visitor proof are still open. Inspect the frozen ddedb106 logs before starting another run. First group 208/213 with focused fixes, second group running. Do not overwrite saves or republish builds.
+
+## December 14 · Portraits and counter timing
+
+Continue at 4525ee26 or later on feat/stormhart-footwork. The solo resident editor has an optional Face, hair & expression section. Test both unchanged and customized profiles. The Pumpworks brackets share the counter clock. Check the [new test notes](../evidence/IH2-248/README.md) and [Mac handoff](handoffs/2026-12-14-mac.md) before starting anything else.
+
+## December 14 · A letter for a tree
+
+Resume IH2-248 on feat/stormhart-footwork at ddedb106 or later. The standing wave and the first solo mail route through Inkwood are playable. Read [the Mac handoff](handoffs/2026-12-14-mac.md) and [evidence](../evidence/IH2-248/README.md) before starting tests. Protect the original shared bridge and the separate local mail pass.
+
+## December 14 · Ledgerwick and the next journey
+
+Continue from 8368da3d or later on feat/stormhart-footwork. Read [the adventure roadmap](INKWOOD_ADVENTURE.md) and [the Mac handoff](handoffs/2026-12-14-mac.md). Build on the post route, woods, combat and home systems. The animated glove belongs to a label. A physical actor gesture is still missing.
+
+## December 14 afternoon · First room and harvest
+
+Resume IH2-248 at e42f41b4 or a descendant on feat/stormhart-footwork. See the [first planter and harvest evidence](../evidence/IH2-248/README.md) and [Mac handoff](handoffs/2026-12-14-mac.md). Try moving an optimistic planter from the bench to the window in preview. While a radish grows, try Ada’s stake errand. Confirm the first harvest with the activity volume up or muted. The lantern and bed text work without audio.
+
+## December 14 afternoon · Stormhart and the Collector
+
+Resume IH2-248 at 1bc37073 or a descendant. In the local company town, follow the thunder with two residents. On the first mark, try steering with the keyboard on one screen and tapping an arrow on the other. Watch the ward send lightning back. In the shared Lower Pumpworks, check the two-line reward at the wheelhouse, follow the Spillway and try the Collector on touch. These encounters need their respective local servers. See [Mac handoff](handoffs/2026-12-14-mac.md) and [evidence](../evidence/IH2-248/README.md).
+
+## December 14 afternoon · The crossing and fitting room
+
+Continue IH2-248 at 18a7323b or newer on feat/stormhart-footwork. Read the [Mac handoff](handoffs/2026-12-14-mac.md) before restarting any tests. The optional solo prologue and shared arrival follow the recorded voice. Try pausing between words. In solo, open your character and choose Wardrobe to compare a profession outfit, mix pieces and save a dyed look. Check the outdoor silhouette after closing the panel. See [local evidence](../evidence/IH2-248/README.md).
+
+## December 14 afternoon · At the garden gate and the Old mooring
+
+Continue IH2-248 on feat/stormhart-footwork at 79f039f6 or a descendant. See the [Mac handoff](handoffs/2026-12-14-mac.md) before starting any new checks. A favorite gate can follow a household's taste independently of where a planter sits. A new local catch-and-release lesson at Bellwether rewards observation with a sign that travels between estates. Keep the shared town and coastal saves separate.
+
+## December 14 · Garden walks and the illustrated first job
+
+Resume IH2-248 on feat/stormhart-footwork at 0beae158 or a descendant. Read the [updated Mac handoff](handoffs/2026-12-14-mac.md) and [quality backlog](PLAYABLE_QUALITY.md) first. Preserve the checkout and saves. The solo archive and shared practice town have different features. In solo, open Journal to see the first reward and travel to missing materials. In shared play, try the street directory at dusk and swap front displays at the Registry. Compare the same door as a visitor. Do not infer release acceptance from the local checks.
+
+## December 14 · Reading the fight at dusk
+
+Resume IH2-248 at ecd17ff5 or newer on feat/stormhart-footwork. Inspect the [Mac handoff](handoffs/2026-12-14-mac.md) before restarting any tests. Compare the direction of the light on the square, residents, gear and buildings. Try the Meadow with two residents and check that only the marked traveler gets the warning to step clear. See [evidence](../evidence/IH2-248/README.md). The visual review across the whole game is ongoing. Uncoached combat, handheld and listening checks remain open.
+
+## December 14 · Field promotions and the practice bell
+
+Resume IH2-248 on feat/stormhart-footwork at 31c32cc1 or a descendant. See the [Mac handoff](handoffs/2026-12-14-mac.md) for active test runs. The Pumpworks practice bell now reflects earned reach. The shared Meadow keeps race feedback separate from victory rewards, with a replay check after a local host restart.
+
+## December 14 · Shelter and the night workshop
+
+Resume on feat/stormhart-footwork at 803aa62e or its descendant. IH2-248 remains active. Check the [Mac handoff](handoffs/2026-12-14-mac.md) before starting any tests. In company play, take two residents to [South Meadow](../evidence/IH2-248/README.md#two-feet-two-forecasts). Compare stepping clear on desktop with a reduced-motion phone using Shelter. In solo play, try a late shift under [the workshop window](../evidence/IH2-248/README.md#after-the-shop-shuts). The full browser runs, handheld review, uncoached combat sessions and hosted checks remain separate from these focused results.
+
+## December 14 · Guest conversations and combat spacing
+
+IH2-248 is still active on feat/stormhart-footwork. Resume at af322e76 or a descendant. Read the [Mac handoff](handoffs/2026-12-14-mac.md) before restarting any simulations or browser suites. See [Table talk](../evidence/IH2-248/README.md#supper-with-the-neighbors) for the guest flow. Physical handheld and uncoached combat reviews remain open.
+
+## December 14 · Pumpworks counter practice
+
+IH2-248 remains active. Fetch feat/stormhart-footwork and resume at 44f92817 or a descendant. Check the [Mac handoff](handoffs/2026-12-14-mac.md) before restarting tests. A clean dodge that carries you beyond the hopper’s reach now leaves a return mark. Try moving there and striking before the corners vanish. Check both [the phone view](../evidence/IH2-248/README.md#december-14--back-into-reach) and the timing without instructions. Physical phones, uncoached play, complete shared regression and both hosted gates remain open.
+
+## December 14 · Morning continuation
+
+IH2-248 remains active on feat/stormhart-footwork. Resume at c95509d5 or its descendants. See [the Mac handoff](handoffs/2026-12-14-mac.md) and [evidence](../evidence/IH2-248/README.md#december-14--step-preview). Step preview now accounts for travel time. A new tell clears the previous dodge count, the acorn stays visible up close, and a confirmed Gathering promotion appears on the receipt. Continue from the live branch and inspect unfinished tests. Physical phones, uncoached play, shared regression checks on the latest edits and release gates remain open.
+
+## December 14 · Paused for Mac handoff
+
+Resume from [the Mac handoff](handoffs/2026-12-14-mac.md) on `feat/stormhart-footwork`. Fetch the feature branch explicitly. The default branch predates these changes.
+
+## December 14 · Trade schools
+
+Solo checkpoint 533743b1 on feat/stormhart-footwork. Journal → Skills & town progress now shows Gathering, Making, Gardening, Carpentry and Cooking. Walk to a stocked depot, open the relevant station or review a mastered title. Existing saved work counts. Harvesting, hamper deliveries, easel collections and café serves advance three independent lines. Three tastings suffice even if neighbors finish the public café. No save migration or changes to combat, prices or production times.
+
+Resume IH2-248. Local browser checks cover the packaged Journal. Keep physical phone, uncoached combat and separate shared player checks open. See [morning evidence](../evidence/IH2-248/README.md#december-14--trade-schools).
+
+## December 13 · Double Time and field training
+
+Solo build 60c535fb. After an Overtime bell, take Double Time at the dry bench. Change direction on the second rush and save the counter for the splash. A spotless timecard unlocks Foreman of Puddles. Compare training builds in Bag. The workshop bench spends or returns points from the survey, first stamp and first bell. Intelligence speeds up solo Step. Company keeps its Mana and existing sources. Race my trail in Briar Hollow is optional, session only and separate by case and speed.
+
+## December 13 · Overnight cases and open house
+
+Playable checkpoint 934c8169 adds six cases with 18 seals in standalone Briar Hollow and six furnished workshop designs in solo Journal. Start with The night reader, invite Pip and collect six signatures for Keeper of Spare Keys. Both independent local builds passed 864 offline tests, plan, pinned files and design checks. The three downloads match, including all 435 ZIP entries. Browser, physical device and uncoached play remain open under IH2-248.
+
+## December 13 · Second shift
+
+Step late for a Skim, take the optional Overtime shift at the dry bench and hang a bell in your workshop. The Title office in Journal recognizes past deeds. After placing a planter, hear a mouse’s claim to the soil and earn one of eight titles. In Briar Hollow, the chalk marks leave more room near the fence. Save three furniture layouts and restore them one move at a time. Pass the device to a friend for Paw court in Briar Hollow. In the practice town, undo a quick phrase before sending it. Practice now supports standard gamepads and can show your last safe position. Defeat gets a soft landing. In Pumpworks queue Step up to 140 ms early. Save three gear checklists in Bag and find the next mouse hearing from Journal. Rename or forget lists and plans without affecting your room or inventory. In solo practice, enable Step preview to see where a held direction takes you. Take a four-question Pop quiz at Footwork School. Visit the Title office for two combat honors and three Company trade honors. Pin a title to see your next requirement in the closed Journal entry. Practice has shortcuts, optional reduced motion and a mystery sound exercise.
+
+Resume IH2-248 on local feat/stormhart-footwork. Playable checkpoint 74fa0fcc. See [checks and remaining playtests](../evidence/IH2-248/README.md#december-13--second-shift). Preserve local changes. Physical phone and uncoached review remain open.
+
+## December 13 · Footwork school and the fitting mirror
+
+Continue IH2-248 on local feat/stormhart-footwork. Playable checkpoint 9f426826 includes detached practice before the first hit, Acorn audit, delayed opening handling, outfit comparisons and workshop planning. See [checks and local downloads](../evidence/IH2-248/README.md#december-13--footwork-school-and-the-fitting-mirror). The newer sparring file offers eight ribbons. Test an uncoached first encounter on a physical phone before closing this task. Keep shared chat separate from the portable edition.
+
+## December 13 · Combat sounds and field supplies
+
+Resume IH2-248 on local feat/stormhart-footwork. The playable checkpoint is e912cf98. [Checks and limits](../evidence/IH2-248/README.md#december-13--combat-sounds-and-field-supplies) cover the updated solo files, local multiplayer and practice drill. The workshop, bag and recipe routes are available offline. Nearby chat requires the shared practice town.
+
+On a physical phone, watch someone try a first fight, recover from a miss and find an item without coaching. After that, offer the sound exercise and compare the next bout. Leave the traveler review open.
+
+## December 13 · Paw shuffle and the Dry Socks Society
+
+Resume IH2-248 on local feat/stormhart-footwork. The workshop and rematches are playable through 31788696. Open [the playtest notes](../evidence/IH2-248/README.md#december-13--paw-shuffle-and-the-dry-socks-society) for the follow-up checks. The new browser-backed stamps are for local Pumpworks only. The separate sparring file keeps its seven ribbons for one visit.
+
+Observe a player on an actual phone without coaching. Can they see the bear’s second windup, escape the lunge at the edge of the chamber, tell whether a counter was queued and find the print afterward? Preserve the ordinary guard and retreat routes. Keep shared movement and rewards server-owned.
+
+## December 13 · Solo quickstep and workshop routes
+
+Continue [IH2-248](handoffs/2026-12-12-footwork.md) on local feat/stormhart-footwork. Gameplay 60820718 has the press, the last-hit viewer, directional Step, the Journal ingredient route, workshop origin picker and recent chat search. [Evidence and limitations](../evidence/IH2-248/README.md) separate the full baseline, later targeted browser runs and real PostgreSQL restarts. No deployment or main change.
+
+Next, observe a new player on a physical phone. Check whether the tapped destination, Step, and counter cue make sense without coaching. Keep the existing traveler review open. Repeat the full browser gate on a single candidate before considering a merge.
+
+## December 13 · Moving combat and overnight playtest
+
+Resume [IH2-248](handoffs/2026-12-12-footwork.md) on local feat/stormhart-footwork. This includes the later Riverbank wardrobe through 92660601. Gameplay checkpoint 11144320 includes Solo practice, Bare paws, the private incident quest, chat drafts, trade titles, gear history and a furniture source picker. Check local status and the latest commits before continuing.
+
+The next review is a fresh browser pass on this checkout and an uncoached player session. Keep the earlier traveler review open. See [local evidence](../evidence/IH2-248/README.md) for separate server, browser, simulated and diagnostic checks.
+
+## December 12 · Riverbank
+
+The [Riverbank handoff](handoffs/2026-12-12-riverbank.md) covers the latest Bellwatch browser kit at 6faeec9f9f, staged town repairs, verification and remaining limitations. The public feature branch is feat/quay-restoration. Main remains separate.
+
+## December 12 · Cooperative market and Night fair
+
+Start with the [market handoff](handoffs/2026-12-12-market.md) for the farm, local two-seat server and balance results. Latest kit 62b3838856, offline market 7ee60726. No change to main.
+
+## December 12 · Mossbank and the coastal playtest
+
+Start with the [Lantern handoff](handoffs/2026-12-12-lantern.md). The standard local build is ef32268eca. The optional woodland preview is 0d9020c3bc on feat/mossbank. Keep their saves and evidence separate. Neither changes main.
+
+## December 12 · Verified local playtest
+
+Read the [local handoff](handoffs/2026-12-12-local-rehearsal.md) for game a73fe0f4, the offline package, save checks and remaining player observations. Main is still ffd41f50.
+
+## December 11 · local playtest candidate
+
+Start with the [local playtest handoff](handoffs/2026-12-11-local-playtest.md). The accepted neighborhood is on main. The newer traveler, gear, combat and prebuilt solo package are in local validation. Keep hosted runs batched.
+
+## December 11 · consolidated neighborhood accepted
+
+[PR #110](https://github.com/dadbod87/idle-hands-2/pull/110) merged at ffd41f50. The candidate and main both passed 789 game/database checks, real restart and 385 distinct browser cases. See the [acceptance record](handoffs/2026-12-11-accepted.md) before resuming IH2-244. This record supersedes earlier queue instructions. Solo play is local. Shared invitations still need access, recovery and physical-device review.
 
 ## December 11 · continuation closeout
 

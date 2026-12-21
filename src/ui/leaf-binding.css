@@ -1,0 +1,20 @@
+.leaf-bind{
+ position:relative;
+ margin:10px auto 16px;
+ width:min(100%,320px);
+ aspect-ratio:2/1;
+ min-height:132px;
+ border-radius:9px 18px 18px 9px;
+ background:linear-gradient(94deg,#1d3839,#477668 9%,#254c47 13%,#34635c 68%,#193a39);
+ box-shadow:inset 0 0 0 3px #312721,inset 0 0 0 6px #bd8c51,0 4px #dfb879,0 7px #47352d;
+ touch-action:none;
+}
+.leaf-bind canvas{width:100%;height:100%;position:absolute;inset:0;pointer-events:none}
+.leaf-bind button{
+ position:absolute;
+ transform:translate(-50%,-50%);
+ width:44px;height:44px;min-width:0;min-height:0;
+ padding:0;border-radius:50%;background:transparent;
+ box-shadow:none;border:0;
+}
+.leaf-bind button:focus-visible{outline:3px solid #fff9dc;}

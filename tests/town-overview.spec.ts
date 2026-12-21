@@ -120,10 +120,13 @@ test('a resident can walk to the closed Inkwood Glasshouse without changing trai
     return route.fulfill({status:409,json:{message:'Unexpected project transaction.'}});
    });
    await page.goto('/?town=1&sky-study=1&phase=day');
+   // This resident resumes at the open ford. Check the cold lobby,
+   // then require one preload at the gate and reuse through the visit.
+   expect(assetLoads).toBe(0);
    await page.getByRole('button',{name:'Aster',exact:true}).click();
    const play=()=>page.evaluate(()=>(window as any).__pilot.snapshot());
    await expect.poll(async()=>(await play()).nearby).toBe('trail-gate');
-   expect(assetLoads).toBe(0);
+   await expect.poll(()=>assetLoads).toBe(1);
    if(size.touch)await page.locator('#interact').tap();
    else await page.locator('#interact').click();
    await expect.poll(async()=>(await play()).room).toBe('trail');
@@ -155,6 +158,7 @@ test('a resident can walk to the closed Inkwood Glasshouse without changing trai
    expect(saved.trail).toMatchObject({stamps:[],pennantOwned:false});
    expect(saved.workshop.inventory).toEqual(initial.inventory);
    expect(requests).toContain('/api/town/movement');
+   expect(assetLoads).toBe(1);
    expect(commands).toEqual([]);
    expect(errors).toEqual([]);
   }finally{await context.close();}
@@ -229,7 +233,7 @@ test('Glasshouse board confirms the quoted pine once and shows the restored faca
    return route.fulfill({status:404});
   });
   const button=(name:string)=>page.getByRole('button',{name,exact:true});
-  const facade=()=>page.evaluate(()=>(window as any).__pilot?.metrics().visual.glasshouse);
+  const facade=()=>page.evaluate(()=>(window as any).__pilot?.metrics().visual?.glasshouse);
   const open=()=>page.locator('#interact').tap();
   await page.goto('/?town=1&sky-study=1&phase=day');
   await button('Aster').tap();
@@ -349,21 +353,21 @@ test('one real facade update gives a local opening cue and respects reduced moti
    const count=reducedMotion==='reduce'?0:1;
    await page.goto('/?town=1&sky-study=1&phase=day');
    await page.getByRole('button',{name:'Aster',exact:true}).click();
-   await expect.poll(async()=> (await state())?.visual.glasshouse).toBe('glasshouse-under-repair');
+   await expect.poll(async()=> (await state())?.visual?.glasshouse).toBe('glasshouse-under-repair');
    await expect.poll(async()=> (await state())?.ready).toBe(true);
    open=true;
    await refresh();
-   await expect.poll(async()=> (await state())?.visual.glasshouse).toBe('glasshouse-restored');
+   await expect.poll(async()=> (await state())?.visual?.glasshouse).toBe('glasshouse-restored');
    await expect(page.locator('#feedback')).toContainText('vines have filed a complaint');
-   await expect.poll(async()=> (await state())?.visual.glasshouseOpening.count).toBe(count);
-   if(count)await expect.poll(async()=> (await state())?.visual.glasshouseOpening.active).toBe(true);
+   await expect.poll(async()=> (await state())?.visual?.glasshouseOpening.count).toBe(count);
+   if(count)await expect.poll(async()=> (await state())?.visual?.glasshouseOpening.active).toBe(true);
    await page.screenshot({path:out+'/'+reducedMotion+'.png'});
-   await expect.poll(async()=> (await state())?.visual.glasshouseOpening.active).toBe(false);
+   await expect.poll(async()=> (await state())?.visual?.glasshouseOpening.active).toBe(false);
    await refresh();
-   await expect.poll(async()=> (await state())?.visual.glasshouseOpening.count).toBe(count);
+   await expect.poll(async()=> (await state())?.visual?.glasshouseOpening.count).toBe(count);
    await page.reload();
-   await expect.poll(async()=> (await state())?.visual.glasshouse).toBe('glasshouse-restored');
-   await expect.poll(async()=> (await state())?.visual.glasshouseOpening.count).toBe(0);
+   await expect.poll(async()=> (await state())?.visual?.glasshouse).toBe('glasshouse-restored');
+   await expect.poll(async()=> (await state())?.visual?.glasshouseOpening.count).toBe(0);
    expect(errors).toEqual([]);
   }finally{await context.close();}
  }

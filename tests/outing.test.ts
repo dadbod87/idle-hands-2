@@ -31,3 +31,19 @@ test('outing: the entire displayed artwork approaches its own stop without steal
  for(const other of worlds.square.stops.filter(s=>s.id!==stop.id&&s.doorArea)){const[a,b,c,d]=other.doorArea!;assert.equal(Math.min(x+w,a+c)>Math.max(x,a)&&Math.min(y+h,b+d)>Math.max(y,b),false,stop.id+' overlaps '+other.id);}
  }
 });
+
+test('the arrow, pin and fastening each animate only their own recorded step',async()=>{
+ const {markerPose,markerStage}=await import('../src/art/waymarker.ts');
+ assert.deepEqual([0,1,2,3,4].map(markerStage),['broken','broken','aligned','pinned','repaired']);
+ for(const step of [2,3,4]){
+  assert.deepEqual(markerPose(step,-1),markerPose(step-1,1));
+  assert.deepEqual(markerPose(step,10),markerPose(step,1));
+  for(let i=0;i<=60;i++){
+   const pose=markerPose(step,i/60);
+   assert(pose.pin>=0&&pose.pin<=1&&pose.tie>=0&&pose.tie<=1);
+   if(step>2)assert.equal(pose.tilt,0);
+   if(step<4)assert.equal(pose.tie,0);
+  }
+ }
+ assert.deepEqual(markerPose(4,1),{tilt:0,pin:1,tie:1});
+});

@@ -1,3 +1,7 @@
+import {ownsQuayPrint} from '../game/quay.ts';
+import {gardenWalk,fenceNames} from '../game/garden-fence.ts';
+import {HOME_SITE_PREFIX} from '../game/neighborhood.ts';
+import {homeFloor,furnitureSources,sourceKey} from './home-floor.ts';
 import {PAPER_DUCK_ART,PAPER_DUCK_MINUTES} from '../game/paper-duck.ts';
 import {ownsRiverCrewCard} from '../game/river-crew.ts';
 import {ownsMakersRibbon} from '../game/market-shelter.ts';
@@ -26,7 +30,7 @@ export {TownClient} from './town-client.ts';
 export type {TownPosition,TownPlot,TownLesson,TownSnapshot,TownCommand,TownHooks} from './town-client.ts';
 import {itemOrigin,originLabel} from './item-origin.ts';
 import './town.css';
-type TownHost={atGuestbook?:()=>boolean;walkGuestbook?:()=>void;open:(title:string)=>void;body:HTMLElement;feedback:(message:string)=>void;changed?:()=>void;enterHome?:(plotId:string)=>Promise<void>;enterNeighborhood?:(districtId:string)=>Promise<void>;enterTrail?:()=>void;homeFinished?:(plotId:string)=>void;showEquipment?:()=>void;room?:()=>Room;go?:(room:Room,stop:string)=>void};
+type TownHost={atGuestbook?:()=>boolean;walkGuestbook?:()=>void;open:(title:string)=>void;body:HTMLElement;feedback:(message:string)=>void;changed?:()=>void;enterHome?:(plotId:string)=>Promise<void>;enterNeighborhood?:(districtId:string)=>Promise<void>;enterTrail?:()=>void;homeFinished?:(plotId:string)=>void;showEquipment?:()=>void;room?:()=>Room;go?:(room:Room,stop:string,arrive?:()=>void)=>void};
 type HomeChoices={prop:string;slot:string;details:boolean;keepsakeOpen:boolean;keepsakeSlot?:HomeDisplaySlot};
 
 export class TownUI {
@@ -134,11 +138,35 @@ export class TownUI {
  }
  showNeighborhoods(){
   const s=this.client.snapshot;if(!s){void this.showLogin();return;}this.start('Homes & neighbors');
-  this.host.body.append(this.p('Choose a neighborhood, then walk to a door. Visitors may look around; only owners can arrange their homes.'));
+  this.host.body.append(this.p('Choose a neighborhood, then walk to a door. Visitors can look around. Only owners can rearrange a home.'));
   const homes=homeRecords(this.client,s.playerId,id=>void this.host.enterHome?.(id));
   if(homes)this.host.body.append(homes.shortcuts,homes.status);
   const districts=[...new Set(['1',...s.plots.map(p=>addressForPlot(p.id).block)])].sort((a,b)=>BigInt(a)<BigInt(b)?-1:1);
-  for(const id of districts){const homes=s.plots.filter(p=>addressForPlot(p.id).block===id),own=homes.some(p=>p.ownerId===s.playerId),button=this.button((own?'Your street · ':'')+'Neighborhood '+id+' · '+homes.length+' homes',()=>void this.host.enterNeighborhood?.(id));button.dataset.neighborhoodEnter=id;this.host.body.append(button);}
+  for(const id of districts){const homes=s.plots.filter(p=>addressForPlot(p.id).block===id),own=homes.some(p=>p.ownerId===s.playerId),button=this.button((own?'Your street · ':'')+'Neighborhood '+id+' · '+homes.length+(homes.length===1?' home':' homes'),()=>void this.host.enterNeighborhood?.(id));button.dataset.neighborhoodEnter=id;this.host.body.append(button);}
+  const district=s.position.districtId;
+  if(district&&this.host.go&&s.position.room==='neighborhood'){
+   const stops=gardenWalk(s.plots,district);
+   if(stops.length){
+    const walk=document.createElement('details'),title=document.createElement('summary');
+    walk.className='housing-fences';
+    title.textContent='Take a garden walk';
+    walk.append(title,this.p('Stop outside a home on this block. On clear evenings, look for fireflies among the flowers. Please leave them where you found them.'));
+    for(const stop of stops){
+     const address=stop.number+' '+stop.street;
+     const style=fenceNames[stop.finish];
+     const clue=stop.chosen?'Owner’s choice':stop.prop?PROPS[stop.prop].name+' · front '+stop.side:'Street finish';
+     const walkTo=this.button('Walk to '+address+' · '+style,()=>{
+      if(this.client.snapshot?.position.districtId!==district)return;
+      this.host.go?.('neighborhood',HOME_SITE_PREFIX+stop.slot,()=>{
+       this.host.feedback(address+' · '+style+' · '+clue+'. Inspect to visit.');
+      });
+     });
+     walkTo.dataset.gardenWalk=String(stop.slot);
+     walk.append(walkTo);
+    }
+    this.host.body.append(walk);
+   }
+  }
   if(homes)this.host.body.append(homes.records);
   this.notice();
  }
@@ -239,8 +267,9 @@ export class TownUI {
   if(ownsMakersRibbon(snapshot.quest.awarded)&&current!=='makers-ribbon')choices.push('makers-ribbon');
   if(ownsBriarPrint(snapshot.quest.awarded)&&current!=='briar-print')choices.push('briar-print');
   if(wonMosswardDrill(snapshot.quest.awarded)&&current!=='mossward-plaque')choices.push('mossward-plaque');
+  if(ownsQuayPrint(snapshot.quest.awarded)&&current!=='quay-print')choices.push('quay-print');
   if(ownsRiverCrewCard(snapshot.quest.awarded)&&current!=='river-crew-card')choices.push('river-crew-card');
-  const hasKeepsake=choices.some(choice=>choice==='river-crew-card'||choice==='mossward-plaque'||choice==='drainage-permit'||choice==='makers-ribbon'||choice==='alder-swatch'||choice==='collector-gauge'||choice==='collector-dial'||choice==='archive-chart'||choice==='cider-print'||choice==='notice-hanging'||choice==='pond-print'||choice==='briar-print');
+  const hasKeepsake=choices.some(choice=>choice==='quay-print'||choice==='river-crew-card'||choice==='mossward-plaque'||choice==='drainage-permit'||choice==='makers-ribbon'||choice==='alder-swatch'||choice==='collector-gauge'||choice==='collector-dial'||choice==='archive-chart'||choice==='cider-print'||choice==='notice-hanging'||choice==='pond-print'||choice==='briar-print');
   if(!choices.length){
    if(!current)contents.append(this.p(snapshot.homeKeepsakeChoices===true?'Finish three tree studies or both woodland repairs to earn a certificate.':'Record three tree studies to earn the Neighborhood Naturalist certificate.'));
    return contents;
@@ -255,6 +284,7 @@ export class TownUI {
   frame.append(artwork);
   layout.className='keepsake-room-preview';
   const roomWidth=plot.level===2?768:576;
+  layout.style.aspectRatio=roomWidth+' / 512';
   const position=(node:HTMLElement,display:HomeDisplaySlot)=>{
    const {x,y,width}=HOME_DISPLAY_FRAMES[display];
    node.style.left=(100*x/roomWidth)+'%';
@@ -490,7 +520,11 @@ export class TownUI {
   this.notice();
  }
  private guestbookVersion(snapshot:TownSnapshot|null){
-  return JSON.stringify([snapshot?.homeGuestbook??null,snapshot?.workshop.revision]);
+  // A revoked book inside and a confirmed exit both have no notes.
+  // Other tabs can change rooms without changing the workshop revision.
+  const location=snapshot?.position;
+  return JSON.stringify([snapshot?.playerId,location?.room,location?.homePlotId,
+   snapshot?.homeGuestbook??null,snapshot?.workshop.revision]);
  }
  revokeGuestbook(message='Checking guestbook access…'){
   this.bookStamp='';
@@ -528,11 +562,12 @@ export class TownUI {
   const dialog=this.host.body.closest('dialog');
   if(dialog)dialog.scrollTop=scroll;
  }
- previewOwnKeepsake(item:'drainage-permit'|'makers-ribbon'|'collector-gauge'|'archive-chart'|'collector-dial'|'pond-print'|'briar-print'|'filter-mite-key'|'mossward-plaque'|'river-crew-card'){
+ previewOwnKeepsake(item:'drainage-permit'|'makers-ribbon'|'collector-gauge'|'archive-chart'|'collector-dial'|'pond-print'|'briar-print'|'filter-mite-key'|'mossward-plaque'|'river-crew-card'|'quay-print'){
   const snapshot=this.client.snapshot,plot=snapshot?.plot;
   if(!snapshot||!plot||plot.ownerId!==snapshot.playerId||snapshot.homeKeepsakes!==true||
      !snapshot.position.room.startsWith('home')||snapshot.position.homePlotId!==plot.id)return;
-  const earned=item==='river-crew-card'?ownsRiverCrewCard(snapshot.quest.awarded):item==='drainage-permit'?snapshot.surveyAnnex?.permit:item==='makers-ribbon'?ownsMakersRibbon(snapshot.quest.awarded):item==='filter-mite-key'?snapshot.filterMiteKeyOwned:item==='collector-gauge'?snapshot.collectorGaugeOwned:
+  const earned=item==='quay-print'?ownsQuayPrint(snapshot.quest.awarded):
+   item==='river-crew-card'?ownsRiverCrewCard(snapshot.quest.awarded):item==='drainage-permit'?snapshot.surveyAnnex?.permit:item==='makers-ribbon'?ownsMakersRibbon(snapshot.quest.awarded):item==='filter-mite-key'?snapshot.filterMiteKeyOwned:item==='collector-gauge'?snapshot.collectorGaugeOwned:
    item==='collector-dial'?snapshot.collectorDial?.status==='owned':item==='pond-print'?completePondWatch(snapshot.pondWatch):
    item==='briar-print'?ownsBriarPrint(snapshot.quest.awarded):item==='mossward-plaque'?wonMosswardDrill(snapshot.quest.awarded):snapshot.archiveChartOwned;
   if(earned)this.showPlots(plot.id,item);
@@ -579,9 +614,10 @@ export class TownUI {
     const furnitureLabel=document.createElement('label');furnitureLabel.append('Furniture',prop);
     const row=document.createElement('div');row.className='home-furniture-row';row.append(preview,furnitureLabel);
     const positionLabel=document.createElement('label');positionLabel.append('Position',slot);
-    const place=this.button('Place owned furniture here',()=>this.placePlot(plot.id,prop.value,slot.value,rerender));place.dataset.homeAction='place';
+    const floor=homeFloor(plot,s.workshop,!!s.housing,slot,prop);
+    const place=this.button('Place owned furniture here',()=>this.placePlot(plot.id,prop.value,slot.value,floor.source(),rerender));place.dataset.homeAction='place';
     const remove=this.button('Return furniture to bag',()=>void this.action({kind:'edit-plot',plotId:plot.id,action:'remove',slot:slot.value},rerender));remove.dataset.homeAction='remove';
-    controls.append(row,positionLabel,place,remove,copies);
+    controls.append(row,positionLabel,place,remove,copies,floor.root);
     section.addEventListener('keydown',event=>{if(event.key==='Tab')this.homeKeyboard=true;});
     section.addEventListener('pointerdown',()=>this.homeKeyboard=false);
     section.addEventListener('focusin',event=>{if(this.homeKeyboard&&event.target instanceof HTMLElement)requestAnimationFrame(()=>this.revealHomeFocus(event.target as HTMLElement));});
@@ -599,7 +635,11 @@ export class TownUI {
       if(target)requestAnimationFrame(()=>{
        if(!target.isConnected)return;
        target.focus({preventScroll:true});
-       this.revealHomeFocus(target);
+       // Opening the preview should reveal the artwork and its action,
+       // even on a starter plot where the frame follows the furniture list.
+       const dialog=target.closest('dialog'),head=dialog?.querySelector('.dialog-head');
+       if(dialog&&head)dialog.scrollTop+=target.getBoundingClientRect().top-head.getBoundingClientRect().bottom-8;
+       else this.revealHomeFocus(target);
       });
      }
     }else section.append(info,controls);
@@ -717,7 +757,27 @@ export class TownUI {
   this.notice();
  }
  showLesson(){this.start('Orientation maintenance');this.panel='lesson';const s=this.client.snapshot;if(!s){void this.showLogin();return;}this.host.body.append(this.p('A useful first job. The committee insists it is not a shortcut to a house.'),this.p('Once only: 1 scrap + 1 timber + 1 supplies. 60 real seconds. Your ordinary bench job can run separately. This earns one nontradeable participation credit, never an inventory kit or currency.'));const quote=this.p('Current quote: '+((s.lessonQuote?.route??(s.bridge.contributed>=s.bridge.target?'upkeep':'construction'))==='construction'?'contribute to the collecting bridge repair.':'record a separate upkeep/inspection; the bridge is already funded or finished.')+' Cost: 1 scrap + 1 timber + 1 supplies, once. If this route changes before payment, nothing is spent and a refreshed quote is shown.');quote.className='quest-card';this.host.body.append(quote);const timer=this.p('');timer.dataset.lessonClock='';const start=this.button('Prepare orientation maintenance',()=>void this.action({kind:'start-lesson',route:s.lessonQuote?.route??(s.bridge.contributed>=s.bridge.target?'upkeep':'construction'),expectedBridgeContributed:s.lessonQuote?.expectedBridgeContributed??s.bridge.contributed},()=>this.showLesson()));start.dataset.lessonStart='';const complete=this.button('Collect maintenance credit',()=>void this.action({kind:'complete-lesson'},()=>this.showLesson()));complete.dataset.lessonComplete='';this.host.body.append(timer,start,complete,this.p('Bring the credit to the bridge committee. If repairs are already finished, record an upkeep inspection instead. Previously accepted bridge participation stays satisfied.'));this.notice();this.refresh();}
- private placePlot(plotId:string,prop:string,slot:string,refresh:()=>void){const snapshot=this.client.snapshot;if(!snapshot)return;const plot=snapshot.plots.find(plot=>plot.id===plotId);if(!plot)return;if(snapshot.housing){const used=Object.entries(homeDisplay(plot)).filter(([,v])=>v===prop);const yard=Object.entries(plot.yard??{}).find(([,v])=>v===prop),rental=Object.entries(snapshot.workshop.placements).find(([,v])=>v===prop);const allocated=used.length+Object.values(plot.yard??{}).filter(v=>v===prop).length+Object.values(snapshot.workshop.placements).filter(v=>v===prop).length;const from=allocated>=(snapshot.workshop.owned[prop as keyof WorkshopState['owned']]??0)?used.length?{area:'indoor',slot:used[0][0]}:yard?{area:'yard',slot:yard[0]}:rental?{area:'rental',slot:rental[0]}:undefined:undefined;void this.action({kind:'housing-arrange',arrangement:{version:1,catalogVersion:'housing-v1',expectedRevision:snapshot.workshop.revision,action:'place',to:{area:'indoor',slot},prop,...(from?{from}:{})}},refresh);return;}const elsewhere=Object.values(snapshot.workshop.placements).filter(value=>value===prop).length;const available=(snapshot.workshop.owned[prop as keyof WorkshopState['owned']]??0)-elsewhere;if(available<=0){const message='All copies are in your rental workshop. Return one to the bag there before placing it in your house plot.';if(this.status)this.status.textContent=message;this.host.feedback(message);return;}const placed=Object.entries(homeDisplay(plot)).filter(([,value])=>value===prop);void this.action({kind:'edit-plot',plotId,action:'place',slot,prop,...(placed.length>=available?{fromSlot:placed[0]?.[0]}:{})},refresh);}
+ private placePlot(plotId:string,prop:string,slot:string,origin:string,refresh:()=>void){
+  const snapshot=this.client.snapshot;
+  const plot=snapshot?.plots.find(plot=>plot.id===plotId);
+  if(!snapshot||!plot)return;
+  const source=prop?furnitureSources(snapshot.workshop,plot,prop as PropId,!!snapshot.housing)
+   .find(choice=>sourceKey(choice)===origin):undefined;
+  if(!source){
+   const message=!prop?'Choose a furnishing first.':origin?'That copy moved. Refresh plot information and choose a source again.':
+    'All copies are in your rental workshop. Return one to the bag there before placing it in your house plot.';
+   if(this.status)this.status.textContent=message;
+   this.host.feedback(message);
+   return;
+  }
+  if(snapshot.housing){
+   const from=source.area==='bag'?undefined:{area:source.area,slot:source.slot};
+   void this.action({kind:'housing-arrange',arrangement:{version:1,catalogVersion:'housing-v1',
+    expectedRevision:snapshot.workshop.revision,action:'place',to:{area:'indoor',slot},prop,...(from?{from}:{})}},refresh);
+   return;
+  }
+  void this.action({kind:'edit-plot',plotId,action:'place',slot,prop,...(source.area==='indoor'?{fromSlot:source.slot}:{})},refresh);
+ }
  private refreshTrail(s:TownSnapshot){
   const stamps=s.trail?.stamps??[];
   const progress=this.host.body.querySelector<HTMLElement>('[data-trail-progress]');

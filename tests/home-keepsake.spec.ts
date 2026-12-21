@@ -1,3 +1,4 @@
+import {homeItemArt} from '../src/art/joinery.ts';
 import {addressForPlot,HOME_SITE_PREFIX} from '../src/game/neighborhood.ts';
 import {revealPlace} from './helpers/places.ts';
 import {HOME_GUESTBOOK_PROP,HOME_GUESTBOOK_STOP,HOME_NOTE_STAMPS} from '../src/game/home-guestbook.ts';
@@ -644,9 +645,23 @@ test('an opted-in guestbook lets a phone visitor leave and withdraw a preset not
   await action(otherTab,'Places').tap();
   await otherTab.locator('[data-destination=home-door]').tap();
   await expect.poll(()=>otherTab.evaluate(()=>(window as any).__pilot.snapshot().nearby)).toBe('home-door');
-  await action(otherTab,'Enter town square').tap();
-  await expect(otherTab.locator('#location')).toHaveAttribute('data-room','square',{timeout:20000});
-  await expect(guestNotes).toHaveCount(0);
+  // A scope event must remove the notes immediately. Hold the new
+  // position until the other tab has shown its pending access state.
+  let releaseExit!:()=>void;
+  const exitGate=new Promise<void>(resolve=>releaseExit=resolve);
+  const holdExit=async(route:import('@playwright/test').Route)=>{
+   const response=await route.fetch();
+   if((await response.json()).snapshot?.position?.room==='square')await exitGate;
+   await route.fulfill({response});
+  };
+  await guest.route('**/api/town/snapshot',holdExit);
+  try{
+   await action(otherTab,'Enter town square').tap();
+   await expect(otherTab.locator('#location')).toHaveAttribute('data-room','square',{timeout:20000});
+   await expect(guestNotes).toHaveCount(0);
+   await expect(guest.locator('.home-guestbook')).toContainText('Checking guestbook access');
+  }finally{releaseExit();}
+  await guest.unroute('**/api/town/snapshot',holdExit);
   await expect(guest.locator('.home-guestbook')).toContainText('Enter this home');
   const response=await guest.request.get(game+'/api/town/snapshot',{headers:{'X-IH2-Schema':TOWN_SCHEMA}});
   expect(response.ok()).toBe(true);
@@ -691,13 +706,13 @@ test('an opted-in guestbook lets a phone visitor leave and withdraw a preset not
   await expect.poll(()=>otherTab.evaluate(()=>(window as any).__pilot.town()?.homeGuestbook?.open)).toBe(true);
   const events='**/api/town/events?*';
   await otherTab.route(events,route=>route.abort());
-  const rawSnapshot=otherTab.waitForResponse(result=>result.ok()&&result.url().endsWith('/api/town/snapshot'));
-  await otherTab.reload();
-  expect((await (await rawSnapshot).json()).snapshot.homeGuestbook).toMatchObject({open:true,notes:[{stamp:'decor'}]});
-  await expect(otherTab.locator('#location')).toHaveAttribute('data-room','home-expanded');
-  expect(await otherTab.evaluate(()=>(window as any).__pilot.town()?.homeGuestbook)).toBeUndefined();
+  // Install the gate before navigation. Room arrival may launch another
+  // snapshot before Playwright sees the location change. Returning to the
+  // tab shares that in-flight read, so a late gate can wait forever.
+  let bootRead=true;
   let holdingOffline=true;
   await otherTab.route('**/api/town/snapshot',async route=>{
+   if(bootRead){bootRead=false;return route.continue();}
    if(holdingOffline){
     holdingOffline=false;
     const openSnapshot=await route.fetch();
@@ -711,6 +726,11 @@ test('an opted-in guestbook lets a phone visitor leave and withdraw a preset not
     await route.continue();
    }
   });
+  const rawSnapshot=otherTab.waitForResponse(result=>result.ok()&&result.url().endsWith('/api/town/snapshot'));
+  await otherTab.reload();
+  expect((await (await rawSnapshot).json()).snapshot.homeGuestbook).toMatchObject({open:true,notes:[{stamp:'decor'}]});
+  await expect(otherTab.locator('#location')).toHaveAttribute('data-room','home-expanded');
+  expect(await otherTab.evaluate(()=>(window as any).__pilot.town()?.homeGuestbook)).toBeUndefined();
   const resume=()=>otherTab.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
   await resume();
   await offlineRead;
@@ -842,11 +862,11 @@ test('home views load only placed furniture and discard a late result at its old
  const mobile=await browser.newContext({viewport:{width:320,height:660},hasTouch:true});
  const [owner,guest]=await Promise.all([desktop.newPage(),mobile.newPage()]);
  const errors:string[]=[];
- const lampPath='/art/homes/home-lamp-world.svg';
+ const lampPath='/art/joinery/home-lamp-world.svg';
  const furniture=new Set(
   Object.entries(HOME_ART.furniture).flatMap(([id,item])=>id==='letterbox'?
    ['leaf','sun','moth'].map(motif=>'/art/commission/letterbox-'+motif+'-closed.svg'):
-   [id==='teapot'?'/art/cafe/teapot-world.svg':'/art/homes/'+item.world+'.svg']),
+   [id==='teapot'?'/art/cafe/teapot-world.svg':homeItemArt(item.world)]),
  );
  const traces=new Map<Page,string[]>([[owner,[]],[guest,[]]]);
  const ownerTextureRequests:string[]=[];
@@ -922,7 +942,7 @@ test('a returning connection retries only current home art and stops after one r
  const wide=await browser.newContext({viewport:{width:1440,height:900}});
  const phone=await browser.newContext({viewport:{width:320,height:660},hasTouch:true});
  const [owner,guest]=await Promise.all([wide.newPage(),phone.newPage()]);
- const stoolArt='/art/homes/home-stool-world.svg';
+ const stoolArt='/art/joinery/home-stool-world.svg';
  const printArt=NATURALIST_KEEPSAKE.art;
  const seen={stool:0,print:0};
  const guestCommands:string[]=[];

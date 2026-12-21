@@ -1,3 +1,4 @@
+import {QUAY_ROAD} from './quay.ts';
 import {ALDER_RACK} from './alder-joinery.ts';
 import type {Point,Stop,World} from './world.ts';
 
@@ -53,5 +54,5 @@ export const MOSSBANK_ROOM:World={
   [36.7,21.5,3.2,1.6],
   ...MOSSBANK_TREES.map(({x,y})=>[x+.15,y-.09,.7,.65] as [number,number,number,number]),
  ],
- stops:[sharedReturn,...MOSSBANK_STOPS.slice(1)],
+ stops:[sharedReturn,...MOSSBANK_STOPS.slice(1),QUAY_ROAD],
 };

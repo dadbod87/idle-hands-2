@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="140" viewBox="0 0 80 140" stroke-linejoin="round" stroke-linecap="round">
+<title>Birch roots and sedge</title>
+<ellipse cx="40" cy="133" rx="31" ry="5" fill="#394536" opacity=".22"/>
+<g transform="translate(40 132)">
+<path d="M-9 0Q-3-6-5-43L-18-65-14-65-4-54-3-94H4V-72L15-84 18-82 4-62Q3-4 10 0L3-1 0 2-4-1Z" fill="#e7dfbf" stroke="#38483d" stroke-width="1.6"/>
+<path d="M0-62L4-65Q3-6 8-1L3-2 1 0Z" fill="#a7a688" stroke="none" stroke-width="1.6"/>
+<path d="M-3-8V-42L-1-46-1-15Z" fill="#fff4d9" stroke="none" stroke-width="1.6"/>
+<path d="M-4-12h5M0-21h4M-4-31h4M1-35h2M-4-45h6M-3-26h2" fill="none" stroke="#66584a" stroke-width="2"/>
+<path d="M-18 2Q-22-4-25-4Q-19-5-17-2L-18-9Q-14-8-14-2L-10-6-12 2Z" fill="#678256" stroke="#38483d" stroke-width="1"/>
+<path d="M-16 1l-1-5M14 2l5-5M18 2l5-1" fill="none" stroke="#b4c571" stroke-width="1.6"/>
+</g>
+</svg>

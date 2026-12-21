@@ -13,8 +13,17 @@ export const COMMONS_MEADOWS=[
  {x:12,y:65,rx:8,ry:12,color:0x9cac8e},
  {x:36,y:88,rx:12,ry:5,color:0xa6b592}
 ] as const;
+// Every patch has the same 36 bearings. Keep only the bearings between
+// scenes so no town, camera or player data can leak across a crossing.
+const bearings=Array.from({length:36},(_,i)=>{
+ const a=i/36*TAU;
+ return {x:Math.cos(a),y:Math.sin(a),third:a*3,fifth:a*5};
+});
 export function brushContour(x:number,y:number,rx:number,ry:number,seed:number):ViewPoint[]{
- return Array.from({length:36},(_,i)=>{const a=i/36*TAU,r=1+.06*Math.sin(a*3+seed)+.045*Math.cos(a*5-seed);return{x:x+Math.cos(a)*rx*r,y:y+Math.sin(a)*ry*r};});
+ return bearings.map(b=>{
+  const r=1+.06*Math.sin(b.third+seed)+.045*Math.cos(b.fifth-seed);
+  return {x:x+b.x*rx*r,y:y+b.y*ry*r};
+ });
 }
 /** Small rounded edge marks soften long bands without changing the clear lane. */
 export function commonsEdgeMarks(){
@@ -34,9 +43,18 @@ export function commonsEdgeMarks(){
 }
 export const COMMONS_UNDERSTORY=COMMONS_TREES.map((p,i)=>({x:p.x,y:p.y,rx:1.7+(i%3)*.25,ry:.65+(i%2)*.2,seed:i,color:p.kind==='fruit'?0xa6ae7e:p.kind==='birch'?0xa9b996:0x9ba984}));
 export const COMMONS_WINGS=[{x:55,y:24},{x:78,y:24},{x:95,y:42},{x:73,y:54},{x:62,y:71},{x:101,y:75}] as const;
-export function commonsWingPose(ms:number,enabled:boolean){
+export function commonsWingPose(ms:number,enabled:boolean,player?:ViewPoint){
  const t=enabled?Math.max(0,ms)/1000:0;
- return COMMONS_WINGS.map((p,i)=>({x:p.x*32+Math.sin(t*.42+i)*20,y:p.y*32+Math.cos(t*.55+i*2)*11,wing:enabled?2+Math.abs(Math.sin(t*6+i))*3:0}));
+ return COMMONS_WINGS.map((p,i)=>{
+  // React to distance from the roost, not the moving wing. This keeps
+  // the flight smooth while a traveler stands still under the butterfly.
+  const gap=enabled&&player?Math.hypot(player.x+.5-p.x,player.y+.5-p.y):Infinity;
+  const lift=Math.max(0,1-gap/3)**2;
+  const x=p.x*32+Math.sin(t*.42+i)*20+(i%2?1:-1)*22*lift;
+  const y=p.y*32+Math.cos(t*.55+i*2)*11-36*lift;
+  const wing=enabled?2+Math.abs(Math.sin(t*6+i))*3+lift*1.5:0;
+  return {x,y,wing};
+ });
 }
 /** Keep actual water visible at phone arrival, with the actor safely inside the
  * playfield. Smooth proximity falloff avoids a fixed camera jump or new zoom. */

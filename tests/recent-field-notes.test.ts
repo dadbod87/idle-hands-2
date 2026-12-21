@@ -36,3 +36,16 @@ test('practice notes mark reaching a rank rather than every earned mark or an ol
  assert.deepEqual(weaponRankNotes({rod:4,staff:11},{rod:4,staff:11}),[]);
  assert.deepEqual(weaponRankNotes({rod:4,staff:11},{rod:3,staff:10}),[]);
 });
+
+import {practiceRewards} from '../src/game/weapon-practice.ts';
+test('confirmed practice calls out new bonuses and each teaching title only on first qualification',()=>{
+ const before={rod:10,bow:11,staff:22};
+ const after={...before,rod:12};
+ assert.deepEqual(practiceRewards(before,after),['Rodwork · +1 counter damage','Title office · Visiting Instructor']);
+ assert.deepEqual(practiceRewards(after,after),[]);
+ assert.deepEqual(practiceRewards(after,before),[]);
+ assert.deepEqual(practiceRewards({bow:21},{bow:22}),['Archery · +0.15 tiles of reach']);
+ assert.deepEqual(practiceRewards({staff:36},{staff:38}),['Title office · Professor of Ducking']);
+ assert.deepEqual(practiceRewards({rod:38,staff:36},{rod:38,staff:38}),[]);
+ assert.deepEqual(practiceRewards({...after,blade:9},{...after,blade:11}),['Bladework · +1 counter damage']);
+});

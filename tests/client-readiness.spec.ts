@@ -96,12 +96,12 @@ test('activity artwork loads only the current rig and identity switches cannot a
  }));let failBea=false,failedBeaAttempts=0;let actor:string|null=null,commands=0,releaseBea!:()=>void;const heldBea=new Promise<void>(r=>releaseBea=r),requests:string[]=[],errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  await page.addInitScript(()=>{class Events extends EventTarget{onopen:((e:Event)=>void)|null=null;onerror:null=null;constructor(){super();queueMicrotask(()=>this.onopen?.(new Event('open')));}close(){}};(window as any).EventSource=Events;});
  await page.route('**/api/town/**',async route=>{const path=new URL(route.request().url()).pathname.split('/').at(-1);if(path==='fixtures')return route.fulfill({json:{fixtures:Object.keys(players).map(id=>({id,name:id}))}});if(path==='login')actor=route.request().postDataJSON().fixtureId;if(path==='snapshot'&&!actor)return route.fulfill({status:401,json:{message:'Choose fixture'}});if(path==='login'||path==='snapshot')return route.fulfill({json:{snapshot:{...players[actor!],serverTime:Date.now(),serverInstance:'activity-art-fixture'}}});if(path==='movement')return route.fulfill({json:{ok:true,position:route.request().postDataJSON()}});commands++;return route.fulfill({status:400,json:{message:'No commands in artwork fixture'}});});
- await page.route(/\/art\/(garden|carpentry)\/(garden-actions-|saw-equipped-|carpentry-actions-)/,async route=>{const key=new URL(route.request().url()).pathname;requests.push(key);if(key.endsWith('saw-equipped-bea.svg')){if(failBea){failedBeaAttempts++;return route.abort();}await heldBea;}await route.continue();});
+ await page.route(/\/art\/(garden|carpentry|travelers)\/(garden-actions-|saw-equipped-|carpentry-actions-)/,async route=>{const key=new URL(route.request().url()).pathname;requests.push(key);if(key.endsWith('saw-equipped-bea.svg')){if(failBea){failedBeaAttempts++;return route.abort();}await heldBea;}await route.continue();});
  const choose=async(id:string)=>{await page.getByRole('dialog').getByRole('button',{name:id,exact:true}).click();await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.town()?.playerId)).toBe(id);};
  const texture=()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.variety.actorTexture);
  const squareSheets=(rig:string)=>[
-  '/art/carpentry/carpentry-actions-'+rig+'.svg',
-  '/art/carpentry/saw-equipped-'+rig+'.svg',
+  '/art/travelers/carpentry-actions-'+rig+'.svg',
+  '/art/travelers/saw-equipped-'+rig+'.svg',
  ].sort();
  try{
   await page.goto('/?town=1');
@@ -145,14 +145,14 @@ test('activity artwork loads only the current rig and identity switches cannot a
   await expect.poll(()=>page.evaluate(()=>(window as any).__pilot?.metrics().ready)).toBe(true);
   await expect.poll(texture).toBe('saw-equipped-bea');
   expect(failedBeaAttempts).toBe(3);
-  expect(requests.filter(path=>path.startsWith('/art/garden/'))).toEqual([]);
+  expect(requests.filter(path=>path.includes('/garden-actions-'))).toEqual([]);
   await page.locator('#journal').click();
   await page.getByRole('button',{name:'Your allotment · crops, markers & quests',exact:true}).click();
   await page.getByRole('button',{name:'Walk to the beds',exact:true}).click();
   await expect(page.locator('#panel-title')).toHaveText('Your rented allotment',{timeout:process.env.CI?40000:15000});
   await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.snapshot().room)).toBe('garden');
-  const gardenRequests=()=>requests.filter(path=>path.startsWith('/art/garden/'));
-  await expect.poll(gardenRequests).toEqual(['/art/garden/garden-actions-bea.svg']);
+  const gardenRequests=()=>requests.filter(path=>path.includes('/garden-actions-'));
+  await expect.poll(gardenRequests).toEqual(['/art/travelers/garden-actions-bea.svg']);
   const allotmentSheets=gardenRequests();
   expect(commands).toBe(0);
   expect(errors).toEqual([]);

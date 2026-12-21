@@ -19,5 +19,7 @@ export function fieldGuideContents(inside: boolean, shared: boolean, returnToSqu
       </div>
       <p>Fund the bridge together and give the builders six real hours. The Inkwood trail has three discoveries and a pennant to earn. Check your Journal for progress.</p>` :
       '<p>Collect materials at the three depots and make a planter on the bench. Open Bag to place it. Browser and shared practice save separately.</p>'}
-    </details>`;
+    </details>
+    <button type="button" id="guide-view" aria-pressed="false" aria-describedby="view-help">Closer outdoor view</button>
+    <p id="view-help">See your outfit up close in town, Mossbank and Hidden Valley. Short screens keep extra space around you.</p>`;
 }

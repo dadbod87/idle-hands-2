@@ -10,7 +10,7 @@ import {test} from 'node:test';
 import {setTimeout as delay} from 'node:timers/promises';
 import {database,migrate} from '../server/db.ts';
 import {createTownServer} from '../server/http.ts';
-import {FieldStore,applyDungeonContact} from '../server/field-store.ts';
+import {FieldStore,applyDungeonContact,recordDungeonPractice} from '../server/field-store.ts';
 import {TownStore,type TownPosition} from '../server/live-store.ts';
 import {FORGE_ORDER_MS} from '../src/game/forge-order.ts';
 import {FINISHING_MS} from '../src/game/trade-practice.ts';
@@ -614,6 +614,22 @@ test('Training earns one point per saved milestone and changes both field health
    assert.equal(rung.view.practiceReadyAt-rung.view.serverAt,437);
    assert.deepEqual(rung.view.state.weaponPractice,undefined,'The safe bell gives no practice marks');
   }finally{stream.abort();}
+  await stop();
+  // The bell must accept the same extra reach as a real fight, without awarding marks.
+  await pool.query('update ih2.field_outings set state=state||$2::jsonb where player_id=$1',[resident.id,{weaponPractice:{rod:22}}]);
+  await start({room:'pumpworks',position:{x:PRACTICE_BELL.x,y:PRACTICE_BELL.y+1.9}});
+  const trainedStream=new AbortController();
+  try{
+   const events=await fetch(base+'/api/town/events?schema='+TOWN_SCHEMA,{headers:{Cookie:cookie},signal:trainedStream.signal});
+   assert.equal(events.status,200);
+   const practice=(await (await send('field')).json()).view as SharedFieldView;
+   const hit=await request({kind:'combat',id:randomUUID(),action:'attack',encounter:practice.encounter!,
+    turn:practice.nextTurn,revision:practice.state.revision});
+   assert.equal(hit.ok,true,hit.message);
+   assert.equal(hit.view.impact?.kind,'bell');
+   assert.deepEqual(hit.view.sweep?.to,PRACTICE_BELL);
+   assert.deepEqual(hit.view.state,practice.state);
+  }finally{trainedStream.abort();}
   await stop();
   // Start both exercises one hit from defeat; each hit and recovery runs through ordinary HTTP.
   await pool.query('update ih2.field_outings set state=state||$2::jsonb where player_id=$1',[resident.id,{health:1,cleared:false,rematch:true}]);
@@ -1299,6 +1315,46 @@ test('Stormglass requires Wren’s confirmed survey and consumes one forge slot'
   assert.ok(worn.ok,worn.message);
   assert.equal(worn.record.state.stormglass,'equipped');
   assert.equal(worn.record.state.rod,'packed');
+ }finally{
+  await pool.query('delete from ih2.players where id=$1',[id]);
+  await pool.end();
+ }
+});
+
+test('Shared counter receipts keep the earned benefit, title and original damage across a reload',
+ {skip:!target,timeout:15000},async()=>{
+ const pool=database(target),id='practice-receipt-probe',now=Date.UTC(2026,11,14,17);
+ const town=new TownStore(pool,{now:()=>now}),field=new FieldStore(pool);
+ try{
+  if(nativeData)assert.equal(realpathSync((await pool.query('show data_directory')).rows[0].data_directory),realpathSync(nativeData));
+  await migrate(pool);
+  await town.ensurePlayer(id,'Blackberry');
+  await pool.query('insert into ih2.field_outings(player_id,state) values($1,$2)',[id,{
+   ...freshPumpworks(),revision:21,rod:'equipped',satchel:'carried',bow:'packed',staff:'packed',
+   weaponPractice:{rod:10,bow:11,staff:11},fight:{health:8},
+  }]);
+  const before=await field.read(id);
+  const receipt={id:randomUUID(),request:'practice-counter'};
+  const hit=await field.apply(id,before,'counter','arena',now,receipt);
+  assert.ok(hit.ok,hit.message);
+  assert.match(hit.message,/^Rodwork · \+1 counter damage · Title office · Visiting Instructor\./);
+  assert.match(hit.message,/Rodwork reached rank 2/);
+  assert.equal(hit.record.state.fight?.health,4);
+  const again=await new FieldStore(pool).read(id);
+  assert.deepEqual(again.receipts,[{...receipt,message:hit.message}]);
+  assert.equal(again.state.weaponPractice?.rod,12);
+  const finish=await field.apply(id,again,'counter','arena',now+2000);
+  assert.ok(finish.ok);
+  assert.doesNotMatch(finish.message,/Visiting Instructor|counter damage/);
+  assert.equal(finish.record.state.cleared,true);
+  const client=await pool.connect();
+  try{
+   await client.query('begin');
+   const practice=await recordDungeonPractice(client,id,'rod',8);
+   assert.deepEqual(practice.rewards,['Rodwork · +0.15 tiles of reach']);
+   assert.equal(practice.marks,22);
+  }finally{await client.query('rollback');client.release();}
+  assert.equal((await field.read(id)).state.weaponPractice?.rod,14);
  }finally{
   await pool.query('delete from ih2.players where id=$1',[id]);
   await pool.end();

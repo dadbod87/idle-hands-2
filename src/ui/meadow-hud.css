@@ -1,0 +1,103 @@
+#meadow-fight{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);width:min(355px,95%);padding:8px 10px;background:#102f36f5;color:#fff0ce;border:1px solid #dac08b;box-shadow:0 4px 14px #13262252;border-radius:12px;z-index:5;font:600 14px/1.3 system-ui}
+#meadow-fight[hidden],#meadow-fight nav[hidden],.world-wrap:has(#meadow-fight:not([hidden])) #instructions{display:none}
+#meadow-fight div,#meadow-fight nav{display:flex;align-items:center;gap:6px}
+#meadow-fight strong{font:600 18px Georgia}
+#meadow-fight progress{flex:1;min-width:0;height:13px;accent-color:#87e3c8}
+#meadow-fight output{display:block;text-align:center;margin:3px 0 5px;color:#bbe9da}
+#meadow-fight button{flex:1;min-width:0;min-height:44px;padding:4px 1px;font:600 14px system-ui;color:#152e32;background:#f7e9c7;border:1px solid #ffe4a6;border-radius:7px}
+#meadow-fight.surge button:nth-child(2){background:#ffc152}
+#meadow-fight.surge output{color:#ffd070}
+#meadow-fight button:disabled{opacity:.58}
+@media(max-height:540px){#meadow-fight{left:auto;right:4px;bottom:3px;transform:none;width:29%;font-size:11px}#meadow-fight strong{font-size:14px}#meadow-fight nav{flex-wrap:wrap}#meadow-fight button{font-size:12px;flex-basis:46%}}
+#meadow-fight>div strong{min-width:87px}
+#meadow-fight>div span{font-variant-numeric:tabular-nums;text-align:right;min-width:68px}
+#meadow-fight .vitality strong{color:#ffb1a7}
+#meadow-fight .vitality progress{accent-color:#f4786e}
+#meadow-fight progress{width:0}
+#meadow-fight .vitality{margin-top:3px}
+#meadow-fight.hurt .vitality,#meadow-fight.low .vitality{background:#923943;border-radius:4px}
+#meadow-fight button:first-child{background:#ffcb89}
+#meadow-fight button:nth-child(2){background:#9cdec1}
+#meadow-fight button:last-child{background:#d4bdff}
+#meadow-fight.surge button:nth-child(2){background:#ffcd5f;box-shadow:0 0 10px #ffca59aa}
+@media(max-height:540px){#meadow-fight>div strong{min-width:0}#meadow-fight>div span{min-width:0}#meadow-fight{width:32%}}
+#meadow-fight small{font:700 13px system-ui;color:#ffb1a7}
+#meadow-fight small.guarded{color:#98ffd8}
+#meadow-fight button:enabled:hover,#meadow-fight button:focus-visible{outline:2px solid #fff3c8;outline-offset:1px}
+#meadow-fight button b,#meadow-fight button em{display:block}
+#meadow-fight button em{font:600 11px/1.2 system-ui}
+
+#meadow-fight button[data-move] {
+ display:grid;grid-template-columns:22px minmax(0,1fr);grid-template-rows:auto auto;
+ align-content:center;align-items:center;column-gap:3px;padding-inline:4px;
+ background:linear-gradient(#fff6df,#efd3ab);border-bottom:3px solid #aa7853;
+}
+#meadow-fight button svg { grid-row:1 / 3;width:22px;height:22px; }
+#meadow-fight button[data-move=shelter] { background:linear-gradient(#efffef,#b3dccb);border-bottom-color:#578b79; }
+#meadow-fight button[data-move=echo] { background:linear-gradient(#fbf3ff,#d7c5ed);border-bottom-color:#85689c; }
+#meadow-fight.surge button[data-move=shelter],#meadow-fight button[data-finish]:enabled {
+ background:linear-gradient(#fff3ac,#ffc459);border-color:#fff4b5;border-bottom-color:#bc7931;
+}
+#meadow-fight button:is(:enabled:active) { box-shadow:inset 0 2px 5px #51381e44; }
+@media(max-width:389px),(max-height:540px){
+ #meadow-fight button[data-move] { grid-template-columns:minmax(0,1fr);padding-inline:1px;font-size:13px; }
+ #meadow-fight button svg { display:none; }
+}
+@media(pointer:fine) and (min-width:700px) and (min-height:541px){
+ #meadow-fight button[data-move]{position:relative}
+ #meadow-fight button[data-move]::after{
+  content:attr(aria-keyshortcuts);position:absolute;top:-6px;left:-3px;
+  font:700 10px/15px system-ui;width:15px;border-radius:5px;
+  background:#153c41;color:#fff2c7;border:1px solid #e0bc77
+ }
+}
+@media(max-height:540px) and (min-width:720px){
+ #meadow-fight nav{flex-wrap:nowrap}
+ #meadow-fight button[data-move]{flex:1 1 0;font-size:12px}
+ #meadow-fight button em{font-size:10px}
+}
+
+/* Reserve the same two rows while lightning, damage and dodge messages swap. */
+#meadow-fight output {
+ display:grid;align-content:center;min-height:2.6em;position:relative;
+ font-variant-numeric:tabular-nums;
+}
+#meadow-fight.waiting output::after {
+ content:"";position:absolute;bottom:-3px;left:0;height:2px;width:var(--tempo,0%);
+ background:currentColor;border-radius:2px;
+}
+@media(prefers-reduced-motion:reduce){
+ #meadow-fight.waiting output::after{display:none}
+}
+html[data-reduce-motion] #meadow-fight.waiting output::after{display:none}
+@media(max-height:540px){
+ #meadow-fight{width:clamp(205px,29%,294px);max-width:calc(100% - 8px);padding:6px 7px}
+ #meadow-fight>div strong{min-width:68px;font-size:13px}
+ #meadow-fight>div span{min-width:52px}
+ #meadow-fight>div{gap:3px}
+ #meadow-fight small{font-size:11px}
+ #meadow-fight nav{flex-wrap:nowrap;gap:3px}
+ #meadow-fight button[data-move]{flex:1 1 0;font-size:11px}
+ #meadow-fight button em{font-size:10px}
+}
+/* Fit party receipts in the two lines already reserved for the next move. */
+#meadow-fight .meadow-outcome {font-size:.9em;color:#fff1d3;font-variant-numeric:tabular-nums}
+#meadow-fight .meadow-outcome:empty {display:none}
+#meadow-fight[data-footing=clear] .meadow-instruction {color:#96ffdc}
+#meadow-fight[data-footing=inside] .meadow-instruction {color:#ffdc8c}
+#meadow-fight[data-footing=clear] .meadow-instruction::before {content:"✓ ";font-weight:bold}
+
+/* Keep the upper meadow clear for the fork and the player's result. */
+@media(max-height:720px), (max-width:360px){
+ .world-wrap:has(#meadow-fight:not([hidden])) #location{top:5px;left:8px;font-size:12px;padding:4px 7px}
+ .world-wrap:has(#meadow-fight:not([hidden])) #location > :is(span,small){display:none}
+}
+
+#meadow-fight.resting > div {display:none}
+#meadow-fight.resting {text-align:center}
+#meadow-fight.resting .meadow-victory {color:#ffe0a1}
+#meadow-fight.resting .meadow-instruction {color:#a4ffe3}
+#meadow-fight button[data-move][data-queued]{
+ background:#fff1b4;color:#153d37;border-color:#ffd274;
+ box-shadow:inset 0 0 0 3px #267261,0 0 0 2px #ffdd88;
+}

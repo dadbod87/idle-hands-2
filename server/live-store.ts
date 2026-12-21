@@ -1,3 +1,5 @@
+import {MARKS,TIDE_AWARDS,TIDE_MARKS} from '../src/game/quay.ts';
+import type {BorderFinish} from '../src/game/garden-fence.ts';
 import {lowerRecoverySchema,type LowerRecovery} from '../src/game/lower-recovery.ts';
 import type {BriarVariant} from '../src/game/briar-hollow.ts';
 import {KILN_SCREEN_ID,KILN_SCREEN_UNLOCK} from '../src/game/kiln-screen.ts';
@@ -71,7 +73,7 @@ import {clearSegment, canStand, worlds, INKWOOD_GLASSHOUSE, TRAIL_LANDMARK_IDS, 
 import { PLOT_CLAIM_KITS, PLOT_UPGRADE_KITS, MAINTENANCE_MS, MAINTENANCE_COST, BRIDGE_BUILD_MS, TRAIL_PENNANT_AWARD } from '../src/game/town-rules.ts';
 
 export type TownPosition = { room: Room; position: Point; homePlotId?: string; districtId?:string };
-export type TownPlot = { birdBox?:true; id: string; ownerId: string; ownerName: string; level: 1 | 2; placements: WorkshopState['placements'];workroomPlacements:HomeLayout['workroomPlacements']; pennantOwned:boolean;letterboxMotif:LetterboxMotif|null;planId?:string|null;yard?:ReturnType<typeof emptyYard>;construction?:string|null;housingRevision?:number;keepsake?:HomeKeepsakeProjection['keepsake'];wallDisplay?:HomeKeepsakeProjection['wallDisplay'];workroomDisplay?:HomeKeepsakeProjection['workroomDisplay'];windowsillPlant?:GlasshousePlant;windowsillStriped?:true };
+export type TownPlot = { fenceFinish?:BorderFinish; birdBox?:true; id: string; ownerId: string; ownerName: string; level: 1 | 2; placements: WorkshopState['placements'];workroomPlacements:HomeLayout['workroomPlacements']; pennantOwned:boolean;letterboxMotif:LetterboxMotif|null;planId?:string|null;yard?:ReturnType<typeof emptyYard>;construction?:string|null;housingRevision?:number;keepsake?:HomeKeepsakeProjection['keepsake'];wallDisplay?:HomeKeepsakeProjection['wallDisplay'];workroomDisplay?:HomeKeepsakeProjection['workroomDisplay'];windowsillPlant?:GlasshousePlant;windowsillStriped?:true };
 export type MaintenanceLesson={startedAt:number|null;readyAt:number|null;completed:boolean;redeemed:boolean;route:'construction'|'upkeep'|null;legacySatisfied:boolean};
 export type TownSnapshot = {
   collectorGaugeOwned?:true;
@@ -130,6 +132,9 @@ const marketRibbonCommandSchema=z.object({
  ...base,kind:z.literal('claim-makers-ribbon'),expectedPlayerId:z.string().min(1).max(32),
 }).strict();
 const valleyGraftCommandSchema=z.object({...base,kind:z.literal('valley-graft'),variety:z.enum(GRAFT_IDS)}).strict();
+const quayCommandSchema=z.object({
+ ...base,kind:z.literal('quay-mark'),mark:z.enum(MARKS),expectedPlayerId:idSchema,
+}).strict();
 const mossbankCommandSchema=z.object({
  ...base,
  kind:z.literal('mossbank-survey'),action:z.enum(SURVEY_ACTIONS),
@@ -218,10 +223,10 @@ export class TownStore {
     if (!Number.isSafeInteger(now) || now < 0 || now > Number.MAX_SAFE_INTEGER - 86400_000) throw new Error('Invalid server clock.');
     return now;
   }
-  async ensurePlayer(id: string, name = id, confirmedPosition?: () => TownPosition | undefined): Promise<TownSnapshot> {
+  async ensurePlayer(id: string, name = id, confirmedPosition?: () => TownPosition | undefined, arrival:TownPosition=initialPosition): Promise<TownSnapshot> {
     idSchema.parse(id); if (!name || name.length > 40) throw new Error('Invalid synthetic player name.');
     const now = this.clock();
-    await this.pool.query('insert into ih2.players(id,name,workshop,position) values($1,$2,$3,$4) on conflict(id) do nothing', [id, name, createWorkshop(now), initialPosition]);
+    await this.pool.query('insert into ih2.players(id,name,workshop,position) values($1,$2,$3,$4) on conflict(id) do nothing', [id, name, createWorkshop(now), arrival]);
     await this.pool.query('insert into ih2.maintenance_lessons(player_id) values($1) on conflict do nothing',[id]);
     return this.snapshot(id,confirmedPosition);
   }
@@ -258,8 +263,8 @@ export class TownStore {
   async savePosition(id: string, position: TownPosition): Promise<void> {
     // The only durable first-aid arrival is the field transaction that settles defeat.
     if (position.room==='lodging'||!(positionContextValid(position)&&(position.room==='neighborhood'?canStand(position.room,position.position,housingWorld((await this.pool.query('select id::text,plan_id as "planId" from ih2.plots')).rows,position.districtId!)):validPosition(position)))) throw new Error('Invalid server-validated position.');
-    if((position.room==='trail'||position.room==='mossbank'||position.room===BRIAR_HOLLOW)&&(await this.snapshot(id)).bridge.phase!=='open'){
-      if(position.room==='mossbank')throw new MossbankClosed('The restored Inkwood bridge leads to Mossbank.');
+    if((position.room==='trail'||position.room==='mossbank'||position.room==='quay'||position.room===BRIAR_HOLLOW)&&(await this.snapshot(id)).bridge.phase!=='open'){
+      if(position.room==='mossbank'||position.room==='quay')throw new MossbankClosed('The restored Inkwood bridge leads to Mossbank.');
       throw new Error('The trail is not open.');
     }
     if(position.room==='hidden-valley'){
@@ -292,7 +297,7 @@ export class TownStore {
   }
   private snapshotFromRows(data:SnapshotRows,now:number,confirmedPosition?:()=>TownPosition|undefined):TownSnapshot {
     const player=data.player,id=player.id,key=seasonKey(now);
-    const plots:TownPlot[] = data.plots.map(p => ({ ...(p.mounted_bird_box?{birdBox:true as const}:{}),id:p.id,ownerId:p.owner_id,ownerName:p.name,level:p.level as 1|2,placements:p.placements,workroomPlacements:p.workroom_placements,pennantOwned:p.pennant_owned,planId:p.plan_id,yard:p.yard,housingRevision:p.housing_revision,letterboxMotif:(MOTIFS as readonly unknown[]).includes(p.letterbox_motif)?p.letterbox_motif as LetterboxMotif:null }));
+    const plots:TownPlot[] = data.plots.map(p => ({ ...(p.fence_finish?{fenceFinish:p.fence_finish}:{}), ...(p.mounted_bird_box?{birdBox:true as const}:{}),id:p.id,ownerId:p.owner_id,ownerName:p.name,level:p.level as 1|2,placements:p.placements,workroomPlacements:p.workroom_placements,pennantOwned:p.pennant_owned,planId:p.plan_id,yard:p.yard,housingRevision:p.housing_revision,letterboxMotif:(MOTIFS as readonly unknown[]).includes(p.letterbox_motif)?p.letterbox_motif as LetterboxMotif:null }));
     const position=canonicalHomePosition(confirmedPosition?.()??player.position,plots,{allowFirstAidRoom:true});
     const visited=isHome(position.room)?plots.find(p=>p.id===position.homePlotId):undefined;
     const projection=data.plots.find(p=>p.id===visited?.id);
@@ -649,11 +654,13 @@ export class TownStore {
               if(item){
                 const {rows:[proof]}=await client.query(
                   `select exists(select 1 from ih2.quest_awards where player_id=$1 and quest_id=$2) as ribbon,
+                    exists(select 1 from ih2.quest_awards where player_id=$1 and quest_id=any($3::text[])
+                      having count(distinct quest_id)=cardinality($3::text[])) as quay,
                     p.progress->>'miteKeyClaim' is not null as key,
                     p.progress->>'archiveClaim' is not null as chart,
                     p.progress->>'collectorClaim' is not null as gauge
                   from ih2.players u left join ih2.lower_pumpworks_outings p on p.player_id=u.id where u.id=$1`,
-                  [id,MAKERS_RIBBON_AWARD],
+                  [id,MAKERS_RIBBON_AWARD,Object.values(TIDE_AWARDS)],
                 );
                 if(!availableMarketExhibits({...proof,sketches:state.sketches}).includes(item)){
                   reject('Earn this keepsake before displaying it.');
@@ -745,6 +752,29 @@ export class TownStore {
             const message=VALLEY_GRAFTS[order.data.variety].name+' graft saved. Mabel has optimistically filed the inspection.';
             state={...state,revision:state.revision+1,observedAt:now,lastMessage:message};
             result={ok:true,message,revision:state.revision};
+          }
+        }
+      }
+      else if(cmd.kind==='quay-mark'){
+        const submitted=quayCommandSchema.safeParse(raw);
+        if(!submitted.success||submitted.data.expectedPlayerId!==id)reject('Reopen this tide mark for the current resident.');
+        else{
+          const {mark}=submitted.data,stop=TIDE_MARKS[mark];
+          if(!near(position,'quay',stop.id)||!clearSegment('quay',position.position,stop.point))
+            reject('Walk up to the tide mark first.');
+          else{
+            // The resident row and revision are locked by the surrounding
+            // command. A repeat must never move the workshop clock or pay out.
+            const saved=await client.query(
+              'insert into ih2.quest_awards(player_id,quest_id,content_version) values($1,$2,1) on conflict do nothing returning quest_id',
+              [id,TIDE_AWARDS[mark]],
+            );
+            if(!saved.rowCount)reject('That tide mark is already in your Journal.');
+            else{
+              const message=stop.name+' recorded in your Journal.';
+              state={...state,revision:state.revision+1,observedAt:now,lastMessage:message};
+              result={ok:true,message,revision:state.revision,publicChanged:false};
+            }
           }
         }
       }
@@ -1035,6 +1065,10 @@ export class TownStore {
             else if(action.keepsake==='briar-print'&&!(await client.query(
               'select 1 from ih2.quest_awards where player_id=$1 and quest_id=$2',[id,BRIAR_PRINT_AWARD],
             )).rowCount)reject('Pull the pressed-leaf print after a Briar Hollow win.');
+            else if(action.keepsake==='quay-print'&&!(await client.query(
+              'select 1 from ih2.quest_awards where player_id=$1 and quest_id=any($2::text[]) having count(distinct quest_id)=cardinality($2::text[])',
+              [id,Object.values(TIDE_AWARDS)],
+            )).rowCount)reject('Record all three tide marks at Bellwether Quay first.');
             else if(action.keepsake==='river-crew-card'&&!(await client.query(
               'select 1 from ih2.quest_awards where player_id=$1 and quest_id=$2',[id,RIVER_CREW_AWARD],
             )).rowCount)reject('Stamp your Riverwalk crew card at a gauge first.');
@@ -1058,7 +1092,8 @@ export class TownStore {
             else if(action.keepsake==='collector-dial'&&!(await ownsCollectorDial(client,id)))
               reject('Earn the Blue Enamel Dial in a Collector rematch or recover it at the salvage tray first.');
             else if(action.keepsake===current)
-              reject(action.keepsake==='river-crew-card'?CREW_CARD.name+' is already displayed.':action.keepsake==='mossward-plaque'?'Mind the Sweep is already displayed.':action.keepsake==='filter-mite-key'?'The Spare Key is already displayed.':action.keepsake==='briar-print'?'The pressed-leaf print is already displayed.':action.keepsake==='pond-print'?'The Pond Watch print is already displayed.':action.keepsake==='notice-hanging'?'The wall hanging is already displayed.':action.keepsake==='cider-print'?'The First Pressing print is already displayed.':action.keepsake==='collector-gauge'?'The Overdue Gauge is already displayed.':action.keepsake==='archive-chart'?'The Waterline Chart is already displayed.':action.keepsake==='collector-dial'?'The Blue Enamel Dial is already displayed.':action.keepsake==='alder-swatch'?'The alder swatch is already displayed.':action.keepsake?'This certificate is already displayed.':'The display is already empty.');
+              reject(action.keepsake==='quay-print'?'Three bells at dusk is already displayed.':
+                action.keepsake==='river-crew-card'?CREW_CARD.name+' is already displayed.':action.keepsake==='mossward-plaque'?'Mind the Sweep is already displayed.':action.keepsake==='filter-mite-key'?'The Spare Key is already displayed.':action.keepsake==='briar-print'?'The pressed-leaf print is already displayed.':action.keepsake==='pond-print'?'The Pond Watch print is already displayed.':action.keepsake==='notice-hanging'?'The wall hanging is already displayed.':action.keepsake==='cider-print'?'The First Pressing print is already displayed.':action.keepsake==='collector-gauge'?'The Overdue Gauge is already displayed.':action.keepsake==='archive-chart'?'The Waterline Chart is already displayed.':action.keepsake==='collector-dial'?'The Blue Enamel Dial is already displayed.':action.keepsake==='alder-swatch'?'The alder swatch is already displayed.':action.keepsake?'This certificate is already displayed.':'The display is already empty.');
             else {
               const other=workroom?ownPlot.keepsake:ownPlot.workroom_keepsake;
               const moved=action.keepsake!==null&&action.keepsake===other;
@@ -1067,8 +1102,10 @@ export class TownStore {
               await client.query('update ih2.plots set keepsake=$2,workroom_keepsake=$3 where owner_id=$1',[id,entry,second]);
               state.revision++;
               state.observedAt=now;
-              state.lastMessage=action.keepsake==='river-crew-card'?'Crew card displayed for visitors.':action.keepsake==='mossward-plaque'?'Mind the Sweep displayed for visitors.':action.keepsake==='drainage-permit'?'Drainage permit displayed for visitors.':action.keepsake==='makers-ribbon'?'Makers’ ribbon displayed for visitors.':action.keepsake==='filter-mite-key'?'Spare Key displayed for visitors.':action.keepsake==='briar-print'?'Officially Outdoors is on display.':action.keepsake==='pond-print'?'Pond Watch print displayed for visitors.':action.keepsake==='notice-hanging'?'Wall hanging displayed for visitors.':action.keepsake==='cider-print'?'First Pressing print displayed for visitors.':action.keepsake==='collector-gauge'?'Overdue Gauge displayed for visitors.':action.keepsake==='archive-chart'?'Waterline Chart displayed for visitors.':action.keepsake==='collector-dial'?'Blue Enamel Dial displayed for visitors.':action.keepsake==='alder-swatch'?'Alder swatch displayed for visitors.':
+              state.lastMessage=action.keepsake==='quay-print'?'Three bells at dusk displayed for visitors.':
+                action.keepsake==='river-crew-card'?'Crew card displayed for visitors.':action.keepsake==='mossward-plaque'?'Mind the Sweep displayed for visitors.':action.keepsake==='drainage-permit'?'Drainage permit displayed for visitors.':action.keepsake==='makers-ribbon'?'Makers’ ribbon displayed for visitors.':action.keepsake==='filter-mite-key'?'Spare Key displayed for visitors.':action.keepsake==='briar-print'?'Officially Outdoors is on display.':action.keepsake==='pond-print'?'Pond Watch print displayed for visitors.':action.keepsake==='notice-hanging'?'Wall hanging displayed for visitors.':action.keepsake==='cider-print'?'First Pressing print displayed for visitors.':action.keepsake==='collector-gauge'?'Overdue Gauge displayed for visitors.':action.keepsake==='archive-chart'?'Waterline Chart displayed for visitors.':action.keepsake==='collector-dial'?'Blue Enamel Dial displayed for visitors.':action.keepsake==='alder-swatch'?'Alder swatch displayed for visitors.':
                 action.keepsake?'Certificate displayed for visitors.':
+                current==='quay-print'?'Print taken down. It stays in your Journal.':
                 current==='river-crew-card'?'Crew card taken down. It stays in your Journal.':current==='mossward-plaque'?'Plaque taken down. It stays in your Journal.':current==='drainage-permit'?'Permit taken down. It stays in your Journal.':current==='makers-ribbon'?'Ribbon taken down. It stays in your Journal.':current==='filter-mite-key'?'Spare Key taken down. It stays in Journal.':current==='briar-print'?'Print taken down. It stays in your Journal.':
                 current==='pond-print'?'Pond Watch print taken down. It stays in your Journal.':current==='notice-hanging'?'Wall hanging taken down. You still own it.':current==='cider-print'?'Print taken down. It stays in your Journal.':current==='collector-gauge'?'Gauge taken down. It stays in your Journal.':current==='archive-chart'?'Chart taken down. It stays in your Journal.':current==='collector-dial'?'Dial taken down. It stays in your Journal.':current==='alder-swatch'?'Frame taken down. The swatch stays in Journal.':'Frame taken down. The certificate stays in Journal.';
               if(moved&&action.keepsake)state.lastMessage=HOME_KEEPSAKES[action.keepsake].name+

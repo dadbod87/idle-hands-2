@@ -78,6 +78,11 @@ test('the browser boarding house opens by its actual door and returns to the sam
       await enlargeAndWaitForPaint(page,layout.text);
       expect((await snapshot(page)).position).toEqual(LODGING_BEDSIDE);
       await expect.poll(()=>worldPainted(page)).toBe(true);
+      const feedback=await page.locator('#feedback').evaluate(el=>({
+        visible:el.clientHeight,content:el.scrollHeight,bottom:el.getBoundingClientRect().bottom
+      }));
+      expect(feedback.content).toBeLessThanOrEqual(feedback.visible+1);
+      expect(feedback.bottom).toBeLessThanOrEqual(page.viewportSize()!.height+1);
       await page.screenshot({path:output+'/'+layout.name+'-inside.png'});
       const inspect=page.getByRole('button',{name:'Inspect A note by the bed',exact:true});
       if(layout.touch)await inspect.tap();else await page.keyboard.press('e');

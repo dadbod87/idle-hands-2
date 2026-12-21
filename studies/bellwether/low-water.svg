@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 234" stroke-linejoin="round">
+ <title>Low-Water Chart · Bellwether Quay</title>
+ <defs>
+  <pattern id="wave" width="28" height="13" patternUnits="userSpaceOnUse">
+   <path d="M0 4q7-5 14 0t14 0" fill="none" stroke="#447569" opacity=".3"/>
+  </pattern>
+  <g id="pin" stroke="#532e22" stroke-width="2"><circle r="9" fill="#bd562f"/><circle r="4" stroke="none" fill="#ffe09d"/></g>
+ </defs>
+ <rect x="3" y="3" width="474" height="228" rx="13" fill="#f2dbac" stroke="#755838" stroke-width="5"/>
+ <rect x="13" y="13" width="454" height="208" rx="7" fill="#a5c7b1"/>
+ <rect x="13" y="13" width="454" height="208" fill="url(#wave)"/>
+ <path d="M13 13h454v89l-37-6-25 21-32 5-42 32-54-4-37 13-42-20-37 1-34-26-32 7-41-32-41 9Z" fill="#f5e6bd" stroke="#456c58" stroke-width="2"/>
+ <g font-family="Georgia,serif" fill="#523720" text-anchor="middle">
+  <text x="240" y="48" font-size="26" font-weight="bold">Low-Water Chart</text>
+  <text x="240" y="68" font-size="13" letter-spacing="3">BELLWETHER QUAY</text>
+  <g font-size="16" font-weight="bold">
+   <text x="88" y="92">Breakwater</text><text x="240" y="133">Old mooring</text><text x="399" y="92">Beacon</text>
+  </g>
+ </g>
+ <path d="M83 115Q137 188 241 167T400 115" stroke="#94371e" stroke-width="3" stroke-dasharray="6 6" fill="none"/>
+ <use href="#pin" x="83" y="115"/><use href="#pin" x="241" y="167"/><use href="#pin" x="400" y="115"/>
+ <path d="M428 141l5 21 17 5-17 5-5 21-5-21-17-5 17-5Z" fill="#fae8ba" stroke="#483f33" stroke-width="2"/>
+ <path d="M428 141v26l5-5Z" fill="#a74429"/>
+ <text x="32" y="205" font-family="Georgia,serif" font-size="14" font-style="italic" fill="#25443d">Surveyed at low tide</text>
+</svg>

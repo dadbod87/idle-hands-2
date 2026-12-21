@@ -6,8 +6,9 @@ import {MOSSBANK_ROAD} from '../src/game/mossbank-room.ts';
 import {ORCHARD_STOPS} from '../src/game/orchard.ts';
 import {POND_WATCH_STOPS} from '../src/game/pond-watch.ts';
 import {PUMPWORKS_DOOR} from '../src/game/pumpworks-room.ts';
+import {SPRING} from '../src/game/willow-spring.ts';
 
-const expectedPlaces=[...worlds.square.stops,LODGING_DOOR,...ORCHARD_STOPS,...POND_WATCH_STOPS,PUMPWORKS_DOOR,MOSSBANK_ROAD]
+const expectedPlaces=[...worlds.square.stops,LODGING_DOOR,...ORCHARD_STOPS,...POND_WATCH_STOPS,PUMPWORKS_DOOR,MOSSBANK_ROAD,SPRING]
  .map(stop=>stop.id).sort();
 
 const out='test-results/browser',state=(p:Page)=>p.evaluate(()=>(window as any).__pilot.workshop()),scene=(p:Page)=>p.evaluate(()=>(window as any).__pilot.snapshot());
@@ -23,8 +24,16 @@ for(const shape of[{name:'desktop',width:1440,height:900,touch:false},{name:'pho
   for(const id of['scrap','timber','supplies']){await visit(id);await press(p.locator('[data-collect]'));await expect.poll(async()=>(await state(p)).inventory[id]).toBe(6);await close();}
   await visit('workshop');await expect.poll(async()=>(await scene(p)).room).toBe('workshop');await visit('bench');await expect(p.locator('[data-craft=planter]')).toBeEnabled();await expect(p.locator('[data-recipe-reason="bridge-kit"]')).toContainText('Place your first planter');await p.screenshot({path:out+'/craft-'+shape.name+'-recipe.png'});await press(p.getByRole('button',{name:'Make Optimistic planter',exact:true}));const started=await state(p),job=started.job;expect(job.readyAt-job.startedAt).toBe(5000);expect(started.inventory).toEqual({scrap:4,timber:4,supplies:5});expect(started.owned.planter).toBe(0);await expect(p.locator('[data-bench-title]')).toBeFocused();await expect(p.locator('[data-bench-title]')).toBeInViewport();const claim=p.locator('[data-claim]');await expect(claim).toBeDisabled();const held=(await claim.boundingBox())!;await p.screenshot({path:out+'/craft-'+shape.name+'-working.png'});
   if(!shape.touch){await p.mouse.move(held.x+held.width/2,held.y+held.height/2);await p.mouse.down();}
-  await expect(claim).toBeEnabled({timeout:9000});expect(await claim.boundingBox()).toEqual(held);expect((await state(p)).owned.planter).toBe(0);expect((await state(p)).job).toEqual(job);await p.screenshot({path:out+'/craft-'+shape.name+'-ready.png'});if(!shape.touch){await p.mouse.move(1,1);await p.mouse.up();expect((await state(p)).owned.planter).toBe(0);}await press(claim);await expect(claim).toBeHidden();await expect(claim).toBeDisabled();const bag=p.locator('[data-bench-bag]');await expect(bag).toBeFocused();await expect(bag).toBeInViewport();expect(await bag.boundingBox()).toEqual(held);await expect(p.locator('[data-bench-work] [data-job]')).toContainText('Collected');await expect(p.locator('[data-bench-work-detail]')).toHaveText('Place it to unlock bridge kits.');await expect(p.locator('[data-bench-work] [data-job]')).toBeInViewport();const claimed=await state(p);expect(claimed.owned.planter).toBe(1);expect(claimed.job).toBe(null);expect(claimed.inventory).toEqual(started.inventory);await expect(p.locator('[data-recipe-time=planter]')).toHaveText('8 real hours');await p.screenshot({path:out+'/craft-'+shape.name+'-collected.png'});if(shape.touch){await p.setViewportSize({width:320,height:640});await p.evaluate(()=>document.documentElement.style.fontSize='200%');await bag.focus();await expect(bag).toBeInViewport();expect(await p.locator('[data-bench-work-detail]').evaluate(el=>el.scrollHeight<=el.clientHeight)).toBe(true);const word=await p.locator('[data-bench-title]').evaluate(el=>{const text=el.firstChild!,start=text.textContent!.indexOf('Optimistic'),r=document.createRange();r.setStart(text,start);r.setEnd(text,start+10);return r.getClientRects().length;});expect(word).toBe(1);await p.screenshot({path:out+'/craft-phone-collected200.png'});await p.evaluate(()=>document.documentElement.style.fontSize='100%');await p.setViewportSize({width:shape.width,height:shape.height});}await press(bag);await expect(p.locator('[data-bag-item=planter]').getByRole('heading',{name:'Optimistic planter',exact:true})).toBeVisible();await expect(p.locator('[data-bag-item=planter] .bag-stack-count')).toHaveText('1');await p.screenshot({path:out+'/craft-'+shape.name+'-bag.png'});
-  if(shape.touch){await close();await press(p.locator('#journal'));await press(p.locator('[data-activity-open=bench]'));for(const s of[{name:'narrow',width:320,height:640,text:100},{name:'short200',width:844,height:390,text:200},{name:'narrow200',width:320,height:640,text:200}]){await p.setViewportSize({width:s.width,height:s.height});await p.evaluate(n=>document.documentElement.style.fontSize=n+'%',s.text);expect(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);const word=await p.locator('[data-recipe-card=planter] h4').evaluate(el=>{const text=el.firstChild!,start=text.textContent!.indexOf('Optimistic'),r=document.createRange();r.setStart(text,start);r.setEnd(text,start+'Optimistic'.length);return r.getClientRects().length;});expect(word,'item name must wrap at a word boundary').toBe(1);await p.getByRole('button',{name:'Close panel'}).focus();await p.keyboard.press(browserName==='webkit'?'Alt+Tab':'Tab');await expect(p.locator('[data-craft=planter]')).toBeFocused();const a=(await p.locator('[data-craft=planter]').boundingBox())!,head=(await p.locator('.dialog-head').boundingBox())!;expect(a.y).toBeGreaterThanOrEqual(head.y+head.height);expect(a.y+a.height).toBeLessThanOrEqual(s.height);const measurements=await p.locator('#panel-body').evaluate(root=>{
+  await expect(claim).toBeEnabled({timeout:9000});expect(await claim.boundingBox()).toEqual(held);expect((await state(p)).owned.planter).toBe(0);expect((await state(p)).job).toEqual(job);await p.screenshot({path:out+'/craft-'+shape.name+'-ready.png'});if(!shape.touch){await p.mouse.move(1,1);await p.mouse.up();expect((await state(p)).owned.planter).toBe(0);}await press(claim);await expect(claim).toBeHidden();await expect(claim).toBeDisabled();const bag=p.locator('[data-bench-bag]');await expect(bag).toBeFocused();await expect(bag).toBeInViewport();expect(await bag.boundingBox()).toEqual(held);await expect(p.locator('[data-bench-work] [data-job]')).toContainText('Collected');await expect(p.locator('[data-bench-work-detail]')).toHaveText('Place it to unlock bridge kits.');
+  await expect(p.locator('.bench-practice')).toContainText('1 / 30 XP toward Thumb Survivor');
+  await expect(p.locator('.bench-practice progress')).toHaveAttribute('value','1');await expect(p.locator('[data-bench-work] [data-job]')).toBeInViewport();const claimed=await state(p);expect(claimed.owned.planter).toBe(1);expect(claimed.job).toBe(null);expect(claimed.inventory).toEqual(started.inventory);await expect(p.locator('[data-recipe-time=planter]')).toHaveText('8 real hours');await p.screenshot({path:out+'/craft-'+shape.name+'-collected.png'});if(shape.touch){await p.setViewportSize({width:320,height:640});await p.evaluate(()=>document.documentElement.style.fontSize='200%');await bag.focus();await expect(bag).toBeInViewport();expect(await p.locator('[data-bench-work-detail]').evaluate(el=>el.scrollHeight<=el.clientHeight)).toBe(true);const word=await p.locator('[data-bench-title]').evaluate(el=>{const text=el.firstChild!,start=text.textContent!.indexOf('Optimistic'),r=document.createRange();r.setStart(text,start);r.setEnd(text,start+10);return r.getClientRects().length;});expect(word).toBe(1);await p.screenshot({path:out+'/craft-phone-collected200.png'});await p.evaluate(()=>document.documentElement.style.fontSize='100%');await p.setViewportSize({width:shape.width,height:shape.height});}await press(bag);await expect(p.locator('[data-bag-item=planter]').getByRole('heading',{name:'Optimistic planter',exact:true})).toBeVisible();await expect(p.locator('[data-bag-item=planter] .bag-stack-count')).toHaveText('1');await p.screenshot({path:out+'/craft-'+shape.name+'-bag.png'});
+  if(shape.touch){await close();await press(p.locator('#journal'));await press(p.locator('[data-activity-open=bench]'));for(const s of[{name:'narrow',width:320,height:640,text:100},{name:'short200',width:844,height:390,text:200},{name:'narrow200',width:320,height:640,text:200}]){await p.setViewportSize({width:s.width,height:s.height});await p.evaluate(n=>document.documentElement.style.fontSize=n+'%',s.text);expect(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);const word=await p.locator('[data-recipe-card=planter] h4').evaluate(el=>{const text=el.firstChild!,start=text.textContent!.indexOf('Optimistic'),r=document.createRange();r.setStart(text,start);r.setEnd(text,start+'Optimistic'.length);return r.getClientRects().length;});expect(word,'item name must wrap at a word boundary').toBe(1);await p.getByRole('button',{name:'Close panel'}).focus();const tab=browserName==='webkit'?'Alt+Tab':'Tab';
+   await p.keyboard.press(tab);
+   await expect(p.locator('.bench-plan summary')).toBeFocused();
+   await p.keyboard.press(tab);
+   await expect(p.locator('.bench-pin summary')).toBeFocused();
+   await p.keyboard.press(tab);
+   await expect(p.locator('[data-craft=planter]')).toBeFocused();const a=(await p.locator('[data-craft=planter]').boundingBox())!,head=(await p.locator('.dialog-head').boundingBox())!;expect(a.y).toBeGreaterThanOrEqual(head.y+head.height);expect(a.y+a.height).toBeLessThanOrEqual(s.height);const measurements=await p.locator('#panel-body').evaluate(root=>{
     const closed=[...root.querySelectorAll<HTMLDetailsElement>('details:not([open])')];
     // A closed HTML disclosure can report zero bounds for its descendants.
     // Measure the real controls after revealing them, then restore the panel.
@@ -104,6 +113,9 @@ test('a missing recipe ingredient offers a round trip on a narrow phone',async({
   expect(size?.height).toBeGreaterThanOrEqual(44);
   expect(await page.locator('#panel').evaluate(panel=>panel.scrollWidth<=panel.clientWidth)).toBe(true);
   await page.screenshot({path:info.outputPath('phone-material-route-200.png')});
+  await page.locator('.bench-pin summary').tap();
+  await page.locator('.bench-pin select').selectOption('planter');
+  await expect(page.locator('.bench-pin summary')).toContainText('Pinned · Optimistic planter');
   await depot.tap();
   await expect(page.getByRole('dialog',{name:'Scrap depot'})).toBeVisible();
   const arrived=await state(page);
@@ -111,9 +123,47 @@ test('a missing recipe ingredient offers a round trip on a narrow phone',async({
   expect(arrived.job).toBeNull();
   await control('Collect available scrap').tap();
   await expect.poll(async()=>(await state(page)).inventory.scrap).toBeGreaterThanOrEqual(2);
+  await expect(control('Next · Timber depot')).toBeVisible();
   await control('Walk back to the work bench').tap();
   await expect(page.getByRole('dialog',{name:'Your work bench'})).toBeVisible();
   await expect(card.getByRole('button',{name:'Find timber depot',exact:true})).toBeVisible();
+  await control('Close panel').tap();
+  await control('Journal').tap();
+  const pin=page.locator('[data-tracked-recipe=planter]');
+  await expect(pin).toContainText('Need 2 timber + 1 supplies.');
+  await pin.evaluate(node=>node.scrollIntoView({block:'start'}));
+  const heading=await pin.locator('h3').boundingBox();
+  const header=await page.locator('.dialog-head').boundingBox();
+  expect(heading!.y).toBeGreaterThanOrEqual(header!.y+header!.height);
+  const [go,unpin]=await pin.locator('button').evaluateAll(nodes=>nodes.map(node=>{
+   const {top,bottom}=node.getBoundingClientRect();return {top,bottom};
+  }));
+  expect(unpin.top-go.bottom).toBeGreaterThanOrEqual(7);
+  await page.screenshot({path:info.outputPath('phone-pinned-planter.png')});
+  const inventory=(await state(page)).inventory;
+  await pin.locator('.recipe-room > summary').tap();
+  await pin.getByLabel('Planned spot').selectOption('south-west');
+  const envisioned=pin.locator('[data-plan-slot=south-west]');
+  await expect(envisioned).toBeVisible();
+  await envisioned.evaluate((img:HTMLImageElement)=>img.decode());
+  await envisioned.scrollIntoViewIfNeeded();
+  await page.screenshot({path:info.outputPath('phone-planned-planter.png')});
+  expect((await state(page)).placements['south-west']).toBeNull();
+  await pin.getByRole('button',{name:'Walk to the timber depot'}).tap();
+  await expect(page.getByRole('dialog',{name:'Timber depot'})).toBeVisible();
+  expect((await state(page)).inventory).toEqual(inventory);
+  expect((await state(page)).job).toBeNull();
+  await control('Collect available timber').tap();
+  await expect(control('Next · Supplies depot')).toBeVisible();
+  const timber=(await state(page)).inventory;
+  await control('Next · Supplies depot').tap();
+  await expect(page.getByRole('dialog',{name:'Supplies depot'})).toBeVisible({timeout:15000});
+  expect((await state(page)).inventory).toEqual(timber);
+  await control('Collect available supplies').tap();
+  await expect.poll(async()=>(await state(page)).inventory.supplies).toBeGreaterThan(0);
+  await expect(page.getByRole('button',{name:/Next ·/})).toHaveCount(0);
+  await control('Walk back to the work bench').tap();
+  await expect(page.getByRole('dialog',{name:'Your work bench'})).toBeVisible({timeout:15000});
   expect((await state(page)).job).toBeNull();
  }finally{await context.close();}
 });
@@ -170,3 +220,118 @@ test('workbench keeps recipe controls quiet as the clock advances',async({browse
   await expect(page.locator('[data-recipe-time=planter]')).toContainText('8 real hours');
  }finally{await context.close();}
 });
+
+for(const [width,height] of [[320,640],[667,375],[1280,800]]){
+ test('Bench project pools new jobs without reserving stock at '+width,async({browser},info)=>{
+  const page=await browser.newPage({viewport:{width,height},hasTouch:true});
+  try{
+   const save=createWorkshop(Date.now()-1500);
+   save.inventory={...RECIPES.planter.cost};
+   await page.addInitScript(saved=>localStorage.setItem('ih2:workshop:v2',JSON.stringify(saved)),save);
+   await page.goto('/');
+   await expect(page.locator('.pilot-tag span')).toContainText('saved here');
+   await page.getByRole('button',{name:'Journal',exact:true}).tap();
+   await page.locator('[data-activity-open=bench]').tap();
+   const initial=await state(page);
+   const plan=page.locator('.bench-plan');
+   await plan.locator('summary').tap();
+   await plan.locator('select').selectOption('planter');
+   const add=plan.getByRole('button',{name:'Add to plan'});
+   await add.tap();
+   await add.tap();
+   await expect(plan).toContainText('8h 5s at the bench · +2 Making XP');
+   await expect(plan).toContainText('4 scrap · 2 held · Need 2');
+   await plan.locator('[role=status]').scrollIntoViewIfNeeded();
+   await page.screenshot({path:info.outputPath('plan-'+width+'.png')});
+   await expect(plan).toContainText('28 more collections after this plan to reach Thumb Survivor.');
+   const review=plan.getByRole('button',{name:/Review .* recipe/});
+   await review.tap();
+   const recipe=page.locator('[data-recipe-card=planter]');
+   await expect(recipe.locator('h4')).toBeFocused();
+   const back=recipe.getByRole('button',{name:'Back to plan'});
+   await back.scrollIntoViewIfNeeded();
+   await page.screenshot({path:info.outputPath('planned-recipe-'+width+'.png')});
+   await back.tap();
+   await expect(review).toBeFocused();
+   await expect(plan).toContainText('2 × ');
+   await plan.getByRole('button',{name:/Remove one/}).tap();
+   await expect(plan).toContainText('2 scrap · 2 held · Ready');
+   await plan.getByRole('button',{name:'Clear plan'}).tap();
+   await expect(plan.locator('select')).toBeFocused();
+   const after=await state(page);
+   expect(after.inventory).toEqual(initial.inventory);
+   expect(after.job).toBeNull();
+   expect(after.revision).toBe(initial.revision);
+  }finally{await page.close();}
+ });
+}
+
+for(const [width,height] of [[320,640],[667,375],[1280,800]]){
+ test('Journal errands survive detours without starting work at '+width,async({browser},info)=>{
+  const page=await browser.newPage({viewport:{width,height},hasTouch:true});
+  try{
+   const load=async()=>{
+    await page.goto('/');
+    await expect(page.locator('.pilot-tag span')).toContainText('saved here');
+    await page.getByRole('button',{name:'Journal',exact:true}).tap();
+    await page.locator('.journal-round summary').tap();
+   };
+   await load();
+   const round=page.locator('.journal-round'),select=round.locator('select');
+   for(const id of ['bench','sketch','crops']){
+    await select.selectOption(id);
+    await round.getByRole('button',{name:'Add stop'}).tap();
+   }
+   await expect(select).toBeHidden();
+   await round.getByRole('button',{name:'Visit Work bench'}).tap();
+   await expect(page.locator('[data-craft=planter]')).toBeVisible();
+   expect((await state(page)).job).toBeNull();
+   await load();
+   await expect(round.locator('li')).toHaveCount(3);
+   await page.screenshot({path:info.outputPath('errands-'+width+'.png')});
+   await round.getByRole('button',{name:'Cross off Work bench'}).tap();
+   await expect(select).toBeFocused();
+   await expect(round.locator('summary')).toContainText('Town sketchbook');
+   await load();
+   await expect(round.locator('li')).toHaveCount(2);
+  }finally{await page.close();}
+ });
+}
+
+for(const [width,height] of [[320,640],[667,375],[1280,800]]){
+ test('Journal index finds an existing page without starting an errand at '+width,async({browser},info)=>{
+  const p=await browser.newPage({viewport:{width,height},hasTouch:true});
+  try{
+   await p.goto('/');
+   await expect(p.locator('.pilot-tag span')).toContainText('saved here');
+   const before=await p.evaluate(()=>(window as any).__pilot.workshop().revision);
+   await p.locator('#journal').tap();
+   const open=p.getByRole('button',{name:'Find a page',exact:true});
+   await open.tap();
+   const input=p.getByRole('searchbox',{name:'Search journal pages'});
+   await expect(input).toBeFocused();
+   await input.fill('crab that is not here');
+   await expect(p.locator('.journal-finder')).toContainText('denies everything');
+   await input.press('Escape');
+   await expect(open).toBeFocused();
+   await open.tap();
+   await input.fill('garden');
+   await p.screenshot({path:info.outputPath('find.png')});
+   await input.press('Enter');
+   await expect(p.locator('.journal-finder button').first()).toBeFocused();
+   await p.keyboard.press('Enter');
+   await expect(p.locator('#panel-body button:focus')).toContainText(/allotment/i);
+   await expect(p.locator('#panel-body button:focus')).toBeInViewport();
+   await open.tap();
+   await input.fill('skills');
+   await p.locator('.journal-finder button').first().tap();
+   await expect(p.locator('.journal-progress summary').first()).toBeFocused();
+   await expect(p.locator('.journal-progress')).toHaveAttribute('open','');
+   await expect(p.locator('#panel-title')).toHaveText('Journal');
+   await p.screenshot({path:info.outputPath('skills.png')});
+   expect(await p.evaluate(()=>(window as any).__pilot.workshop().revision)).toBe(before);
+   expect(await p.evaluate(()=>(window as any).__pilot.snapshot().walking)).toBe(false);
+   expect(await p.locator('#panel-body').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+  }finally{await p.close();}
+ });
+}

@@ -59,48 +59,71 @@ test('invalid practice actions and a failed victory save keep the current attemp
  assert.equal((await submit('a',feet(at),end,intent)).replayed,true);
  assert.equal((await submit('a',feet(at),end,{...intent,action:'strike'})).ok,false);
  assert.equal((await submit('a',feet(at),end,{...intent,id:randomUUID()})).ok,false);
+ const retry=practice.snapshot('a',feet(at),wounded.field.foe.until)!;
+ const land=retry.field.foe.until;
+ const counterAt=counterSteps(retry.field.foe.warning!)[0]!;
+ const open=practice.snapshot('a',feet(counterAt),land)!;
+ assert.equal(open.field.foe.phase,'opening');
+ assert.equal(open.field.health,6);
  const strike={id:randomUUID(),encounter:rush.encounter,action:'strike'};
- const hit=await submit('a',feet(at),end,strike);
+ const hit=await submit('a',feet(counterAt),land,strike);
  assert.equal(hit.ok,true);
  assert.equal(hit.view?.field.foe.health,3);
- assert.equal((await submit('a',feet(at),end,strike)).view?.field.foe.health,3);
+ assert.ok((hit.view?.field.readyAt??0)>land);
+ assert.equal(hit.view?.field.rematch,undefined);
+ assert.equal((await submit('a',feet(counterAt),land,strike)).view?.field.foe.health,3);
  const finalStrike={...strike,id:randomUUID()};
- await assert.rejects(submit('a',feet(at),end+470,finalStrike),/Held victory save/);
- assert.equal(practice.snapshot('a',feet(at),end+470)?.field.foe.health,3);
- const clear=await submit('a',feet(at),end+470,finalStrike);
+ await assert.rejects(submit('a',feet(counterAt),land+470,finalStrike),/Held victory save/);
+ assert.equal(practice.snapshot('a',feet(counterAt),land+470)?.field.foe.health,3);
+ const clear=await submit('a',feet(counterAt),land+470,finalStrike);
  assert.equal(clear.view?.field.foe.phase,'cleared');
- assert.equal((await submit('a',feet(at),end+470,finalStrike)).replayed,true);
+ assert.equal((await submit('a',feet(counterAt),land+470,finalStrike)).replayed,true);
  assert.equal(winWrites,2);
- assert.equal(practice.atPrintPress('a',feet(at),end+470,rush.encounter),false);
- assert.equal(practice.atPrintPress('a',feet(BRIAR_PRINT_STOP.point),end+900,rush.encounter),true);
- assert.equal(practice.atPrintPress('b',feet(BRIAR_PRINT_STOP.point),end+900,rush.encounter),false);
- assert.equal(practice.atPrintPress('a',{room:'trail',position:BRIAR_PRINT_STOP.point},end+900,rush.encounter),false);
- assert.equal((await submit('a',feet(at),end+950,{...strike,id:randomUUID()})).ok,false);
+ assert.equal(practice.atPrintPress('a',feet(counterAt),land+470,rush.encounter),false);
+ assert.equal(practice.atPrintPress('a',feet(BRIAR_PRINT_STOP.point),land+900,rush.encounter),true);
+ assert.equal(practice.atPrintPress('b',feet(BRIAR_PRINT_STOP.point),land+900,rush.encounter),false);
+ assert.equal(practice.atPrintPress('a',{room:'trail',position:BRIAR_PRINT_STOP.point},land+900,rush.encounter),false);
+ assert.equal((await submit('a',feet(counterAt),land+950,{...strike,id:randomUUID()})).ok,false);
  const post=feet(BRIAR_PRACTICE_POST.point);
  const rematch={id:randomUUID(),encounter:rush.encounter,action:'restart'};
- assert.equal((await submit('a',feet(at),end+960,rematch)).ok,false);
- assert.equal((await submit('a',post,end+970,rematch)).ok,false,'A denied request replays its original outcome.');
+ assert.equal((await submit('a',feet(counterAt),land+960,rematch)).ok,false);
+ assert.equal((await submit('a',post,land+970,rematch)).ok,false,'A denied request replays its original outcome.');
  const fresh={...rematch,id:randomUUID()};
- assert.equal((await submit('b',post,end+980,fresh)).ok,false,'Another resident cannot reset that round.');
- const again=await submit('a',post,end+990,fresh);
+ assert.equal((await submit('b',post,land+980,fresh)).ok,false,'Another resident cannot reset that round.');
+ const again=await submit('a',post,land+990,fresh);
  assert.equal(again.ok,true);
  assert.notEqual(again.view?.encounter,rush.encounter);
  assert.equal(again.view?.field.health,6);
+ assert.equal(again.view?.field.rematch,true);
+ assert.equal(again.view?.field.readyAt,undefined);
  assert.equal(again.view?.field.snack,true);
  assert.equal(again.view?.field.foe.health,7);
  assert.deepEqual(again.view?.field.player,post.position);
- const duplicate=await submit('a',post,end+1000,fresh);
+ const duplicate=await submit('a',post,land+1000,fresh);
  assert.equal(duplicate.replayed,true);
  assert.equal(duplicate.view?.encounter,again.view?.encounter);
- assert.equal((await submit('a',post,end+1010,{...fresh,id:randomUUID()})).ok,false);
- assert.equal((await submit('a',post,end+1020,{...fresh,id:randomUUID(),encounter:again.view?.encounter})).ok,false);
+ assert.equal((await submit('a',post,land+1010,{...fresh,id:randomUUID()})).ok,false);
+ assert.equal((await submit('a',post,land+1020,{...fresh,id:randomUUID(),encounter:again.view?.encounter})).ok,false);
  assert.equal(winWrites,2,'Restarting does not commit another victory.');
+ const nextTell=practice.snapshot('a',feet({x:12.5,y:10}),land+1200)!;
+ assert.equal(nextTell.field.foe.warning?.kind,'sweep');
+ assert.equal(nextTell.field.foe.variant,undefined);
+ assert.ok(briarPracticeViewSchema.safeParse(nextTell).success);
+ const {position,until}=nextTell.field.foe;
+ const rear=feet({x:position.x,y:position.y-1.1});
+ const tug={id:randomUUID(),encounter:nextTell.encounter,action:'strike'};
+ assert.equal((await submit('b',rear,until-620,tug)).ok,false);
+ const catchTail=await submit('a',rear,until-600,tug);
+ assert.equal(catchTail.view?.field.foe.health,3);
+ assert.equal(catchTail.view?.field.foe.phase,'chase');
+ assert.equal((await submit('a',rear,until-590,tug)).replayed,true);
+ assert.equal(winWrites,2);
  practice.leave('a');
- const next=practice.snapshot('a',feet(HOLLOW_START),end+2000)!;
+ const next=practice.snapshot('a',feet(HOLLOW_START),land+3000)!;
  assert.notEqual(rush.encounter,next.encounter);
- assert.equal(practice.atPrintPress('a',feet(BRIAR_PRINT_STOP.point),end+2050,next.encounter),true);
- assert.equal(practice.atPrintPress('a',feet(BRIAR_PRINT_STOP.point),end+2050,rush.encounter),false);
- assert.equal((await submit('a',feet(HOLLOW_START),end+2100,intent)).ok,false);
+ assert.equal(practice.atPrintPress('a',feet(BRIAR_PRINT_STOP.point),land+3050,next.encounter),true);
+ assert.equal(practice.atPrintPress('a',feet(BRIAR_PRINT_STOP.point),land+3050,rush.encounter),false);
+ assert.equal((await submit('a',feet(HOLLOW_START),land+3100,intent)).ok,false);
 });
 
 test('a defeated resident can recover at the post without automatically spending an oatcake',async()=>{
@@ -171,4 +194,107 @@ test('Mossward is a separate unlocked drill, blocks early hits, and opens after 
  assert.deepEqual(credits,['mossward']);
  assert.equal((await practice.submit('a',feet(front),end+630,final,finish,true)).replayed,true);
  assert.deepEqual(credits,['mossward']);
+});
+
+test('opening a safe trail keeps the invitation but a disconnected rush is canceled',()=>{
+ const practice=new BriarHollowPractice();
+ const start=practice.snapshot('visitor',feet(HOLLOW_START),0)!;
+ practice.pause('visitor');
+ assert.equal(practice.snapshot('visitor',feet(HOLLOW_START),100)!.field.message,start.field.message);
+ const rush=drawRush(practice);
+ practice.pause('a');
+ const after=practice.snapshot('a',feet(HOLLOW_START),rush.field.foe.until+100)!;
+ assert.equal(after.field.health,rush.field.health);
+ assert.equal(after.field.foe.warning,null);
+});
+
+test('returning under the bear gets breathing room before a fresh full warning',()=>{
+ const practice=new BriarHollowPractice();
+ const at=feet({x:12.5,y:10.1});
+ const old=practice.snapshot('close',at,0)!;
+ assert.equal(old.field.foe.warning?.kind,'lunge');
+ practice.pause('close');
+ const back=practice.snapshot('close',at,30000)!;
+ assert.equal(back.field.foe.warning,null);
+ assert.equal(back.field.health,6);
+ assert.equal(practice.snapshot('close',at,30899)!.field.foe.warning,null);
+ const next=practice.snapshot('close',at,30900)!;
+ assert.equal(next.field.foe.warning?.kind,'lunge');
+ assert.equal(next.field.foe.until,32060);
+ assert.equal(next.field.health,6);
+ assert.equal(practice.snapshot('close',at,32060)!.field.health,4);
+});
+
+import {counterSteps} from '../src/game/briar-hollow.ts';
+import {queueCounter} from '../src/game/briar-counter.ts';
+test('the final appeal unlocks on a rematch win and reverses two full warnings without early swings',async()=>{
+ const game=new BriarHollowPractice();
+ let now=0,writes=0;
+ const pay=async()=>{writes++;};
+ const center=feet({x:12.5,y:10});
+ const post=feet(BRIAR_PRACTICE_POST.point);
+ let view=game.snapshot('a',center,now)!;
+ for(const [round,pattern] of [['first',['lunge']],['appeal',['sweep','lunge']],['final',['lunge','sweep','sweep','lunge']]] as const){
+  const two=round==='final';
+  assert.equal(view.field.pairStep,two?1:undefined);
+  let here=center;
+  for(const [i,kind] of pattern.entries()){
+   for(let n=0;n<60&&!view.field.foe.warning;n++)view=game.snapshot('a',here,now+=50)!;
+   const {warning,until}=view.field.foe;
+   assert.equal(warning?.kind,kind);
+   const safe=counterSteps(warning!)[0]!;
+   here=feet(safe);
+   view=game.snapshot('a',here,now=until-80)!;
+   assert.equal(briarPracticeViewSchema.safeParse(view).success,true);
+   const follow=two&&i%2===0;
+   assert.equal(!!queueCounter(view,now),!follow);
+   view=game.snapshot('a',here,now=until)!;
+   assert.equal(view.field.health,6);
+   if(follow){
+    assert.equal(view.field.foe.phase,'chase');
+    assert.equal(view.field.pairStep,2);
+    assert.equal(game.snapshot('a',here,now+=309)!.field.foe.warning,null);
+    continue;
+   }
+   assert.equal(view.field.foe.phase,'opening');
+   for(let hit=0;hit<(round==='first'?2:1);hit++){
+    const request={id:randomUUID(),encounter:view.encounter,action:'strike'};
+    view=(await game.submit('a',here,now+=470,request,pay)).view!;
+    assert.equal((await game.submit('a',here,now,request,pay)).replayed,true);
+   }
+  }
+  assert.equal(view.field.foe.phase,'cleared');
+  view=(await game.submit('a',post,now+=900,{id:randomUUID(),encounter:view.encounter,action:'restart'},pay)).view!;
+ }
+ assert.equal(writes,3);
+ assert.equal(view.field.pairStep,1);
+});
+
+test('the Bailiff gives ground only to confirmed forward feet and cannot pay twice',async()=>{
+ const practice=new BriarHollowPractice();
+ const rush=drawRush(practice),other=drawRush(practice,'b');
+ const {from,target}=rush.field.foe.warning!;
+ const forward=feet({x:(target.x+from.x)/2,y:(target.y+from.y)/2});
+ const now=rush.field.foe.until-610;
+ const swing={id:randomUUID(),action:'strike',encounter:rush.encounter};
+ let writes=0;
+ const win=async()=>{writes++};
+ const held=await practice.submit('b',feet(other.field.player),now,{...swing,encounter:other.encounter},win);
+ assert.equal(held.view?.field.foe.health,7);
+ const broken=await practice.submit('a',forward,now,swing,win);
+ const field=briarPracticeViewSchema.parse(broken.view).field;
+ assert.equal(field.foe.phase,'opening');
+ assert.equal(field.foe.health,3);
+ assert.equal(field.health,6);
+ const end=field.foe.position;
+ const pursue=feet({x:(end.x+forward.position.x)/2,y:(end.y+forward.position.y)/2});
+ const replay=await practice.submit('a',pursue,now+600,swing,win);
+ assert.equal(replay.view?.field.foe.health,3);
+ assert.equal(writes,0);
+ const finish={...swing,id:randomUUID()};
+ const cleared=await practice.submit('a',pursue,now+650,finish,win);
+ assert.equal(cleared.view?.field.foe.phase,'cleared');
+ await practice.submit('a',pursue,now+700,finish,win);
+ assert.equal(writes,1);
+ assert.equal(practice.snapshot('b',feet(other.field.player),now+700)?.field.health,4);
 });

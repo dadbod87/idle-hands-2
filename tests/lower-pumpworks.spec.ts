@@ -65,6 +65,15 @@ function combatLabelsFit(page:Page){
     }));
 }
 const read=(page:Page)=>page.evaluate(()=>(window as Window&{__pilot?:Pilot}).__pilot?.snapshot());
+async function tapShell(page:Page,enemy:NonNullable<LowerView['enemy']>){
+ const lift=enemy.id==='mite'?.53:enemy.id==='crawler'?.81:1.28;
+ const at=await page.evaluate(({x,y})=>{
+  const p=(window as Window&{__pilot?:Pilot}).__pilot!.screenPoint(x,y);
+  const b=document.querySelector('canvas')!.getBoundingClientRect();
+  return {x:b.x+p.x,y:b.y+p.y};
+ },{x:enemy.position.x,y:enemy.position.y-lift});
+ await page.touchscreen.tap(at.x,at.y);
+}
 const view=(page:Page)=>page.evaluate(()=>(window as Window&{__pilot?:Pilot}).__pilot?.sharedDepths());
 const chestLabels=(page:Page)=>page.evaluate(()=>(window as Window&{__pilot?:Pilot}).__pilot?.metrics().visual.depthsChestLabels);
 const mitePose=(page:Page)=>page.evaluate(()=>(window as Window&{__pilot?:Pilot}).__pilot?.metrics().visual.depthsMitePose);
@@ -233,7 +242,7 @@ for(const device of [
             sawOpening=true;
             await screenshot('mite-opening');
           }
-          if(device.touch)await act('Strike');else await page.keyboard.press('Space');
+          if(device.touch){if(next.strikeCue==='ready')await tapShell(page,next.enemy);}else await page.keyboard.press('Space');
         }
         await page.waitForTimeout(70);
       }
@@ -273,7 +282,7 @@ for(const device of [
       await act('Wear Valve-runner Helmet');
       await expect(hat).toContainText('Wearing');
       await screenshot('valve-runner-in-gear');
-      const texture=()=>page.evaluate(()=>(window as any).__pilot?.metrics().visual.headwear?.texture);
+      const texture=()=>page.evaluate(()=>(window as any).__pilot?.metrics().visual?.headwear?.texture);
       await act('Close panel');
       await expect.poll(texture).toBe('headwear-valve');
       await page.reload();
@@ -328,6 +337,7 @@ test('The Collector alternates readable moves and awards a permanent keepsake af
   };
   const shot=(name:string)=>page.screenshot({path:info.outputPath(name+'.png')});
   try{
+    await page.addInitScript(()=>{if(localStorage.getItem('ih2:world-effects')===null)localStorage.setItem('ih2:world-effects','off');});
     await page.goto(baseURL+'/?town=1&sky-study=1&phase=day&weather=clear');
     await tap('Cypress');
     await tap('Enter the Pumpworks');
@@ -375,6 +385,8 @@ test('The Collector alternates readable moves and awards a permanent keepsake af
     await shot('wheelhouse-spillway-mouth');
     await page.setViewportSize({width:390,height:844});
     await go('depths-spillway');
+    await expect(page.locator('#feedback')).toContainText('Brace lunges. Step out of pressure rings.');
+    await expect.poll(()=>page.locator('#feedback').evaluate(el=>el.scrollHeight<=el.clientHeight+1)).toBe(true);
     for(const x of [25.5,30,34.5,39])await walk({x,y:14});
     expect((await view(page))?.progress.collectorClaim).toBeNull();
     const actionTops=()=>page.locator('#depths-controls .pump-action-row button:not([hidden])')
@@ -421,7 +433,8 @@ test('The Collector alternates readable moves and awards a permanent keepsake af
       });
       const prior=enemy.health;
       const struck=page.waitForResponse(reply=>reply.url().endsWith('/api/town/depths')&&reply.request().method()==='POST');
-      await tap('Strike');
+      await expect.poll(async()=>(await view(page))?.strikeCue,{timeout:1200,intervals:[25]}).toBe('ready');
+      await tapShell(page,enemy);
       const result=await (await struck).json();
       expect(result.ok,result.message).toBe(true);
       expect(result.view.enemy?.health??0).toBe(prior-4);
@@ -588,9 +601,14 @@ test('The archive has a distinct sweep, a safe bypass and a one-time salvage che
     await expect(inReach).toContainText('In reach · strike now');
     await expect.poll(()=>page.evaluate(()=>(window as Window&{__pilot?:Pilot}).__pilot?.metrics().visual.depthsStrikeMark),{intervals:[35]}).toBe(true);
     await shot('archive-strike-cue');
-    await button('Strike').tap();
+    const target=(await view(page))!.enemy!;
+    const feet=(await read(page))!.position;
+    await tapShell(page,target);
     await expect.poll(async()=>(await view(page))?.enemy?.health,{intervals:[45]}).toBe(4);
-    await page.waitForTimeout(490);
+    await tapShell(page,target);
+    expect((await read(page))!.walking).toBe(false);
+    expect((await read(page))!.position).toEqual(feet);
+    await expect.poll(async()=>(await view(page))?.strikeCue,{timeout:900,intervals:[25]}).toBe('ready');
     await button('Strike').tap();
     await expect.poll(async()=>(await view(page))?.progress.crawlerCleared).toBe(true);
     await expect.poll(()=>page.evaluate(()=>(window as Window&{__pilot?:Pilot}).__pilot?.metrics().visual.depthsStrikeMark)).toBe(false);
@@ -673,7 +691,19 @@ test('The archive has a distinct sweep, a safe bypass and a one-time salvage che
     await expect.poll(async()=>(await read(page))?.nearby,{timeout:20000}).toBe('depths-exit');
     await button('Return to Upper Pumpworks').tap();
     await expect(page.locator('#location')).toHaveAttribute('data-room','pumpworks');
+    // Both floors keep Sound clear of the fight at phone widths. On a
+    // wider playfield the same focused button moves back beside the map.
+    const audio=page.locator('#place-sound');
+    await expect(page.locator('.header-actions > #place-sound')).toBeVisible();
+    expect(await audio.evaluate(el=>el.getBoundingClientRect().bottom<=
+      document.querySelector('#world')!.getBoundingClientRect().top)).toBe(true);
+    await audio.focus();
+    await page.setViewportSize({width:800,height:700});
     await expect(page.locator('.world-wrap > #place-sound')).toBeVisible();
+    await expect(audio).toBeFocused();
+    await page.setViewportSize({width:320,height:640});
+    await expect(page.locator('.header-actions > #place-sound')).toBeVisible();
+    await expect(audio).toBeFocused();
     await page.reload();
     await expect(page.locator('#location')).toHaveAttribute('data-room','pumpworks');
     await button('Journal').tap();
@@ -683,6 +713,8 @@ test('The archive has a distinct sweep, a safe bypass and a one-time salvage che
 });
 
 test('Bow, staff and pike register distinct visible hits in the lower works',async({browser,baseURL},info)=>{
+  const elder=process.env.IH2_ELDER_TEST_URL??'http://127.0.0.1:4231';
+  if(!['http://127.0.0.1:4231','http://127.0.0.1:4281'].includes(elder))throw Error('Use the isolated Elder town.');
   for(const {resident,weapon,action,touch} of [
     {resident:'Fir',weapon:'bow',action:'Shoot',touch:false},
     {resident:'Hemlock',weapon:'staff',action:'Cast',touch:true},
@@ -697,7 +729,7 @@ test('Bow, staff and pike register distinct visible hits in the lower works',asy
       return touch?button.tap():button.click();
     };
     try{
-      await page.goto((weapon==='pike'?'http://127.0.0.1:4231':baseURL)+'/?town=1&sky-study=1&phase=day&weather=clear');
+      await page.goto((weapon==='pike'?elder:baseURL)+'/?town=1&sky-study=1&phase=day&weather=clear');
       await act(resident);
       await expect.poll(async()=>(await view(page))?.weapon).toBe(weapon);
       if(weapon==='staff'){
@@ -720,7 +752,16 @@ test('Bow, staff and pike register distinct visible hits in the lower works',asy
         await expect.poll(()=>projectedTileWidth(page)).toBeCloseTo(32,0);
       }
       const tapFloor=async(point:Point)=>{
-        const position=await page.evaluate(to=>(window as Window&{__pilot?:Pilot}).__pilot!.screenPoint(to.x,to.y),point);
+        // The equipment snapshot can arrive before the first dungeon
+        // camera frame. Wait for an on-canvas projection before aiming.
+        const handle=await page.waitForFunction(to=>{
+          const pilot=(window as Window&{__pilot?:Pilot}).__pilot!;
+          const box=document.querySelector('canvas')!.getBoundingClientRect();
+          const p=pilot.screenPoint(to.x,to.y);
+          return !document.querySelector('[data-room-frame]')&&p.x>0&&p.y>0&&p.x<box.width&&p.y<box.height?p:null;
+        },point,{timeout:5000});
+        const position=await handle.jsonValue() as Point;
+        await handle.dispose();
         const canvas=page.locator('canvas');
         if(touch)await canvas.tap({position});else await canvas.click({position});
       };
@@ -794,11 +835,11 @@ test('The clearing blade unlocks at the survey locker and teaches its own short-
     });
     const resetProbe=await button('Strike').evaluateHandle(control=>({seen:new Promise<LowerView['impact']|undefined>(resolve=>{
       const section=control.closest('#depths-controls')!;
-      const brace=section.querySelector<HTMLButtonElement>('button[aria-keyshortcuts=Shift]')!;
       const watch=new MutationObserver(()=>{
-        // A live frame can arrive before the original reply. Wait until Brace
-        // is usable, so the normal pending guard alone cannot pass the check.
-        if(!control.hasAttribute('data-weapon-resetting')||brace.disabled)return;
+        // A live frame can arrive before the reply. Wait for the request to
+        // settle directly. Brace now has its own 2.2 s recovery, which can
+        // outlast the entire 400 ms strike reset.
+        if(!control.hasAttribute('data-weapon-resetting')||section.getAttribute('aria-busy')!=='false')return;
         watch.disconnect();
         if(!(control as HTMLButtonElement).disabled){resolve(undefined);return;}
         const impact=(window as Window&{__pilot?:Pilot}).__pilot?.sharedDepths()?.impact;
@@ -806,7 +847,7 @@ test('The clearing blade unlocks at the survey locker and teaches its own short-
         document.dispatchEvent(new KeyboardEvent('keydown',{key:' ',code:'Space',bubbles:true,cancelable:true}));
         resolve(impact);
       });
-      watch.observe(section,{subtree:true,attributes:true,attributeFilter:['data-weapon-resetting','disabled']});
+      watch.observe(section,{subtree:true,attributes:true,attributeFilter:['data-weapon-resetting','aria-busy','disabled']});
     })}));
     await button('Strike').evaluate(control=>{
       const options={bubbles:true,cancelable:true,pointerId:11,pointerType:'touch',isPrimary:false};
@@ -817,12 +858,14 @@ test('The clearing blade unlocks at the survey locker and teaches its own short-
     const impact=await resetProbe.evaluate(result=>result.seen);
     await resetProbe.dispose();
     expect(impact).toMatchObject({kind:'strike',weapon:'blade'});
-    await page.screenshot({path:info.outputPath('clearing-blade-counter.png')});
+    // Do not spend the remaining opening waiting for PNG encoding.
+    const capture=page.screenshot({path:info.outputPath('clearing-blade-counter.png')});
     await expect(button('Strike')).toBeEnabled();
     expect(strikes).toBe(1);
     await tap('Strike');
     await expect.poll(async()=>(await view(page))?.progress.miteCleared).toBe(true);
     expect(strikes).toBe(2);
+    await capture;
     await expect(page.locator('#feedback')).toContainText('Bladework +4');
     await page.reload();
     await expect.poll(async()=>(await view(page))?.progress.miteCleared).toBe(true);
@@ -1005,6 +1048,13 @@ test('A rare dial recovery stays separate from Scrap and only its owner sees it 
   expect(claimed.stockChanged).toBeUndefined();
   await button(phone,'Journal').tap();
   await expect(journal(phone)).toContainText('Recovered from five Collector notes.');
+  const odds=journal(phone).locator('details').filter({hasText:'Personal drop'});
+  await odds.locator('summary').tap();
+  await expect(odds).toContainText('12.5% chance');
+  await expect(odds).toContainText('wait 6 hours');
+  await expect(odds).toContainText('Exchange 5 notes');
+  await expect(odds).toContainText('Other residents cannot take your drop.');
+  await odds.locator('summary').tap();
   await expect(journal(phone).locator('[data-quality=rare]')).toContainText('Collector recovery notes');
   await journal(phone).scrollIntoViewIfNeeded();
   await phone.screenshot({path:info.outputPath('phone-recovered-dial.png')});
@@ -1300,10 +1350,10 @@ test('Sew a field dressing and use it from the Bag in a quiet lower passage',asy
   await expect(collect).toBeDisabled();
   await expect.poll(async()=>(await snapshot())?.workshop.inventory.supplies).toBe(1);
   await button('Close panel').tap();
-  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.sewingTable.phase)).toBe('working');
+  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot.metrics().visual?.sewingTable?.phase)).toBe('working');
   expect((await request.post('http://127.0.0.1:'+(port+1)+'/advance-field-dressing')).ok()).toBe(true);
   await page.reload();
-  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot?.metrics().visual.sewingTable.phase)).toBe('ready');
+  await expect.poll(()=>page.evaluate(()=>(window as any).__pilot?.metrics().visual?.sewingTable?.phase)).toBe('ready');
   await button('Journal').tap();
   const order=page.locator('[data-sewing-journal]');
   await expect(order).toContainText('Field dressing');

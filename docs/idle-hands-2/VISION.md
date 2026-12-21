@@ -1,5 +1,7 @@
 # Vision and first playable neighborhood
 
+Follow the [permanent world direction](CONTINUOUS_WORLD.md) for crafting, exploration, combat, walk-in buildings, streaming and performance. Start with the Market Shelter and an isolated wilderness boundary. Keep existing maps and saves intact.
+
 Updated 2026-11-10 after IH2-054. This is the long-term direction, not implemented breadth or a release commitment. The [planning home](README.md), [current session](CURRENT_SESSION.md) and task evidence distinguish the accepted local prototype from the [expanded design foundation](design/README.md). Direct owner requirements, reversible defaults and open policies are separated in [owner directions](design/OWNER_DIRECTIONS.md).
 
 ## The promise

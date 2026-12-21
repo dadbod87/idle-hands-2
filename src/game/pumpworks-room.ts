@@ -27,15 +27,17 @@ export const PUMPWORKS_ROOM:World={
    transition:'square',arrival:PUMPWORKS_FRONT,text:'Back to Willow meadow.'},
   {id:'pumpworks-locker',name:'Survey locker',point:{x:4.4,y:9.2},doorArea:[2,7,2.5,2.5],
    text:'One sounding rod, one field satchel, and a very reasonable expectation that you return both.'},
-  {id:'pumpworks-bell',name:'Practice bell',point:PRACTICE_BELL,
-   text:'Test a swing on the dry side of the footbridge.'},
+  // Approach from the dry side without covering the brass. The actual
+  // strike, spacing test and interaction radius stay on the bell.
+  {id:'pumpworks-bell',name:'Practice bell',point:PRACTICE_BELL,standAt:{x:4.38,y:PRACTICE_BELL.y},
+   text:'Test a swing on the dry side of the footbridge. The bell is currently 0 for 847.'},
   {id:'pumpworks-bench',name:'Dry bench',point:PUMPWORKS_SAFE_BENCH,doorArea:[2,4,2.6,1.35],
-   text:'A dry spot to take a breath before crossing the water.'},
+   text:'Take a breath before crossing. The word “dry” was added to the bench by a very optimistic carpenter.'},
   FORGE_STOP,
   {id:'pumpworks-hopper',name:'Hopper chamber',point:{x:16.2,y:9.5},
    text:'The hopper notices movement on the far side of the footbridge.'},
   LOST_PROPERTY_SHELF,
   {id:'pumpworks-report',name:'Inspection desk',point:{x:21.7,y:6.8},doorArea:[20.5,5.25,2.8,1.65],
-   text:'A signed survey can finally go in the Journal.'},
+   text:'Sign the survey for your Journal. The bell has filed another noise complaint.'},
  ],
 };

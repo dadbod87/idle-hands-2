@@ -349,9 +349,11 @@ test('A graft previews three varieties and grows once at the exact deadline on a
  const page=await context.newPage();
  try{
   const button=(name:string)=>page.getByRole('button',{name,exact:true});
+  // After reload the pilot can exist a frame before the valley is drawn.
+  // Undefined keeps polling. A rendered, empty graft bed is explicitly null.
   const tree=()=>page.evaluate(()=>(window as Window&{
-   __pilot?:{metrics():{visual:{valleyGraft:string|null}}};
-  }).__pilot?.metrics().visual.valleyGraft);
+   __pilot?:{metrics():{visual?:{valleyGraft:string|null}}};
+  }).__pilot?.metrics().visual?.valleyGraft);
   await page.addInitScript(({key,point})=>{
    if(localStorage.getItem('ih2:pilot-position:v1')!==null)return;
    localStorage.setItem(key,JSON.stringify({version:1,joined:true,windrow:true,flume:true,finished:true}));

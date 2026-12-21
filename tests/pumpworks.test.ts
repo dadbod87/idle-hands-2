@@ -1,3 +1,5 @@
+import {FIELD_WEAPONS,fieldReach} from '../src/game/field-weapons.ts';
+import {SockReview} from '../src/game/sock-review.ts';
 import {selectedFieldRation} from '../src/ui/lower-pumpworks.ts';
 import {orchardFirstPreference} from '../src/ui/ration-preference.ts';
 import {fieldTradePracticeSchema,practicedTrade,tradePracticeLabel,TRADE_PRACTICE_REPEAT_MS} from '../src/game/trade-practice.ts';
@@ -803,4 +805,258 @@ test('the ration preference is resident scoped and preserves default fallback',(
  assert.equal(choice.set(true),false);
  owner='ash';
  assert.equal(orchardFirstPreference(()=>owner,storage).read(),true);
+});
+
+test('Dry Socks rewards one clean counter-only rematch per kit and preserves old records',()=>{
+ const counter=(s:PumpworksState)=>play(s,'counter','arena');
+ const win=(s:PumpworksState)=>{while(s.fight)s=counter(s);return s;};
+ const first=win(play(prepared(),'begin','arena'));
+ assert.equal(first.drySocks,undefined);
+ const bench=play(play(first,'report','desk'),'rematch','bench');
+ const begin=(s:PumpworksState)=>play(s,'begin','arena');
+ const fresh=begin(bench);
+ const read=(s:PumpworksState)=>pumpworksRecordSchema.parse(JSON.parse(JSON.stringify(s)));
+ assert.ok(fresh.fight?.dry);
+ for(const action of ['hit','guard','splash-hit','strike'] as const){
+  const wet=read(play(fresh,action,'arena'));
+  assert.equal(win(wet).drySocks,undefined);
+  assert.deepEqual(win(begin(play(wet,'retreat','arena'))).drySocks,['rod']);
+ }
+ const legacy={...fresh,fight:{health:3}};
+ assert.equal(win(read(legacy)).drySocks,undefined);
+ const result=read(win(read(counter(fresh))));
+ assert.deepEqual(result.drySocks,['rod']);
+ assert.deepEqual(win(begin(play(result,'rematch','bench'))).drySocks,['rod']);
+ assert.equal(pumpworksRecordSchema.safeParse({...result,drySocks:['rod','rod']}).success,false);
+ assert.equal(pumpworksRecordSchema.safeParse({...result,drySocks:['blade']}).success,false);
+ let book=result;
+ for(const loan of ['borrow-bow','borrow-staff','borrow-blade'] as const){
+  const equipped=play(book,loan,'locker');
+  book=read(win(begin(play(equipped,'rematch','bench'))));
+ }
+ assert.deepEqual(book.drySocks,['rod','bow','staff','blade']);
+ const shared=applyPumpworks(bench,'begin','arena',0,{connected:true});
+ assert.ok(shared.ok&&!shared.state.fight?.dry);
+});
+
+test('Workshop print needs a reported survey and a clean stamp, and keeps an existing choice',()=>{
+ const rights={pond:false,marigold:false,woodland:false,pumpworks:true,drySocks:true};
+ assert.equal(selectedWorkshopPrint('dry-socks',null,rights),'dry-socks');
+ assert.equal(selectedWorkshopPrint('dry-socks',null,{...rights,drySocks:false}),null);
+ assert.equal(selectedWorkshopPrint('dry-socks',null,{...rights,pumpworks:false}),null);
+ assert.equal(selectedWorkshopPrint('pumpworks-seal',null,rights),'pumpworks-seal');
+});
+
+test('the laundry records only confirmed rematches and explains the first broken rule',()=>{
+ let first=play(prepared(),'begin','arena');
+ while(first.fight)first=play(first,'counter','arena');
+ const bench=play(play(first,'report','desk'),'rematch','bench');
+ for(const [reason,word] of [['hit','lunge'],['splash-hit','splash'],['guard','block'],['strike','ordinary'],['counter','laundry']] as const){
+  const review=new SockReview();
+  let state=bench;
+  function run(action:PumpworksAction){
+   const before=state;
+   state=play(before,action,'arena');
+   return review.observe(before,action,state);
+  }
+  run('begin');
+  const tip=run(reason);
+  if(reason!=='counter'){
+   assert.ok(tip?.includes(word));
+   assert.equal(run('strike'),undefined);
+  }
+  while(state.fight)run('counter');
+  assert.equal(review.last?.title,reason==='counter'?'Stamp earned':'Rematch won');
+  assert.ok(review.last?.tip.includes(word));
+  assert.ok(review.last?.line.includes(reason==='strike'||reason==='counter'?'0 contacts':'1 contact'));
+ }
+ const review=new SockReview();
+ const begun=play(bench,'begin','arena');
+ review.observe(bench,'begin',begun);
+ review.observe(begun,'retreat',play(begun,'retreat','arena'));
+ assert.equal(review.last,undefined);
+});
+
+test('Overtime is an optional solo shift with its own award, clean upgrade and a safe exit',()=>{
+ const win=(s:PumpworksState)=>{while(s.fight)s=play(s,'counter','arena');return s;};
+ const first=win(play(prepared(),'begin','arena'));
+ const permit=play(first,'report','desk');
+ assert.equal(applyPumpworks(first,'overtime','bench').ok,false);
+ assert.equal(applyPumpworks(permit,'overtime','arena').ok,false);
+ assert.equal(applyPumpworks(permit,'overtime','bench',1,{connected:true}).ok,false);
+ assert.equal(pumpworksRecordSchema.safeParse({...first,shiftAward:'silent'}).success,false);
+ assert.equal(pumpworksRecordSchema.safeParse({...permit,overtime:true}).success,false);
+ const reload=(s:PumpworksState)=>pumpworksRecordSchema.parse(JSON.parse(JSON.stringify(s)));
+ const shift=reload(play(permit,'overtime','bench'));
+ assert.ok(shift.overtime);
+ const ring=play(shift,'begin','arena');
+ assert.equal(applyPumpworks(ring,'strike','arena').ok,false);
+ assert.equal(applyPumpworks(ring,'clock-out','bench').ok,false);
+ const exit=reload(play(play(ring,'retreat','arena'),'clock-out','bench'));
+ assert.ok(exit.cleared&&!exit.overtime&&!exit.shiftAward);
+ assert.equal(exit.health,ring.health);
+ const wet=reload(win(reload(play(ring,'guard','arena'))));
+ assert.equal(wet.shiftAward,'bell');
+ assert.equal(applyPumpworks(permit,'double-time','bench').ok,false);
+ assert.equal(applyPumpworks(wet,'double-time','bench',1,{connected:true}).ok,false);
+ assert.equal(pumpworksRecordSchema.safeParse({...wet,doubleTime:true}).success,false);
+ const second=reload(play(wet,'double-time','bench'));
+ assert.ok(second.doubleTime&&second.overtime);
+ assert.ok(!reload(play(second,'clock-out','bench')).doubleTime);
+ const hired=play(second,'begin','arena');
+ assert.ok(!applyPumpworks(hired,'strike','arena').ok);
+ const punched=reload(win(play(hired,'guard','arena')));
+ assert.equal(punched.timeCard,'double');
+ const again=(s:PumpworksState)=>play(play(s,'double-time','bench'),'begin','arena');
+ const perfect=reload(win(again(punched)));
+ assert.equal(perfect.timeCard,'spotless');
+ assert.ok(!perfect.doubleTime&&!perfect.overtime);
+ assert.equal(reload(win(play(again(perfect),'guard','arena'))).timeCard,'spotless');
+ assert.equal(wet.drySocks,undefined);
+ const enter=(s:PumpworksState)=>play(play(s,'overtime','bench'),'begin','arena');
+ const clean=reload(win(enter(wet)));
+ assert.equal(clean.shiftAward,'silent');
+ assert.equal(clean.drySocks,undefined);
+ assert.equal(reload(win(play(enter(clean),'splash-hit','arena'))).shiftAward,'silent');
+ const normal=win(play(play(clean,'rematch','bench'),'begin','arena'));
+ assert.deepEqual(normal.drySocks,['rod']);
+ assert.equal(normal.shiftAward,'silent');
+});
+
+import {soloTrainingPoints} from '../src/game/pumpworks.ts';
+test('solo points survive save, refund and stale tab attempts and only count the first stamp and bell',()=>{
+ const win=(s:PumpworksState)=>{while(s.fight)s=play(s,'counter','arena');return s;};
+ const first=win(play(prepared(),'begin','arena'));
+ const survey=play(first,'report','desk');
+ const stamp=win(play(play(survey,'rematch','bench'),'begin','arena'));
+ const bell=win(play(play(stamp,'overtime','bench'),'begin','arena'));
+ assert.deepEqual([first,survey,stamp,bell].map(soloTrainingPoints),[0,1,2,3]);
+ assert.equal(soloTrainingPoints({...bell,drySocks:['rod','blade']}),3);
+ let raw=JSON.stringify(survey);
+ const storage={getItem:()=>raw,setItem:(_:string,v:string)=>{raw=v;}};
+ const move=(a:PumpworksAction)=>savePumpworks(storage,raw,a,'training');
+ const stale=raw;
+ assert.ok(move('train-strength').ok);
+ assert.equal(move('train-dexterity').ok,false);
+ assert.equal(savePumpworks(storage,stale,'untrain-strength','training').ok,false);
+ assert.ok(move('untrain-strength').ok);
+ assert.ok(move('train-dexterity').ok);
+ raw=JSON.stringify(bell);
+ for(const a of ['train-intelligence','train-intelligence','train-dexterity'] as const)assert.ok(move(a).ok);
+ assert.equal(move('train-strength').ok,false);
+ const reload=readPumpworks(storage);
+ assert.ok(reload.ok);
+ assert.deepEqual(reload.state.training,{strength:0,intelligence:2,dexterity:1});
+ assert.equal(reload.state.shiftAward,bell.shiftAward);
+});
+
+test('the safe bell rehearses earned reach without shrinking the pike blind spot',()=>{
+ const below=(tiles:number)=>({x:PRACTICE_BELL.x,y:PRACTICE_BELL.y+tiles});
+ for(const weapon of ['rod','bow','staff','blade','maul','pike','repeater','stormglass'] as const){
+  const base=FIELD_WEAPONS[weapon].reach;
+  assert.equal(inPracticeReach(below(base+.1),weapon,21),false);
+  assert.equal(inPracticeReach(below(base+.1),weapon,22),true);
+  assert.equal(inPracticeReach(below(base+.16),weapon,22),false);
+  for(const gap of [.1,base-.01,base+.1,base+.16,base+.95]){
+   assert.equal(practiceReachHint(below(gap),weapon,22),fieldReach(weapon,gap,22));
+  }
+ }
+ assert.equal(practiceReachHint(below(.5),'pike',22),'too-close');
+});
+
+test('Restoring the pump can finish the existing solo vest once and preserves its real start time',()=>{
+ const start=1_800_000_000_000;
+ const order=applyPumpworks(prepared(),'start-forge','forge',start);
+ if(!order.ok)assert.fail(order.message);
+ const unsealed={...order.state,cleared:true};
+ const signed={...unsealed,reported:true};
+ const complete=start+26000;
+ const press=(s:PumpworksState,now=complete)=>applyPumpworks(s,'press-vest','forge',now);
+ assert.equal(press(unsealed).ok,false);
+ assert.equal(press({...signed,cleared:false,rematch:true}).ok,false);
+ assert.equal(press(signed,start-1).ok,false);
+ assert.equal(applyPumpworks(signed,'press-vest','bench',complete).ok,false);
+ assert.equal(applyPumpworks(signed,'press-vest','forge',complete,{connected:true}).ok,false);
+ const raw=JSON.stringify(signed);
+ let saved=raw;
+ const storage={getItem:()=>saved,setItem:(_key:string,v:string)=>{saved=v;}};
+ const result=savePumpworks(storage,raw,'press-vest','forge',complete);
+ if(!result.ok)assert.fail(result.message);
+ assert.deepEqual(result.state.forge,{startedAt:start,readyAt:complete,phase:'equipped',waterDriven:true});
+ assert.equal(equippedArmor(result.state),'riveted');
+ assert.equal(fieldArmor(result.state),1);
+ assert.equal(applyPumpworks(result.state,'start-stamp','forge',complete).ok,true);
+ const first=saved;
+ for(const expected of [raw,first])for(const action of ['press-vest','collect-forge'] as const){
+  assert.equal(savePumpworks(storage,expected,action,'forge',start+FORGE_ORDER_MS).ok,false);
+  assert.equal(saved,first);
+ }
+ assert.equal(pumpworksRecordSchema.safeParse({...result.state,reported:false}).success,false);
+ assert.equal(pumpworksRecordSchema.safeParse({...result.state,forge:{...result.state.forge,phase:'working'}}).success,false);
+ const due=start+FORGE_ORDER_MS;
+ assert.deepEqual(press(signed,due),applyPumpworks(signed,'collect-forge','forge',due));
+});
+
+import {smithingRank} from '../src/game/pumpworks.ts';
+import {bindingKey} from '../src/game/leaf-binding.ts';
+import {wildlifeKey} from '../src/game/inkwood-wildlife.ts';
+import {plateDie} from '../src/game/field-imprint.ts';
+
+test('only earned wildlife dies finish the restored solo brass order and its credit survives restamping',()=>{
+ const supplied=play(prepared(),'start-forge','forge');
+ const vest=applyPumpworks({...supplied,reported:true,cleared:true},'press-vest','forge',supplied.forge!.startedAt+1);
+ if(!vest.ok)assert.fail(vest.message);
+ const order=applyPumpworks(vest.state,'start-stamp','forge',vest.state.forge!.readyAt+1);
+ if(!order.ok)assert.fail(order.message);
+ const raw=JSON.stringify(order.state),now=order.state.stamp!.startedAt+1000;
+ const data=new Map([[PUMPWORKS_KEY,raw],['ih2:solo:briar:v1:won','1'],['ih2:solo:briar:v1:print','1']]);
+ const storage={getItem:(key:string)=>data.get(key)??null,setItem:(k:string,v:string)=>data.set(k,v)};
+ for(const key of ['pass','trailhead','lookout','delivered','receipt'])data.set('ih2:solo:unclaimed:v1:'+key,'1');
+ data.set(wildlifeKey,JSON.stringify({pages:['fox','owl'],active:'snail'}));
+ assert.equal(savePumpworks(storage,raw,'engrave-fox','forge',now).ok,false);
+ data.set(bindingKey,'bound');
+ assert.equal(applyPumpworks(order.state,'engrave-fox','forge',now,{connected:true,patterns:['fox']}).ok,false);
+ assert.equal(savePumpworks(storage,raw,'engrave-snail','forge',now).ok,false);
+ assert.equal(savePumpworks(storage,raw,'engrave-fox','locker',now).ok,false);
+ assert.equal(savePumpworks(storage,raw,'engrave-fox','forge',now-1001).ok,false);
+ const result=savePumpworks(storage,raw,'engrave-fox','forge',now);
+ if(!result.ok)assert.fail(result.message);
+ const s=result.state;
+ assert.equal(plateDie(s.stamp),'fox');
+ assert.equal(smithingRank(s),2);
+ assert.equal(fieldArmor(s),fieldArmor(order.state));
+ assert.deepEqual(s.forge,order.state.forge);
+ assert.equal(s.stamp?.readyAt,order.state.stamp?.readyAt);
+ assert.equal(s.stamp?.collectedAt,now);
+ assert.equal(pumpworksRecordSchema.safeParse({...s,stamp:{...s.stamp,die:undefined}}).success,false);
+ assert.equal(pumpworksRecordSchema.safeParse({...s,stamp:{...s.stamp,die:'boar'}}).success,false);
+ assert.equal(savePumpworks(storage,raw,'engrave-owl','forge',now+1).ok,false);
+ const live=data.get(PUMPWORKS_KEY)!;
+ assert.equal(savePumpworks(storage,live,'collect-stamp','forge',s.stamp!.readyAt).ok,false);
+ assert.equal(savePumpworks(storage,live,'engrave-fox','forge',now+1).ok,false);
+ const changed=savePumpworks(storage,live,'engrave-owl','forge',now+2);
+ if(!changed.ok)assert.fail(changed.message);
+ assert.equal(changed.state.stamp?.collectedAt,now);
+ assert.equal(smithingRank(changed.state),2);
+ assert.equal(plateDie(changed.state.stamp),'owl');
+ assert.equal(savePumpworks(storage,data.get(PUMPWORKS_KEY)!,'engrave-fox','forge',now-1).ok,false);
+ const idle=applyPumpworks(order.state,'collect-stamp','forge',s.stamp!.readyAt);
+ if(!idle.ok)assert.fail(idle.message);
+ assert.equal(smithingRank(idle.state),2);
+ assert.equal(plateDie(idle.state.stamp),undefined);
+});
+
+test('The guided bell stop leaves the brass visible, within reach and outside the pike band',()=>{
+ const s=new Session(undefined,undefined,true);
+ for(const start of [PUMPWORKS_ENTRY,{x:4.4,y:9.2},{x:6.3,y:5.85},{x:14,y:11.5}]){
+  s.enter('pumpworks',start);
+  assert(s.approach('pumpworks-bell'));
+  let arrived=false;
+  for(let i=0;i<180&&!arrived;i++){s.tick(50);arrived=s.takeArrival()?.id==='pumpworks-bell';}
+  assert(arrived);
+  assert.equal(s.nearby()?.id,'pumpworks-bell');
+  assert(s.position.x<PRACTICE_BELL.x-1);
+  assert(inPracticeReach(s.position));
+  assert(!inPracticeReach(s.position,'pike'));
+ }
 });

@@ -41,7 +41,7 @@ test('caretaker distinguishes local preview, queued work, finished output and co
 });
 test('courier recognizes cosmetic time without inventing closures, shops, rewards or available sample houses', () => {
   for (const [phase, expected] of [['night', 'Night shift'], ['dawn', 'Morning rounds'], ['morning', 'Morning rounds'], ['dusk', 'Evening rounds'], ['evening', 'Evening rounds'], ['day', 'Afternoon rounds'], ['unknown', 'Afternoon rounds']]) {
-    const text = say('courier', { ...base, phase }).lines.join(' '); assert.ok(text.includes(expected)); assert.match(text, /Browser practice and the shared town have separate saves/); assert.match(text, /sample house.*not ready to visit/); assert.match(text, /optional addressed route.*Shops are not open/); assert.doesNotMatch(text, /closed until|open at|come back at|you received|rewarded|claimed/);
+    const text = say('courier', { ...base, phase }).lines.join(' '); assert.ok(text.includes(expected)); assert.match(text, /Browser practice and the shared town have separate saves/); assert.match(text, /sample house.*not ready to visit/); assert.match(text, /optional addressed route.*Market Shelter.*Nell/); assert.doesNotMatch(text, /closed until|open at|come back at|you received|rewarded|claimed/);
   }
   const shared = say('courier', { ...base, shared: true, questStage: 'place' }); assert.match(shared.lines.join(' '), /Weekly scores start fresh, but your inventory, queued job and decoration stay/); assert.equal(shared.action!.destination, 'journal');
 });
@@ -65,4 +65,14 @@ test('shared clerk and cafe retain unfinished maintenance guidance while ordinar
  const guidance={id:'collect-maintenance',title:'Your maintenance credit is ready',detail:'Collect the paid credit at your bench. Your ordinary job keeps its own deadline.',destination:'bench' as const,complete:false};
  for(const id of ['clerk','cafe']){const context={...base,questStage:'complete' as const,job:'bridge-kit' as const,shared:true,guidance},before=structuredClone(context);const result=say(id,context);assert.match(result.lines.join(' '),/paid credit/);assert.equal(result.action!.destination,'workshop');assert.deepEqual(context,before);}
  const cafe=say('cafe',{...base,shared:true,guidance});assert.match(cafe.lines.join(' '),/No shop or indoor service is open yet/);assert.match(cafe.lines.join(' '),/no attendance window/);
+});
+
+test('Pip has a new story after the trail without displacing save guidance or directions', () => {
+  for (const shared of [false, true]) {
+    const first = say('courier', { ...base, shared });
+    const later = say('courier', { ...base, shared, trailStamps: 1 });
+    assert.notEqual(first.lines[1], later.lines[1]);
+    assert.deepEqual(first.lines.slice(2), later.lines.slice(2));
+    assert.deepEqual(first.action, later.action);
+  }
 });

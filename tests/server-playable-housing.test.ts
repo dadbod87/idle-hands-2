@@ -1,3 +1,4 @@
+import {TIDE_AWARDS,tideMarks} from '../src/game/quay.ts';
 import {CREW_CARD,RIVER_CREW_AWARD} from '../src/game/river-crew.ts';
 import {freshLowerProgress} from '../src/game/lower-pumpworks.ts';
 import {BRIAR_PRINT_AWARD,BRIAR_WIN_AWARD,MOSSWARD_WIN_AWARD} from '../src/game/briar-print.ts';
@@ -15,6 +16,29 @@ test('playable housing current inventory and durable construction',{skip:!url},a
  const confirm=async(id='aster',target='pocket-cottage-1')=>{const q=await quote(id,target);const raw={kind:'housing-confirm',quoteId:q.id,id:randomUUID(),expectedRevision:q.revision};const r=await store.execute(id,raw,registry);assert.ok(r.ok,r.message);return{r,raw};};
  const finish=async()=>{now+=6*H;const r=await act('aster',{kind:'housing-finish'});assert.ok(r.ok,r.message);return r;};
  try{
+ await t.test('pin an earned fence without moving the planter, reject forged or stale edits and resume automatic',async()=>{
+  await confirm();await finish();
+  const before=await store.snapshot('aster'),plotId=before.plot!.id;
+  const raw={kind:'housing-fence',plotId,finish:'rail',expectedRevision:before.workshop.revision,id:randomUUID()};
+  assert.equal(before.plot!.fenceFinish,undefined);
+  for(const finish of ['brass','unlisted','toString']){
+   assert.equal((await act('aster',{kind:'housing-fence',plotId,finish})).ok,false);
+  }
+  assert.equal((await act('bea',{kind:'housing-fence',plotId,finish:'rail'})).ok,false);
+  assert.equal((await act('aster',{kind:'housing-fence',plotId,finish:'rail'},rental)).ok,false);
+  const result=await store.execute('aster',raw,registry);
+  assert.ok(result.ok,result.message);
+  assert.equal((await store.execute('aster',raw,registry)).replayed,true);
+  assert.equal((await store.execute('aster',{...raw,id:randomUUID(),finish:null},registry)).ok,false);
+  const visitor=new TownStore(pool,{now:()=>now});
+  assert.equal((await visitor.snapshot('bea')).plots.find(p=>p.id===plotId)?.fenceFinish,'rail');
+  const pinned=await store.snapshot('aster');
+  assert.equal(pinned.workshop.revision,before.workshop.revision+1);
+  assert.deepEqual(pinned.workshop.owned,before.workshop.owned);
+  assert.deepEqual(pinned.plot!.yard,before.plot!.yard);
+  assert.ok((await act('aster',{kind:'housing-fence',plotId,finish:null})).ok);
+  assert.equal((await visitor.snapshot('bea')).plots.find(p=>p.id===plotId)?.fenceFinish,undefined);
+ });
  await t.test('review is free, old shortcuts refuse, fixed paid deadline and late finish preserve rental/ordinary work',async()=>{const before=await store.snapshot('aster');assert.equal((await act('aster',{kind:'claim-plot'})).ok,false);const q=await quote();assert.equal(q.totalKits,12);assert.deepEqual((await store.snapshot('aster')).workshop,before.workshop);const {r,raw}=await confirm();assert.equal(r.snapshot.plot,null);assert.equal(r.snapshot.workshop.bridgeKits,36);const ready=r.snapshot.housing.build.readyAt;assert.equal((await act('aster',{kind:'housing-finish'})).ok,false);const replay=await store.execute('aster',raw,registry);assert.ok(replay.replayed);assert.equal(replay.snapshot.workshop.bridgeKits,36);now+=7*24*H;const done=await act('aster',{kind:'housing-finish'});assert.ok(done.ok,done.message);assert.equal(done.snapshot.plot!.planId,'pocket-cottage-1');assert.equal(done.snapshot.plot!.level,1);assert.equal(done.snapshot.housing.build,null);assert.equal((await pool.query('select (build->>\'readyAt\')::bigint as at from ih2.housing_builds')).rows[0].at,String(ready));});
  await t.test('expired, foreign, forged and stale quotes never spend; latest review is exact even at identical clock',async()=>{const q=await quote();const second=await quote('aster','garden-studio-2');assert.equal(second.target,'garden-studio-2');assert.equal((await act('bea',{kind:'housing-confirm',quoteId:q.id})).ok,false);assert.equal((await act('aster',{kind:'housing-confirm',quoteId:q.id,price:0})).ok,false);now+=120000;assert.equal((await act('aster',{kind:'housing-confirm',quoteId:q.id})).ok,false);const fresh=await quote();await act('aster',{kind:'place',slot:'north-west',prop:'planter'},rental);assert.equal((await act('aster',{kind:'housing-confirm',quoteId:fresh.id})).ok,false);assert.equal((await store.snapshot('aster')).workshop.bridgeKits,48);});
  await t.test('two owners reserve one reviewed address once, loser keeps all kits',async()=>{const a=await quote('aster','pocket-cottage-1','1'),b=await quote('bea','porch-house-1','1');const rows=await Promise.all([act('aster',{kind:'housing-confirm',quoteId:a.id}),act('bea',{kind:'housing-confirm',quoteId:b.id})]);assert.equal(rows.filter(r=>r.ok).length,1);assert.deepEqual(rows.map(r=>r.snapshot.workshop.bridgeKits).sort(),[36,48]);assert.equal((await pool.query('select count(*)::int n from ih2.housing_builds')).rows[0].n,1);});
@@ -203,6 +227,39 @@ test('playable housing current inventory and durable construction',{skip:!url},a
   assert.ok((await act('aster',{...plaque,keepsake:null},inside)).ok);
   assert.equal((await restarted.snapshot('bea')).plots.find(plot=>plot.id===home.id)?.wallDisplay,undefined);
   assert.ok((await restarted.snapshot('aster')).quest.awarded.includes(MOSSWARD_WIN_AWARD));
+ });
+ await t.test('Three bells at dusk is private until an owner hangs the earned print',async()=>{
+  await confirm('aster','garden-studio-2');
+  const home=(await finish()).snapshot.plot!;
+  const inside:TownPosition={room:'home-expanded',homePlotId:home.id,position:{x:9,y:11}};
+  const display={kind:'display-home-keepsake',plotId:home.id,keepsake:'quay-print',slot:'entry'};
+  await store.savePosition('aster',inside);
+  const other=()=>store.snapshot('bea').then(s=>s.plots.find(p=>p.id===home.id));
+  for(const award of Object.values(TIDE_AWARDS)){
+   const denied=await act('aster',display,inside);
+   assert.equal(denied.ok,false);
+   assert.match(denied.message,/all three tide marks/);
+   await pool.query('insert into ih2.quest_awards(player_id,quest_id,content_version) values($1,$2,1)',['aster',award]);
+  }
+  assert.equal((await other())?.wallDisplay,undefined);
+  assert.equal((await act('bea',display,inside)).ok,false);
+  assert.ok((await act('aster',display,inside)).ok);
+  assert.equal((await other())?.wallDisplay,undefined);
+  await store.savePosition('bea',inside);
+  assert.equal((await other())?.wallDisplay,'quay-print');
+  assert.ok((await act('aster',{...display,slot:'workroom'},inside)).ok);
+  const visit=await new TownStore(pool,{now:()=>now}).snapshot('bea');
+  const viewed=visit.plots.find(p=>p.id===home.id);
+  assert.equal(viewed?.wallDisplay,undefined);
+  assert.equal(viewed?.workroomDisplay,'quay-print');
+  assert.deepEqual(tideMarks(visit.quest.awarded),[]);
+  assert.ok((await act('aster',{...display,slot:'workroom',keepsake:null},inside)).ok);
+  assert.equal((await other())?.workroomDisplay,undefined);
+  assert.equal(tideMarks((await store.snapshot('aster')).quest.awarded).length,3);
+  // A restored frame without the full owner's ledger cannot leak a print.
+  await pool.query('delete from ih2.quest_awards where player_id=$1 and quest_id=$2',['aster',TIDE_AWARDS.lamp]);
+  await pool.query('update ih2.plots set keepsake=$1 where id=$2',['quay-print',home.id]);
+  assert.equal((await other())?.wallDisplay,undefined);
  });
  await t.test('a stamped Riverwalk card is visible only after its owner chooses a home frame',async()=>{
   await confirm('aster','garden-studio-2');

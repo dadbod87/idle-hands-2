@@ -1,0 +1,302 @@
+[
+  {
+    "profile": "0-step-slow",
+    "buttons": "both",
+    "bouts": 144000
+  },
+  {
+    "profile": "0-step-slow",
+    "buttons": "bumpers",
+    "bouts": 144000
+  },
+  {
+    "profile": "0-step-slow",
+    "buttons": "swap",
+    "bouts": 144000
+  },
+  {
+    "profile": "0-step-standard",
+    "buttons": "both",
+    "bouts": 144000
+  },
+  {
+    "profile": "0-step-standard",
+    "buttons": "bumpers",
+    "bouts": 144000
+  },
+  {
+    "profile": "0-step-standard",
+    "buttons": "swap",
+    "bouts": 144000
+  },
+  {
+    "profile": "0-walk-slow",
+    "buttons": "both",
+    "bouts": 144000
+  },
+  {
+    "profile": "0-walk-slow",
+    "buttons": "bumpers",
+    "bouts": 144000
+  },
+  {
+    "profile": "0-walk-slow",
+    "buttons": "swap",
+    "bouts": 144000
+  },
+  {
+    "profile": "0-walk-standard",
+    "buttons": "both",
+    "bouts": 144000
+  },
+  {
+    "profile": "0-walk-standard",
+    "buttons": "bumpers",
+    "bouts": 144000
+  },
+  {
+    "profile": "0-walk-standard",
+    "buttons": "swap",
+    "bouts": 144000
+  },
+  {
+    "profile": "10-step-slow",
+    "buttons": "both",
+    "bouts": 144000
+  },
+  {
+    "profile": "10-step-slow",
+    "buttons": "bumpers",
+    "bouts": 144000
+  },
+  {
+    "profile": "10-step-slow",
+    "buttons": "swap",
+    "bouts": 144000
+  },
+  {
+    "profile": "10-step-standard",
+    "buttons": "both",
+    "bouts": 144000
+  },
+  {
+    "profile": "10-step-standard",
+    "buttons": "bumpers",
+    "bouts": 144000
+  },
+  {
+    "profile": "10-step-standard",
+    "buttons": "swap",
+    "bouts": 144000
+  },
+  {
+    "profile": "10-walk-slow",
+    "buttons": "both",
+    "bouts": 144000
+  },
+  {
+    "profile": "10-walk-slow",
+    "buttons": "bumpers",
+    "bouts": 144000
+  },
+  {
+    "profile": "10-walk-slow",
+    "buttons": "swap",
+    "bouts": 144000
+  },
+  {
+    "profile": "10-walk-standard",
+    "buttons": "both",
+    "bouts": 144000
+  },
+  {
+    "profile": "10-walk-standard",
+    "buttons": "bumpers",
+    "bouts": 144000
+  },
+  {
+    "profile": "10-walk-standard",
+    "buttons": "swap",
+    "bouts": 144000
+  },
+  {
+    "profile": "20-step-slow",
+    "buttons": "both",
+    "bouts": 144000
+  },
+  {
+    "profile": "20-step-slow",
+    "buttons": "bumpers",
+    "bouts": 144000
+  },
+  {
+    "profile": "20-step-slow",
+    "buttons": "swap",
+    "bouts": 144000
+  },
+  {
+    "profile": "20-step-standard",
+    "buttons": "both",
+    "bouts": 144000
+  },
+  {
+    "profile": "20-step-standard",
+    "buttons": "bumpers",
+    "bouts": 144000
+  },
+  {
+    "profile": "20-step-standard",
+    "buttons": "swap",
+    "bouts": 144000
+  },
+  {
+    "profile": "20-walk-slow",
+    "buttons": "both",
+    "bouts": 144000
+  },
+  {
+    "profile": "20-walk-slow",
+    "buttons": "bumpers",
+    "bouts": 144000
+  },
+  {
+    "profile": "20-walk-slow",
+    "buttons": "swap",
+    "bouts": 144000
+  },
+  {
+    "profile": "20-walk-standard",
+    "buttons": "both",
+    "bouts": 144000
+  },
+  {
+    "profile": "20-walk-standard",
+    "buttons": "bumpers",
+    "bouts": 144000
+  },
+  {
+    "profile": "20-walk-standard",
+    "buttons": "swap",
+    "bouts": 144000
+  },
+  {
+    "profile": "30-step-slow",
+    "buttons": "both",
+    "bouts": 144000
+  },
+  {
+    "profile": "30-step-slow",
+    "buttons": "bumpers",
+    "bouts": 144000
+  },
+  {
+    "profile": "30-step-slow",
+    "buttons": "swap",
+    "bouts": 144000
+  },
+  {
+    "profile": "30-step-standard",
+    "buttons": "both",
+    "bouts": 144000
+  },
+  {
+    "profile": "30-step-standard",
+    "buttons": "bumpers",
+    "bouts": 144000
+  },
+  {
+    "profile": "30-step-standard",
+    "buttons": "swap",
+    "bouts": 144000
+  },
+  {
+    "profile": "30-walk-slow",
+    "buttons": "both",
+    "bouts": 144000
+  },
+  {
+    "profile": "30-walk-slow",
+    "buttons": "bumpers",
+    "bouts": 144000
+  },
+  {
+    "profile": "30-walk-slow",
+    "buttons": "swap",
+    "bouts": 144000
+  },
+  {
+    "profile": "30-walk-standard",
+    "buttons": "both",
+    "bouts": 144000
+  },
+  {
+    "profile": "30-walk-standard",
+    "buttons": "bumpers",
+    "bouts": 144000
+  },
+  {
+    "profile": "30-walk-standard",
+    "buttons": "swap",
+    "bouts": 144000
+  },
+  {
+    "profile": "40-step-slow",
+    "buttons": "both",
+    "bouts": 144000
+  },
+  {
+    "profile": "40-step-slow",
+    "buttons": "bumpers",
+    "bouts": 144000
+  },
+  {
+    "profile": "40-step-slow",
+    "buttons": "swap",
+    "bouts": 144000
+  },
+  {
+    "profile": "40-step-standard",
+    "buttons": "both",
+    "bouts": 144000
+  },
+  {
+    "profile": "40-step-standard",
+    "buttons": "bumpers",
+    "bouts": 144000
+  },
+  {
+    "profile": "40-step-standard",
+    "buttons": "swap",
+    "bouts": 144000
+  },
+  {
+    "profile": "40-walk-slow",
+    "buttons": "both",
+    "bouts": 144000
+  },
+  {
+    "profile": "40-walk-slow",
+    "buttons": "bumpers",
+    "bouts": 144000
+  },
+  {
+    "profile": "40-walk-slow",
+    "buttons": "swap",
+    "bouts": 144000
+  },
+  {
+    "profile": "40-walk-standard",
+    "buttons": "both",
+    "bouts": 144000
+  },
+  {
+    "profile": "40-walk-standard",
+    "buttons": "bumpers",
+    "bouts": 144000
+  },
+  {
+    "profile": "40-walk-standard",
+    "buttons": "swap",
+    "bouts": 144000
+  }
+]

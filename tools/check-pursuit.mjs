@@ -1,0 +1,46 @@
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+import {database,migrate} from '../server/db.ts';
+import {FieldStore} from '../server/field-store.ts';
+import {SharedField} from '../server/field-outing.ts';
+import {TownStore} from '../server/live-store.ts';
+
+const url=new URL(process.env.IH2_DATABASE_URL);
+assert.equal(url.hostname,'127.0.0.1');
+assert.match(url.pathname,/^\/ih2_storm_test_[a-z]{12}$/);
+const pool=database(url.href);
+try{
+ const query="select count(*) from pg_tables where schemaname not in ('pg_catalog','information_schema')";
+ assert.equal((await pool.query(query)).rows[0].count,'0');
+ await migrate(pool);
+ const id='pursuit-fern';
+ await new TownStore(pool).ensurePlayer(id,'Fern');
+ const store=new FieldStore(pool);
+ const field=new SharedField(store,randomUUID());
+ const here=(x,y)=>({room:'pumpworks',position:{x,y}});
+ const target=here(13,11);
+ const run=await field.tick(id,target,0);
+ assert.ok(run.record.state.fight);
+ for(let t=50;t<=750;t+=50)await field.tick(id,target,t);
+ const prior=run.hopper.feet;
+ const encounter=run.encounter;
+ await field.tick(id,here(11,11),800);
+ assert.equal(run.record.state.fight,null);
+ assert.equal((await store.read(id)).state.fight,null);
+ assert.notEqual(run.encounter,encounter);
+ assert.deepEqual(run.hopper.feet,prior);
+ assert.equal(run.hopper.returning,true);
+ await field.tick(id,target,850);
+ assert.equal(run.record.state.fight,null);
+ assert.notDeepEqual(run.hopper.feet,prior);
+ for(let t=900;t<=1800;t+=50)await field.tick(id,target,t);
+ assert.ok(run.record.state.fight);
+ assert.ok(!run.hopper.returning);
+ assert.equal(run.impact,null);
+ const health=run.record.state.health;
+ for(let t=1850;t<=7800&&!run.impact;t+=50)await field.tick(id,target,t);
+ assert.equal(run.impact?.kind,'damage');
+ assert.equal(run.impact.amount,3);
+ assert.equal((await store.read(id)).state.health,health-run.impact.amount);
+ console.log('Server chase, persistent disengagement, visible retreat, no early pull, reacquisition and saved hit amount passed.');
+}finally{await pool.end();}

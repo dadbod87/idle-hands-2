@@ -1,0 +1,97 @@
+{
+  "profiles": 216,
+  "rowsPerProfile": 40,
+  "trialsPerRow": 50000,
+  "matchingFiles": 216,
+  "sha256OfConcatenatedLogs": "24b414ee9916be7ebeb16b3899aa7b2b89b9c6ac6a3853c2711913bf35131ade",
+  "order": "Ascending tier, then early, extra, ordinary, then lexical profile name. Concatenate raw JSON lines including trailing LF.",
+  "totals": {
+    "count": 432000000,
+    "counter": 381428888,
+    "splash": 50571112,
+    "stuck": 0
+  },
+  "groups": [
+    {
+      "tier": 0,
+      "method": "early",
+      "profiles": 24,
+      "count": 48000000,
+      "counter": 40602920,
+      "splash": 7397080,
+      "stuck": 0
+    },
+    {
+      "tier": 0,
+      "method": "extra",
+      "profiles": 24,
+      "count": 48000000,
+      "counter": 46445472,
+      "splash": 1554528,
+      "stuck": 0
+    },
+    {
+      "tier": 0,
+      "method": "ordinary",
+      "profiles": 24,
+      "count": 48000000,
+      "counter": 40061168,
+      "splash": 7938832,
+      "stuck": 0
+    },
+    {
+      "tier": 1,
+      "method": "early",
+      "profiles": 24,
+      "count": 48000000,
+      "counter": 40602920,
+      "splash": 7397080,
+      "stuck": 0
+    },
+    {
+      "tier": 1,
+      "method": "extra",
+      "profiles": 24,
+      "count": 48000000,
+      "counter": 46495576,
+      "splash": 1504424,
+      "stuck": 0
+    },
+    {
+      "tier": 1,
+      "method": "ordinary",
+      "profiles": 24,
+      "count": 48000000,
+      "counter": 40061168,
+      "splash": 7938832,
+      "stuck": 0
+    },
+    {
+      "tier": 2,
+      "method": "early",
+      "profiles": 24,
+      "count": 48000000,
+      "counter": 40602920,
+      "splash": 7397080,
+      "stuck": 0
+    },
+    {
+      "tier": 2,
+      "method": "extra",
+      "profiles": 24,
+      "count": 48000000,
+      "counter": 46495576,
+      "splash": 1504424,
+      "stuck": 0
+    },
+    {
+      "tier": 2,
+      "method": "ordinary",
+      "profiles": 24,
+      "count": 48000000,
+      "counter": 40061168,
+      "splash": 7938832,
+      "stuck": 0
+    }
+  ]
+}

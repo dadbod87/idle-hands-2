@@ -92,3 +92,194 @@ test('selected bed announces harvest readiness once and keeps its growing contro
   await context.close();
  }
 });
+
+test('the solo planting receipt becomes a harvest reminder without picking the crop',async({page})=>{
+ await page.clock.setFixedTime(Date.now());
+ await page.addInitScript(()=>localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'garden',position:{x:9,y:13}})));
+ await boot(page);
+ await page.locator('#interact').click();
+ await page.locator('[data-garden-bed="0"]').click();
+ await page.locator('[data-garden-action=preview-plant]').click();
+ await page.locator('[data-garden-action=plant]').click();
+ await page.getByRole('button',{name:'Close panel',exact:true}).click();
+ await expect(page.locator('#feedback')).toContainText('First radish planted');
+ const before=(await state(page)).garden;
+ await page.clock.setFixedTime(before.beds[0]!.readyAt);
+ await expect(page.locator('#feedback')).toContainText('Bed 1 · Radish ready');
+ expect((await state(page)).garden.beds).toEqual(before.beds);
+ expect((await state(page)).garden.produce).toEqual(before.produce);
+ await page.locator('#interact').click();
+ await page.locator('[data-garden-action=harvest]').click();
+ await expect(page.getByText(/One radish, two job offers/)).toBeVisible();
+ await page.getByRole('button',{name:'Walk to the café · keep my radish'}).click();
+ await page.waitForFunction(()=>(window as any).__pilot.snapshot().nearby==='cafe');
+ expect((await state(page)).garden.produce.radish).toBe(1);
+});
+
+test('returning to the garden restores a growing reminder, then a harvest and café lead',async({page})=>{
+ const start=Date.now();
+ await page.clock.setFixedTime(start);
+ const planted=applyWorkshop(createWorkshop(start),{
+  id:'return-garden-fixture',expectedRevision:0,kind:'garden',
+  gardenAction:{action:'plant',bed:0,crop:'radish'},
+ },start);
+ if(!planted.ok)throw Error(planted.message);
+ await page.addInitScript(fixture=>{
+  if(sessionStorage.getItem('garden-return'))return;
+  sessionStorage.setItem('garden-return','1');
+  localStorage.setItem('ih2:workshop:v2',JSON.stringify(fixture));
+  localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'garden',position:{x:9,y:13}}));
+ },planted.state);
+ await boot(page);
+ const note=page.locator('#feedback');
+ await expect(note).toContainText('Bed 1 · Radish growing');
+ await page.clock.setFixedTime(planted.state.garden.beds[0]!.readyAt);
+ await expect(note).toContainText('Radish ready');
+ await page.reload();
+ await expect(note).toContainText('Inspect the beds to harvest');
+ expect((await state(page)).garden.produce.radish).toBe(0);
+ await page.locator('#interact').click();
+ await page.locator('[data-garden-bed="0"]').click();
+ await page.locator('[data-garden-action=harvest]').click();
+ await expect(page.getByText(/One radish, two job offers/)).toBeVisible();
+ await page.getByRole('button',{name:'Close panel',exact:true}).click();
+ await page.reload();
+ await expect(note).toContainText('Pip’s letterbox or visit the café');
+ expect((await state(page)).garden.produce.radish).toBe(1);
+});
+
+for(const width of [360,1160])test('signed Inkwood receipt brings a garden visitor · '+width,async({browser,baseURL},info)=>{
+ const page=await browser.newPage({viewport:{width,height:740},hasTouch:true,reducedMotion:width===360?'reduce':'no-preference'});
+ const errors:string[]=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ const now=Date.now();
+ await page.clock.setFixedTime(now);
+ const first=applyWorkshop(createWorkshop(now),{
+  id:'wren-garden-marigold',expectedRevision:0,kind:'garden',
+  gardenAction:{action:'plant',bed:0,crop:'marigold'},
+ },now);
+ const second=applyWorkshop(first.state,{
+  id:'wren-garden-radish',expectedRevision:first.state.revision,kind:'garden',
+  gardenAction:{action:'plant',bed:2,crop:'radish'},
+ },now);
+ if(!first.ok||!second.ok)throw Error(first.message+second.message);
+ try{
+  await page.addInitScript(fixture=>{
+   if(sessionStorage.getItem('wren-visit'))return;
+   sessionStorage.setItem('wren-visit','1');
+   localStorage.setItem('ih2:workshop:v2',JSON.stringify(fixture));
+   localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'garden',position:{x:9,y:13}}));
+   for(const id of ['pass','trailhead','lookout','delivered','receipt'])localStorage.setItem('ih2:solo:unclaimed:v1:'+id,'1');
+  },second.state);
+  await boot(page,baseURL+'/?sky-study=1&phase=dusk&weather=clear');
+  const perch=()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.wrenBed);
+  await expect.poll(perch).toBe(0);
+  await page.screenshot({path:info.outputPath('visit.png')});
+  await page.locator('#interact').tap();
+  await page.locator('[data-garden-bed="0"]').tap();
+  await expect(page.locator('.garden-visitor')).toBeVisible();
+  await page.locator('[data-garden-action=observe]').tap();
+  await expect(page.locator('.garden-status')).toContainText('two tiny feet');
+  await expect(page.locator('[data-garden-action=observe]')).toBeDisabled();
+  await page.getByRole('button',{name:'Close panel',exact:true}).tap();
+  await page.clock.setFixedTime(second.state.garden.beds[2]!.readyAt);
+  await expect.poll(perch).toBe(2);
+  await page.waitForTimeout(1100);
+  await page.screenshot({path:info.outputPath('ripe.png')});
+  const garden=(await state(page)).garden;
+  expect(garden.beds[0]).toEqual({...second.state.garden.beds[0],cared:true});
+  expect(garden.beds[2]).toEqual(second.state.garden.beds[2]);
+  expect(garden.practice).toBe(second.state.garden.practice);
+  expect(garden.produce).toEqual(second.state.garden.produce);
+  const flowers=()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.gardenFlowers);
+  expect(await flowers()).toBe(0);
+  await page.locator('#interact').tap();
+  await page.locator('[data-garden-bed="2"]').tap();
+  await page.locator('[data-garden-action=harvest]').tap();
+  await expect.poll(async()=>(await state(page)).garden.practice).toBe(2);
+  await page.getByRole('button',{name:'Close panel',exact:true}).tap();
+  await expect.poll(flowers).toBe(1);
+  await page.waitForTimeout(1000);
+  await page.screenshot({path:info.outputPath('rosette.png')});
+  await page.evaluate(()=>localStorage.removeItem('ih2:solo:unclaimed:v1:receipt'));
+  await page.reload();await page.waitForFunction(()=>(window as any).__pilot?.metrics()?.ready);
+  expect(await perch()).toBeNull();
+  await expect.poll(flowers).toBe(1);
+  expect(errors).toEqual([]);
+ }finally{await page.close();}
+});
+
+test('four Gardening borders persist after fourteen rested harvests without taking walking space',async({page},info)=>{
+ let t=Date.now()-16*86400000;
+ let ledger=createWorkshop(t);
+ for(let i=0;i<14;i++){
+  const crop=i%2?'radish':'marigold';
+  for(const action of ['plant','harvest'] as const){
+   const receipt=applyWorkshop(ledger,{
+    id:'garden-border-'+i+'-'+action,expectedRevision:ledger.revision,kind:'garden',
+    gardenAction:action==='plant'?{action,bed:1,crop}:{action,bed:1},
+   },t);
+   if(!receipt.ok)throw Error(receipt.message);
+   ledger=receipt.state;t+=12*3600000;
+  }
+ }
+ expect(ledger.garden.practice).toBe(28);
+ await page.setViewportSize({width:390,height:800});
+ await page.addInitScript(s=>{
+  if(sessionStorage.getItem('border'))return;
+  sessionStorage.setItem('border','1');
+  localStorage.setItem('ih2:workshop:v2',JSON.stringify(s));
+  localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'garden',position:{x:9,y:13}}));
+ },ledger);
+ await boot(page,'/?sky-study=1&phase=day&weather=clear');
+ const flowers=()=>page.evaluate(()=>(window as any).__pilot.metrics().visual.gardenFlowers);
+ await expect.poll(flowers).toBe(4);
+ await page.screenshot({path:info.outputPath('flowers.png')});
+ const point=await page.evaluate(()=>(window as any).__pilot.screenPoint(7.72,3.45));
+ const box=(await page.locator('canvas').boundingBox())!;
+ await page.mouse.click(box.x+point.x,box.y+point.y);
+ await expect.poll(async()=>(await feet(page)).position.y,{timeout:7000}).toBeLessThan(4);
+ await page.reload();await page.waitForFunction(()=>(window as any).__pilot?.metrics()?.ready);
+ await expect.poll(flowers).toBe(4);
+ expect((await state(page)).garden.practice).toBe(28);
+});
+
+test('the rose arch reports only ripe beds, respects the harvest receipt and updates on return and reload',async({page:p})=>{
+ await p.setViewportSize({width:320,height:650});
+ const then=Date.now()-5*3600000;
+ let save=createWorkshop(then);
+ for(const [bed,crop] of ['radish','marigold','radish'].entries()){
+  const result=applyWorkshop(save,{id:'arch-plant-'+bed,expectedRevision:save.revision,kind:'garden',gardenAction:{action:'plant',bed,crop}},then+bed);
+  expect(result.ok).toBe(true);
+  save=result.state;
+ }
+ await p.addInitScript(s=>{
+  if(localStorage.getItem('ih2:workshop:v2'))return;
+  localStorage.setItem('ih2:workshop:v2',JSON.stringify(s));
+  localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'square',position:{x:17,y:37}}));
+ },save);
+ await boot(p);
+ const gate=p.getByRole('button',{name:'Enter your allotment',exact:true});
+ const all='Ready · Radish in bed 1 · Marigold in bed 2 · Radish in bed 3.';
+ await expect(gate).toHaveAccessibleDescription(all);
+ await expect(p.locator('#feedback')).toHaveText(all);
+ await beds(p);
+ await p.getByRole('button',{name:'Walk to the beds',exact:true}).click();
+ await p.locator('[data-garden-bed="1"]').click({timeout:20000});
+ await p.locator('[data-garden-action=harvest]').click();
+ await expect.poll(async()=>(await state(p)).garden.produce.marigold).toBe(1);
+ await p.getByRole('button',{name:'Close panel'}).click();
+ await p.keyboard.down('ArrowDown');
+ try{
+  await p.waitForFunction(()=>(window as any).__pilot.snapshot().nearby==='garden-exit',null,{timeout:5000});
+ }finally{await p.keyboard.up('ArrowDown');}
+ await p.locator('#interact').click();
+ const pair='Ready · Radish in bed 1 · Radish in bed 3.';
+ await expect(gate).toHaveAccessibleDescription(pair);
+ await expect(p.locator('#feedback')).not.toHaveText(pair);
+ const after=(await state(p)).garden;
+ expect(after.harvested.marigold).toBe(1);
+ await p.reload();
+ await expect(gate).toHaveAccessibleDescription(pair);
+ expect((await state(p)).garden).toEqual(after);
+});

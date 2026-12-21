@@ -160,6 +160,8 @@ export const lowerViewSchema=z.object({
     until:z.number().int().nonnegative(),warning:warning.nullable(),
   }).strict().nullable(),
   strikeCue:z.enum(['ready','out-of-range','too-close','blocked','closed','resetting','unarmed']).optional(),
+  braceCue:z.enum(['early','ready','covered','recovering','pressure']).optional(),
+  clearOfWarning:z.literal(true).optional(),
   collectorCounterUsed:z.boolean(),
   collectorChallenge:z.object({
     token:z.uuid(),status:z.enum(['available','armed','fighting','won','ended']),salvagePending:z.literal(true).optional(),
@@ -206,11 +208,28 @@ export function warningHits(feet:Point,warning:LowerWarning,radius:number){
   return Math.hypot(feet.x-from.x-dx*fraction,feet.y-from.y-dy*fraction)<=radius;
 }
 
+// Use the same locked geometry and occlusion for the warning and impact.
+export function lowerThreat(room:LowerRoom,feet:Point,warning:LowerWarning,id:LowerEnemyId){
+  return warningHits(feet,warning,LOWER_ENEMIES[id].radius)&&
+    clearSegment(room,warning.from,feet,LOWER_WORLDS[room]);
+}
+
 export function sweepHeading(from:Point,target:Point){
   return from.x===target.x&&from.y===target.y?Math.PI:Math.atan2(target.y-from.y,target.x-from.x);
 }
 
-export function advanceLowerEnemy(enemy:LowerEnemy,feet:Point,now:number,dt:number,beat:number):LowerEnemy{
+// During pursuit the Collector can cut across a strafe. Only use observed
+// lateral motion. A sudden reversal can wrong-foot it, and a direct retreat
+// never grants it more speed or reach. Windups still lock to real feet.
+function intercept(from:Point,feet:Point,prior:Point,dt:number,reach:number){
+ const dx=feet.x-prior.x,dy=feet.y-prior.y;
+ if(dt<=0||dt>.15||Math.hypot(dx,dy)>.95)return feet;
+ const nx=(from.y-feet.y)/reach,ny=(feet.x-from.x)/reach;
+ const lead=Math.max(-.85,Math.min(.85,(dx*nx+dy*ny)*.22/dt));
+ const aim={x:feet.x+lead*nx,y:feet.y+lead*ny};
+ return insideTerritory('collector',aim)&&clearSegment(LOWER_ROOMS[1],from,aim,LOWER_WORLDS[LOWER_ROOMS[1]])?aim:feet;
+}
+export function advanceLowerEnemy(enemy:LowerEnemy,feet:Point,now:number,dt:number,beat:number,prior?:Point):LowerEnemy{
   const config=LOWER_ENEMIES[enemy.id],room=config.room;
   if(enemy.phase==='windup'||enemy.phase==='opening'&&now<enemy.until)return enemy;
   const reach=distance(enemy.position,feet),clear=clearSegment(room,enemy.position,feet,LOWER_WORLDS[room]);
@@ -221,8 +240,9 @@ export function advanceLowerEnemy(enemy:LowerEnemy,feet:Point,now:number,dt:numb
     return {...enemy,phase:'windup',until:now+config.windup,warning};
   }
   if(!clear||!reach)return {...enemy,phase:'chase',until:0,warning:null};
-  const step=Math.min(config.chaseSpeed*dt,Math.max(0,reach-1.2))/reach;
-  const position={x:enemy.position.x+(feet.x-enemy.position.x)*step,y:enemy.position.y+(feet.y-enemy.position.y)*step};
+  const aim=enemy.id==='collector'&&prior?intercept(enemy.position,feet,prior,dt,reach):feet;
+  const step=Math.min(config.chaseSpeed*dt,Math.max(0,reach-1.2))/distance(enemy.position,aim);
+  const position={x:enemy.position.x+(aim.x-enemy.position.x)*step,y:enemy.position.y+(aim.y-enemy.position.y)*step};
   return {...enemy,position,phase:'chase',until:0,warning:null};
 }
 

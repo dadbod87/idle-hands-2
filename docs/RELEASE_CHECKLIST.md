@@ -1,3 +1,154 @@
+## December 21 · Bellwether review
+
+- [x] Confirm the previous neighborhood queue merged. Start from 9724f9cc. Use the [disposable outing checks](evidence/IH2-260/README.md) for a new arrival, a working bench, a ten-person beach, a guest visit, a fair exhibit and a lost reply across process restarts.
+- [ ] Verify the proposed commit with the native database restart, three complete browser groups and required public checks. Keep the exact receipts in the [handoff](idle-hands-2/CURRENT_SESSION.md).
+- [ ] Review the accumulated work since main, physical controls, first-exit performance, uncoached wayfinding and save compatibility before release. Keep the post-merge main check if approved.
+
+## December 16 · Keep the exact-tip gate open
+
+- [x] Exercise 5686697b in disposable PostgreSQL, including a ten-seat town, storm restart and controlled meadow correction. Compare extracted solo files and verify older saves in isolation.
+- [ ] Repeat the entire browser suite on one proposed merge commit. Resolve the scout double tap and verify save confirmation, first exit frame time and real phone controls. No production changes.
+
+## December 16 · A walk after the ending
+
+- [x] Walk a fresh offline character through the spring story, reload, retune and continue from a copy of that save at the pavilion. Check the mill paintings on reversal and release.
+- [ ] Watch an uncoached newcomer find the bookmark, recognize the rod opening without sound, and return for the ram. Repeat on physical phone and controller. Retest a long session with real latency before considering consolidation.
+
+## December 16 · The second cup
+
+- [x] Verify both messengers, a real return trip with the chime, saved mute, reload, packing and retuning. Check the dry bank with doubled text.
+- [ ] Try the whole route without coaching. Recheck on actual devices. Test late joins before considering district persistence in company.
+
+## December 16 · The dry address
+
+- [x] Reopen a pre-chapter offline save, restore the wheel, meet Miri and test the learned glaze in the Hollow. Check three sizes in Chromium.
+- [ ] Test uncoached story discovery and real-device steering. Protect shared progression before opening a restoration to multiple residents.
+
+## December 16 · After the detour
+
+- [x] Exercise orchard replay protection, mobile draw, loss and satchel pickup in solo Chromium.
+- [ ] Watch uncoached discovery after a detour, test physical phones and pads, revisit after the ending and verify restored services across reconnects.
+
+## December 16 · Western edge and spring reed
+
+- [x] Leave the scout walk and try the hive unaided. Check the field bow with sound muted and the prompt hidden, including movement cancel. Compare town arrival at matched positions and repeat the late-seat stress run in both orders. Automated evidence in [DEC16-PM](evidence/IH2-248/DEC16-PM.md).
+- [ ] Observe human discovery, verify on hardware, repeat with ten devices and complete final candidate checks before considering consolidation.
+
+## December 16 · Follow the bee and read the rake
+
+- [x] Verify [the final solo ZIP, competing upgrades, narrated entry and 30 crossings](evidence/IH2-248/DEC16.md#noon-handoff) at 705af696.
+- [x] Verify the straw approach on touch, preserve the manual route and check wick sounds after reload.
+- [x] Check direct counters on all three Lower Pumpworks enemies and make a bound crawler skip its sweep.
+- [ ] Observe uncoached play on a small phone. Repeat the complete browser suite on the consolidated candidate. Verify ten residents on separate machines, including controller rejoin and audio. Keep older saves and kits isolated.
+
+## December 16 · The hive and the Hopper
+
+- [x] Automate three clean sidesteps and counters in Overtime, an unmarked skep fight and an offline return with real game audio.
+- [ ] Observe a new player finding both openings without coaching. Check the shelf on real landscape phones. Keep the ten-seat and browser results tied to exact builds.
+
+## December 16 · River and workshop
+
+- [x] Desktop browser automation from a clean solo opening to a worn vest, displayed seal, lamp, clock and pond visitor. Test later mailbag, bell, lid, mouse and fishing changes separately.
+- [ ] Check physical phones and a real pad. Watch an uncoached player find the next story in a full Journal. Check shared line recovery before considering consolidation.
+
+## December 16 · The jam trade
+
+- [x] Check solo lures on both sides, a spent snack, collision, timing, reduced motion and the ordinary heal option.
+- [ ] Ask first-time players which hamper they chose and why. Confirm on a physical phone with sound muted.
+
+## December 16 · Direct contact
+
+- [x] Automate touch and keyboard through a guard break, coat-tail interruption and rush counter. Check turn ownership and replay.
+- [ ] Uncoached players test the first two bouts and return to the preserve pan using the fork. Check a physical phone and pad. Keep previous saves separate for rollback.
+
+## December 16 · Return trip
+
+- [x] Simulate both directions around the court, cancelled picking, cooking and reload. Use the ration in combat.
+- [x] Check the clasp, crossed claws, ordinary returns and a retry on separate prepared browser runs.
+- [x] Check the lens on both phone orientations and desktop. Verify the flowered lamp across packing and reload.
+- [ ] Watch an uncoached player spot the cord and judge a lens opening with the floor and prompts covered. Verify physical phone and controller comfort.
+- [ ] Keep the branch private pending full exact-head checks and owner review.
+
+## December 16 · Upper Pumpworks
+
+- [x] Check all three engraved animal greetings and the reduced-motion turn from work.
+- [x] Exercise both Rootglass routes, defeat, retry, exit, direct tap and simulated controller.
+- [ ] Test discovery of both crystal angles on a phone without coaching.
+
+- [x] Verify the normal cut-in, landing counter, defeat and retry on 01c7f132.
+- [x] Check the disposable database and restart on 01c7f132.
+- [x] Simulate forward guard break, pursuit, separate residents and repeat requests.
+- [x] Upgrade an isolated December 15 brass order and race two dies in local Chrome.
+- [ ] Check the newest candidate with two independent seal states and real touch controls.
+- [ ] Ask a new player to find the opening without combat text. Keep IH2-248 open.
+
+## December 15 · Sunset return
+
+- [x] Confirm preview leaves the displayed print alone, visit the stand, reframe and reload at 108aa963. Check the old standing point.
+- [x] Rehearse ten local seats on 108aa963, then verify two Stormhart participants after a restart.
+- [x] Preserve the previous narrated package, verify the new ZIP against a clean rebuild and rehearse the save upgrade on a disposable copy.
+- [ ] Compare a clean candidate with the approved target in an isolated checkout before considering consolidation. Rerun the entire browser suite on one revision and resolve every failure.
+- [ ] Check the first half hour with an uncoached player. Verify physical controls, battery, long-session graphics memory, real phone frame pacing and workshop return spikes before expanding terrain. No release approval.
+
+## December 15 · Over the gate
+
+- [x] Reverse at the rose gate and verify a single sound both ways and silence on saved mute.
+- [x] Check one of three harvests on return, and the sixth mixed request after reload.
+- [x] Check the clerk's pause, cover feedback, lose a heart and return three stamps. Check the Bailiff's signed paper in shared and solo play.
+- [ ] Complete the full browser run and compare against subsequent revisions. Keep physical devices, human play and consolidation open.
+
+## December 15 · The garden survey
+
+- [x] Record a wrong answer, all three inspections, assembly, explicit display, reload and withdrawal in an offline browser. Verify sound order and the shared resident’s display.
+- [x] Repeat the ford release check with position captured at key release and rerun the indoor doubled-text case.
+- [ ] Reconcile the full run on 0672716d with newer work and measure a final long crossing series. Leave physical devices, human play and consolidation open.
+
+## December 15 · Yard and clearing
+
+- [x] Check the paid solo pattern, a real half-hour collection, ten returning residents, timed touch counters and common pine visibility. [Evidence by revision](evidence/IH2-248/DEC15-PM.md#return-visits-and-the-wrapping-paper).
+- [ ] Reconcile the clean database and browser runs against the actual build. Record physical devices, long sessions and human combat readability separately. Keep IH2-248 open.
+
+## December 15 · Evening checkpoint
+
+- [x] Verify independent orchard crowns and guestbook access with local PostgreSQL. Repeat Moonpool input tests with the new impact cue.
+- [ ] Keep the [revision-specific failures](evidence/IH2-248/DEC15-PM.md) visible until a complete clean rerun. Test actual devices and finish the shared-play gates before considering consolidation.
+
+## December 15 · Afternoon solo checkpoint
+
+- [x] Run the [fresh route, save upgrade, controller simulation and isolated database restart](evidence/IH2-248/DEC15-PM.md) with revision-specific evidence.
+- [ ] Reproduce the intermittent loaded ford reversal. Repeat all browser groups against the same final candidate, verify shared authority and test physical controls and minimum phone hardware. Keep manual release review open.
+
+## December 15 · River checkpoint
+
+- [x] Verify the [fresh solo route and three-reward return](evidence/IH2-248/DEC15-PM.md), stored mute, re-entry and controller inputs on the described builds.
+- [ ] Recheck the exact candidate with all browser groups, server restart, save upgrade and previous-version recovery. Obtain physical controller, phone and uncoached play evidence before recommending consolidation.
+
+## December 15 · Afternoon development branch
+
+- [x] Record [arrival, save upgrade, focused combat, shared practice and return-route evidence](evidence/IH2-248/DEC15-PM.md) with the tested revisions.
+- [ ] Repeat full candidate gates and verify real-device performance, gamepad and uncoached first half-hour before consolidation.
+
+## December 15 · Local gameplay 0304fcf3
+
+- [x] Verify the [solo archive, old save, both sparring modes, 40 crossings and disposable database restart](evidence/IH2-248/DEC15.md).
+- [ ] Rehearse rollback, complete the full candidate suite and review physical devices, controller and human play before recommending consolidation. No merge or deployment.
+
+## December 15 · Local gameplay dea20fe0
+
+- [x] Local build, 1,350 disposable database checks and actual restart. Verify the portable archive at 1440 and 320 CSS pixels, both Inkwood landings and 40 workshop crossings.
+- [ ] Complete the [consolidation checks](idle-hands-2/DEC15_INTEGRATION.md#consolidation-before-any-merge-recommendation), including current-save coverage, full regression, the actual phone pass and a human review.
+- [ ] Review release authority separately. No production or merge approval is implied.
+
+# December 12 · Local game a73fe0f4
+
+The clean local [rehearsal](evidence/IH2-247/REHEARSAL.md) passed. The current file set adds review tools and evidence beyond that commit.
+
+- [x] Verify the extracted package, returned work in progress, isolated restart, 20 fictional residents and the full local browser case ledger.
+- [x] Compare keyboard, pointer, emulated touch, muted combat, reduced motion and larger text. Preserve the [software rendering gap](evidence/IH2-247/PERFORMANCE.md).
+- [ ] Observe an uncoached maker and a progressed player. Test a physical phone before inviting anyone.
+- [ ] Consolidate review changes, inspect the remote and existing checks, and follow the [Actions policy](idle-hands-2/ACTIONS_USAGE_POLICY.md) for the final candidate and main. Local rehearsal alone cannot close those gates.
+- [ ] Review hosting, account access, operational recovery and costs separately before connecting coworkers.
+
 # November 18 — browser CI repair, corrected observations and original music
 
 PR #63 passed its final PR and main regression runs and both corrected observation windows. PR #64 added optional original music and passed 549 domain tests and 201 browser cases on both its final PR and main runs. The saved local previews and databases remain stopped. [Closeout](idle-hands-2/handoffs/2026-11-18-music-and-ci.md)

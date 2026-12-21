@@ -50,7 +50,14 @@ test('town life native2K/4K: distinct shore and gathering detail, stable world a
  const view=(await visual(p)).commons.life;
  await expect.poll(async()=>(await visual(p)).commons.life.strider).not.toEqual(view.strider);
  await expect.poll(async()=>(await visual(p)).commons.life.moorhen).not.toEqual(view.moorhen);await p.setViewportSize({width:3840,height:2160});const resizePaint=await renderedWorld(p);await p.screenshot({path:out+'/life-4k-pond.png'});
- const a=(await visual(p)).commons.life;await p.waitForTimeout(1100);const b=(await visual(p)).commons.life;expect(a.butterflies).not.toEqual(b.butterflies);expect(b.draws-a.draws).toBeLessThanOrEqual(13);expect(b.butterflies.length).toBeGreaterThan(0);expect(b.butterflies.length).toBeLessThan(6);expect((await visual(p)).camera.zoom).toBe(1);
+ // Keep trace capture and the automation round trip outside the measured interval.
+ const [a,b]=await p.evaluate(async()=>{
+  const sample=()=>structuredClone((window as any).__pilot.metrics().visual.commons.life);
+  const first=sample();
+  await new Promise(resolve=>setTimeout(resolve,1100));
+  return [first,sample()];
+ });
+ expect(a.butterflies).not.toEqual(b.butterflies);expect(b.draws-a.draws).toBeLessThanOrEqual(13);expect(b.butterflies.length).toBeGreaterThan(0);expect(b.butterflies.length).toBeLessThan(6);expect((await visual(p)).camera.zoom).toBe(1);
  await p.emulateMedia({reducedMotion:'reduce'});await expect.poll(async()=>(await visual(p)).commons.life.enabled).toBe(false);const quiet=(await visual(p)).commons.life;await p.waitForTimeout(350);expect(quiet.moorhen).toMatchObject({dip:0});expect(quiet.strider).toMatchObject({push:0});expect(quiet.dragonfly).toBeTruthy();expect((await visual(p)).commons.life).toEqual(quiet);await p.emulateMedia({reducedMotion:'no-preference'});await expect.poll(async()=>(await visual(p)).commons.life.enabled).toBe(true);
  // Synthetic hidden-document state affects presentation only; no clock advance.
  await p.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});document.dispatchEvent(new Event('visibilitychange'));});await expect.poll(async()=>(await visual(p)).commons.life.enabled).toBe(false);await p.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>false});document.dispatchEvent(new Event('visibilitychange'));});await expect.poll(async()=>(await visual(p)).commons.life.enabled).toBe(true);

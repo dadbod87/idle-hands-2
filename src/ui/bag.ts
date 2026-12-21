@@ -1,3 +1,5 @@
+import {gearSets} from './gear-sets.ts';
+import {bagFinder,type BagResult} from './bag-finder.ts';
 import {BIRD_BOX} from '../game/alder-joinery.ts';
 import {CROP_IDS,type CropId} from '../game/garden.ts';
 import {isYardOnlyFurnishing} from '../game/bench-furnishings.ts';
@@ -25,7 +27,7 @@ type BagActions={
  paperDoll?:()=>PaperDollView;
  openSawLesson?:()=>void;
  backToWork?:()=>void;
- wardrobe?:{label:string;open:()=>void};
+ wardrobe?:{editResident?:()=>void;clothes?:boolean;label:string;open:()=>void};
  townHeadwear?:{wear:(item:TownHeadwear['worn'])=>void;trail?:()=>void;carpentry?:()=>void};
 };
 
@@ -268,14 +270,21 @@ export class BagView {
    appearance=document.createElement('section');
    appearance.className='bag-appearance bag-wardrobe-shortcut';
    const title=document.createElement('h3'),look=document.createElement('p'),edit=document.createElement('button');
-   title.textContent='Headwear';
+   title.textContent=wardrobe.clothes?'Outfit':'Headwear';
    look.textContent=wardrobe.label;
    edit.type='button';
-   edit.textContent='Edit headwear';
+   edit.textContent=wardrobe.clothes?'Wardrobe':'Edit headwear';
    edit.onclick=wardrobe.open;
    const current=document.createElement('div');
    current.append(title,look);
    appearance.append(current,edit);
+   if(wardrobe.editResident){
+    const resident=document.createElement('button');
+    resident.type='button';
+    resident.textContent='Edit headwear';
+    resident.onclick=wardrobe.editResident;
+    appearance.append(resident);
+   }
   }
   if(equipment?.townHeadwear)for(const item of EARNED_HEADWEAR){
    const {wear,trail,carpentry}=equipment.townHeadwear;
@@ -298,7 +307,12 @@ export class BagView {
    action.type=find.type='button';
    action.className=find.className='bag-headwear-action';
    action.dataset.bagEquipToggle='';
-   action.onclick=()=>wear(action.dataset.worn==='true'?null:item);
+   action.onclick=()=>{
+    // Native disabling can throw keyboard focus out of the dialog while
+    // a request is pending. Park it on the same item, away from actions.
+    if(document.activeElement===action)title.focus({preventScroll:true});
+    wear(action.dataset.worn==='true'?null:item);
+   };
    find.textContent=item===INKWOOD_HOOD?'Open trail journal':'Open Nella’s workshop';
    find.onclick=()=>{if(item===INKWOOD_HOOD)trail?.();else carpentry?.();};
    notice.setAttribute('role','status');
@@ -314,6 +328,28 @@ export class BagView {
   const movableGear=[...Array.from(equipmentList.children) as HTMLElement[],...Array.from(this.headwearCards.values(),entry=>entry.card)];
   this.gearTray=new BagEquipmentTray(this.root,movableGear,owner,this.previews,equipment?.paperDoll,appearance);
   equipmentList.before(this.gearTray.root);
+  // A crowded pocket needs its filter above the expandable tools at large text.
+  filters.after(this.gearTray.filterControl,bagFinder(()=>{
+   const results:BagResult[]=[];
+   for(const [id,item] of this.items){
+    if(item.group==='equipment')continue;
+    const slot=this.slots.get(id)!;
+    const tile=slot.card.querySelector<HTMLButtonElement>('.bag-item-handle');
+    if(!tile||slot.card.hidden)continue;
+    results.push({key:'stack:'+id,name:item.name,pocket:POCKET_LABELS[item.group],amount:slot.count.textContent??'',open:()=>{
+     if(this.editing)this.setEditing(false);
+     this.openPocket(item.group);
+     this.inspect(id);
+     this.focusCardAction(slot.card,tile);
+    }});
+   }
+   for(const gear of this.gearTray.findableGear())results.push({
+    ...gear,pocket:POCKET_LABELS.equipment,open:()=>{this.openPocket('equipment');gear.open();},
+   });
+   return results;
+  },owner),gearSets(owner,()=>this.gearTray.findableGear().map(piece=>({
+   ...piece,open:()=>{this.openPocket('equipment');piece.open();},
+  })),equipment?.paperDoll));
   this.note.className='bag-note';
   this.paintPocketNote('furniture');
   this.root.append(this.note,this.orderBar);

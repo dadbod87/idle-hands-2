@@ -1,3 +1,4 @@
+import {contactAmount} from '../src/game/field-contact.ts';
 import {isFieldDressingAction} from '../src/game/field-dressing.ts';
 import {interruptRepeater,readyRepeater,reloadRepeater,settleRepeater,spendRepeaterRound,type RepeaterMagazine} from '../src/game/hedgerow-repeater.ts';
 import {SEWING_TABLE} from '../src/game/tailoring.ts';
@@ -11,12 +12,10 @@ import {FIRST_AID_CHECKPOINT,type FieldRecoveryCheckpoint,type SharedFieldAction
 import {type PumpworksAction,type PumpworksPlace} from '../src/game/pumpworks.ts';
 import {FORGE_STOP,PRACTICE_BELL,PUMPWORKS_ROOM,PUMPWORKS_SAFE_BENCH} from '../src/game/pumpworks-room.ts';
 import {BOW_DRAW_SECONDS,BOW_STILL_RADIUS,BOW_TRACE_MS,equippedFieldWeapon,FIELD_WEAPONS,ROD_SWEEP_MS,STAFF_PULSE_MS,
- type BowDraw,type FieldWeapon} from '../src/game/field-weapons.ts';
-import {braceForHopper,FIELD_IMPACT_MS,freshHopper,hopperLeash,hopperNotices,inPracticeReach,patrolHopper,pushHopper,stepHopper,swingFieldWeapon} from '../src/game/pumpworks-chase.ts';
-import {learnedReach} from '../src/game/weapon-practice.ts';
+ fieldReachLimit,type BowDraw,type FieldWeapon} from '../src/game/field-weapons.ts';
+import {SHARED_HOPPER_TIMING,braceForHopper,FIELD_IMPACT_MS,freshHopper,hopperLeash,hopperNotices,retreatHopper,inPracticeReach,patrolHopper,pushHopper,stepHopper,swingFieldWeapon} from '../src/game/pumpworks-chase.ts';
 import {clearSegment,worlds,type Point} from '../src/game/world.ts';
 
-const sharedTiming={windupSeconds:1.3,restSeconds:1.3};
 const distance=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.y-b.y);
 const stationFor:Partial<Record<Extract<SharedFieldAction,string>,{id:string;place:PumpworksPlace}>>={
  issue:{id:'pumpworks-locker',place:'locker'},'borrow-bow':{id:'pumpworks-locker',place:'locker'},
@@ -154,23 +153,27 @@ export class SharedField {
   const point=position.position;
   const dt=Math.min(.13,Math.max(0,(now-run.at)/1000));run.at=Math.max(run.at,now);
   if(run.record.state.fight&&!hopperLeash(point)){
+   const retreat=retreatHopper(run.hopper);
    await this.leave(id,now,true);
+   if(!run.record.state.fight)run.hopper=retreat;
    return run;
   }
   if(!run.record.state.fight){
    run.hopper=patrolHopper(run.hopper,dt);
-   if(hopperNotices(point,run.hopper.feet))await this.commit(id,run,'begin','arena',now);
+   if(!run.hopper.returning&&hopperNotices(point,run.hopper.feet))await this.commit(id,run,'begin','arena',now);
   }
   if(run.record.state.fight&&dt>0){
    // Bound catch-up so a stalled service never skips an entire telegraph.
    const substeps=Math.ceil(dt/.055);
    for(let step=0;step<substeps&&run.record.state.fight;step++){
-    const next=stepHopper(run.hopper,point,dt/substeps,run.record.state.fight.health,sharedTiming);
+    const next=stepHopper(run.hopper,point,dt/substeps,run.record.state.fight.health,SHARED_HOPPER_TIMING);
     if(next.impact){
      const contact=next.impact==='braced'?'guard':next.impact==='splash'?'splash-hit':'hit';
+     const before=run.record.state;
      const decided=await this.commit(id,run,contact,'arena',now);
      if(decided.ok){
-      run.impact={kind:contact==='guard'?'blocked':'damage',point,until:now+FIELD_IMPACT_MS};
+      const kind=contact==='guard'?'blocked':'damage';
+      run.impact={kind,amount:contactAmount(kind,before,run.record.state),point,until:now+FIELD_IMPACT_MS};
       run.draw=null;
       if(contact!=='guard')run.magazine=interruptRepeater(run.magazine,now);
      }
@@ -195,12 +198,12 @@ export class SharedField {
   return run;
  }
  private practiceOrFight(run:Run,point:Point,weapon:FieldWeapon){
-  return run.record.state.fight?hopperLeash(point):inPracticeReach(point,weapon);
+  return run.record.state.fight?hopperLeash(point):inPracticeReach(point,weapon,run.record.state.weaponPractice?.[weapon]);
  }
  private async attack(id:string,run:Run,point:Point,weapon:FieldWeapon,practice:boolean,now:number,receipt:Omit<FieldReceipt,'message'>){
   const profile=FIELD_WEAPONS[weapon],marks=run.record.state.weaponPractice?.[weapon]??0;
   const target=practice?PRACTICE_BELL:run.hopper.feet;
-  const reach=profile.reach+(practice?0:learnedReach(marks));
+  const reach=fieldReachLimit(weapon,marks);
   const scale=Math.min(1,reach/Math.max(.001,distance(point,target)));
   const to={x:point.x+(target.x-point.x)*scale,y:point.y+(target.y-point.y)*scale};
   if(practice){
@@ -211,12 +214,13 @@ export class SharedField {
    const swing=swingFieldWeapon(run.hopper,point,weapon,marks,run.record.state.training);
    if(!swing)return false;
    if(swing.hit){
+    const before=run.record.state;
     const result=await this.commit(id,run,swing.hit,'arena',now,receipt);
     if(!result.ok)return false;
-    run.impact={kind:swing.hit,point:target,until:now+FIELD_IMPACT_MS};
+    run.impact={kind:swing.hit,amount:contactAmount(swing.hit,before,run.record.state),point:target,until:now+FIELD_IMPACT_MS};
    }else{
     run.message=swing.deflected?'The shell deflected it.':swing.tooClose?'Too close for the pike. Step back.':'Out of reach. Move in when it opens.';
-    if(swing.deflected)run.impact={kind:'shell',point:target,until:now+FIELD_IMPACT_MS};
+    run.impact={kind:swing.deflected?'shell':'miss',point:swing.deflected?target:to,until:now+FIELD_IMPACT_MS};
    }
    run.hopper=weapon==='staff'&&swing.hit==='counter'&&run.record.state.fight
     ?pushHopper(swing.motion,point):swing.motion;
@@ -256,14 +260,14 @@ export class SharedField {
   };
   const point=position.position,state=run.record.state,weapon=equippedFieldWeapon(state);
   if(input.action==='brace'){
-   const motion=state.fight?braceForHopper(run.hopper,point):null;
+   const motion=state.fight?braceForHopper(run.hopper,point,SHARED_HOPPER_TIMING):null;
    if(!motion)return remember(false,'Brace when the hopper approaches.');
    run.draw=null;run.magazine=interruptRepeater(run.magazine,now);run.hopper=motion;return remember(true,'Braced.');
   }
   if(input.action==='eat'){
    if(!state.fight||!hopperLeash(point)||state.health>=trainingHealth(state.training))return remember(false,'Save your oatcake for a hurt resident in the chamber.');
    const healed=await this.commit(id,run,'eat','arena',now,receipt);
-   if(healed.ok){run.draw=null;run.impact={kind:'heal',point,until:now+FIELD_IMPACT_MS};}
+   if(healed.ok){run.draw=null;run.impact={kind:'heal',amount:contactAmount('heal',state,run.record.state),point,until:now+FIELD_IMPACT_MS};}
    return remember(healed.ok,healed.message);
   }
   if(input.action==='reload'){

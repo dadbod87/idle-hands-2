@@ -58,3 +58,26 @@ export function tradePracticeLabel(trade:FieldTrade,practice:FieldTradePractice|
  return next===-1?name+' practice · Mastered':
   name+' practice · Level '+(next-1)+' · '+marks+'/'+TRADE_PRACTICE_LEVELS[next]+' marks';
 }
+
+const repeatNames={
+ 'repair-riveted':'Repair riveted vest','replace-riveted':'Replace riveted vest',
+ 'refit-plate':'Refit plate','mend-jerkin':'Mend jerkin','collect-field-dressing':'Collect field dressing',
+} satisfies Partial<Record<Technique,string>>;
+
+// A practice lock only affects the mark. Repairs and supplies still work.
+export function tradeLesson(trade:FieldTrade,state:FieldTradePractice|undefined,garments=0){
+ const total=(state?.[trade]??0)+(trade==='tailoring'?garments:0);
+ const next=TRADE_PRACTICE_LEVELS.find(goal=>goal>total);
+ if(!next)return {remaining:0,repeats:[],hint:trade==='smithing'?
+  'The anvil has asked for your autograph.':'Even your loose ends are neatly hemmed.'};
+ const repeats=[];
+ for(const [key,name] of Object.entries(repeatNames)){
+  const technique=key as keyof typeof repeatNames;
+  const last=state?.last[technique];
+  if(techniqueTrades[technique]===trade&&last!==undefined)
+   repeats.push({name,readyAt:last+TRADE_PRACTICE_REPEAT_MS});
+ }
+ return {remaining:next-total,repeats:repeats.sort((a,b)=>a.readyAt-b.readyAt),
+  hint:trade==='smithing'?'Collect finished forge orders or service worn armor.':
+   'Collect finished garments or field dressings, or mend a worn jerkin.'};
+}

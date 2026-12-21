@@ -7,7 +7,7 @@ const FRAME_MS=100;
 export const COMMONS_WORKERS=[
   {id:'market-carrier',rig:'casey',from:{x:84.5,y:27.65},to:{x:92.5,y:27.65},
     phase:2700,parcel:'crate'},
-  {id:'orchard-keeper',rig:'bea',from:{x:98.5,y:47.35},to:{x:105.5,y:47.35},
+  {id:'orchard-keeper',rig:'bea',from:{x:101.5,y:48.65},to:{x:108.5,y:48.65},
     phase:6100,parcel:'basket'},
 ] as const satisfies ReadonlyArray<{
   id:string;rig:ResidentId;from:Point;to:Point;phase:number;parcel:'crate'|'basket';
@@ -67,8 +67,8 @@ export class CommonsWorkers {
   private last='';
   constructor(scene:Phaser.Scene){
     this.workers=COMMONS_WORKERS.map(spec=>{
-      const person=scene.add.image(0,0,'variety-resident-'+spec.rig,0)
-        .setOrigin(ART.actorAnchor.x,ART.actorAnchor.y).setScale(.77).setVisible(false);
+      const person=scene.add.image(0,0,'variety-resident-'+spec.rig,0);
+      person.setOrigin(ART.actorAnchor.x,ART.actorAnchor.y).setScale(.77*64/person.frame.width).setVisible(false);
       const cargo=scene.add.graphics().setVisible(false);
       if(spec.parcel==='crate'){
         cargo.lineStyle(2,0x384139).fillStyle(0xb98755).fillRoundedRect(-7,-4,14,11,2).strokeRoundedRect(-7,-4,14,11,2);

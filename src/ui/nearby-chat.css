@@ -42,3 +42,69 @@
 .chat-mute-controls button { margin:0; min-height:44px; }
 #panel-body .chat-mute-controls p { margin:0; overflow-wrap:anywhere; }
 #panel-body .chat-mute-controls p:empty { display:none; }
+.chat-drafts {min-width:0;}
+.chat-drafts summary {cursor:pointer;min-height:44px;padding:.56rem .65rem;}
+.chat-drafts button,.chat-jump {min-height:44px;max-width:100%;overflow-wrap:anywhere;}
+#panel-body .chat-drafts button {margin:4px 6px 0 0;}
+.chat-drafts[hidden],.chat-jump[hidden] {display:none;}
+.chat-history {overflow-anchor:none;}
+#nearby-chat-toggle[data-unread]{position:relative;overflow:visible;}
+#nearby-chat-toggle[data-unread]::after{
+ content:attr(data-unread) / "";
+ pointer-events:none;
+ position:absolute;
+ inset:-5px -4px auto auto;
+ min-inline-size:18px;
+ padding:1px 3px;
+ border-radius:10px;
+ font:bold 12px/15px system-ui,sans-serif;
+ background:#ffe3a3;
+ color:#35290e;
+ border:1px solid #634823;
+}
+.chat-find{min-width:0}
+.chat-find summary{min-height:44px;padding:.55rem .65rem;cursor:pointer}
+.chat-find select{margin-block-end:4px}
+.chat-find select,.chat-find input{display:block;box-sizing:border-box;width:100%;min-width:0;min-height:44px;font:inherit}
+.chat-find span{display:block;overflow-wrap:anywhere}
+.chat-find button{min-height:44px;margin-inline-end:4px}
+.chat-history [data-found]{background:#fff0b3;box-shadow:inset 4px 0 #79501d;padding-inline-start:8px}
+.chat-writing{display:flex;align-items:center;justify-content:flex-end;gap:.5em;flex-wrap:wrap;color:#435442;font-size:.88rem}
+.chat-writing button{margin-right:auto;min-height:44px}
+.chat-writing button[hidden]{display:none}
+.chat-writing .chat-low{font-weight:bold;color:#8d3419}
+.chat-meeting{display:block;min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere;margin:.35rem 0;padding:.4rem .7rem}
+
+/* A wave must not resize the camera or shift the controls under a finger. */
+.context:has(> #wave-back:not([hidden])){
+ position:relative;
+ container-type:inline-size;
+}
+.context:has(> #wave-back:not([hidden])) #feedback{margin-inline-end:110px}
+#wave-back:not([hidden]){
+ position:absolute;
+ right:0;
+ top:50%;
+ transform:translateY(-50%);
+ width:102px;
+ height:44px;
+ padding:0;
+ color:#253e36;
+ background:#ffe5a1;
+ font:bold .875rem Georgia,serif;
+ box-shadow:none;
+}
+#wave-back svg{display:none}
+@media(max-width:650px){
+ #wave-back:not([hidden]){top:auto;bottom:-2px;transform:none}
+}
+@container (width < 15rem){
+ .context:has(> #wave-back:not([hidden])) #feedback{margin-inline-end:52px}
+ #wave-back:not([hidden]){width:44px}
+ #wave-back svg{display:block;margin:auto}
+ #wave-back span{display:none}
+}
+
+.chat-gestures{display:flex;flex:1 1 100%;gap:5px;flex-wrap:wrap}
+.chat-gestures:has(>button:first-child[hidden]){display:none}
+#panel-body .chat-gestures button{flex:1 1 auto;min-width:44px;min-height:44px;margin:0;padding:5px 6px;font-size:.9rem;overflow-wrap:anywhere}

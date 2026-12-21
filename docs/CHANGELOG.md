@@ -1,3 +1,261 @@
+## December 21 · The Secretary of Seals
+
+On your first trip to the bench, try making Mara’s planter. After you place it, walk over for a look. Queue something longer and try to guide a hungry seal through five tide pools.
+
+When the town opens the bridge, search Places for **coast**. Read the three tide marks, see what answers Iona’s lamp and take home a sunset print. Display it at home or at the Makers’ Fair. Meet a friend on the sand to summon the most senior seal on duty.
+
+The Journal fits the next gathering action on short screens again. The Mossbank path avoids a corner that could stop your walk. A quick repeat tap on the meadow bee keeps you on course. Hydraulic remembers whether you invited him to follow when you reload.
+
+## December 16 · Four notes after the ending
+
+After Ivo returns, play the tune you hung at home by walking the pavilion keys. Hydraulic can follow you around the square. In the Pumpworks, hear the bridge turn from stone to timber, stir the puddles and strike as you close on the Hopper. A corrected Atlas walk to South Meadow can recover once.
+
+## December 16 · Two cups at Willow spring
+
+Help Hydraulic in the meadow or take a quieter route into Moonpool. Bring Ivo home, compose four notes and hang them by your workshop door. The practice bell points across the bridge and the story remembers which bank you reached.
+
+## December 16 · An address for running water
+
+Open the solo Journal to pick up Miri’s letter. Restore Willow spring at the Pumpworks, choose the stall you want in the meadow and ask her for a cooking lesson. Try the glaze on a jam lure in Briar Hollow.
+
+## December 16 · Bramley takes the late shift
+
+Turn a waxed cuff for movement or speed, walk straight from recovery to lost property, or challenge a fruit bat to finish a wrapping parcel. Solo changes only.
+
+## December 16 · Clovers and cattails
+
+A bee offers a safe route from the Hollow gate to the western verge. A player with the field bow can draw the Hopper short, then split its spring reed before takeoff. In the square, the camera skips distant drawing work while keeping shadows and road edges whole.
+
+## December 16 · Follow the scout bee
+
+In solo Briar Hollow, tap the straw by the fox before the bear commits. Take the comb to the bench. Jun notices what you make. In the shared town’s Lower Pumpworks, brace a charge and tap the exposed shell. Read the archive dial and the rake as it sweeps the water. The first tap on a candle now sounds after reloading.
+
+## December 16 · Trial by honey
+
+Draw a solo rush under the hive by the fox, then clear the wall and counter. Take wild comb home, roll a candle, and see who moves in. Strike a gold cheek to stop an Overtime splash. Find a page in Journal by name or activity.
+
+## December 16 · Take the river route
+
+At Riverwalk tap the green box to borrow a rod. Walk away or watch for movement, then touch the float to reel. Fit a mailbag to let Stamp bring the next local ticket. A furnished planter can host the mouse after a ruling. The practice bell leaves room to swing and a finished jar now leads straight to the next useful action.
+
+## December 16 · Lunch is adjourned
+
+Preservers can throw their jam oatcake to either basket during a charge in a regular solo Hollow bout. Keep the cake to heal, or draw the bear off course and chase those sticky paws for a longer counter. A mastered pot buys a little more time. The judge has declined to comment with his mouth full.
+
+## December 16 · A problem with the judge’s coat
+
+In the first appeal, circle behind the raised paw and tug either red tail. Watch for the rush. In the first bout, tap the recovering bear twice for a return swing. Switch off Chalk guides in the field guide to fight by watching the bear. Back on the path, follow the enamel fruit signs to a harvest. Moonpool’s raised clasp now plays through the combat mixer.
+
+## December 16 · Preserving the evidence
+
+Blackberries grow west of the Hollow and gold plums east. Try both in the workshop pan. Learn Contempt of tart to take a stronger oatcake into your next bout. The Bailiff has subpoenaed the spoon.
+
+A belt lens catches the Mossward’s fan from the side. Beat the hedge to grow flowers on your lamp. At Moonpool, snag the cord between two claws and double back to make the clerk sign his own objection. In a shared hunt, touch Stormhart’s collar, antlers or flank to answer a turn.
+
+## December 16 · Grounds for complaint
+
+Line up two crystals and draw the Toll Mole through them with your footsteps. Take the Rootglass to Nell. Back in the square, Pip holds up a letter, Marlow has a ledger to clear and Jun has opinions about your new brasswork.
+
+## December 16 · Field work
+
+Bind the Bailiff’s leaf at the press. Follow the tracks and tap a fox, owl or snail to approach. Take a sketch to the restored forge for a personal brass design. The Raincoat snail has finally left a mark that does not wash off.
+
+## December 16 · An objection in person
+
+Step into the Bailiff’s crouch and strike the green clasps. Chase him down before court resumes. At Moonpool, meet one raised claw to return its stamp early. Back in town, the loads on the depot racks change as you collect and they refill.
+
+## December 16 · Catch a fin
+
+The signed inspection powers the solo water press. Set the collar, breastplate and belt to wear the vest on this trip, or leave the same blank with the smith.
+
+Circle toward the Silt Hopper and hit the pale fan to cut off its jump. On victory the mill race fills, the wheel turns and a wax seal appears at the inspection desk. The paperwork is finally doing something useful.
+
+## December 15 · Second-class passage
+
+- The lampwright’s gears follow rapid turns and sound different notes. The fitted lens can lead you to the bridge.
+- Watch your boots for the edge of the Bailiff’s rush. Stamp checks for signs before choosing a shoulder.
+- Signal the boat, catch the captain’s reply and read the little story beside every earned print. Walk home to the stand and pick a frame. The captain insists that Tuesday counts as express service.
+
+## December 15 · The bee reports for work
+
+Read the Counterclerk’s reach in his elbows. Pause between attacks and watch the Bailiff send your signed proof to the press. The rose gate swings back as you approach. A charm over each ripe bed shows what to harvest. Every confirmed mixed produce request opens a welcome flower until all six are in bloom.
+
+## December 15 · Officially almost straight
+
+Follow the stepping stones to the garden. Each survey post trades its red ribbon for a brass check when you identify the useful cut. The attendant will accept three inspections as evidence of straightness. Choose a finished design to stand beside the desk. Putting it away keeps the design. The square draws distant water and verges on approach, and the guide stays on screen with doubled text in the workshop.
+
+## December 15 · A pattern in the wrapping paper
+
+Packing an orchard snack gives solo players a reason to find Nell before the timer ends. The workshop walk stops where you can see your rug. A weathered paw seal marks the Bailiff’s court. Watch his feet for a second swing. Nella has a new apron and a covered board. Look for corded logs near any pine to see if there’s still wood to gather.
+
+## December 15 · A turn for the better
+
+- Walk from the market to the orchard over earth and flagstones. Picked branches flower. Two apples point to the cart, where your parcel waits until collected.
+- Start the return step as soon as the Counterclerk misses. Get back to the gold seal to score.
+- Leave a house in another tab and the guestbook now updates even when your workshop hasn’t changed.
+
+## December 15 · Nell has been busy
+
+- Each fine weave now has brass corners. Finish all three and Nell hangs your colors over the market.
+- You can see the sash catch a claw in Moonpool. Answer both claws to earn a star finish.
+- Preview the Floor of appeals at the verdict. Keep your current rug or walk your objection home.
+- Rain stays outside the market and pavilion. The ferry captions soften into the narration.
+
+## December 15 · A letter from the river
+
+- Grind a travel lens, clip it to your belt and earn lampworking titles by mastering different cuts. Precision spreads the light farther.
+- Find the striped beacon and answer the post boat. Hang its sunset in your workshop or fit its postal trim to another picture.
+- Opt in to standard controller walking from the field guide. Sidestep with the stick and counter in the clearing.
+- The offline café sign keeps its accent. The clerk’s appeal to remove the accent has been denied.
+
+## December 15 · Moonpool by lamplight
+
+The boarding house has a crescent above the door, the café has a striped awning and the river has a post boat. The clerk has approved the new lighting. Carry the pearl to the workshop and follow the lamp moths on your next outing. The bank now shows lost hearts, and the Bailiff is less likely to stand between you and your own face.
+
+## December 15 · Beyond the safe posts
+
+Briar Hollow gives dodge and counter guidance when the player enters the sparring ground. Walking back restores the safe trail hint. The win and print guidance take precedence.
+
+## December 15 · From the allotment to the workshop
+
+Ada remembers Gardening ranks and directs visitors to ripe beds, a café tasting or a flower reward. Solo gardeners can display a marigold portrait. First Pressing owners can follow the shared trellis recipe. The picnic pavilion supports independent melodies and shared bells. See the [local December 15 playtest](evidence/IH2-248/DEC15.md).
+
+## December 15 · Pip’s shortcut
+
+The street now curves onto the boards. Once Pip gives you passage in solo play, keep walking north to cross. Turn south between the lamps to come back. The committee is still considering whether the river needed to be there.
+
+## December 15 · The clerk objects to traction
+
+Earn Mosswalk Boots on the woodland rounds and wear them to Moonpool. Each claw gives you another quarter-second to get clear in solo Bank run. Look for brass tacks on the ring. Follow the lanterns across Pip’s bridge and listen for the boards underfoot.
+
+## December 15 · The owl is on break
+
+Watch the little brass dial beside the workshop door. When your order is ready, the owl opens its wings. Listen for the chime if you’re nearby. Collect your work at the bench. The workshop and boarding house now open as you approach, and the mill garden starts drawing while you walk.
+
+## December 14 · The fish voted against a plaque
+
+Pin a fence from an owned furnishing at the Housing Registry. Open gates, weathered posts, orchard corners and eight approaches now distinguish Clover Court frontages. Leave the setting on Automatic to keep the street and display rules. In the solo coastal trip, return to the Old mooring through the Logbook after marking it. Release three fish for a sign and a star. Follow the evening reflections below the beacon and the sails.
+
+## December 14 · The fireflies have declined to pay rent
+
+In the shared town, open the street directory and take a garden walk. Pick a fence you like and stop outside the gate. Inspect if you want to visit.
+
+At the Housing Registry, **Arrange your yard** now includes an illustrated fence guide. A front planter, letterbox, trellis or wind chime sets the style. Moving it from left to right gives a different finish. If both spots are occupied, the left one wins. Clear both for the street's usual fence. On clear evenings, look for extra fireflies around planters and trellises. A chime turns them sea green.
+
+New to town? The Journal shows your first planter, the materials you have and where to find the rest. Place it to unlock bridge kits. A plant has once again been promoted ahead of you.
+
+## December 14 · Dusk in the square
+
+Light catches the trees, shop windows, riverbanks and your gear as you head out. Turn north to see the new cloak backs and apron ties. In South Meadow, watch Stormhart’s hooves and check your own warning before dodging. The town has finally stopped suggesting a scenic walk during a stampede.
+
+## December 14 · A noise complaint at 1.9 tiles
+
+A new weapon rank earns a little two-note salute. When you earn extra reach, try it on the practice bell before crossing the bridge. Back up until **Extra reach** appears, then swing. The bell insists you used to miss from there.
+
+## December 14 · The night shift
+
+The workshop has a moonlit window, warm sconces and a view of the pines. Rain stays on the far side of the glass. The Bright idea lamp has finally worked out where the floor is.
+
+In the company’s South Meadow, your own dodge ring stays visible with reduced motion. Other players’ hits leave room for your next move. Listen for Echo’s two glass taps, the rising sound of a dodge and the ring of a lightning counter. Shelter reports how much damage it sends back, even at full health.
+
+Back in town, your guests remember the biscuit inquiry. The last ruling comes with a picture. Trade promotions have their own chime and the bench keeps your new Making rank with your finished order.
+
+## December 14 · A table for two
+
+In the solo Journal, choose two guests who have signed your guestbook and listen in. Fifteen conversations are available. Apparently the Bailiff gives parking tickets to chairs. If you’re missing a guest, Table talk can take you to the right room plan.
+
+The bench now shows how close your planned jobs will take you to the next Making level. Gathering and Making masters can wear their titles. The fitting mirror shows one traveler per outfit, and a crowded Gear pocket keeps its filter near the top.
+
+When the Bailiff or Mossward makes room near a corner, follow them into the clearing. Once both dodge lanes open, they can turn back and start a fresh warning without going all the way home.
+
+## December 14 · The stool has an alibi
+
+Furniture plans can now suggest a guest based on the pieces you own. In the biscuit investigation, the Journal shows when both witnesses are ready and keeps their testimony with each ruling. Gear and furniture lists now finish loading before you can type a name.
+
+In Briar Hollow, press Hit a second time near the end of recovery to queue a follow-up. A short wooden knock marks the first clean dodge of a pair. In Pumpworks, an unavailable attack or a snack you cannot eat no longer steals a queued Step.
+
+## December 14 · A narrowly avoided bear
+
+Briar Hollow practice now shows a clock when a safe landing may come too late. The court keeps acorns visible above the crowd and clears the last dodge count for a new attack. A saved gathering promotion now shares the depot receipt with the materials you collected. Twig Inspectors can finally show their paperwork.
+
+## December 14 · Trade schools
+
+Solo checkpoint 533743b1 on feat/stormhart-footwork. Journal → Skills & town progress now shows Gathering, Making, Gardening, Carpentry and Cooking. Walk to a stocked depot, open the relevant station or review a mastered title. Existing saved work counts. Harvesting, hamper deliveries, easel collections and café serves advance three independent lines. Three tastings suffice even if neighbors finish the public café. No save migration or changes to combat, prices or production times.
+
+## December 13 · Double Time and field training
+
+Solo build 60c535fb. After an Overtime bell, take Double Time at the dry bench. Change direction on the second rush and save the counter for the splash. A spotless timecard unlocks Foreman of Puddles. Compare training builds in Bag. The workshop bench spends or returns points from the survey, first stamp and first bell. Intelligence speeds up solo Step. Company keeps its Mana and existing sources. Race my trail in Briar Hollow is optional, session only and separate by case and speed.
+
+## December 13 · Overnight cases and open house
+
+Playable checkpoint 934c8169 adds six cases with 18 seals in standalone Briar Hollow and six furnished workshop designs in solo Journal. Start with The night reader, invite Pip and collect six signatures for Keeper of Spare Keys. Both independent local builds passed 864 offline tests, plan, pinned files and design checks. The three downloads match, including all 435 ZIP entries. Browser, physical device and uncoached play remain open under IH2-248.
+
+## December 13 · Second shift
+
+Step late for a Skim, take the optional Overtime shift at the dry bench and hang a bell in your workshop. The Title office in Journal recognizes past deeds. After placing a planter, hear a mouse’s claim to the soil and earn one of eight titles. In Briar Hollow, the chalk marks leave more room near the fence. Save three furniture layouts and restore them one move at a time. Pass the device to a friend for Paw court in Briar Hollow. In the practice town, undo a quick phrase before sending it. Practice now supports standard gamepads and can show your last safe position. Defeat gets a soft landing. In Pumpworks queue Step up to 140 ms early. Save three gear checklists in Bag and find the next mouse hearing from Journal. Rename or forget lists and plans without affecting your room or inventory. In solo practice, enable Step preview to see where a held direction takes you. Take a four-question Pop quiz at Footwork School. Visit the Title office for two combat honors and three Company trade honors. Pin a title to see your next requirement in the closed Journal entry. Practice has shortcuts, optional reduced motion and a mystery sound exercise.
+
+## December 13 · School of hard paws
+
+The Bailiff now ducks his shoulders for a rush, raises a paw for a sweep and signs his own defeat. In Briar Hollow, open Practice and try either move in Footwork school. After a hit you can replay the exact dodge and compare your route before resuming. Try Acorn audit to earn Nut accountant. The squirrels insist this counts as a trade.
+
+Step can remember one tap just before recovery ends. In the shared sparring ring a counter can wait a little longer for a delayed opening. Taking damage, losing reach or leaving the encounter still cancels it.
+
+In town, open the bench plan to total supplies for several jobs. Try furniture in an empty nook, star favorite gear and keep an outfit in the fitting mirror to compare stats. Look in Journal for three errand shortcuts and a museum of prints. Four clean Pumpworks stamps earn Royal laundry. In shared chat, search recent messages by speaker.
+
+## December 13 · An ear for trouble
+
+Open Sound settings and choose Learn combat sounds. Practice six cues, then try a round by ear. The captions work with sound off. The Bailiff insists his approach is silent. His knees disagree.
+
+Open Find in all pockets to browse before typing. Switch between packed gear and worn gear or pick a pocket. Pin a recipe and the next stocked depot appears after you collect an ingredient. You still decide what to gather and when to craft.
+
+In the shared practice town, open Find a message to browse just your own lines or everyone else's. You can narrow the results by name, place or words while you keep typing a reply.
+
+## December 13 · The last dry pair
+
+The Bailiff has shuffled his notes. Choose Paw shuffle in Briar Hollow, dodge twice, then counter. Read his shoulders again before you commit. Replay the same deal or draw a fresh one. A spotless win earns the seventh ribbon.
+
+In the solo Pumpworks, tap Step or press Q to slip past a lunge. Steer to pick your direction. When you see Queue hit, tap your attack once. Stay in reach to counter as the hopper lands. Keep running to get clear of a splash.
+
+After taking the seal, return to the dry bench. Win a rematch on counters alone without taking a hit to earn a Dry Socks Society stamp. Your first stamp comes with a framed print. Look in Journal to try it in your newly furnished workshop. In Journal, open Workshop rugs for a matching weave or earn Marigold field by finishing a planter. The hopper has lodged a formal complaint about the washing line.
+
+## December 13 · The People v. Your Shoes
+
+In Solo Briar Hollow, steer and tap Step or press Q to dart sideways. Tap a destination first to keep walking after the burst. An X warns that your destination is in the marked attack. You still have to get clear. After a hit, open Practice and scrub Last hit. After a win, save your print at the woodland press. Pip has follow-up questions.
+
+Pin one recipe at the bench and follow the ingredients in Journal during this visit. Workshop previews show the piece and its source. The Gear pocket keeps packed tools closer to their slots. In the shared practice town, find recent chat by resident, place or words. Muted speakers stay hidden.
+
+## December 13 · The bear ate the chalk
+
+Try Bare paws in Solo practice. Four bouts, no footprints, no snack. One hit and you’re out. Check the six ribbons under Practice and listen to the rush and sweep before going back in. Click to walk, drag to steer and release to stop.
+
+Character stats now remembers practiced field skills even with the gear packed. In a shared home, open Room layout to choose which copy to move. Nearby chat can add a recent speaker’s name to a draft. Everyone within earshot still hears it when you send.
+
+## December 13 · The People v. Your Shoes
+
+Ask Pip about the incident after a Briar bout. Jun and Marlow have agreed to testify. Neither has agreed to be helpful.
+
+Try One Oatcake in Solo with optional music, a slower clock and clearer counter timing. Inspect worn gear from your portrait, search for “packed” in the Bag, and check your next trade title in the Journal.
+
+## December 12 · The bear has filed an appeal
+
+Sidestep the first rush to get two swings. After the rematch, try Final Appeal. Two dodges buy one counter. When the paperwork flies, court is adjourned.
+
+Search all Bag pockets, inspect your equipped reach and recovery, and preview furniture on the room layout. The Journal tracks first-planter supplies, skill milestones and repeat crafting credit. Quick phrases in nearby chat stay in your draft until you send them.
+
+## December 12 · Combat practice
+
+In Briar Hollow, watch the Bailiff lower its shoulders and step clear of the painted lane. In South Meadow, leave your last casting spot to dodge a counter. Use 1 for Spark, 2 for Shelter and 3 for Echo while moving. Dodge the Pumpworks hopper and strike during its recovery. The practice launcher opens all three fights with temporary characters. Win in Briar Hollow and ask for a rematch to see the Bailiff’s new sweep. He calls it an appeal.
+
+Chalk footprints show where to dodge and counter. The Mossward keeps its shell shut if the sweep catches you. Win all three bouts untouched to give the Bailiff something to investigate. Open the Journal to see this session’s streak.
+
+The wardrobe lets you edit a full rack, undo a removal or save your looks without changing clothes. Nearby outfits show worn colors. The names you give your looks stay private.
+
+# December 12 · Local playtest
+
+Check the return arrow beside your portrait when inspecting gear. It takes you back to the item, even after you equip it. You can see which choice reaches farther or recovers faster. In the Pumpworks, watch the hopper close its shell and open up after a rush. At the market, look for sealed envelopes at Supplies and green straps at Timber.
+
+The [solo ZIP](../README.md#prebuilt-local-playtest) runs on one computer. Keep using the same browser profile to return to your workshop.
+
 # December 11 · walking through the market
 
 Your pack moves with your stride. Cross grass and paving to see different footfalls, and watch a passing worker notice you. Try the practice bell, then watch how a counter moves your opponent. Gear now shows how a swap changes your trained stats and how far you are from the next rank. Returning to a connected workbench waits for your last step to save, so a quick reload should keep you in reach.

@@ -73,7 +73,16 @@ export const POND_PRINT={
  story:'Three shores recorded. The moorhen chaired the meeting.',
 } as const;
 
+export const QUAY_PRINT={
+ id:'quay-print',
+ name:'Three bells at dusk',
+ art:'/art/quay/lantern-print.svg',
+ alt:'A striped lighthouse casts a gold beam over the bay at dusk',
+ story:'Iona carved this print after you lit the shore lamp. The three bells meant “safe passage”. She says the fourth was a seagull landing on the bell.',
+} as const;
+
 export const HOME_KEEPSAKES = {
+ 'quay-print':QUAY_PRINT,
  'drainage-permit':DRAINAGE_PERMIT,
  'makers-ribbon':MAKERS_RIBBON,
  'briar-print':BRIAR_PRINT,
@@ -90,7 +99,7 @@ export const HOME_KEEPSAKES = {
  'cider-print':CIDER_PRINT,
  'notice-hanging':NOTICE_HANGING,
 } as const;
-const WALL_DISPLAY_IDS=['woodland-certificate','alder-swatch','collector-gauge','collector-dial','archive-chart','cider-print','notice-hanging','pond-print','briar-print','filter-mite-key','makers-ribbon','drainage-permit','mossward-plaque','river-crew-card'] as const;
+const WALL_DISPLAY_IDS=['woodland-certificate','alder-swatch','collector-gauge','collector-dial','archive-chart','cider-print','notice-hanging','pond-print','briar-print','filter-mite-key','makers-ribbon','drainage-permit','mossward-plaque','river-crew-card','quay-print'] as const;
 type WallDisplay=typeof WALL_DISPLAY_IDS[number];
 export const HOME_KEEPSAKE_IDS=['naturalist',...WALL_DISPLAY_IDS] as const;
 export type HomeKeepsake=typeof HOME_KEEPSAKE_IDS[number];

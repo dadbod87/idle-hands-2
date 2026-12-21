@@ -10,3 +10,11 @@ test('world rain remains anchored across camera travel, tile wraps and negative 
  }
  const a=rainTranslation(175.25,88.5,10),b=rainTranslation(175.25,88.5,20);assert.equal(a.x,b.x);assert.equal(b.y-a.y,10);
 });
+
+import {rainOpening} from '../src/art/rain.ts';
+test('roof opening follows camera translation and zoom with a dry back wall',()=>{
+ const stall={x:85,y:23,width:9,height:4};
+ const mask=rainOpening(stall,32,2700,700,.75);
+ assert.match(mask,/15px 3px, 231px 3px, 231px 123px, 15px 123px/);
+ assert.match(rainOpening(stall,32,2770,720,1),/-50px -16px, 238px -16px, 238px 144px/);
+});

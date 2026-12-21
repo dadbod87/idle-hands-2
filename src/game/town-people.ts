@@ -46,7 +46,7 @@ export function dialogueFor(id: string, context: DialogueContext): TownDialogue 
     const title = 'Marlow · Town clerk';
     if (context.job !== 'none' && context.jobReady) return {
       title,
-      lines: ['Your bench has finished something. I have checked twice; this is apparently allowed.', 'Collect the finished job at the bench. It waits for you and will not start another job by itself.'],
+      lines: ['Your bench finished the job. Someone has written “management potential” on the bench.', 'Collect the finished job at the bench. It waits for you and will not start another job by itself.'],
       action: bench(context)
     };
     if (context.questStage === 'gather') return {
@@ -112,11 +112,11 @@ export function dialogueFor(id: string, context: DialogueContext): TownDialogue 
   if(id==='cafe')return{title:'The Almost Open Café',lines:['The menu has passed its review. The kitchen has requested a second opinion. No shop or indoor service is open yet.',context.shared&&context.guidance?context.guidance.detail:'The three square depots hold scrap, timber and supplies. Your workshop bench makes a first planter in five seconds; later work uses real hours.','Town time changes the light, not your production. There is no attendance window or penalty for leaving your work here.'],action:context.shared&&context.guidance?(context.guidance.destination==='bridge'?bridge():context.guidance.destination==='bench'?bench(context):journal()):bench(context)};
   if (id === 'courier') return {
     title: 'Pip · Town courier',
-    lines: [shiftGreeting(context.phase), 'Officially, I deliver the post. Unofficially, opinions travel faster.',
+    lines: [shiftGreeting(context.phase), context.trailStamps?'The Bailiff sent my envelope back. I will spare you the details.':'I once delivered a summons to the bear in Briar Hollow. He ate the envelope and signed my arm.',
       context.shared
         ? 'Weekly scores start fresh, but your inventory, queued job and decoration stay with you.'
-        : 'Browser practice and the shared town have separate saves; your practice work stays in this browser.',
-      context.shared?'Your earned home and workroom can be visited. Trail discoveries add a pennant. My optional addressed route and letterbox plan are available now; wider shops are not.':'Housing belongs to the separate shared town; the sample house in the art study is not ready to visit. Here, your browser keeps your workshop, allotment, pine work and my optional addressed route. Shops are not open.'],
+        : 'Browser practice and the shared town have separate saves. Your workshop stays in this browser.',
+      context.shared?'Your earned home and workroom can be visited. Trail discoveries add a pennant. My addressed route and letterbox plan are ready. The letters are still in training.':'Homes are in the shared town. The sample house is not ready to visit. I tried posting a letter through the painted door. Try my optional addressed route or walk under the striped awning at Market Shelter to see Nell.'],
     action: context.questStage === 'place' ? journal() : bench(context)
   };
   return undefined;

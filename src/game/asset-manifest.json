@@ -5,6 +5,76 @@
   "provenance": "licenses/asset-provenance.json",
   "assets": [
     {
+      "id": "quay-answer",
+      "path": "art/quay/answer.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "quay-bollard",
+      "path": "art/quay/bollard.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "quay-citation",
+      "path": "art/quay/citation.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "quay-flood",
+      "path": "art/quay/flood.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "quay-iona",
+      "path": "art/quay/iona.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "quay-lantern-print",
+      "path": "art/quay/lantern-print.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "quay-lunch",
+      "path": "art/quay/lunch.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "quay-paddler",
+      "path": "art/quay/paddler.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "quay-pool",
+      "path": "art/quay/pool.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "quay-reef",
+      "path": "art/quay/reef.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "quay-secretary",
+      "path": "art/quay/secretary.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "quay-shed",
+      "path": "art/quay/shed.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "quay-strand",
+      "path": "art/quay/strand.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "quay-waypost",
+      "path": "art/quay/waypost.svg",
+      "kind": "original-svg"
+    },
+    {
       "id": "night-shift-lantern",
       "path": "art/pumpworks/night-shift-lantern.svg",
       "kind": "original-svg"
@@ -182,6 +252,66 @@
     {
       "id": "pumpworks-field-seal",
       "path": "art/pumpworks/field-seal.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "rug-hearth",
+      "path": "art/interiors/rug-hearth.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "rug-marigold",
+      "path": "art/interiors/rug-marigold.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "rug-sluice",
+      "path": "art/interiors/rug-sluice.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "rug-laundry",
+      "path": "art/interiors/rug-laundry.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "rug-shuttle",
+      "path": "art/interiors/rug-shuttle.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "rug-orchard",
+      "path": "art/interiors/rug-orchard.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "rug-burrow",
+      "path": "art/interiors/rug-burrow.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "rug-appeal",
+      "path": "art/interiors/rug-appeal.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "joinery-room",
+      "path": "art/interiors/joinery-room.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "joinery-bench",
+      "path": "art/interiors/joinery-bench.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "joinery-crates",
+      "path": "art/interiors/joinery-crates.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "pumpworks-dry-socks",
+      "path": "art/pumpworks/dry-socks.svg",
       "kind": "original-svg"
     },
     {
@@ -1580,6 +1710,11 @@
       "kind": "original-svg"
     },
     {
+      "id": "river-post-boat",
+      "path": "art/river/post-boat.svg",
+      "kind": "original-svg"
+    },
+    {
       "id": "river-wet-boot",
       "path": "art/river/wet-boot.svg",
       "kind": "original-svg"
@@ -1762,6 +1897,156 @@
     {
       "id": "copperwork-gloves-saddle-icon",
       "path": "art/tailoring/copperwork-gloves-saddle-icon.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "traveler-aster-picking",
+      "path": "art/travelers/aster-picking.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "traveler-bea-picking",
+      "path": "art/travelers/bea-picking.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "traveler-carpentry-actions-aster",
+      "path": "art/travelers/carpentry-actions-aster.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "traveler-carpentry-actions-bea",
+      "path": "art/travelers/carpentry-actions-bea.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "traveler-carpentry-actions-casey",
+      "path": "art/travelers/carpentry-actions-casey.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "traveler-carpentry-actions-devon",
+      "path": "art/travelers/carpentry-actions-devon.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "traveler-casey-picking",
+      "path": "art/travelers/casey-picking.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "traveler-devon-picking",
+      "path": "art/travelers/devon-picking.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "traveler-garden-actions-aster",
+      "path": "art/travelers/garden-actions-aster.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "traveler-garden-actions-bea",
+      "path": "art/travelers/garden-actions-bea.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "traveler-garden-actions-casey",
+      "path": "art/travelers/garden-actions-casey.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "traveler-garden-actions-devon",
+      "path": "art/travelers/garden-actions-devon.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "traveler-resident-aster",
+      "path": "art/travelers/resident-aster.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "traveler-resident-bea",
+      "path": "art/travelers/resident-bea.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "traveler-resident-casey",
+      "path": "art/travelers/resident-casey.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "traveler-resident-devon",
+      "path": "art/travelers/resident-devon.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "traveler-saw-equipped-aster",
+      "path": "art/travelers/saw-equipped-aster.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "traveler-saw-equipped-bea",
+      "path": "art/travelers/saw-equipped-bea.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "traveler-saw-equipped-casey",
+      "path": "art/travelers/saw-equipped-casey.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "traveler-saw-equipped-devon",
+      "path": "art/travelers/saw-equipped-devon.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "pumpworks-silt-hopper-poses",
+      "path": "art/pumpworks/silt-hopper-poses.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "grove-depot-scrap",
+      "path": "art/grove/depot-scrap.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "grove-depot-supplies",
+      "path": "art/grove/depot-supplies.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "grove-depot-timber",
+      "path": "art/grove/depot-timber.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "grove-tree-birch-canopy",
+      "path": "art/grove/tree-birch-canopy.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "grove-tree-birch-trunk",
+      "path": "art/grove/tree-birch-trunk.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "grove-tree-fruit-canopy",
+      "path": "art/grove/tree-fruit-canopy.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "grove-tree-fruit-trunk",
+      "path": "art/grove/tree-fruit-trunk.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "grove-tree-oak-canopy",
+      "path": "art/grove/tree-oak-canopy.svg",
+      "kind": "original-svg"
+    },
+    {
+      "id": "grove-tree-oak-trunk",
+      "path": "art/grove/tree-oak-trunk.svg",
       "kind": "original-svg"
     }
   ],

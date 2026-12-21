@@ -41,6 +41,14 @@ test('actual allotment: readable three-bed framing, native phone targets, modal 
   const desk=worlds.garden.stops.find(s=>s.id==='garden-desk')!,remote=await snap(p);expect(Math.hypot(remote.position.x-desk.point.x,remote.position.y-desk.point.y)).toBeGreaterThan(1.25);
   await p.evaluate(()=>{(window as any).__gardenCaptionArrival=null;const dialog=document.querySelector('dialog')!,watch=new MutationObserver(()=>{if(dialog.open){(window as any).__gardenCaptionArrival=(window as any).__pilot.snapshot();watch.disconnect();}});watch.observe(dialog,{attributes:true,attributeFilter:['open']});});
   await tapCaption(p,'garden-desk');await expect(p.getByRole('dialog')).toBeVisible();await expect.poll(()=>p.evaluate(()=>(window as any).__gardenCaptionArrival)).not.toBeNull();const captionArrival=await p.evaluate(()=>(window as any).__gardenCaptionArrival);expect(captionArrival.locked).toBe(true);expect(Math.hypot(captionArrival.position.x-desk.point.x,captionArrival.position.y-desk.point.y)).toBeLessThanOrEqual(1.25);await expect(p.locator('#panel-title')).toHaveText('Allotment attendant');await p.getByRole('button',{name:'Close panel',exact:true}).click();
+  // At the attendant the camera has followed us left. The caption and
+  // its touch target must still agree after the pan.
+  await expect.poll(async()=>{
+   const view=await visual(p),bed=view.garden.labels.find((l:any)=>l.target==='garden-beds');
+   const text=projected(bed.bounds,view.camera.matrix),hit=projected(bed.hitBounds,view.camera.matrix);
+   const width=(await p.locator('canvas').boundingBox())!.width;
+   return text.x>=0&&text.x+text.width<=width&&Math.abs(hit.x+hit.width/2-text.x-text.width/2)<1;
+  }).toBe(true);
   await tapWorld(p,5,13.4);await expect(p.getByRole('dialog')).toBeVisible();await expect(p.locator('#panel-title')).toHaveText('Allotment attendant');await p.getByRole('button',{name:'Close panel',exact:true}).click();
   await tapWorld(p,9,16);await expect.poll(async()=>(await snap(p)).room).toBe('square');await expect.poll(async()=>(await visual(p)).camera.zoom).toBe(1);await expect.poll(async()=>(await snap(p)).walking).toBe(false);expect(await workshop(p)).toEqual(initial);
   await p.reload();await expect.poll(()=>p.evaluate(()=>(window as any).__pilot?.metrics().ready)).toBe(true);expect((await snap(p)).room).toBe('square');expect((await visual(p)).camera.zoom).toBe(1);expect(await workshop(p)).toEqual(initial);await garden(p);await tapCaption(p,'garden-exit');await expect.poll(async()=>(await snap(p)).room).toBe('square');await expect.poll(async()=>(await visual(p)).camera.zoom).toBe(1);expect(await workshop(p)).toEqual(initial);expect(errors).toEqual([]);expect(api).toEqual([]);
@@ -85,7 +93,7 @@ test('the first town frame defers indoor garden files and the named walk waits f
   await expect.poll(()=>page.evaluate(()=>(window as any).__pilot?.metrics().ready)).toBe(true);
   expect(requests.has('/art/garden/garden-gate.svg')).toBe(true);
   expect(requests.has('/art/garden/garden-registry.svg')).toBe(true);
-  expect([...requests].some(path=>path.startsWith('/art/allotment/')||
+  expect([...requests].some(path=>path.startsWith('/art/allotment/')||path.startsWith('/art/travelers/garden-actions-')||
    /^\/art\/garden\/garden-(ground|bed|actions|radish|marigold)/.test(path))).toBe(false);
   await page.route('**/art/garden/garden-ground.svg',async route=>{
    held=true;
@@ -103,11 +111,94 @@ test('the first town frame defers indoor garden files and the named walk waits f
   await expect.poll(async()=>(await visual(page)).garden.bedTextures).toEqual(Array(3).fill('garden-bed-empty'));
   await page.unrouteAll({behavior:'wait'});
   for(const asset of [
-   '/art/garden/garden-ground.svg','/art/garden/garden-actions-devon.svg','/art/garden/garden-radish-ready.svg',
+   '/art/garden/garden-ground.svg','/art/travelers/garden-actions-devon.svg','/art/garden/garden-radish-ready.svg',
    '/art/garden/garden-marigold-ready.svg','/art/allotment/study-meadow-detail.svg',
   ])expect(requests.has(asset)).toBe(true);
-  expect(requests.has('/art/garden/garden-actions-aster.svg')).toBe(false);
+  expect(requests.has('/art/travelers/garden-actions-aster.svg')).toBe(false);
   expect([...requests].some(path=>path.startsWith('/api/'))).toBe(false);
   expect(errors).toEqual([]);
  }finally{release();await context.close();}
+});
+
+test('the rose gate opens, reverses and reuses the garden approach without entering on its own',async({page})=>{
+ const requests:string[]=[],errors:string[]=[];
+ page.on('request',r=>requests.push(new URL(r.url()).pathname));
+ page.on('pageerror',e=>errors.push(e.message));
+ await page.setViewportSize({width:390,height:844});
+ await page.addInitScript(()=>localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({
+  version:1,room:'square',position:{x:17,y:40},
+ })));
+ await page.goto('/?sky-study=1&phase=day&weather=clear');
+ await expect.poll(()=>page.evaluate(()=>(window as any).__pilot?.metrics().ready)).toBe(true);
+ const count=()=>requests.filter(url=>url==='/art/garden/garden-ground.svg').length;
+ expect(count()).toBe(0);
+ for(const key of ['ArrowUp','ArrowDown','ArrowUp']){
+  const toward=key==='ArrowUp';
+  await page.keyboard.down(key);
+  try{
+   await page.waitForFunction(up=>{
+    const {y}=(window as any).__pilot.snapshot().position;
+    return up?y<37.25:y>38.8;
+   },toward,{timeout:5000});
+  }finally{await page.keyboard.up(key);}
+  await expect.poll(async()=>(await visual(page)).doorOpening).toBe(toward?1:0);
+  expect((await snap(page)).room).toBe('square');
+  await expect.poll(count).toBe(1);
+  expect(requests).toContain('/art/allotment/study-meadow-detail.svg');
+  expect(requests).not.toContain('/art/garden/garden-radish-ready.svg');
+ }
+ await page.getByRole('button',{name:'Enter your allotment',exact:true}).click();
+ await expect.poll(async()=>(await snap(page)).room).toBe('garden');
+ await expect.poll(async()=>(await visual(page)).garden?.bedTextures).toEqual(Array(3).fill('garden-bed-empty'));
+ expect(count()).toBe(1);
+ expect(errors).toEqual([]);
+});
+
+test('Stamp leaves the bed sign legible after entry and rotation',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.addInitScript(()=>{
+  localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'garden',position:{x:9,y:14}}));
+  for(const id of ['letter','follow'])localStorage.setItem('ih2:solo:moonpool:v1:'+id,'1');
+ });
+ await page.setViewportSize({width:360,height:740});
+ await page.goto('/');
+ await expect.poll(()=>page.evaluate(()=>(window as any).__pilot?.metrics().ready)).toBe(true);
+ for(const [width,height] of [[360,740],[667,375],[320,640],[1120,760]]){
+  await page.setViewportSize({width,height});
+  await settledGardenViewport(page);
+  await expect.poll(async()=>{
+   const v=await visual(page),mark=v.garden.labels.find((l:any)=>l.target==='garden-beds').hitBounds;
+   return v.postMoth&&v.postPerch.x+15<mark.x;
+  }).toBe(true);
+ }
+});
+
+test('Stamp clears the bed sign mid-flight on the way to harvest',async({page},info)=>{
+ await page.addInitScript(()=>{
+  localStorage.setItem('ih2:pilot-position:v1',JSON.stringify({version:1,room:'garden',position:{x:9,y:15.6}}));
+  for(const id of ['letter','follow'])localStorage.setItem('ih2:solo:moonpool:v1:'+id,'1');
+ });
+ await page.setViewportSize({width:360,height:740});
+ await page.goto('/');
+ await page.waitForFunction(()=>(window as any).__pilot?.metrics().visual?.postPerch);
+ await settledGardenViewport(page);
+ const flight=page.evaluate(async()=>{
+  const samples=[];
+  const end=performance.now()+1800;
+  while(performance.now()<end){
+   const v=(window as any).__pilot.metrics().visual;
+   const b=v.garden.labels[0].bounds,p=v.postPerch;
+   samples.push({x:p.x-b.x,y:p.y-b.y,w:b.width,h:b.height});
+   await new Promise(requestAnimationFrame);
+  }
+  return samples;
+ });
+ await page.keyboard.down('ArrowUp');
+ await page.waitForTimeout(470);
+ await page.keyboard.up('ArrowUp');
+ await page.screenshot({path:info.outputPath('stamp.png')});
+ const samples=await flight;
+ expect(samples.length).toBeGreaterThan(5);
+ expect(samples.some(s=>s.y>s.h+15)).toBe(true);
+ expect(samples.filter(s=>s.x>-15&&s.x<s.w+15&&s.y>-15&&s.y<s.h+15)).toEqual([]);
 });

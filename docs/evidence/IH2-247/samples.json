@@ -1,0 +1,362 @@
+{
+  "candidate": "a73fe0f41c55bf1d421535164b1e862131ca503d",
+  "indexHashes": [
+    "5170a7722b7cace6e9217eecaa89fe3b0ade52c88bfa2bcc09c5b592aa5e3473",
+    "c32f918d11c3ea038716ca16bd62c15b2196088252ada18c052fd545f37e5eac"
+  ],
+  "mode": "timing",
+  "chrome": "141.0.7390.37",
+  "cpu": "Apple M5",
+  "platform": "darwin",
+  "release": "25.5.0",
+  "samples": [
+    {
+      "label": "prior-desktop-walk",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "text": 100,
+      "firstView": {
+        "bytes": 3081569,
+        "estimatedGzip": 779084,
+        "unique": 56
+      },
+      "layout": {
+        "pageWidth": 1440,
+        "worldHeight": 697,
+        "worldShare": 0.7744444444444445,
+        "rootSize": "16px"
+      },
+      "idleFrames": 10,
+      "intervals": 137,
+      "p50ms": 16.7,
+      "p95ms": 33.4,
+      "over50ms": 1,
+      "end": {
+        "x": 86.91750000000005,
+        "y": 30.50000000000002
+      },
+      "decodedBytes": 3081569
+    },
+    {
+      "label": "current-desktop-walk",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "text": 100,
+      "firstView": {
+        "bytes": 3458003,
+        "estimatedGzip": 793461,
+        "unique": 56
+      },
+      "layout": {
+        "pageWidth": 1440,
+        "worldHeight": 697,
+        "worldShare": 0.7744444444444445,
+        "rootSize": "16px"
+      },
+      "idleFrames": 10,
+      "intervals": 138,
+      "p50ms": 16.7,
+      "p95ms": 33.4,
+      "over50ms": 1,
+      "end": {
+        "x": 86.83399999999996,
+        "y": 30.584000000000017
+      },
+      "decodedBytes": 3458003
+    },
+    {
+      "label": "current-phone-walk",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "text": 100,
+      "firstView": {
+        "bytes": 3458003,
+        "estimatedGzip": 793461,
+        "unique": 56
+      },
+      "layout": {
+        "pageWidth": 390,
+        "worldHeight": 657,
+        "worldShare": 0.7784360189573459,
+        "rootSize": "16px"
+      },
+      "idleFrames": 10,
+      "intervals": 165,
+      "p50ms": 16.7,
+      "p95ms": 16.8,
+      "over50ms": 1,
+      "end": {
+        "x": 87.00049999999999,
+        "y": 30.416500000000024
+      },
+      "decodedBytes": 3458003
+    },
+    {
+      "label": "prior-phone-walk",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "text": 100,
+      "firstView": {
+        "bytes": 3081569,
+        "estimatedGzip": 779084,
+        "unique": 56
+      },
+      "layout": {
+        "pageWidth": 390,
+        "worldHeight": 657,
+        "worldShare": 0.7784360189573459,
+        "rootSize": "16px"
+      },
+      "idleFrames": 10,
+      "intervals": 165,
+      "p50ms": 16.7,
+      "p95ms": 16.8,
+      "over50ms": 1,
+      "end": {
+        "x": 86.917,
+        "y": 30.58350000000002
+      },
+      "decodedBytes": 3081569
+    },
+    {
+      "label": "prior-narrow-walk",
+      "viewport": {
+        "width": 360,
+        "height": 640
+      },
+      "text": 100,
+      "firstView": {
+        "bytes": 3081569,
+        "estimatedGzip": 779084,
+        "unique": 56
+      },
+      "layout": {
+        "pageWidth": 360,
+        "worldHeight": 453,
+        "worldShare": 0.7078125,
+        "rootSize": "16px"
+      },
+      "idleFrames": 10,
+      "intervals": 168,
+      "p50ms": 16.7,
+      "p95ms": 16.8,
+      "over50ms": 1,
+      "end": {
+        "x": 86.91650000000001,
+        "y": 30.49950000000004
+      },
+      "decodedBytes": 3081569
+    },
+    {
+      "label": "current-narrow-walk",
+      "viewport": {
+        "width": 360,
+        "height": 640
+      },
+      "text": 100,
+      "firstView": {
+        "bytes": 3458003,
+        "estimatedGzip": 793461,
+        "unique": 56
+      },
+      "layout": {
+        "pageWidth": 360,
+        "worldHeight": 453,
+        "worldShare": 0.7078125,
+        "rootSize": "16px"
+      },
+      "idleFrames": 10,
+      "intervals": 123,
+      "p50ms": 16.7,
+      "p95ms": 33.4,
+      "over50ms": 1,
+      "end": {
+        "x": 86.91699999999999,
+        "y": 30.58350000000001
+      },
+      "decodedBytes": 3458003
+    },
+    {
+      "label": "current-small-walk",
+      "viewport": {
+        "width": 320,
+        "height": 640
+      },
+      "text": 100,
+      "firstView": {
+        "bytes": 3458003,
+        "estimatedGzip": 793461,
+        "unique": 56
+      },
+      "layout": {
+        "pageWidth": 320,
+        "worldHeight": 400,
+        "worldShare": 0.625,
+        "rootSize": "16px"
+      },
+      "idleFrames": 10,
+      "intervals": 125,
+      "p50ms": 16.7,
+      "p95ms": 33.4,
+      "over50ms": 1,
+      "end": {
+        "x": 86.83350000000003,
+        "y": 30.499000000000017
+      },
+      "decodedBytes": 3458003
+    },
+    {
+      "label": "prior-small-walk",
+      "viewport": {
+        "width": 320,
+        "height": 640
+      },
+      "text": 100,
+      "firstView": {
+        "bytes": 3081569,
+        "estimatedGzip": 779084,
+        "unique": 56
+      },
+      "layout": {
+        "pageWidth": 320,
+        "worldHeight": 400,
+        "worldShare": 0.625,
+        "rootSize": "16px"
+      },
+      "idleFrames": 10,
+      "intervals": 170,
+      "p50ms": 16.7,
+      "p95ms": 16.8,
+      "over50ms": 0,
+      "end": {
+        "x": 86.916,
+        "y": 30.583500000000015
+      },
+      "decodedBytes": 3081569
+    },
+    {
+      "label": "prior-short-walk",
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "text": 100,
+      "firstView": {
+        "bytes": 3081569,
+        "estimatedGzip": 779084,
+        "unique": 56
+      },
+      "layout": {
+        "pageWidth": 844,
+        "worldHeight": 266,
+        "worldShare": 0.6820512820512821,
+        "rootSize": "16px"
+      },
+      "idleFrames": 10,
+      "intervals": 148,
+      "p50ms": 16.7,
+      "p95ms": 33.4,
+      "over50ms": 1,
+      "end": {
+        "x": 86.83349999999992,
+        "y": 30.500000000000046
+      },
+      "decodedBytes": 3081569
+    },
+    {
+      "label": "current-short-walk",
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "text": 100,
+      "firstView": {
+        "bytes": 3458003,
+        "estimatedGzip": 793461,
+        "unique": 56
+      },
+      "layout": {
+        "pageWidth": 844,
+        "worldHeight": 266,
+        "worldShare": 0.6820512820512821,
+        "rootSize": "16px"
+      },
+      "idleFrames": 10,
+      "intervals": 161,
+      "p50ms": 16.7,
+      "p95ms": 16.8,
+      "over50ms": 0,
+      "end": {
+        "x": 86.91749999999999,
+        "y": 30.49950000000004
+      },
+      "decodedBytes": 3458003
+    },
+    {
+      "label": "current-large-text-walk",
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "text": 200,
+      "firstView": {
+        "bytes": 3458003,
+        "estimatedGzip": 793461,
+        "unique": 56
+      },
+      "layout": {
+        "pageWidth": 844,
+        "worldHeight": 220,
+        "worldShare": 0.5641025641025641,
+        "rootSize": "32px"
+      },
+      "idleFrames": 10,
+      "intervals": 162,
+      "p50ms": 16.7,
+      "p95ms": 16.8,
+      "over50ms": 0,
+      "end": {
+        "x": 86.99999999999999,
+        "y": 30.500500000000045
+      },
+      "decodedBytes": 3458003
+    },
+    {
+      "label": "prior-large-text-walk",
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "text": 200,
+      "firstView": {
+        "bytes": 3081569,
+        "estimatedGzip": 779084,
+        "unique": 56
+      },
+      "layout": {
+        "pageWidth": 844,
+        "worldHeight": 220,
+        "worldShare": 0.5641025641025641,
+        "rootSize": "32px"
+      },
+      "idleFrames": 10,
+      "intervals": 168,
+      "p50ms": 16.7,
+      "p95ms": 16.8,
+      "over50ms": 1,
+      "end": {
+        "x": 87,
+        "y": 30.582500000000024
+      },
+      "decodedBytes": 3081569
+    }
+  ]
+}

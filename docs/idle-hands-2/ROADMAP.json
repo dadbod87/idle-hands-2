@@ -6,7 +6,8 @@
     {
       "id": "IH2-261",
       "title": "Study a salt-glass shade for the rented workshop",
-      "status": "in_progress",
+      "status": "blocked",
+      "blocked_reason": "Independent study 66b888fb needs uncoached play and its own full gates before promotion.",
       "owner_branch": "design/dec21-salt-glass",
       "depends_on": ["IH2-243"],
       "goal": "Use the safe shore for a lampmaking errand on a separate playtest branch.",

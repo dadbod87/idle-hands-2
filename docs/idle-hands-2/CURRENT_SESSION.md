@@ -1,3 +1,7 @@
+## December 21 · Independent salt-glass study
+
+This is the [IH2-261 study](../evidence/IH2-261/README.md) at 66b888fb. Keep separate from the primary review. For the primary checks see the latest docs/dec21-handoff branch on GitHub.
+
 ## December 21 · Bellwether Quay
 
 Start with [the December 21 handoff](handoffs/2026-12-21-bellwether-quay.md). IH2-260 on feat/dec21-outings follows the December 16 spring and Company work. The December 11 review queue merged. Preserve the current gates and read the run record before opening or updating any PR.

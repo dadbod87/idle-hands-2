@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {existsSync} from 'node:fs';
 import {mkdir} from 'node:fs/promises';
 import {chromium} from 'playwright';
 import {database,migrate} from '../server/db.ts';
@@ -9,6 +10,9 @@ import {MOSSBANK_AWARDS} from '../src/game/mossbank.ts';
 import {TOWN_SCHEMA} from '../src/game/protocol-version.ts';
 import {QUAY_FORK,TIDE_AWARDS,TIDE_MARKS,tideMarks} from '../src/game/quay.ts';
 
+// Prefer the pinned Playwright browser. On macOS a system Chrome updater
+// can inherit stderr and hold the launcher open after the last tab exits.
+const channel=existsSync(chromium.executablePath())?'chromium':'chrome';
 const url=new URL(process.env.IH2_DATABASE_URL);
 assert.equal(url.hostname,'127.0.0.1');
 assert.equal(url.port,'56379');
@@ -178,7 +182,7 @@ async function duet(browser,errors){
  }finally{for(const p of pages)await p.close();}
 }
 async function play(){
- const browser=await chromium.launch({channel:'chrome'});
+ const browser=await chromium.launch({channel});
  const errors=[];
  await mkdir(folder,{recursive:true});
  try{
@@ -348,7 +352,7 @@ async function rehearsal(scene){
  if(!check&&!Object.hasOwn(walks,scene))throw Error('Unknown outing');
  // Keep launcher credentials out of browser subprocesses.
  const env=Object.fromEntries(Object.entries(process.env).filter(([k])=>!k.startsWith('IH2_')&&!k.startsWith('PG')));
- const browser=await chromium.launch({channel:'chrome',headless:check,env});
+ const browser=await chromium.launch({channel,headless:check,env});
  try{
   for(const {names,room,hint} of check?Object.values(walks):[walks[scene]]){
    const pages=[];

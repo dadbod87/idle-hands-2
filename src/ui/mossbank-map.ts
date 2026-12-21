@@ -63,6 +63,9 @@ export function regionalMap(
   floor.height=geometry.height*32;
   sketch.append(floor);
 
+  const distance=(stop:Stop)=>Math.hypot(stop.point.x-position.x,stop.point.y-position.y);
+  const nearest=stops.filter(stop=>labels[stop.id]).sort((a,b)=>distance(a)-distance(b))[0];
+  const beside=sketch.dataset.coastalMap&&nearest&&distance(nearest)<=2.5?nearest:undefined;
   for(const stop of stops){
    const label=labels[stop.id];
    if(!label)continue;
@@ -72,6 +75,7 @@ export function regionalMap(
    pin.textContent=label;
    pin.setAttribute('aria-label','Walk to '+stop.name);
    pin.dataset.mapDestination=stop.id;
+   if(stop===beside)pin.setAttribute('aria-current','location');
    positionAt(pin,stop.point,geometry);
    pin.onclick=()=>walk(stop);
    sketch.append(pin);
@@ -80,12 +84,12 @@ export function regionalMap(
   here.className='mossbank-map-player';
   here.setAttribute('aria-hidden','true');
   positionAt(here,position,geometry);
-  if(stops.some(stop=>labels[stop.id]&&Math.hypot(stop.point.x-position.x,stop.point.y-position.y)<4.6)){
+  if(nearest&&distance(nearest)<4.6){
    here.dataset.nearPin='';
   }
   sketch.append(here);
   const caption=document.createElement('figcaption');
-  caption.textContent='▲ You';
+  caption.textContent=beside?'▲ You · near '+beside.name:'▲ You';
   figure.append(sketch,caption);
   details.append(figure);
   if(wave&&waveButton){

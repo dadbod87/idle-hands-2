@@ -200,7 +200,7 @@ async function play(){
    const state=()=>p.evaluate(()=>window.__pilot?.snapshot());
    const use=loc=>width<1000?loc.tap():loc.click();
    const button=title=>use(p.getByRole('button',{name:title,exact:true}));
-   const inspectMap=async name=>{
+   const inspectMap=async (name,choose)=>{
     await use(p.locator('#places'));
     await use(p.locator('.mossbank-map summary'));
     const map=p.locator('[data-coastal-map]');
@@ -209,13 +209,19 @@ async function play(){
      const {x,y,width,height}=b.getBoundingClientRect();return {x,y,width,height,id:b.dataset.mapDestination};
     }));
     assert(pins.length>=5);
+    const here=map.locator('[aria-current=location]');
+    assert.equal(await here.getAttribute('data-map-destination'),name==='sea-map'?'quay-steps':'mossbank-quay');
     for(const [i,a] of pins.entries()){
      assert(a.width>=44&&a.height>=44,a.id);
      for(const b of pins.slice(i+1)){
       assert(Math.abs(a.x-b.x)>=44||Math.abs(a.y-b.y)>=44,JSON.stringify({a,b}));
      }
     }
-    await button('Close panel');
+    if(choose){
+     const target=map.locator('[data-map-destination='+choose+']');
+     if(width===1280)await target.press('Enter');else await use(target);
+     await p.getByRole('dialog').waitFor({state:'hidden'});
+    }else await button('Close panel');
    };
    const ready=async dest=>p.waitForFunction(id=>window.__pilot?.metrics().presentation?.presentedRoom===id&&!document.querySelector('[data-room-frame]'),dest,{timeout:room==='square'&&dest==='quay'?40000:20000});
    try{
@@ -251,13 +257,14 @@ async function play(){
      await button('Walk to Bellwether Quay');
      await ready('quay');
     }else{
-     await inspectMap('fork-map');
+     await inspectMap('fork-map','mossbank-quay');
      await use(p.locator('#interact'));
      await ready('quay');
     }
     await p.waitForTimeout(450);
     await shot('steps');
-    await inspectMap('sea-map');
+    const mapped=width===667||width===1280;
+    await inspectMap('sea-map',mapped?'quay-wall':null);
     const before=await snapshot();
     assert.equal(before.position.room,'quay');
     assert.deepEqual(tideMarks(before.quest.awarded),[]);
@@ -267,7 +274,10 @@ async function play(){
      if(width<1000)await canvas.tap({position:pt});else await canvas.click({position:pt});
     };
     const order=width===320?['rope','lamp','wall']:['wall','rope','lamp'];
-    await tap(order[0]==='rope'?18.5:12.5,4.43);
+    if(mapped){
+     await p.waitForFunction(()=>window.__pilot.snapshot().nearby==='quay-wall'&&!window.__pilot.snapshot().walking);
+     await use(p.locator('#interact'));
+    }else await tap(order[0]==='rope'?18.5:12.5,4.43);
     for(const [i,mark] of order.entries()){
      const card=p.locator('[data-tide-mark='+mark+']');
      await card.waitFor({timeout:13500});
@@ -287,7 +297,14 @@ async function play(){
      if(i<2)await button({wall:'West · red line',rope:'East · mooring',lamp:'Middle · Iona'}[order[i+1]]);
     }
     await shot('answer');
-    await button('See the light');
+    if(width===320){
+     await button('View print · Three bells at dusk');
+     await p.locator('[data-field-print-preview]').waitFor();
+     await shot('print');
+     await button('Close panel');
+     await use(p.locator('#journal'));await use(p.locator('[data-tide-entry] summary'));
+     await button('Walk to Signal beach');
+    }else await button('See the light');
     await p.waitForFunction(()=>window.__pilot.snapshot().nearby==='quay-beach'&&!window.__pilot.snapshot().walking);
     await p.waitForTimeout(1850);await shot('lit');
     if(job){

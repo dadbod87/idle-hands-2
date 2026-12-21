@@ -42,9 +42,9 @@ export function storyBookmark(h:Host){
  entry.dataset.storyBookmark='';
  const tools=h.body.querySelector('.personal-tool-switch');
  if(!tools)return;
- // A ready receipt already has a time-sensitive action. Keep it first
+ // A packed snack ready to collect needs the first row. Keep it first
  // when readers use large type, with the story immediately below it.
- const ready=h.body.querySelector(':scope > .journal-ready-return');
+ const ready=h.body.querySelector(':scope > [data-orchard-parcel].journal-ready-return');
  if(ready){
   ready.after(entry);return;
  }

@@ -25,7 +25,7 @@ export function renderPlaces(body: HTMLElement, options: {
   return (_peers,progress)=>{if(progress)chart.updateProgress(progress);};
  }
  const view = placesView(options.room, options.stops, options.state, options.goal, options.now, options.neighborhood);
- const regionalRoom=options.room==='mossbank'||options.room==='hidden-valley'?options.room:null;
+ const regionalRoom=options.room==='quay'||options.room==='mossbank'||options.room==='hidden-valley'?options.room:null;
  if(!regionalRoom){
   const intro = document.createElement('p');
   intro.className = 'places-intro';

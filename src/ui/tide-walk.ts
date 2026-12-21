@@ -1,0 +1,76 @@
+import {MARKS,TIDE_MARKS,type Mark} from '../game/quay.ts';
+import './tide-walk.css';
+
+type Walk=(mark:Mark)=>void;
+type Visit={
+ body:HTMLElement;
+ marks:()=>readonly Mark[];
+ walk:Walk;
+ home:()=>void;
+ free:()=>void;
+ record:(present:()=>boolean)=>Promise<{ok:boolean;message:string}>;
+};
+
+function action(label:string,click:()=>void){
+ const button=document.createElement('button');
+ button.type='button';button.className='destination';button.textContent=label;
+ button.onclick=click;return button;
+}
+function line(text:string){
+ const p=document.createElement('p');p.textContent=text;return p;
+}
+const direction={wall:'West · red line',rope:'East · mooring',lamp:'Middle · Iona'};
+const farLight='Three flashes answer from the bay. Iona grins. “That’s my apprentice. He’s been trying to signal us with a sandwich.”';
+function nextWalk(host:HTMLElement,saved:readonly Mark[],walk:Walk){
+ for(const mark of MARKS){
+  if(!saved.includes(mark))host.append(action(direction[mark],()=>walk(mark)));
+ }
+}
+export function tideEntry(body:HTMLElement,saved:readonly Mark[],walk:Walk,home?:()=>void){
+ const entry=document.createElement('details');
+ entry.className='journal-progress tide-entry';
+ entry.dataset.tideEntry='';
+ const title=document.createElement('summary');
+ title.textContent='Bellwether Quay · '+(saved.length===3?'Lamp lit':saved.length+'/3 tide marks');
+ entry.append(title,line(saved.length===3?farLight:'Help Iona aim the shore light. Check the three marks in any order. The safe road branches off at Mossbank.'));
+ for(const mark of saved)entry.append(line('✓ '+TIDE_MARKS[mark].name+' · '+TIDE_MARKS[mark].text));
+ nextWalk(entry,saved,walk);
+ if(saved.length===3)entry.append(action('Visit Iona',()=>walk('lamp')));
+ if(home)entry.append(action('Walk to the work bench',home));
+ body.append(entry);
+}
+export function inspectTide(mark:Mark,h:Visit){
+ const section=document.createElement('section');
+ section.dataset.tideMark=mark;
+ section.className='tide-entry';
+ const picture=document.createElement('img');
+ picture.src='/art/quay/'+({wall:'flood',rope:'bollard',lamp:'iona'}[mark])+'.svg';
+ picture.alt='';
+ const status=line('');status.role='status';
+ const controls=document.createElement('div');
+ section.append(picture,line(TIDE_MARKS[mark].text),status,controls);
+ h.body.append(section);
+ function saved(){
+  const marks=h.marks();
+  controls.replaceChildren();
+  status.textContent=marks.length===3?'Lamp lit! '+farLight:marks.length+'/3 saved · '+(marks.length===1?'Two marks left.':'One mark left.');
+  if(marks.length===3)controls.append(action('See the light',h.free));
+  nextWalk(controls,marks,h.walk);
+  controls.append(action('Walk to the work bench',h.home));
+ }
+ if(h.marks().includes(mark)){saved();return;}
+ status.textContent=h.marks().length+'/3 · Check all three marks to light Iona’s lamp.';
+ const record=action('Record tide mark',async()=>{
+  if(record.disabled)return;
+  record.disabled=true;
+  status.textContent='Saving to your Journal…';
+  try{
+   const result=await h.record(()=>section.isConnected);
+   if(!section.isConnected)return;
+   if(h.marks().includes(mark)){saved();return;}
+   status.textContent=result.message;
+  }catch{status.textContent='Save unconfirmed. Check your Journal before trying again.';}
+  record.disabled=false;
+ });
+ controls.append(record);
+}

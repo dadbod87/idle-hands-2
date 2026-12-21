@@ -37,7 +37,8 @@ export const QUAY_WORLD:World={
 export const TIDE_AWARDS={
  wall:'quay-wall-v1',rope:'quay-rope-v1',lamp:'quay-lamp-v1',
 } as const;
-export function tideMarks(awards:readonly string[]){
+export function tideMarks(awards:unknown){
+ if(!Array.isArray(awards))return [];
  return MARKS.filter(mark=>awards.includes(TIDE_AWARDS[mark]));
 }
 export function markAt(id:string){return MARKS.find(mark=>TIDE_MARKS[mark].id===id);}

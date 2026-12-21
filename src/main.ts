@@ -1,3 +1,5 @@
+import {markAt,QUAY_ROAD,STEPS,TIDE_MARKS,tideMarks,type Mark} from './game/quay.ts';
+import {inspectTide,tideEntry} from './ui/tide-walk.ts';
 import {shepherd,befriend} from './game/bell-companion.ts';
 import {cupState} from './game/second-cup.ts';
 import {freeRam,inYard,ramMark,ramReady,ramStart,ramStep,snag} from './game/hydraulic-ram.ts';
@@ -287,7 +289,7 @@ const app = document.querySelector<HTMLDivElement>('#app')!;
 app.innerHTML = `
 <main class="shell ${townMode?'town-mode':''}">
  <header><div class="brand-mark" aria-hidden="true">II</div><div class="brand"><p class="eyebrow">THE PATRON GROUP · A NEW CHAPTER</p><h1>Idle Hands <span>2</span></h1></div><div class="pilot-tag">${companyMode?'COMPANY OF TEN':townMode?'NEIGHBORHOOD STUDY':'<strong id="local-resident-badge" dir="auto">NEIGHBORHOOD STUDY</strong>'}<span>Local workshop · saved here</span></div><div class="header-actions">${townMode?'<button id="resident" type="button" aria-label="Choose practice resident">Resident</button><button id="nearby-chat-toggle" type="button" hidden>Chat</button>':''}<button id="field-guide" aria-label="Open field guide" title="Town field guide"><svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true"><path d="M3 4q5-2 9 1 4-3 9-1v16q-5-2-9 1-4-3-9-1ZM12 5v16" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div></header>
- <section class="world-wrap" aria-label="Neighborhood playfield"><div id="world"></div><div id="door-light" aria-hidden="true"></div><div class="location-tag" id="location">Town square<span>Under new mismanagement.</span></div><button id="place-sound" class="sound-icon" type="button" aria-label="Sound settings"></button><button id="stop-assisted-walk" type="button" aria-keyshortcuts="Escape" hidden>Stop walking</button><button id="wake-resident" class="primary" type="button" hidden>Get up</button><aside class="pump-health" id="pump-health" aria-label="Field health" hidden></aside><p class="world-note" id="instructions">Tap the floor to walk.<span>WASD / arrows · E to interact</span></p><p class="boot" id="boot" role="status">Opening the town. Finding the keys.</p></section>
+ <section class="world-wrap" aria-label="Neighborhood playfield"><div id="world"></div><div id="door-light" aria-hidden="true"></div><div class="location-tag" id="location">Town square<span>Under new mismanagement.</span></div><button id="place-sound" class="sound-icon" type="button" aria-label="Sound settings"></button><button id="quay-steps" type="button" hidden>↑ Mossbank</button><button id="stop-assisted-walk" type="button" aria-keyshortcuts="Escape" hidden>Stop walking</button><button id="wake-resident" class="primary" type="button" hidden>Get up</button><aside class="pump-health" id="pump-health" aria-label="Field health" hidden></aside><p class="world-note" id="instructions">Tap the floor to walk.<span>WASD / arrows · E to interact</span></p><p class="boot" id="boot" role="status">Opening the town. Finding the keys.</p></section>
  <footer><div class="context"><span class="eyebrow">FIELD NOTES</span><p id="feedback" role="status" aria-live="polite" tabindex="0" data-ui-scroll="true" title="Scroll field notes to read longer messages.">${FIRST_DEPOT_HINT}</p>${townMode?'<button type="button" id="wave-back" aria-label="Wave back" title="Wave to everyone in this room" hidden><svg aria-hidden="true" width="26" height="26" viewBox="0 0 32 32"><path fill="#fff9db" stroke="#403927" stroke-width="1.8" stroke-linejoin="round" d="M12 25Q5 20 4 14Q4 11 7 13L10 16L7 7Q8 4 10 6L14 13L13 4Q15 1 17 4L18 13L20 5Q22 3 23 6L22 14L25 10Q29 9 28 13L24 23L22 25Z"/><path fill="#397164" stroke="#243c37" stroke-width="1.8" d="M10 24L24 22L25 28L11 30Z"/></svg><span>Wave back</span></button>':''}</div><nav class="game-controls" aria-label="Game controls"><section class="pump-controls" id="pump-controls" aria-label="Combat controls" hidden></section><section class="pump-controls" id="depths-controls" aria-label="Lower Pumpworks combat" hidden></section><section class="pump-controls" id="briar-controls" aria-label="Woodland practice controls" hidden></section><button id="places"><span aria-hidden="true">⌖</span> Places</button><button id="bag" title="Bag (B) · Gear (C)" aria-keyshortcuts="B C"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M8 7V5a4 4 0 0 1 8 0v2M5 7h14l1 14H4ZM8 12h8v5H8Z" fill="none" stroke="currentColor" stroke-width="2"/></svg>Bag</button><button id="journal" title="Journal (J)" aria-keyshortcuts="J"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 3h14v18H5ZM3 7h4m-4 5h4m-4 5h4m3-10h6m-6 5h6" fill="none" stroke="currentColor" stroke-width="2"/></svg>Journal<span class="journal-ready-mark" id="journal-ready-mark" aria-hidden="true" hidden></span></button><button id="interact" class="primary" data-size-label="Enter workshop" disabled><span id="interaction-label">Nothing nearby</span></button></nav><span id="journal-ready-description" hidden>Work is ready to check in the Journal.</span><span class="town-wave-announcement" role="status" aria-live="polite"></span>${townMode?'<span id="town-connection" class="visually-hidden" role="status" aria-label="Town connection"></span>':''}</footer>
 </main>
 <dialog id="panel" aria-labelledby="panel-title"><form method="dialog"><header class="dialog-head"><div><p class="eyebrow">TOWN INFORMATION SERVICES</p><h2 id="panel-title">Places to go</h2></div><div class="dialog-actions"><button id="quick-music" class="sound-icon" type="button" hidden></button><button aria-label="Close panel" value="close">×</button></div></header><div id="panel-body"></div></form></dialog>`;
@@ -421,6 +423,8 @@ const sky = document.createElement('small');
 sky.id = 'town-sky';
 sky.setAttribute('aria-label', 'Town time and weather');
 const scene = new WorldScene(session);
+const quaySteps=document.querySelector<HTMLButtonElement>('#quay-steps')!;
+quaySteps.onclick=()=>{if(session.room==='quay')goNamedDestination('quay',STEPS.id);};
 const localHollow=townMode?null:new SoloHollow(morningStorage);
 function refreshJars(){scene.setPantry(pantry(morningStorage));}
 function forage(patch:Patch){
@@ -1219,6 +1223,7 @@ const town=townMode?new TownClient({
  const pin=waterlinePin(survey).worn;
  if(scene.waterlinePin!==pin){scene.waterlinePin=pin;refreshMenuFrame(2);}
  body.querySelector('[data-waterline-pin]')?.dispatchEvent(new Event('confirmed-waterline-pin'));
+ scene.setTideMarks(tideMarks(snapshot.quest.awarded));
  mossbankSurvey=mossbankFromAwards(snapshot.quest.awarded);
  session.setHiddenValleyRoad(mossbankSurvey?.finished===true);
  scene.paintMossbankSurvey();
@@ -2023,13 +2028,18 @@ function showWorkshopDecor(journal:boolean){
 const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,rugs:townMode?undefined:rugs,
  alderBag:()=>town?.snapshot?.alderJoinery?{state:town.snapshot.alderJoinery,installed:town.snapshot.plot?.birdBox===true}:undefined,
  alderRack:walkToAlderRack,birdBox:arrangeAlderBirdBox,
+ quayTrip:()=>town?.snapshot?.bridge.phase==='open'&&tideMarks(town.snapshot.quest.awarded).length<3?{
+  text:'A safe walk to the sea. Help Iona light the lamp while your job runs.',
+  label:'Walk to Bellwether Quay',
+  walk:()=>goNamedDestination('quay',null),
+ }:undefined,
  marketTrip:recipe=>town?.snapshot&&makerJournalReady?{
   text:'Your makers’ ribbon is ready while this runs.',
   label:'Walk to claim your ribbon',
   walk:()=>walkToMarket(()=>goNamedDestination('workshop','bench',()=>workshop.showBench(recipe))),
  }:undefined,orchardFirst:town?orchardFirst:undefined,benchAccess:town?{
  at:atWorkshopBench,
- directReturn:()=>session.room==='square'||session.room==='garden'||session.room==='workshop',
+ directReturn:()=>session.room==='quay'||session.room==='mossbank'||session.room==='square'||session.room==='garden'||session.room==='workshop',
  label:()=>isLowerRoom(session.room)?'Open the route card':'Walk to the work bench',
  walk:()=>isLowerRoom(session.room)?showPlaces():goNamedDestination('workshop','bench'),
 }:undefined,paperDoll:readPaperDoll,supplyFavors:()=>town?.snapshot?.supplyFavors?{open:openSupplyFavorPanel,waiting:waitingSupplyFavor()}:undefined,nearbyChat:()=>nearbyChat?.enabled()?()=>nearbyChat?.show():undefined,fieldGear:()=>{
@@ -2309,6 +2319,10 @@ const workshop=new WorkshopUI({seedRoute:gardenSeedRoute,rugs:townMode?undefined
  },print=>workshop.showJournal(print),
   ()=>isLowerRoom(session.room)?showPlaces():goNamedDestination('pumpworks',FORGE_STOP.id),
   isLowerRoom(session.room));
+ if(town?.snapshot?.bridge.phase==='open'&&!isLowerRoom(session.room)){
+  tideEntry(body,tideMarks(town.snapshot.quest.awarded),walkToTide,
+    session.room==='quay'?()=>goNamedDestination('workshop','bench'):undefined);
+ }
  mossbank.journal(body);
  const dialUnlocked=town?.snapshot?.collectorGaugeOwned===true||town?.depthsView?.progress.collectorClaim!=null;
  const dial:CollectorDialSummary|undefined=town?.depthsView?.collectorDial??town?.snapshot?.collectorDial??
@@ -2573,7 +2587,7 @@ function followNamedWalk(){
   namedWalk=null;target.arrive?.();return;
  }
  const fromInkwoodSide=session.room===MOONPOOL||session.room==='glasshouse'||session.room===BRIAR_HOLLOW||(townMode&&session.room==='mossbank');
- const toNursery=target.room==='glasshouse',toMossbank=townMode&&target.room==='mossbank',toBriar=townMode&&target.room===BRIAR_HOLLOW;
+ const toNursery=target.room==='glasshouse',toMossbank=townMode&&(target.room==='mossbank'||target.room==='quay'),toBriar=townMode&&target.room===BRIAR_HOLLOW;
  const toPumpworks=target.room==='pumpworks'&&(!townMode||town?.snapshot?.sharedPumpworks===true);
  const toValley=target.room==='hidden-valley'&&mossbankSurvey?.finished===true;
  const squarePortal=toValley?(townMode?'trail-gate':MOSSBANK_ROAD.id):toPumpworks?PUMPWORKS_DOOR.id:target.room==='garden'?'allotment':target.room==='workshop'?'workshop':toNursery||toMossbank||toBriar||target.room==='trail'?'trail-gate':null;
@@ -2584,8 +2598,9 @@ function followNamedWalk(){
   :session.room==='trail'&&toNursery?INKWOOD_GLASSHOUSE
   :session.room==='trail'&&toBriar?INKWOOD_BRIAR_PATH
   :session.room==='trail'&&(toMossbank||toValley)?INKWOOD_MOSSBANK_ROAD
+  :session.room==='mossbank'&&target.room==='quay'?session.stops.find(stop=>stop.id===QUAY_ROAD.id)
   :session.room==='mossbank'&&toValley?session.stops.find(stop=>stop.id===MOSSBANK_VALLEY_ROAD.id)
-  :session.stops.find(s=>s.transition===(fromInkwoodSide?'trail':session.room==='hidden-valley'?'mossbank':'square'));
+  :session.stops.find(s=>s.transition===(fromInkwoodSide?'trail':session.room==='quay'||session.room==='hidden-valley'?'mossbank':'square'));
  if(!stop){namedWalk=null;feedback.textContent='That route could not be reached. Choose a clear nearby destination.';return;}
  if(Math.hypot(session.position.x-stop.point.x,session.position.y-stop.point.y)<=1.25){
   finishNamedArrival(stop);return;
@@ -3058,7 +3073,7 @@ document.querySelector('#field-guide')!.addEventListener('click',()=>{
 });
 async function waveHere(gesture:Gesture='wave'){
  const room=session.room,player=town?.snapshot?.playerId;
- if(!town||!player||needResync||!waveRoom(room))throw new Error('Enter the shared square, Mossbank or Hidden Valley to wave.');
+ if(!town||!player||needResync||!waveRoom(room))throw new Error('Wave from the square, Mossbank, Bellwether Quay or Hidden Valley.');
  const source=body.querySelector('.places-map,.mossbank-map,.nearby-chat,.gesture-picker');
  const until=await town.wave(gesture);
  if(session.room!==room||town.snapshot?.playerId!==player||needResync)return;
@@ -3165,7 +3180,7 @@ async function enterRemotePortal(stop:Stop){
     void town.loadDepths().catch(()=>{});
     return;
    }
-   feedback.textContent=isLowerRoom(sourceRoom)?'Back upstairs by the survey locker.':targetRoom==='pumpworks'?'Pick up a survey kit at the locker. Your hopper encounter is private.':sourceRoom==='pumpworks'?'Back in Willow meadow.':sourceRoom==='lodging'?'Back at the workshop doorstep.':targetRoom==='hidden-valley'?'Hidden Valley. Follow the ridge path to the terraces.':sourceRoom==='hidden-valley'?'Back above the Mossbank sawmill.':targetRoom==='mossbank'?'Mossbank outskirts. The sawmill is up the road.':'Back on the Inkwood trail.';
+   feedback.textContent=targetRoom==='quay'?'Tap a sign or Iona’s lamp. Find three marks to light it.':sourceRoom==='quay'?'Back in Mossbank. Follow the Inkwood road home.':isLowerRoom(sourceRoom)?'Back upstairs by the survey locker.':targetRoom==='pumpworks'?'Pick up a survey kit at the locker. Your hopper encounter is private.':sourceRoom==='pumpworks'?'Back in Willow meadow.':sourceRoom==='lodging'?'Back at the workshop doorstep.':targetRoom==='hidden-valley'?'Hidden Valley. Follow the ridge path to the terraces.':sourceRoom==='hidden-valley'?'Back above the Mossbank sawmill.':targetRoom==='mossbank'?'Mossbank outskirts. The sawmill is up the road.':'Back on the Inkwood trail.';
    if(targetRoom==='pumpworks')void town.loadField().then(()=>pumpworks.syncRemote()).catch(()=>{});
    if(targetRoom==='hidden-valley')town.refreshAfterRoomChange();
    else if(sourceRoom==='hidden-valley')paintValleyCanopy();
@@ -3540,7 +3555,37 @@ scene.onFloat=(cast,ready)=>{
  };
  goNamedDestination('square',post.id,open);
 };
+function walkToTide(mark:Mark){goNamedDestination('quay',TIDE_MARKS[mark].id);}
+function openTide(mark:Mark){
+ if(!town?.snapshot)return;
+ const client=town,owner=town.snapshot.playerId;
+ openPanel(TIDE_MARKS[mark].name);
+ inspectTide(mark,{
+  body,marks:()=>tideMarks(client.snapshot?.quest.awarded),walk:walkToTide,
+  home:()=>goNamedDestination('workshop','bench'),free:closePanel,
+  record:async visible=>{
+   const present=()=>visible()&&client.snapshot?.playerId===owner&&!needResync&&
+    session.room==='quay'&&session.nearby()?.id===TIDE_MARKS[mark].id;
+   if(!client.snapshot||!present())return {ok:false,message:'Walk to this tide mark to check it.'};
+   if(client.retryAvailable){showPendingRequest();return {ok:false,message:'Confirm your last request first.'};}
+   if(client.isSaving)return {ok:false,message:'Wait for your last change to save.'};
+   try{
+    const receipt=await client.recordTideMark(mark,owner,client.snapshot.workshop.revision,present);
+    if(receipt.ok&&present()){
+     const done=tideMarks(client.snapshot.quest.awarded).length===3;
+     music.cue(done?'craft':'gather');
+     feedback.textContent=done?'Lamp lit · Three flashes from the bay.':'Tide mark saved in your Journal.';
+    }
+    return receipt;
+   }catch(error){
+    if(client.retryAvailable&&visible())showPendingRequest();
+    throw error;
+   }
+  },
+ });
+}
 function activate(stop: Stop,hook?:NonNullable<RiverSurvey['cast']>) {
+ if(session.room==='quay'){const mark=markAt(stop.id);if(mark){openTide(mark);return;}}
  if(!townMode&&stop.id===SPRING.id){openSpring(springHost());return;}
  if(companyMode&&stop.id==='commons-meadow'){
   feedback.textContent='Spark strikes. Echo adds four to the next hit. Shelter counters lightning.';
@@ -4471,6 +4516,7 @@ scene.onFrame = () => {
     }
   }
   if(companyMode&&town?.snapshot&&scene.residents.length)session.shareMeadowApproach(town.snapshot.playerId,scene.residents);
+  quaySteps.hidden=session.room!=='quay'||!scene.roomReady||transitionBusy;
   const arrival = session.takeArrival();
   if(arrival)finishNamedArrival(arrival);
   followNamedWalk();paintPlaceArrival();
@@ -4526,8 +4572,8 @@ scene.onFrame = () => {
     const atMarket=stop?.id===MARKET_SHELTER.id&&session.room==='square';
     const counterName=stop?.id===RUG_COUNTER.id?'Nell’s loom':stop?.id===picnicStop.id?picnicStop.name:undefined;
     const cafeApproach=stop?.id==='cafe'&&session.room==='square';
-    const roomName=session.room===MOONPOOL?'Moonpool':atMarket?MARKET_SHELTER.name:cafeApproach?'The café':lowerFloor?(lowerArea??'Connecting passage'):session.room==='square'?district!.name:session.room==='neighborhood'?'Neighborhood '+districtId:session.room===BRIAR_HOLLOW?'Briar Hollow':session.room==='trail'?'Inkwood trail':session.room==='glasshouse'?'Inkwood Glasshouse':session.room==='garden'?'Your allotment':session.room==='mossbank'?'Mossbank outskirts':session.room==='hidden-valley'?'Hidden Valley':session.room==='pumpworks'?'The Pumpworks':session.room==='lodging'?(townMode?'First-aid room':'Boarding house'):session.room.startsWith('home')?scene.homeOwnerName+'’s home':'Your workshop';
-    const hint=session.room===MOONPOOL?(scene.clerkStatus==='away'?'Guide the light to the brass slot.':'Hearings at Moon mica.'):atMarket?'Makers’ board and town fair.':cafeApproach?'Tastings and the parcel shelf.':lowerFloor??(session.room==='square'?district!.hint:session.room==='neighborhood'?'Homes, not cubicles.':session.room===BRIAR_HOLLOW?'The trail is safe below the posts.':session.room==='trail'?'A path worth the paperwork.':session.room==='glasshouse'?'A warm aisle and five things to inspect.':session.room==='garden'?'Ready plants wait safely.':session.room==='mossbank'?'The sawmill is up the road.':session.room==='hidden-valley'?'Terraces, orchard paths and a covered press.':session.room==='pumpworks'?(matchMedia('(pointer:coarse)').matches?'Tap or drag to steer.':'Mind the water.'):session.room==='lodging'?(townMode?'Upstairs at the workshop.':'Your rented room. Nothing due today.'):session.room.startsWith('home')?(session.room==='home-expanded'?'Workroom expansion · saved':'Starter house · saved'):'Great things take time.');
+    const roomName=session.room===MOONPOOL?'Moonpool':atMarket?MARKET_SHELTER.name:cafeApproach?'The café':lowerFloor?(lowerArea??'Connecting passage'):session.room==='square'?district!.name:session.room==='neighborhood'?'Neighborhood '+districtId:session.room===BRIAR_HOLLOW?'Briar Hollow':session.room==='trail'?'Inkwood trail':session.room==='glasshouse'?'Inkwood Glasshouse':session.room==='garden'?'Your allotment':session.room==='quay'?'Bellwether Quay':session.room==='mossbank'?'Mossbank outskirts':session.room==='hidden-valley'?'Hidden Valley':session.room==='pumpworks'?'The Pumpworks':session.room==='lodging'?(townMode?'First-aid room':'Boarding house'):session.room.startsWith('home')?scene.homeOwnerName+'’s home':'Your workshop';
+    const hint=session.room===MOONPOOL?(scene.clerkStatus==='away'?'Guide the light to the brass slot.':'Hearings at Moon mica.'):atMarket?'Makers’ board and town fair.':cafeApproach?'Tastings and the parcel shelf.':lowerFloor??(session.room==='square'?district!.hint:session.room==='neighborhood'?'Homes, not cubicles.':session.room===BRIAR_HOLLOW?'The trail is safe below the posts.':session.room==='trail'?'A path worth the paperwork.':session.room==='glasshouse'?'A warm aisle and five things to inspect.':session.room==='garden'?'Ready plants wait safely.':session.room==='quay'?'Read three tide marks to light the lamp.':session.room==='mossbank'?'The sawmill is up the road.':session.room==='hidden-valley'?'Terraces, orchard paths and a covered press.':session.room==='pumpworks'?(matchMedia('(pointer:coarse)').matches?'Tap or drag to steer.':'Mind the water.'):session.room==='lodging'?(townMode?'Upstairs at the workshop.':'Your rented room. Nothing due today.'):session.room.startsWith('home')?(session.room==='home-expanded'?'Workroom expansion · saved':'Starter house · saved'):'Great things take time.');
     // Let the arch replace ordinary directions only. Leave receipts and
     // quest prompts intact, and retire the harvest hint on walking away.
     if(harvestHint&&feedback.textContent!==harvestHint.shown)harvestHint=undefined;
@@ -4553,7 +4599,7 @@ scene.onFrame = () => {
     if(location.dataset.room!==session.room){
       // Keep the live weather and practice label together, clear of the path to Moonpool.
       location.dataset.room=session.room;
-      if(session.room==='square'||session.room===MOONPOOL||session.room==='trail'||session.room===BRIAR_HOLLOW||session.room==='pumpworks'){
+      if(session.room==='quay'||session.room==='square'||session.room===MOONPOOL||session.room==='trail'||session.room===BRIAR_HOLLOW||session.room==='pumpworks'){
         if(location.parentElement!==townHeading)townHeading.append(location);
       }
       else if(location.parentElement===townHeading)locationAnchor.after(location);
@@ -4574,7 +4620,7 @@ scene.onFrame = () => {
      stop?.id===MOSSWARD_POST.id?(mosswardReady?'Start Mossward drill':'Inspect Mossward post'):
      stop?.id==='west-bramble'?'Check brambles':stop?.id==='east-plum'?'Check plums':
      briarPress??homeReadingAction(stop);
-    interactLabel.textContent = depthsAction??homeAction??(stop ? (stop.transition ? `Enter ${stop.transition === 'workshop' ? 'workshop' : stop.transition==='trail'?'trail':stop.transition==='glasshouse'?'nursery':stop.transition==='mossbank'?'Mossbank':stop.transition==='hidden-valley'?'Hidden Valley':stop.transition==='pumpworks'?'the Pumpworks':stop.transition==='garden'?'allotment':stop.transition==='neighborhood'?'street':'square'}` : 'Inspect') : 'Nothing nearby');
+    interactLabel.textContent = depthsAction??homeAction??(stop ? (stop.transition ? `Enter ${stop.transition === 'workshop' ? 'workshop' : stop.transition==='trail'?'trail':stop.transition==='glasshouse'?'nursery':stop.transition==='quay'?'Bellwether Quay':stop.transition==='mossbank'?'Mossbank':stop.transition==='hidden-valley'?'Hidden Valley':stop.transition==='pumpworks'?'the Pumpworks':stop.transition==='garden'?'allotment':stop.transition==='neighborhood'?'street':'square'}` : 'Inspect') : 'Nothing nearby');
     if(stop?.id===LANDING_BENCH.id)interactLabel.textContent='Rest at bench';
     const pickupAction=stop?.id===LOWER_RECOVERY_STOP?'Recover '+recoveryName(ration?.item??'oatcake'):undefined;
     if(pickupAction)interactLabel.textContent=pickupAction;
@@ -4586,7 +4632,7 @@ scene.onFrame = () => {
     if(stop&&orchardAvailable()&&orchardBranchFromStop(stop.id))interactLabel.textContent='Inspect branch';
     if(stop?.id==='trail-gate'&&!scene.bridgeRestored)interactLabel.textContent='Inspect bridge';
 
-    interactButton.setAttribute('aria-label',pickupAction??(recoveringInBed?'Get up at the first-aid bed':trayActionLabel??depthsAction??homeAction??(pullValleyPrint?'Pull a cider print':stop?.id==='lodging-door'?'Enter boarding house':stop?.id==='lodging-exit'?'Step outside to the square':stop?.id==='pumpworks-exit'?pumpworksExitLabel:stop?.id==='trail-gate'&&!scene.bridgeRestored?'Inspect bridge committee':stop ? (stop.transition ? `Enter ${stop.transition === 'workshop' ? 'workshop' : stop.transition==='trail'?'Inkwood trail':stop.transition==='glasshouse'?'Inkwood Glasshouse':stop.transition==='mossbank'?'Mossbank':stop.transition==='hidden-valley'?'Hidden Valley':stop.transition==='pumpworks'?'the Pumpworks':stop.transition==='garden'?'your allotment':stop.transition==='neighborhood'?'your street':'town square'}` : `Inspect ${stop.name}`) : 'Nothing nearby')));
+    interactButton.setAttribute('aria-label',pickupAction??(recoveringInBed?'Get up at the first-aid bed':trayActionLabel??depthsAction??homeAction??(pullValleyPrint?'Pull a cider print':stop?.id==='lodging-door'?'Enter boarding house':stop?.id==='lodging-exit'?'Step outside to the square':stop?.id==='pumpworks-exit'?pumpworksExitLabel:stop?.id==='trail-gate'&&!scene.bridgeRestored?'Inspect bridge committee':stop ? (stop.transition ? `Enter ${stop.transition === 'workshop' ? 'workshop' : stop.transition==='trail'?'Inkwood trail':stop.transition==='glasshouse'?'Inkwood Glasshouse':stop.transition==='quay'?'Bellwether Quay':stop.transition==='mossbank'?'Mossbank':stop.transition==='hidden-valley'?'Hidden Valley':stop.transition==='pumpworks'?'the Pumpworks':stop.transition==='garden'?'your allotment':stop.transition==='neighborhood'?'your street':'town square'}` : `Inspect ${stop.name}`) : 'Nothing nearby')));
     if(harvest)interactButton.setAttribute('aria-description',harvest);
     else interactButton.removeAttribute('aria-description');
     interactButton.toggleAttribute('data-seal-ready',readyToReturn);

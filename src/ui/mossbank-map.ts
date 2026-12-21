@@ -1,3 +1,4 @@
+import {QUAY_WORLD} from '../game/quay.ts';
 import {regionalGroundArt} from '../art/regional-water.ts';
 import {HIDDEN_VALLEY_ROOM} from '../game/hidden-valley-room.ts';
 import {MOSSBANK_ROOM} from '../game/mossbank-room.ts';
@@ -6,6 +7,8 @@ import type {MapResident} from './town-map.ts';
 import './mossbank-map.css';
 
 const labels:Record<string,string>={
+ 'quay-steps':'Steps','quay-lamp':'Lamp','quay-wall':'Wall','quay-rope':'Rope',
+ 'mossbank-quay':'Quay',
  'mossbank-return':'Road',
  'mossbank-mill':'Mill',
  'mossbank-windrow':'Alder',
@@ -26,11 +29,11 @@ function positionAt(element:HTMLElement,point:Point,meters:{width:number;height:
 
 /** Pins use the same confirmed destinations as the Places list. */
 export function regionalMap(
- room:'mossbank'|'hidden-valley',position:Point,stops:Stop[],walk:(stop:Stop)=>void,
+ room:'mossbank'|'hidden-valley'|'quay',position:Point,stops:Stop[],walk:(stop:Stop)=>void,
  peers?:readonly MapResident[]|null,wave?:()=>Promise<void>,
 ){
- const valley=room==='hidden-valley',name=valley?'Hidden Valley':'Mossbank';
- const geometry=valley?HIDDEN_VALLEY_ROOM:MOSSBANK_ROOM;
+ const valley=room==='hidden-valley',name=room==='quay'?'Bellwether Quay':valley?'Hidden Valley':'Mossbank';
+ const geometry=room==='quay'?QUAY_WORLD:valley?HIDDEN_VALLEY_ROOM:MOSSBANK_ROOM;
  const details=document.createElement('details');
  details.className='places-group mossbank-map';
  const summary=document.createElement('summary');

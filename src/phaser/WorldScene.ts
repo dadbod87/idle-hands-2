@@ -1,3 +1,5 @@
+import {Bellwether,coastPost} from './Bellwether.ts';
+import type {Mark} from '../game/quay.ts';
 import {BellSheep} from './BellSheep.ts';
 import {Ivo,workshopSong} from './Ivo.ts';
 import {HydraulicRam} from './HydraulicRam.ts';
@@ -2251,6 +2253,12 @@ export class WorldScene extends Phaser.Scene {
       warning.lineStyle(3,0x395d67,1).strokeEllipse(this.actor.x,this.actor.y-2,46,25);
     }
   }
+  private coast?:Bellwether;
+  private shoreMarks:readonly Mark[]=[];
+  setTideMarks(saved:readonly Mark[]){
+    this.shoreMarks=saved;
+    this.coast?.paint(saved);
+  }
   mossbankSurvey?:()=>MossbankSurvey|null;
   private mossbankMarks?:{windrow:Phaser.GameObjects.Text;flume:Phaser.GameObjects.Text};
   private mossbankWren?:Phaser.GameObjects.Image;
@@ -2282,6 +2290,10 @@ export class WorldScene extends Phaser.Scene {
     const isHome=room.startsWith('home');
     const loadRoomArt=(key:string,url:string)=>this.queueRoomArt(key,url);
     if(companionRoom(room)&&this.coastalFriend)loadFriends(loadRoomArt);
+    if(room==='quay'){
+      for(const id of ['strand','flood','shed','bollard','iona'])loadRoomArt('quay-'+id,'/art/quay/'+id+'.svg');
+    }
+    if(room==='mossbank'&&!this.session.hasLodging)loadRoomArt('quay-waypost','/art/quay/waypost.svg');
     const regionalArt=this.loadingRoom==='mossbank'?['ground','sawmill','alder','fir','wren','ripple',this.session.hasLodging?'road-west':'road-inkwood']
             :this.loadingRoom==='hidden-valley'?['fir','ripple']
       :this.loadingRoom==='square'&&this.session.hasLodging?['road-sign']:[];
@@ -2494,6 +2506,7 @@ export class WorldScene extends Phaser.Scene {
       this.requestedHomeArt.clear();
       this.requestedHomeFurniture.clear();
     });
+    this.coast=undefined;
     this.mossbankMarks=undefined;
     this.mossbankWren=undefined;this.mossbankValleySign=undefined;this.mossbankRipples=[];
     this.steam=undefined;
@@ -2529,7 +2542,7 @@ export class WorldScene extends Phaser.Scene {
     this.briarGate=undefined;this.briarGarland=undefined;this.guildCloth=undefined;
     this.gulls=undefined;
     this.ford=undefined;this.scouting=false;this.teaCase=undefined;this.visitorAnimal=undefined;this.leafTrail=undefined;this.stumpMole=undefined;this.yard=undefined;this.well=undefined;this.cartBells=undefined;this.ramWalk=undefined;this.chimes=undefined;this.sounding=-1;this.hung='';this.ram=undefined;this.ramArt=undefined;this.fruitArt=undefined;this.volley=undefined;this.moleArt=undefined;this.moleRun=undefined;this.trailSeals.clear();this.parcelNest=undefined;this.nightCourier=undefined;this.caveArt=undefined;this.bankRun=undefined;this.tideBrooch=undefined;this.cuffView=undefined;this.cuffDesign='';this.sashView=undefined;this.sashDesign='';this.stamp=undefined;
-    if(this.room!==MOONPOOL&&!isLowerRoom(this.room)&&this.room!==BRIAR_HOLLOW)image(this.room==='neighborhood'?'connected-streets':this.room==='square'?'variety-town-terrain':this.room==='garden'?'garden-ground':this.room==='lodging'?'lodging-rented-room':this.room==='trail'?TRAIL_ART.ground:this.room==='glasshouse'?'glasshouse-interior':this.room==='pumpworks'?'pumpworks-floor':this.room==='mossbank'?'mossbank-ground':this.room==='hidden-valley'?'valley-ground':this.room.startsWith('home')?homeGround:'ground-workshop',0,0,-1000);
+    if(this.room!=='quay'&&this.room!==MOONPOOL&&!isLowerRoom(this.room)&&this.room!==BRIAR_HOLLOW)image(this.room==='neighborhood'?'connected-streets':this.room==='square'?'variety-town-terrain':this.room==='garden'?'garden-ground':this.room==='lodging'?'lodging-rented-room':this.room==='trail'?TRAIL_ART.ground:this.room==='glasshouse'?'glasshouse-interior':this.room==='pumpworks'?'pumpworks-floor':this.room==='mossbank'?'mossbank-ground':this.room==='hidden-valley'?'valley-ground':this.room.startsWith('home')?homeGround:'ground-workshop',0,0,-1000);
     const markSign=<T extends Phaser.GameObjects.Text|Phaser.GameObjects.Image>(sign:T)=>{
       this.flightSigns.push(sign);
       return sign;
@@ -2784,7 +2797,12 @@ export class WorldScene extends Phaser.Scene {
       this.ford=new FordCurrent(this);
       this.occluders.push(...ferryLights(this,9.5*TILE,24.95*TILE));
       wayplate(this,7.8*TILE,24.4*TILE,'Town square ↓',true);
+    } else if(this.room==='quay'){
+      this.coast=new Bellwether(this,label);
+      this.woodlandSigns.push(...this.coast.signs);
+      this.coast.paint(this.shoreMarks);
     } else if(this.room==='mossbank') {
+      if(!this.session.hasLodging)this.woodlandSigns.push(coastPost(this,label));
       const point=(id:string)=>MOSSBANK_STOPS.find(stop=>stop.id===id)!.point;
       for(const [index,{x,y,kind}] of MOSSBANK_TREES.entries()){
         const px=(x+.5)*TILE,py=(y+.5)*TILE;
@@ -2847,7 +2865,7 @@ export class WorldScene extends Phaser.Scene {
       const road=point('mossbank-return');
       this.add.image((road.x+.5)*TILE,road.y*TILE,this.session.hasLodging?'mossbank-road-west':'mossbank-road-inkwood').setOrigin(.5,.93).setDepth(road.y*TILE);
       label(road.x+.5,road.y+.8,this.session.hasLodging?'← Ledgerwick road':'← Inkwood road');
-      if(this.session.hasLodging){
+      {
         const valley=MOSSBANK_VALLEY_ROAD.point;
         const px=(valley.x+.5)*TILE,py=15*TILE;
         const back=this.add.graphics();
@@ -3195,7 +3213,7 @@ export class WorldScene extends Phaser.Scene {
       const followY=this.room===BRIAR_HOLLOW?Math.max(0,Math.min(38,178-height/2)):compactLower?Math.min(22,(compactHeight-height)/2):
         this.room==='lodging'?this.lodgingFollow(height):this.room==='pumpworks'?Math.max(0,Math.min(34,(320-height)/2)):0;
       camera.setZoom(1).setFollowOffset(0,followY);if(this.room==='neighborhood'){const b=residentialFrame(width,height,1);camera.setBounds(b.x,b.y,b.width,b.height);return;}
-      if(this.room==='square'||this.room==='mossbank'||this.room==='hidden-valley'){
+      if(this.room==='square'||this.room==='mossbank'||this.room==='quay'||this.room==='hidden-valley'){
         // Keep at least six tiles of vertical space on short screens.
         const detail=this.closerView?Math.min(1.5,height/(6*TILE)):1;
         camera.setZoom(Math.max(detail,outdoorZoom(width,height,w.width*TILE,w.height*TILE)));
@@ -3739,6 +3757,7 @@ export class WorldScene extends Phaser.Scene {
       if(ember.visible!==show)ember.setVisible(show);
       if(show)ember.setAlpha(this.ambientEnabled?.18+.09*Math.sin(this.ambientMs/280):.18);
     }
+    this.coast?.update(this.ambientMs,this.ambientEnabled);
     for(const ripple of this.mossbankRipples){
       const active=this.ambientEnabled&&visible(ripple.image.x,ripple.y);
       if(ripple.image.visible!==active)ripple.image.setVisible(active);

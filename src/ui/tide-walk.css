@@ -1,0 +1,19 @@
+#quay-steps {
+ position:absolute;
+ left:8px;
+ top:8px;
+ min-height:44px;
+ padding:6px 12px;
+ border:2px solid #f5df9d;
+ border-radius:12px;
+ background:#204d48;
+ color:#fff4cf;
+ box-shadow:0 2px 4px #24332855;
+ font-size:15px;
+}
+.world-wrap:has(#quay-steps:not([hidden])) #instructions {display:none}
+#quay-steps:focus-visible {outline:3px solid white;outline-offset:2px}
+#panel-body .tide-entry img {float:right;width:62px;height:72px;object-fit:contain;margin:0 0 5px 12px}
+#panel-body .tide-entry p {margin:0 0 10px;line-height:1.35}
+#panel-body .tide-entry button {width:100%;min-height:44px;margin:0 0 6px}
+#panel-body .tide-entry [role=status] {clear:both;color:#29584c;font-weight:bold}

@@ -34,12 +34,11 @@ try{
     await shot('start');
    }
    await press(action);
-   // A named walk opens the panel itself. The nearest overlapping
-   // interaction can differ from the stop whose receipt is open.
+   // The Journal opens the panel itself. Make sure Inspect agrees.
    const name=id==='bench'?'Make Optimistic planter':'Collect available '+id;
    await expect(page.getByRole('button',{name,exact:true})).toBeEnabled({timeout:24000});
    const nearby=await page.evaluate(()=>window.__pilot.snapshot().nearby);
-   if(id!==nearby)console.log(width,'open panel for',id,'nearest stop',nearby);
+   expect(nearby).toBe(id);
   };
   try{
    const started=Date.now();
@@ -49,6 +48,11 @@ try{
    for(const id of ['scrap','timber','supplies']){
     await travel(id);
     await select('[data-collect]');
+    expect((await work()).inventory[id]).toBe(6);
+    await button('Close panel');
+    await select('#interact');
+    await expect(page.locator('#panel-title')).toHaveText(id[0].toUpperCase()+id.slice(1)+' depot');
+    if(id==='supplies')await shot('reopen');
     expect((await work()).inventory[id]).toBe(6);
     await button('Close panel');
    }

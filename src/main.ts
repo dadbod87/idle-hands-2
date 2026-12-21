@@ -2683,7 +2683,7 @@ function followNamedWalk(){
   :session.room==='mossbank'&&toValley?session.stops.find(stop=>stop.id===MOSSBANK_VALLEY_ROAD.id)
   :session.stops.find(s=>s.transition===(fromInkwoodSide?'trail':session.room==='quay'||session.room==='hidden-valley'?'mossbank':'square'));
  if(!stop){namedWalk=null;feedback.textContent='That route could not be reached. Choose a clear nearby destination.';return;}
- if(Math.hypot(session.position.x-stop.point.x,session.position.y-stop.point.y)<=1.25){
+ if(Math.hypot(session.position.x-stop.point.x,session.position.y-stop.point.y)<=1.25&&session.depotApproachClear(stop)){
   finishNamedArrival(stop);return;
  }
  if(!session.approach(stop.id)){namedWalk=null;feedback.textContent='That route could not be reached. Choose a clear nearby destination.';return;}

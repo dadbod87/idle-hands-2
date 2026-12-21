@@ -221,13 +221,19 @@ export class Session {
     const spot=meadowArrival(id,peers);
     if(spot&&clearSegment(this.room,this.position,spot,this.roomGeometry()))this.path[0]=spot;
   }
+  // Adjacent bins share a narrow strip of floor. Finish a guided walk
+  // where Inspect will still select the chosen depot after the panel closes.
+  depotApproachClear(target:Stop):boolean {
+    return this.room!=='square'||(target.id!=='scrap'&&target.id!=='timber'&&target.id!=='supplies')||
+      this.nearby()?.id===target.id;
+  }
   takeArrival(): Stop | undefined {
     if (this.locked || !this.pendingStop) return;
     const target = this.stops.find(stop => stop.id === this.pendingStop);
     if (!target || !this.canInspect(target)) return;
     // Finish a shared approach even if the path crosses the inspection radius.
     const end=this.path.at(-1);
-    if(target.standAt&&end)return;
+    if(end&&(target.standAt||!this.depotApproachClear(target)))return;
     if(target.id===MEADOW.id&&end&&(end.x!==target.point.x||end.y!==target.point.y))return;
     this.stop();
     return target;
